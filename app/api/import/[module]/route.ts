@@ -10,6 +10,7 @@ import {
   type ModuleKey,
 } from "@/lib/modules";
 import { getCurrentUser } from "@/lib/auth";
+import { isManagementAdmin, normalizeRole } from "@/lib/roles";
 
 function assertModule(value: string): ModuleKey | null {
   return moduleOrder.includes(value as ModuleKey) ? (value as ModuleKey) : null;
@@ -28,13 +29,19 @@ export async function POST(
 ) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if (!user.role) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!user.role || normalizeRole(user.role) === "guest") {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
 
   const { module: rawModule } = await params;
   const moduleKey = assertModule(rawModule);
 
   if (!moduleKey) {
     return NextResponse.json({ error: "Unknown module." }, { status: 404 });
+  }
+
+  if (moduleKey === "users" && !isManagementAdmin(user.role, user.company)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
   const formData = await request.formData();

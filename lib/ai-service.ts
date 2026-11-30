@@ -15,6 +15,7 @@ import {
   type CallLLMResult,
 } from "./ai-types";
 import { formatProviderErrorResponse } from "./error-utils";
+import { validateOutboundUrlAsync } from "./ssrf-guard";
 
 export {
   SUPPORTED_PROVIDERS,
@@ -42,7 +43,7 @@ async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs = PROV
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    return await fetch(url, { ...init, signal: controller.signal });
+    return await fetch(url, { redirect: "error", ...init, signal: controller.signal });
   } catch (err) {
     if (err instanceof Error && err.name === "AbortError") {
       throw new Error(`AI request timed out after ${timeoutMs / 1000}s`);
@@ -117,6 +118,10 @@ export async function queryPublic9Router(
   timeoutMs = 8000
 ): Promise<{ connected: boolean; models: string[]; error?: string }> {
   const cleanUrl = publicUrl.replace(/\/v1\/?$/, "").replace(/\/$/, "");
+  const urlErr = await validateOutboundUrlAsync(cleanUrl);
+  if (urlErr) {
+    return { connected: false, models: [], error: urlErr };
+  }
   const candidates = [
     `${cleanUrl}/v1/models`,
     `${cleanUrl}/models`,
@@ -426,6 +431,8 @@ async function callProvider(opts: CallLLMOptions): Promise<CallLLMResult> {
     case "9router-public": {
       const pubUrl = (opts.publicBaseUrl || "").replace(/\/v1\/?$/, "").replace(/\/$/, "");
       if (!pubUrl) throw new Error("Public 9Router URL is not configured");
+      const urlErr = await validateOutboundUrlAsync(pubUrl);
+      if (urlErr) throw new Error(urlErr);
       baseURL = `${pubUrl}/v1/chat/completions`;
       break;
     }

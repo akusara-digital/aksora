@@ -145,6 +145,15 @@ function emailShell(bodyHtml: string, preheader = "", locale: EmailLocale = "en"
 </html>`;
 }
 
+function escapeHtml(value: unknown): string {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 // ponytail: dictionary mapping per template and locale; falls back to English for unlocalized or missing strings.
 export function renderEmailTemplate(
   type: EmailTemplateType,
@@ -157,10 +166,12 @@ export function renderEmailTemplate(
   switch (type) {
     case "welcome": {
       const workspaceName = params.workspaceName || (isId ? "Workspace Anda" : "Acme Engineering");
+      const safeWorkspaceName = escapeHtml(workspaceName);
       const name = params.name || "";
+      const safeName = escapeHtml(name);
       const greeting = isId
-        ? name ? `Halo ${name},` : "Halo,"
-        : name ? `Hi ${name},` : "Hello,";
+        ? safeName ? `Halo ${safeName},` : "Halo,"
+        : safeName ? `Hi ${safeName},` : "Hello,";
 
       const subject = isId
         ? "Selamat Datang di Aksora — One Team. One Flow."
@@ -168,8 +179,8 @@ export function renderEmailTemplate(
 
       const title = isId ? "Selamat Datang di Aksora!" : "Welcome to Aksora!";
       const readyText = isId
-        ? `Workspace Anda <strong style="color:#0f172a;">${workspaceName}</strong> telah siap digunakan.`
-        : `Your workspace <strong style="color:#0f172a;">${workspaceName}</strong> is fully set up and ready to go.`;
+        ? `Workspace Anda <strong style="color:#0f172a;">${safeWorkspaceName}</strong> telah siap digunakan.`
+        : `Your workspace <strong style="color:#0f172a;">${safeWorkspaceName}</strong> is fully set up and ready to go.`;
       const descText = isId
         ? "Rencanakan test case, lacak defect, jalankan sprint, dan koordinasikan standup harian — semua dalam satu alur terpadu."
         : "Plan test cases, track defects, run sprints, and coordinate daily standups — all in one unified flow.";
@@ -198,10 +209,12 @@ export function renderEmailTemplate(
 
     case "otp": {
       const code = params.code || "739201";
+      const safeCode = escapeHtml(code);
       const name = params.name || "";
+      const safeName = escapeHtml(name);
       const greeting = isId
-        ? name ? `Halo ${name},` : "Halo,"
-        : name ? `Hi ${name},` : "Hello,";
+        ? safeName ? `Halo ${safeName},` : "Halo,"
+        : safeName ? `Hi ${safeName},` : "Hello,";
 
       const subject = isId
         ? `${code} adalah kode verifikasi Aksora Anda`
@@ -227,7 +240,7 @@ export function renderEmailTemplate(
           <p style="font-size:14px;color:#475569;line-height:1.6;margin:0 0 8px;">${greeting}</p>
           <p style="font-size:14px;color:#475569;line-height:1.6;margin:0 0 24px;">${body}</p>
           <div style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:20px;text-align:center;margin:24px 0;">
-            <div style="font-size:32px;font-weight:800;letter-spacing:8px;color:#2563eb;font-family:monospace;">${code}</div>
+            <div style="font-size:32px;font-weight:800;letter-spacing:8px;color:#2563eb;font-family:monospace;">${safeCode}</div>
             <p style="font-size:12px;color:#64748b;margin:8px 0 0;">${caption}</p>
           </div>
           <p style="font-size:12px;color:#94a3b8;line-height:1.5;margin:16px 0 0;">${footer}</p>
@@ -237,10 +250,12 @@ export function renderEmailTemplate(
 
     case "reset-password": {
       const resetUrl = params.resetUrl || `${APP_URL}/reset-password?token=sample-reset-token-12345`;
+      const safeResetUrl = escapeHtml(resetUrl);
       const name = params.name || "";
+      const safeName = escapeHtml(name);
       const greeting = isId
-        ? name ? `Halo ${name},` : "Halo,"
-        : name ? `Hi ${name},` : "Hello,";
+        ? safeName ? `Halo ${safeName},` : "Halo,"
+        : safeName ? `Hi ${safeName},` : "Hello,";
 
       const subject = isId ? "Atur ulang kata sandi Aksora Anda" : "Reset your Aksora password";
       const title = isId ? "Atur ulang kata sandi" : "Reset your password";
@@ -269,11 +284,11 @@ export function renderEmailTemplate(
           <p style="font-size:14px;color:#475569;line-height:1.6;margin:0 0 8px;">${greeting}</p>
           <p style="font-size:14px;color:#475569;line-height:1.6;margin:0 0 24px;">${body}</p>
           <div style="text-align:center;margin:28px 0;">
-            <a href="${resetUrl}" style="display:inline-block;background-color:#2563eb;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;padding:12px 28px;border-radius:8px;box-shadow:0 2px 4px rgba(37,99,235,0.2);">${btnText}</a>
+            <a href="${safeResetUrl}" style="display:inline-block;background-color:#2563eb;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;padding:12px 28px;border-radius:8px;box-shadow:0 2px 4px rgba(37,99,235,0.2);">${btnText}</a>
           </div>
           <div style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px;margin:20px 0 16px;">
             <p style="font-size:12px;color:#64748b;margin:0 0 6px;">${fallbackNotice}</p>
-            <a href="${resetUrl}" style="font-size:11px;color:#2563eb;word-break:break-all;text-decoration:underline;">${resetUrl}</a>
+            <a href="${safeResetUrl}" style="font-size:11px;color:#2563eb;word-break:break-all;text-decoration:underline;">${safeResetUrl}</a>
           </div>
           <p style="font-size:12px;color:#94a3b8;line-height:1.5;margin:16px 0 0;">${disclaimer}</p>
         `, preheader, loc),
@@ -325,14 +340,16 @@ export function renderEmailTemplate(
       const inviterEmail = params.inviterEmail || "lead@company.com";
       const acceptedEmail = params.acceptedEmail || "dev@company.com";
       const workspaceName = params.workspaceName || (isId ? "Workspace Tim" : "Acme QA Team");
+      const safeAcceptedEmail = escapeHtml(acceptedEmail);
+      const safeWorkspaceName = escapeHtml(workspaceName);
 
       const subject = isId
         ? `${acceptedEmail} bergabung ke ${workspaceName} di Aksora`
         : `${acceptedEmail} joined ${workspaceName} on Aksora`;
       const title = isId ? "Rekan Tim Bergabung ke Workspace" : "Teammate Joined Workspace";
       const body1 = isId
-        ? `<strong style="color:#0f172a;">${acceptedEmail}</strong> telah menerima undangan Anda untuk bergabung dengan <strong style="color:#0f172a;">${workspaceName}</strong>.`
-        : `<strong style="color:#0f172a;">${acceptedEmail}</strong> has accepted your invitation to join <strong style="color:#0f172a;">${workspaceName}</strong>.`;
+        ? `<strong style="color:#0f172a;">${safeAcceptedEmail}</strong> telah menerima undangan Anda untuk bergabung dengan <strong style="color:#0f172a;">${safeWorkspaceName}</strong>.`
+        : `<strong style="color:#0f172a;">${safeAcceptedEmail}</strong> has accepted your invitation to join <strong style="color:#0f172a;">${safeWorkspaceName}</strong>.`;
       const body2 = isId
         ? "Mereka sekarang dapat berkolaborasi dalam test suite, eksekusi run, dan melacak tugas sprint."
         : "They can now collaborate on test suites, execute runs, and track sprint tasks.";
@@ -360,16 +377,19 @@ export function renderEmailTemplate(
       const entityType = params.entityType || "Bug";
       const title = params.title || "Auth token session expiration crash on reload";
       const assignedBy = params.assignedBy || "Jessica Taylor (PM)";
+      const safeEntityType = escapeHtml(entityType.toLowerCase());
+      const safeTitle = escapeHtml(title);
+      const safeAssignedBy = escapeHtml(assignedBy);
 
       const subject = isId
         ? `[Aksora] Anda ditugaskan: ${title}`
         : `[Aksora] You were assigned: ${title}`;
       const heading = isId
-        ? `Anda ditugaskan pada ${entityType.toLowerCase()}`
-        : `You were assigned a ${entityType.toLowerCase()}`;
+        ? `Anda ditugaskan pada ${safeEntityType}`
+        : `You were assigned a ${safeEntityType}`;
       const body = isId
-        ? `<strong style="color:#0f172a;">${assignedBy}</strong> menugaskan Anda pada "<strong>${title}</strong>".`
-        : `<strong style="color:#0f172a;">${assignedBy}</strong> assigned you to "<strong>${title}</strong>".`;
+        ? `<strong style="color:#0f172a;">${safeAssignedBy}</strong> menugaskan Anda pada "<strong>${safeTitle}</strong>".`
+        : `<strong style="color:#0f172a;">${safeAssignedBy}</strong> assigned you to "<strong>${safeTitle}</strong>".`;
       const btnText = isId ? "Buka di Aksora" : "Open in Aksora";
       const preheader = isId ? `Anda ditugaskan pada ${title}` : `You were assigned ${title}`;
       const text = isId

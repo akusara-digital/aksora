@@ -1,4 +1,8 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
+vi.mock("@/lib/ssrf-guard", () => ({
+  validateOutboundUrlAsync: vi.fn().mockResolvedValue(null),
+}));
+
 import {
   extractModelsFromPayload,
   queryPublic9Router,

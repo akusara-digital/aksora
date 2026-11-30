@@ -114,12 +114,24 @@ export async function POST(
   // Case 1: Add existing workspace user by userId
   if (body?.userId) {
     const targetUserId = Number(body.userId);
-    const targetUser = await db.get<{ id: number; name: string; email: string }>(
-      'SELECT "id", "name", "email" FROM "User" WHERE "id" = CAST(? AS INTEGER) AND "deletedAt" IS NULL',
+    const targetUser = await db.get<{ id: number; name: string; email: string; company: string }>(
+      'SELECT "id", "name", "email", "company" FROM "User" WHERE "id" = CAST(? AS INTEGER) AND "deletedAt" IS NULL',
       [targetUserId],
     );
     if (!targetUser) {
       return NextResponse.json({ error: "User not found." }, { status: 404 });
+    }
+
+    if (project.workspaceId) {
+      const wsMember = await db.get<{ id: number }>(
+        'SELECT "id" FROM "WorkspaceMembership" WHERE "workspaceId" = CAST(? AS INTEGER) AND "userId" = CAST(? AS INTEGER) AND "status" = \'active\'',
+        [project.workspaceId, targetUserId],
+      );
+      if (!wsMember && targetUser.company !== project.company) {
+        return NextResponse.json({ error: "Forbidden: User is not a member of this workspace." }, { status: 403 });
+      }
+    } else if (project.company && targetUser.company !== project.company) {
+      return NextResponse.json({ error: "Forbidden: User belongs to a different organization." }, { status: 403 });
     }
 
     await addProjectMember(projectId, targetUserId, targetRole, project.workspaceId);

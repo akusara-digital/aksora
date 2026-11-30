@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
+import { getWorkspaceMembershipsForUser } from "@/lib/workspace-memberships";
 import { createWebhookForUser, deleteWebhook, listWebhooksForUser } from "@/lib/webhooks";
 import { moduleOrder } from "@/lib/modules";
 
@@ -66,6 +67,10 @@ export async function POST(request: NextRequest) {
     const parsedWsId = Number(body.workspaceId);
     if (!Number.isInteger(parsedWsId) || parsedWsId <= 0) {
       return NextResponse.json({ error: "workspaceId must be a valid positive integer." }, { status: 400 });
+    }
+    const memberships = await getWorkspaceMembershipsForUser(user.id);
+    if (!memberships.some((m) => Number(m.workspaceId) === parsedWsId)) {
+      return NextResponse.json({ error: "Forbidden: Not a member of this workspace." }, { status: 403 });
     }
     workspaceId = parsedWsId;
   } else if (user.activeWorkspaceId) {

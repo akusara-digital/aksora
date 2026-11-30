@@ -74,6 +74,7 @@ export async function probeGatewayEndpoint(
   try {
     const res = await fetch(targetUrl, {
       method: "GET",
+      redirect: "error",
       headers: {
         Accept: "application/json",
         ...(provider.apiKey ? { Authorization: `Bearer ${provider.apiKey}` } : {}),
@@ -146,6 +147,7 @@ export async function executeCompletionWithFailover(
     try {
       const res = await fetch(completionsUrl, {
         method: "POST",
+        redirect: "error",
         headers: {
           "Content-Type": "application/json",
           ...(provider.apiKey ? { Authorization: `Bearer ${provider.apiKey}` } : {}),

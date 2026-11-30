@@ -411,25 +411,10 @@ async function getCurrentUserUncached() {
           if (byEmail?.id) {
             validUserId = byEmail.id;
           } else {
-            // User exists in cryptographically verified token but missing in DB.
-            // Re-create user record so foreign key constraints on userId never fail.
-            try {
-              const { randomUUID } = await import("crypto");
-              const genUuid = decoded.uuid || randomUUID();
-              const inserted = await db.get<{ id: number }>(
-                `INSERT INTO "User" ("uuid", "name", "email", "password", "role", "company")
-                 VALUES (?, ?, ?, 'session-restored', ?, ?)
-                 ON CONFLICT ("email") DO UPDATE SET "name" = EXCLUDED."name"
-                 RETURNING "id"`,
-                [genUuid, decoded.name || decoded.email, decoded.email, decoded.role || "admin", decoded.company || ""]
-              );
-              if (inserted?.id) {
-                validUserId = inserted.id;
-              }
-            } catch {
-              /* ignore non-critical insert error */
-            }
+            return null;
           }
+        } else {
+          return null;
         }
       } catch {
         /* non-critical fallback */

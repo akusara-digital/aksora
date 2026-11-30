@@ -85,21 +85,26 @@ export async function createInvite(input: InviteInput) {
     }
   }
 
+  const token = makeToken();
+  const expiresAt = addDays(Math.max(1, Math.min(expiresInDays, 30)));
+  const workspace = await ensureWorkspace(inviteCompany, user.id || null);
+  const targetWsId = (workspace?.id ?? selectedWorkspaceId) || null;
+
   const selectedProjectId = Number(input.projectId || 0) || null;
   if (selectedProjectId) {
-    const proj = await db.get<{ id: number }>(
-      'SELECT "id" FROM "Project" WHERE "id" = CAST(? AS INTEGER) AND "deletedAt" IS NULL',
+    const proj = await db.get<{ id: number; workspaceId: number | null; company: string | null }>(
+      'SELECT "id", "workspaceId", "company" FROM "Project" WHERE "id" = CAST(? AS INTEGER) AND "deletedAt" IS NULL',
       [selectedProjectId],
     );
     if (!proj) {
       return { error: "Project not found." } as const;
     }
+    const wsMismatch = targetWsId && proj.workspaceId && Number(proj.workspaceId) !== Number(targetWsId);
+    const companyMismatch = inviteCompany && proj.company && proj.company !== inviteCompany;
+    if (wsMismatch || companyMismatch) {
+      return { error: "Project does not belong to this workspace." } as const;
+    }
   }
-
-  const token = makeToken();
-  const expiresAt = addDays(Math.max(1, Math.min(expiresInDays, 30)));
-  const workspace = await ensureWorkspace(inviteCompany, user.id || null);
-  const targetWsId = (workspace?.id ?? selectedWorkspaceId) || null;
   const { randomUUID } = await import("crypto");
   const inviteUuid = randomUUID();
   await db.run(

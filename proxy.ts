@@ -21,6 +21,7 @@ const publicPaths = [
   "/api/runner/",
   "/api/recordings",
   "/api/extension/",
+  "/api/webhooks/",
   "/api/openapi.json",
   "/favicon.ico",
   "/apple-touch-icon.png",

@@ -21,7 +21,19 @@ export async function POST(request: NextRequest) {
         { status: 401 }
       );
     }
-    workspaceId = apiKeyData.workspaceId || 1;
+    if (apiKeyData.scope === "read") {
+      return NextResponse.json(
+        { error: "Forbidden: Read-only API key cannot ingest test results" },
+        { status: 403 }
+      );
+    }
+    if (!apiKeyData.workspaceId) {
+      return NextResponse.json(
+        { error: "Forbidden: API key is not bound to a workspace" },
+        { status: 403 }
+      );
+    }
+    workspaceId = apiKeyData.workspaceId;
     company = apiKeyData.company || "";
     user = {
       id: apiKeyData.id,

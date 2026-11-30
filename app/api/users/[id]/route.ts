@@ -29,6 +29,19 @@ export async function PATCH(
     return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
   }
 
+  if (!isPlatformSuperAdmin(user.role, user.company) && Number(id) !== user.id) {
+    const targetMemberships = await db.query<{ workspaceId: number }>(
+      'SELECT "workspaceId" FROM "WorkspaceMembership" WHERE "userId" = CAST(? AS INTEGER) AND "status" = \'active\'',
+      [id]
+    );
+    if (targetMemberships.length > 1 && password) {
+      return NextResponse.json(
+        { error: "Forbidden: Cannot overwrite password of a multi-workspace user." },
+        { status: 403 }
+      );
+    }
+  }
+
   try {
     if (password) {
       const { hashPassword } = await import("@/lib/auth-core");

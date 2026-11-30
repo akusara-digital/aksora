@@ -17,8 +17,11 @@ function getVaultKey(): Buffer {
     process.env.VAULT_ENCRYPTION_KEY ||
     process.env.AUTH_SECRET ||
     process.env.RESET_SECRET ||
-    "aksora-vault-secret-encryption-master-key-32b"
+    ""
   ).trim();
+  if (!secret) {
+    throw new Error("VAULT_ENCRYPTION_KEY or AUTH_SECRET must be configured.");
+  }
   cachedKey = scryptSync(secret, VAULT_KEY_SALT, KEY_LENGTH);
   return cachedKey;
 }
