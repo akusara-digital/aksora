@@ -47,18 +47,11 @@ export function getSettingsGroups({
       description: "Your account profile, theme preferences, alerts, and personal tokens.",
       items: [
         {
-          title: "Profile & Security",
+          title: "Profile & Preferences",
           shortTitle: "Profile",
-          description: "Update your name, avatar, password, and multi-factor authentication.",
+          description: "Update your name, avatar, theme, language, and multi-factor authentication.",
           href: "/settings/profile",
           icon: "user-circle",
-        },
-        {
-          title: "Appearance",
-          shortTitle: "Appearance",
-          description: "Choose light, dark, or system theme preferences.",
-          href: "/settings/appearance",
-          icon: "moon",
         },
         {
           title: "Notifications",
@@ -142,13 +135,6 @@ export function getSettingsGroups({
           description: "Create custom roles and choose granular permissions per role.",
           href: "/settings/roles",
           icon: "shield-check",
-        },
-        {
-          title: "Assignees Directory",
-          shortTitle: "Assignees",
-          description: "Maintain the directory of people available for task and run assignments.",
-          href: "/assignees",
-          icon: "users",
         },
       ],
     });

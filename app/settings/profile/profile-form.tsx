@@ -8,6 +8,7 @@ import { FormFieldError } from "@/components/shared/form-field-error";
 import { getRoleLabel } from "@/lib/roles";
 import { useTranslation } from "@/hooks/use-translation";
 import { ProfileTwoFactor } from "@/components/settings/profile-two-factor";
+import { ThemeSwitcher } from "@/components/shared/theme-switcher";
 import { humanizeErrorMessage } from "@/lib/error-utils";
 
 interface UserProfile {
@@ -277,15 +278,19 @@ export function ProfileForm({ user }: { user: UserProfile }) {
         </div>
       </div>
 
-      {/* Language / Locale Preference */}
-      <div className="pt-4 border-t border-gray-100">
-        <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-2 flex items-center gap-2">
-          <Globe size={16} weight="bold" />
-          Language & Regional Settings
-        </h3>
-        <p className="text-xs text-gray-500 mb-4">
-          Choose your preferred display language for the Aksora workspace interface.
-        </p>
+      {/* Appearance & Language Preference */}
+      <div className="pt-4 border-t border-gray-100 space-y-5">
+        <div>
+          <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-1.5 flex items-center gap-2">
+            <Globe size={16} weight="bold" />
+            Appearance &amp; Language
+          </h3>
+          <p className="text-xs text-gray-500">
+            Choose your preferred theme and display language for the Aksora workspace interface.
+          </p>
+        </div>
+
+        <ThemeSwitcher />
 
         <div className="max-w-xs space-y-2">
           <label className="text-xs font-bold uppercase tracking-wider text-gray-500 block">
