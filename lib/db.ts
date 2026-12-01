@@ -91,9 +91,9 @@ async function getPostgresPool() {
         const isDev = process.env.NODE_ENV !== "production";
         const poolConfig = {
           connectionString,
-          max: isDev ? 15 : (isNeon ? 5 : 10),
-          min: isNeon ? 1 : 1,
-          idleTimeoutMillis: 30000,
+          max: isDev ? 15 : (isNeon ? 3 : 10),
+          min: 0,
+          idleTimeoutMillis: isNeon ? 10000 : 30000,
           connectionTimeoutMillis: isNeon ? 15000 : 10000,
           allowExitOnIdle: true,
           statement_timeout: isNeon ? 15000 : 10000,

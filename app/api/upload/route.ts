@@ -49,6 +49,19 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "File content does not match declared type." }, { status: 400 });
     }
 
+    // Vercel serverless filesystem is read-only/ephemeral; return inline data URL for small files
+    if (process.env.VERCEL) {
+      const INLINE_MAX_BYTES = 1.5 * 1024 * 1024;
+      if (buffer.byteLength > INLINE_MAX_BYTES) {
+        return NextResponse.json(
+          { error: "File exceeds 1.5 MB inline limit on serverless hosting. Compress the file or configure Vercel Blob." },
+          { status: 413 },
+        );
+      }
+      const dataUrl = `data:${file.type};base64,${buffer.toString("base64")}`;
+      return NextResponse.json({ url: dataUrl });
+    }
+
     const uniqueSuffix = crypto.randomBytes(8).toString("hex");
     const filename = `${Date.now()}-${uniqueSuffix}.${ext}`;
     const uploadsDir = path.join(process.cwd(), "public/uploads");
