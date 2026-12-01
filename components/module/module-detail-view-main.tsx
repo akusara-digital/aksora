@@ -36,7 +36,9 @@ export function ModuleDetailViewMain({
     : evidenceField
       ? String(row[evidenceField.name] ?? "").trim()
       : "";
-  const otherFields = contentFields.filter((f) => f.name !== "evidence");
+  const otherFields = contentFields.filter(
+    (f) => f.name !== "evidence" && f.name !== "title" && f.name !== "caseName" && f.name !== "name",
+  );
 
   return (
     <div className="min-w-0 flex-1 space-y-6">

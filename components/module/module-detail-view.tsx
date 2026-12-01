@@ -106,6 +106,8 @@ export function ModuleDetailView({
   );
 
   const rowCode = String(row.code ?? "").trim();
+  const titleFieldName =
+    row.title !== undefined ? "title" : row.caseName !== undefined ? "caseName" : row.name !== undefined ? "name" : "title";
   const title = String(row.title || row.caseName || row.name || "Detail");
   const crumbs = getDetailViewCrumbs(module as ModuleKey, config.shortTitle, row);
 
@@ -205,7 +207,17 @@ export function ModuleDetailView({
           </div>
           <div className="min-w-0 flex-1">
             {rowCode && <p className="text-[11px] font-semibold text-gray-400">{rowCode}</p>}
-            <h1 className="text-xl font-bold leading-snug text-gray-900">{title}</h1>
+            {isEditingInline ? (
+              <input
+                type="text"
+                value={draft[titleFieldName] ?? title}
+                onChange={(e) => setDraft((prev) => ({ ...prev, [titleFieldName]: e.target.value }))}
+                className="mt-0.5 h-9 w-full border border-slate-300 bg-white px-2.5 text-lg font-bold text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                aria-label="Title"
+              />
+            ) : (
+              <h1 className="text-xl font-bold leading-snug text-gray-900">{title}</h1>
+            )}
           </div>
         </div>
 
