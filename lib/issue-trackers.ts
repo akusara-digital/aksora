@@ -82,6 +82,7 @@ export type TicketBug = {
   stepsToReproduce?: string;
   expectedResult?: string;
   actualResult?: string;
+  evidence?: string;
 };
 
 export type TicketResult = { key: string; url: string };
@@ -212,6 +213,66 @@ function secretOf(tracker: TrackerRow) {
   return decryptSecret(tracker.secretEncrypted);
 }
 
+function parseDataImage(evidence?: string): { buffer: Buffer; mimeType: string; filename: string } | null {
+  if (!evidence || !evidence.startsWith("data:image/")) return null;
+  const match = evidence.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+  if (!match) return null;
+  const mimeType = match[1];
+  const ext = mimeType.split("/")[1]?.replace(/[^a-z0-9]/gi, "") || "webp";
+  return {
+    buffer: Buffer.from(match[2], "base64"),
+    mimeType,
+    filename: `evidence.${ext}`,
+  };
+}
+
+async function attachEvidenceToJira(
+  origin: string,
+  issueKey: string,
+  authHeader: string,
+  evidence?: string,
+) {
+  const img = parseDataImage(evidence);
+  if (!img) return;
+  try {
+    const form = new FormData();
+    form.append("file", new Blob([new Uint8Array(img.buffer)], { type: img.mimeType }), img.filename);
+    await fetch(`${origin}/rest/api/3/issue/${encodeURIComponent(issueKey)}/attachments`, {
+      method: "POST",
+      headers: {
+        Authorization: authHeader,
+        "X-Atlassian-Token": "no-check",
+      },
+      redirect: "error",
+      body: form,
+    });
+  } catch {
+    // Best-effort: never fail ticket creation if attachment upload fails.
+  }
+}
+
+async function attachEvidenceToTrello(
+  cardId: string,
+  apiKey: string,
+  token: string,
+  evidence?: string,
+) {
+  const img = parseDataImage(evidence);
+  if (!img) return;
+  try {
+    const qs = new URLSearchParams({ key: apiKey, token });
+    const form = new FormData();
+    form.append("file", new Blob([new Uint8Array(img.buffer)], { type: img.mimeType }), img.filename);
+    form.append("name", img.filename);
+    await fetch(`https://api.trello.com/1/cards/${encodeURIComponent(cardId)}/attachments?${qs}`, {
+      method: "POST",
+      body: form,
+    });
+  } catch {
+    // Best-effort: never fail ticket creation if attachment upload fails.
+  }
+}
+
 export async function createTicket(tracker: TrackerRow, bug: TicketBug, opts: CreateTicketOptions = {}): Promise<TicketResult> {
   const secret = secretOf(tracker);
   const summary = `[${bug.severity || "Bug"}] ${bug.title}`.slice(0, 250);
@@ -289,6 +350,12 @@ export async function createTicket(tracker: TrackerRow, bug: TicketBug, opts: Cr
 
     if (!res.ok) throw await readError(res, "Jira");
     const json = (await res.json()) as { key: string };
+    await attachEvidenceToJira(
+      origin,
+      json.key,
+      `Basic ${Buffer.from(`${cfg.email}:${secret}`).toString("base64")}`,
+      bug.evidence,
+    );
     return { key: json.key, url: `${origin}/browse/${json.key}` };
   }
 
@@ -298,6 +365,7 @@ export async function createTicket(tracker: TrackerRow, bug: TicketBug, opts: Cr
     const res = await fetch(`https://api.trello.com/1/cards?${qs}`, { method: "POST", headers: { Accept: "application/json" } });
     if (!res.ok) throw await readError(res, "Trello");
     const json = (await res.json()) as { id: string; shortUrl?: string; url?: string };
+    await attachEvidenceToTrello(json.id, cfg.apiKey, secret, bug.evidence);
     return { key: json.id, url: json.shortUrl || json.url || "" };
   }
 
