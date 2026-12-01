@@ -82,12 +82,8 @@ export function MyWorkView({ items, todayMinutes, userName }: MyWorkViewProps) {
         className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md"
       >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3.5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600">
-              <Clock size={22} weight="bold" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
+          <div>
+            <div className="flex items-center gap-2">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-slate-600">
                   Today&apos;s Work Log
                 </h2>
@@ -107,7 +103,6 @@ export function MyWorkView({ items, todayMinutes, userName }: MyWorkViewProps) {
                 Don&apos;t forget to submit your daily work log before the end of the day.
               </p>
             </div>
-          </div>
 
           <div className="flex shrink-0 items-center gap-3">
             <Link

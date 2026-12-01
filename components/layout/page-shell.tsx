@@ -33,16 +33,9 @@ export function PageShell({
       <header className="border border-slate-200 bg-white px-5 py-4 shadow-sm sm:px-6 sm:py-5">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
           <div className="min-w-0 max-w-3xl">
-            <div className="flex items-center gap-3">
-              {icon ? (
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-sky-100 bg-sky-50 text-sky-700">
-                  {icon}
-                </div>
-              ) : null}
-              <div className="min-w-0">
-                {eyebrow ? <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-sky-600">{eyebrow}</p> : null}
-                <h1 className="text-2xl font-black tracking-tight text-slate-900 sm:text-[2rem]">{title}</h1>
-              </div>
+            <div className="min-w-0">
+              {eyebrow ? <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-sky-600">{eyebrow}</p> : null}
+              <h1 className="text-2xl font-black tracking-tight text-slate-900 sm:text-[2rem]">{title}</h1>
             </div>
             {description ? <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">{description}</p> : null}
           </div>
