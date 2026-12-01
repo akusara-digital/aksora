@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Image as ImageIcon, LinkSimple, SquaresFour, ArrowSquareOut } from "@phosphor-icons/react";
 import { formatDate } from "@/lib/utils";
 
@@ -49,7 +49,24 @@ export function AttachmentsPanel({ value, dateAdded, addedBy, onPreview }: Attac
   const [view, setView] = useState<"list" | "grid">("list");
   const [filterType, setFilterType] = useState<"all" | "images" | "links">("all");
   const [query, setQuery] = useState("");
+  const [sessionUserName, setSessionUserName] = useState("");
   const items = parseAttachments(value);
+
+  useEffect(() => {
+    if (addedBy?.trim()) return;
+    let active = true;
+    fetch("/api/auth/me")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (!active) return;
+        const name = String(json?.user?.name || json?.data?.name || json?.name || "").trim();
+        if (name) setSessionUserName(name);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [addedBy]);
 
   if (items.length === 0) {
     return (
@@ -70,8 +87,7 @@ export function AttachmentsPanel({ value, dateAdded, addedBy, onPreview }: Attac
     });
 
   const formattedDate = dateAdded ? formatDate(String(dateAdded)) : "—";
-  const authorName = addedBy?.trim() || "";
-  const authorInitial = authorName ? authorName.charAt(0).toUpperCase() : "";
+  const authorName = addedBy?.trim() || sessionUserName || "—";
 
   return (
     <div className="space-y-2.5">
@@ -154,17 +170,8 @@ export function AttachmentsPanel({ value, dateAdded, addedBy, onPreview }: Attac
                       </div>
                     </td>
                     <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap">{formattedDate}</td>
-                    <td className="px-3 py-2.5">
-                      {authorInitial ? (
-                        <span
-                          className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-blue-100 text-[10px] font-bold text-blue-700"
-                          title={authorName}
-                        >
-                          {authorInitial}
-                        </span>
-                      ) : (
-                        <span className="text-slate-400">—</span>
-                      )}
+                    <td className="px-3 py-2.5 text-slate-700 font-medium whitespace-nowrap">
+                      {authorName}
                     </td>
                     <td className="px-2 py-2.5 text-right text-slate-400 group-hover:text-blue-600">
                       <ArrowSquareOut size={14} weight="bold" className="inline" />

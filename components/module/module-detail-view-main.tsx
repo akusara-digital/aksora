@@ -85,7 +85,7 @@ export function ModuleDetailViewMain({
           <AttachmentsPanel
             value={evidenceValue}
             dateAdded={String(row.updatedAt ?? row.createdAt ?? "")}
-            addedBy={String(row.reportedBy ?? row.author ?? row.suggestedDev ?? "")}
+            addedBy={String(row.reportedBy || row.author || row.person || row.createdBy || "")}
             onPreview={setLightboxSrc}
           />
         )}
