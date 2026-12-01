@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ModalShell } from "@/components/ui/modal-shell";
 import { InlineAlert } from "@/components/ui/inline-alert";
 import { FieldHelpTooltip } from "@/components/integrations/field-help-tooltip";
+import { ProviderLogo } from "@/components/integrations/provider-logo";
 
 export type TrackerKind = "jira" | "trello" | "lark" | "github";
 
@@ -244,9 +245,10 @@ export function TrackerFormModal({
                     setKind(k);
                     setConfig(k === "jira" ? { issueType: "Bug" } : {});
                   }}
-                  className={`h-9 border text-xs font-bold transition ${kind === k ? "border-blue-600 bg-blue-50 text-blue-700" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}
+                  className={`inline-flex h-9 items-center justify-center gap-1.5 border text-xs font-bold transition ${kind === k ? "border-blue-600 bg-blue-50 text-blue-700" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}
                 >
-                  {KIND_LABEL[k]}
+                  <ProviderLogo kind={k} size={15} />
+                  <span>{KIND_LABEL[k]}</span>
                 </button>
               ))}
             </div>

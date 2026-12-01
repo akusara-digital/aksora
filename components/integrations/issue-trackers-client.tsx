@@ -26,6 +26,7 @@ import {
   type TrackerKind,
 } from "@/components/integrations/tracker-form-modal";
 import { FieldHelpTooltip } from "@/components/integrations/field-help-tooltip";
+import { ProviderLogo } from "@/components/integrations/provider-logo";
 import { SicmundusSettingsCard } from "@/components/integrations/sicmundus-settings-card";
 import { getStoredSicmundusCreds } from "@/lib/sicmundus-client";
 
@@ -228,7 +229,10 @@ export function IssueTrackersClient({ canManage }: { canManage: boolean }) {
                     : "border-slate-200 bg-white hover:border-slate-300"
                 }`}
               >
-                <span className="text-xs font-bold text-slate-900">{PROVIDER_LABEL[kind]}</span>
+                <div className="flex items-center gap-2">
+                  <ProviderLogo kind={kind} size={18} />
+                  <span className="text-xs font-bold text-slate-900">{PROVIDER_LABEL[kind]}</span>
+                </div>
                 <span
                   className={`mt-1 inline-flex items-center gap-1 text-[11px] font-semibold ${
                     isActive ? "text-emerald-600" : isConfigured ? "text-amber-600" : "text-slate-400"
@@ -254,6 +258,7 @@ export function IssueTrackersClient({ canManage }: { canManage: boolean }) {
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <div className="flex items-center gap-2">
+                  <ProviderLogo kind={selectedKind} size={20} />
                   <h3 className="text-sm font-bold text-slate-900">{KIND_LABEL[selectedKind]}</h3>
                   {currentTracker && (
                     <span
