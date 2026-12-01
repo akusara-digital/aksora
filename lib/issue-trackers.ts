@@ -129,7 +129,24 @@ export type CreateTicketOptions = {
   labels?: string[];
 };
 
-function bugSections(bug: TicketBug, extra?: { environment?: string; scope?: string; assignee?: string; assigneeName?: string }) {
+function mapJiraPriority(priority?: string | null, severity?: string | null): string {
+  const p = String(priority || "").trim().toUpperCase();
+  if (p === "P0") return "Highest";
+  if (p === "P1") return "High";
+  if (p === "P2") return "Medium";
+  if (p === "P3") return "Low";
+  const s = String(severity || "").trim().toLowerCase();
+  if (s === "critical") return "Highest";
+  if (s === "high") return "High";
+  if (s === "low") return "Low";
+  return "Medium";
+}
+
+function bugSections(
+  bug: TicketBug,
+  extra?: { environment?: string; scope?: string; assignee?: string; assigneeName?: string },
+  includeSeverityPriority = true,
+) {
   const sections: [string, string][] = [
     ["Project", [bug.project, bug.module, extra?.scope && extra.scope !== "None (Leave empty)" ? extra.scope : ""].filter(Boolean).join(" / ") || "-"],
   ];
@@ -140,9 +157,13 @@ function bugSections(bug: TicketBug, extra?: { environment?: string; scope?: str
     const val = String(extra.assigneeName || extra.assignee || "").trim();
     if (val) sections.push(["Assignee", val]);
   }
+  if (includeSeverityPriority) {
+    sections.push(
+      ["Severity", bug.severity || "-"],
+      ["Priority", bug.priority || "-"],
+    );
+  }
   sections.push(
-    ["Severity", bug.severity || "-"],
-    ["Priority", bug.priority || "-"],
     ["Preconditions", bug.preconditions || "-"],
     ["Steps to reproduce", bug.stepsToReproduce || "-"],
     ["Expected result", bug.expectedResult || "-"],
@@ -168,7 +189,7 @@ function adfParagraph(text: string, link?: string) {
 /** Jira Cloud requires Atlassian Document Format for v3 descriptions. */
 function bugAdf(bug: TicketBug, runUrl?: string, extra?: { environment?: string; scope?: string; assignee?: string; assigneeName?: string }) {
   const content: unknown[] = [];
-  for (const [label, value] of bugSections(bug, extra)) {
+  for (const [label, value] of bugSections(bug, extra, false)) {
     content.push({ type: "heading", attrs: { level: 3 }, content: [{ type: "text", text: label }] });
     for (const line of String(value).split("\n")) if (line.trim()) content.push(adfParagraph(line));
   }
@@ -365,6 +386,7 @@ export async function createTicket(tracker: TrackerRow, bug: TicketBug, opts: Cr
       project: { key: cfg.projectKey },
       issuetype: { name: cfg.issueType },
       summary,
+      priority: { name: mapJiraPriority(bug.priority, bug.severity) },
       description: bugAdf(bug, opts.runUrl, {
         environment: opts.environment,
         scope: opts.scope,
@@ -397,9 +419,10 @@ export async function createTicket(tracker: TrackerRow, bug: TicketBug, opts: Cr
       body: JSON.stringify({ fields }),
     });
 
-    if (!res.ok && fields.assignee) {
-      // Retry without assignee if assigning is restricted in Jira project
+    if (!res.ok && (fields.assignee || fields.priority)) {
+      // Retry without optional fields if restricted on Jira project screen
       delete fields.assignee;
+      delete fields.priority;
       res = await fetch(`${origin}/rest/api/3/issue`, {
         method: "POST",
         headers: {
