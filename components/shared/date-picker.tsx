@@ -154,12 +154,12 @@ export function ModernDatePicker({
  onClick={() => setIsOpen(!isOpen)}
  disabled={disabled}
  className={cn(
-"flex h-full flex-grow items-center px-4 text-sm outline-none",
+"flex h-full min-w-0 flex-grow items-center px-3 text-sm outline-none",
  disabled &&"cursor-not-allowed",
  !selectedDate ?"text-gray-400" :"text-gray-800"
  )}
  >
- <span>
+ <span className="whitespace-nowrap truncate">
  {selectedDate
  ? selectedDate.toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' })
  :"Select a date..."}
