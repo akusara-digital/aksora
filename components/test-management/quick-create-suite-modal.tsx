@@ -547,7 +547,7 @@ export function QuickCreateSuiteModal({
                     value={aiPrompt}
                     onChange={(e) => setAiPrompt(e.target.value)}
                     placeholder="Describe what you want to test, paste acceptance criteria, user story, or API schema..."
-                    className="w-full min-h-[140px] sm:min-h-[160px] rounded-none border-0 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none resize-none leading-relaxed"
+                    className="w-full min-h-[140px] sm:min-h-[160px] rounded-none border-0 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none resize-y leading-relaxed"
                   />
 
                   {/* Actions & Coverage bar inside input box */}

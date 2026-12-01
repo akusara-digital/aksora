@@ -490,7 +490,7 @@ export function QuickTestPlanModal({
                     value={aiPrompt}
                     onChange={(e) => setAiPrompt(e.target.value)}
                     placeholder="Paste your PRD, feature specifications, sprint goals, or target release acceptance criteria..."
-                    className="w-full min-h-[260px] sm:min-h-[290px] rounded-none text-xs font-medium text-slate-800 placeholder:text-slate-400 outline-none resize-none leading-relaxed"
+                    className="w-full min-h-[260px] sm:min-h-[290px] rounded-none text-xs font-medium text-slate-800 placeholder:text-slate-400 outline-none resize-y leading-relaxed"
                   />
 
                   {/* Inner Action Bar */}
@@ -696,7 +696,7 @@ export function QuickTestPlanModal({
                         value={scope}
                         onChange={(e) => setScope(e.target.value)}
                         placeholder="Detail the features, endpoints, and workflows covered in this plan..."
-                        className="w-full rounded-md border border-gray-200 p-2.5 text-xs text-gray-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none resize-none"
+                        className="w-full rounded-md border border-gray-200 p-2.5 text-xs text-gray-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none resize-y"
                       />
                     </div>
 
@@ -709,7 +709,7 @@ export function QuickTestPlanModal({
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
                         placeholder="Known out-of-scope items, prerequisites, or dependencies..."
-                        className="w-full rounded-md border border-gray-200 p-2.5 text-xs text-gray-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none resize-none"
+                        className="w-full rounded-md border border-gray-200 p-2.5 text-xs text-gray-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none resize-y"
                       />
                     </div>
 

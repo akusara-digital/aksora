@@ -329,7 +329,7 @@ export function AiTestCaseAgentContent({
             onPaste={handlePaste}
             rows={10}
             placeholder="Describe what you want to test, paste acceptance criteria, user story, API schema, or press Ctrl+V to drop a UI screenshot..."
-            className="w-full min-h-[220px] rounded-none text-xs font-medium text-slate-800 placeholder:text-slate-400 outline-none resize-none leading-relaxed"
+            className="w-full min-h-[220px] rounded-none text-xs font-medium text-slate-800 placeholder:text-slate-400 outline-none resize-y leading-relaxed"
             disabled={loading || pending}
           />
 

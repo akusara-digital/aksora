@@ -115,7 +115,7 @@ export default function ContactPage() {
                   <label className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-1.5 block">Message *</label>
                   <textarea
                     placeholder="How can we help your team?"
-                    className="h-32 w-full border border-gray-200 bg-gray-50 px-4 py-2.5 text-[13px] text-gray-900 placeholder:text-gray-400 focus:border-blue-600 focus:ring-0 focus:outline-none transition-colors resize-none overflow-y-auto"
+                    className="h-32 w-full border border-gray-200 bg-gray-50 px-4 py-2.5 text-[13px] text-gray-900 placeholder:text-gray-400 focus:border-blue-600 focus:ring-0 focus:outline-none transition-colors resize-y overflow-y-auto"
                   />
                 </div>
                 <button

@@ -308,7 +308,7 @@ const MAX_IMAGES = 10;
             onPaste={handlePaste}
             rows={10}
             placeholder="Describe the defect, paste stack trace / console log, or press Ctrl+V to drop a screenshot..."
-            className="w-full min-h-[220px] rounded-none text-xs font-medium text-slate-800 placeholder:text-slate-400 outline-none resize-none leading-relaxed"
+            className="w-full min-h-[220px] rounded-none text-xs font-medium text-slate-800 placeholder:text-slate-400 outline-none resize-y leading-relaxed"
             disabled={loading || pending}
           />
 
