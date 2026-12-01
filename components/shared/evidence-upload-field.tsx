@@ -11,6 +11,7 @@ import {
 } from "@phosphor-icons/react";
 import { compressImageToWebp, formatFileSize } from "@/lib/image-compress";
 import { toast } from "@/components/ui/toast";
+import { MediaLightbox } from "@/components/shared/media-lightbox";
 import { cn } from "@/lib/utils";
 
 const MAX_IMAGES = 10;
@@ -392,24 +393,7 @@ export function EvidenceUploadField({
       )}
 
       {lightboxSrc && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xs p-4"
-          onClick={() => setLightboxSrc(null)}
-        >
-          <div
-            className="relative max-h-[90vh] max-w-[90vw] overflow-hidden rounded-xl bg-slate-900 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => setLightboxSrc(null)}
-              className="absolute top-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/90 transition"
-            >
-              <X size={16} weight="bold" />
-            </button>
-            <img src={lightboxSrc} alt="Enlarged Evidence" className="max-h-[85vh] max-w-[85vw] object-contain" />
-          </div>
-        </div>
+        <MediaLightbox url={lightboxSrc} onClose={() => setLightboxSrc(null)} />
       )}
     </div>
   );
