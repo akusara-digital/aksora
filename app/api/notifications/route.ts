@@ -4,7 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { isPlatformSuperAdmin } from "@/lib/auth-core";
 import { getWorkspaceMembershipsForUser } from "@/lib/workspace-memberships";
 
-type NotificationItem = { id: string; type: "overdue" | "deadline"; title: string; detail: string; href: string; workspace: string };
+type NotificationItem = { id: string; type: "overdue" | "deadline" | "mention"; title: string; detail: string; href: string; workspace: string };
 
 const notificationsCache = new Map<string, { expiresAt: number; payload: { notifications: NotificationItem[] } }>();
 
@@ -120,6 +120,45 @@ export async function GET() {
       href: `/api/auth/workspace/redirect?workspaceName=${encodeURIComponent(p.company || "")}&to=${encodeURIComponent(`/test-plans?view=${p.publicToken || p.id}`)}`,
       workspace: p.company || "",
     });
+  }
+
+  try {
+    const mentionRows = await db.query<{
+      id: number;
+      entityType: string;
+      entityId: string;
+      authorName: string;
+      body: string;
+      company: string;
+    }>(
+      `SELECT "id", "entityType", "entityId", "authorName", "body", "company"
+       FROM "ItemComment"
+       WHERE "deletedAt" IS NULL
+         AND "authorId" != ?
+         AND ("mentions" LIKE ? OR "mentions" LIKE ?)
+         AND "createdAt" >= CURRENT_TIMESTAMP - INTERVAL '7 days'
+       ORDER BY "createdAt" DESC
+       LIMIT 5`,
+      [user.id, `%"userId":${user.id}%`, `%"email":"${user.email || ""}"%`],
+    );
+    for (const m of mentionRows) {
+      const targetPath =
+        m.entityType === "Bug"
+          ? `/bugs?view=${m.entityId}`
+          : m.entityType === "Task"
+          ? `/tasks?view=${m.entityId}`
+          : `/test-cases`;
+      notifications.push({
+        id: `mention-${m.id}`,
+        type: "mention",
+        title: `${m.authorName} mentioned you in ${m.entityType} #${m.entityId}`,
+        detail: m.body.slice(0, 90),
+        href: `/api/auth/workspace/redirect?workspaceName=${encodeURIComponent(m.company || "")}&to=${encodeURIComponent(targetPath)}`,
+        workspace: m.company || "",
+      });
+    }
+  } catch {
+    // Ignore if ItemComment table is not yet initialized
   }
 
   const payload = { notifications: notifications.slice(0, 15) };

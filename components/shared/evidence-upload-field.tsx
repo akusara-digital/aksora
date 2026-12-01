@@ -8,10 +8,12 @@ import {
   ArrowsOutSimple,
   CheckCircle,
   Plus,
+  PencilSimple,
 } from "@phosphor-icons/react";
 import { compressImageToWebp, formatFileSize, uploadCompressedDataUrl } from "@/lib/image-compress";
 import { toast } from "@/components/ui/toast";
 import { openMediaPreview } from "@/components/shared/media-lightbox";
+import { ImageAnnotatorModal } from "@/components/shared/image-annotator-modal";
 import { cn } from "@/lib/utils";
 
 const MAX_IMAGES = 10;
@@ -73,6 +75,7 @@ export function EvidenceUploadField({
   const [linkDraft, setLinkDraft] = useState("");
   const [compressing, setCompressing] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [annotatingIndex, setAnnotatingIndex] = useState<number | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -278,14 +281,24 @@ export function EvidenceUploadField({
                       <ArrowsOutSimple size={15} weight="bold" />
                     </button>
                     {!disabled && (
-                      <button
-                        type="button"
-                        onClick={() => removeImageAt(idx)}
-                        className="absolute top-1 right-1 z-10 flex h-4 w-4 items-center justify-center rounded-full bg-black/70 text-white hover:bg-rose-600 transition"
-                        title="Remove image"
-                      >
-                        <X size={10} weight="bold" />
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setAnnotatingIndex(idx)}
+                          className="absolute top-1 left-1 z-10 flex h-4 w-4 items-center justify-center rounded-full bg-black/70 text-white hover:bg-blue-600 transition"
+                          title="Annotate image"
+                        >
+                          <PencilSimple size={10} weight="bold" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeImageAt(idx)}
+                          className="absolute top-1 right-1 z-10 flex h-4 w-4 items-center justify-center rounded-full bg-black/70 text-white hover:bg-rose-600 transition"
+                          title="Remove image"
+                        >
+                          <X size={10} weight="bold" />
+                        </button>
+                      </>
                     )}
                   </div>
                 ))}
@@ -393,6 +406,16 @@ export function EvidenceUploadField({
           </p>
         </div>
       )}
+      <ImageAnnotatorModal
+        src={annotatingIndex !== null ? (images[annotatingIndex] ?? null) : null}
+        onClose={() => setAnnotatingIndex(null)}
+        onSave={(newSrc) => {
+          if (annotatingIndex === null) return;
+          const next = [...images];
+          next[annotatingIndex] = newSrc;
+          updateValue(serializeEvidenceItems(next, links));
+        }}
+      />
     </div>
   );
 }

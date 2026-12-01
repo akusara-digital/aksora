@@ -6,6 +6,7 @@ import { renderFieldValue, type FieldConfig } from "@/components/module/module-d
 import { ActivityTab } from "@/components/module/module-view-modal-parts";
 import { AttachmentsPanel } from "@/components/shared/attachments-panel";
 import { EvidenceUploadField } from "@/components/shared/evidence-upload-field";
+import { CommentsSection } from "@/components/shared/comments-section";
 import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
 import type { TableRow } from "@/components/module/module-workspace-table-row";
 
@@ -91,6 +92,15 @@ export function ModuleDetailViewMain({
           />
         )}
       </section>
+
+      {(module === "tasks" || module === "bugs") && row.id !== undefined && (
+        <section className="border-t border-gray-100 pt-4">
+          <CommentsSection
+            entityType={module === "bugs" ? "Bug" : "Task"}
+            entityId={String(row.id)}
+          />
+        </section>
+      )}
 
       <section ref={activityRef} className="border-t border-gray-100 pt-4">
         <ActivityTab module={module} itemId={row.id} />

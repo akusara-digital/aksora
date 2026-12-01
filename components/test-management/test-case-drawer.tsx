@@ -22,6 +22,8 @@ import {
   TestCaseDetailFields,
 } from "@/components/test-management/test-case-drawer-fields";
 import type { TestCase } from "@/components/test-management/test-case-table";
+import { CommentsSection } from "@/components/shared/comments-section";
+import { CustomSelect } from "@/components/ui/custom-select";
 
 interface TestCaseDrawerProps {
   testCase: TestCase | null;
@@ -45,6 +47,7 @@ export function TestCaseDrawer({
   const [testStep, setTestStep] = useState("");
   const [expectedResult, setExpectedResult] = useState("");
   const [actualResult, setActualResult] = useState("");
+  const [reviewStatus, setReviewStatus] = useState("Approved");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -59,6 +62,7 @@ export function TestCaseDrawer({
       setTestStep(testCase.testStep || "");
       setExpectedResult(testCase.expectedResult || "");
       setActualResult(testCase.actualResult || "");
+      setReviewStatus(testCase.reviewStatus || "Approved");
       setEditing(false);
     }
   }, [testCase]);
@@ -150,6 +154,25 @@ export function TestCaseDrawer({
       toast(`Status updated to ${newStatus}`, "success");
     } catch {
       toast("Failed to update status", "error");
+    }
+  };
+
+  const handleReviewChange = async (nextReview: string) => {
+    const prev = reviewStatus;
+    setReviewStatus(nextReview);
+    try {
+      const res = await fetch(`/api/test-cases/${testCase.id}/review`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reviewStatus: nextReview }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || "Failed to update review");
+      onCaseUpdated({ ...testCase, reviewStatus: nextReview, reviewedBy: json.data?.reviewedBy });
+      toast(`Review status: ${nextReview}`, "success");
+    } catch (err) {
+      setReviewStatus(prev);
+      toast(err instanceof Error ? err.message : "Failed to update review", "error");
     }
   };
 
@@ -286,6 +309,21 @@ export function TestCaseDrawer({
             </div>
           </div>
 
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5">
+            <div className="text-xs">
+              <span className="font-bold uppercase tracking-wider text-slate-400">Peer Review</span>
+              {testCase.reviewedBy && (
+                <span className="ml-2 text-[11px] text-slate-500">by {testCase.reviewedBy}</span>
+              )}
+            </div>
+            <CustomSelect
+              value={reviewStatus}
+              onChange={handleReviewChange}
+              options={["Draft", "In Review", "Approved", "Changes Requested"]}
+              className="h-7 w-auto min-w-[155px] rounded-md border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700"
+            />
+          </div>
+
           <TestCaseMetadataBar
             testCase={testCase}
             editing={editing}
@@ -313,6 +351,10 @@ export function TestCaseDrawer({
             onExpectedResultChange={setExpectedResult}
             onActualResultChange={setActualResult}
           />
+
+          <div className="border-t border-slate-200 pt-4">
+            <CommentsSection entityType="TestCase" entityId={testCase.id} />
+          </div>
         </div>
 
         {/* Footer */}

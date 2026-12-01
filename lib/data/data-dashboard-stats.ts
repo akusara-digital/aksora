@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { buildScopedCondition, getAccessScope } from "@/lib/data-helpers";
+import { filterAccessibleProjects } from "@/lib/project-access";
 import { normalizeRole, getRoleLabel } from "@/lib/roles";
 
 /**
@@ -139,11 +140,23 @@ export async function getDashboardProjects() {
   if (!user) return [] as string[];
 
   const { company, isAdmin, andWhere, params } = getAccessScope(user);
-  const cacheKey = `${company}|${isAdmin ? "admin" : "user"}`;
+  const cacheKey = `${company}|${isAdmin ? "admin" : `user:${user.id}`}`;
   const cached = dashboardProjectsCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) {
     return structuredClone(cached.data as string[]);
   }
+
+  const allScopedProjects = await db.query(
+    `SELECT "id", "name", COALESCE("accessMode", 'workspace') as "accessMode"
+     FROM "Project"
+     WHERE "deletedAt" IS NULL${andWhere}`,
+    params,
+  ) as Array<{ id: number; name: string; accessMode: string }>;
+  const accessibleProjects = await filterAccessibleProjects(user, allScopedProjects);
+  const accessibleIds = new Set(accessibleProjects.map((p) => p.id));
+  const hiddenProjectNames = new Set(
+    allScopedProjects.filter((p) => !accessibleIds.has(p.id)).map((p) => p.name),
+  );
 
   const rows = await db.query(
     `SELECT DISTINCT name as project FROM "Project" WHERE "deletedAt" IS NULL AND "status" = 'active'${andWhere}
@@ -157,7 +170,9 @@ export async function getDashboardProjects() {
     [...params, ...params, ...params, ...params],
   ) as Array<{ project: string }>;
 
-  const projects = rows.map((row) => String(row.project));
+  const projects = rows
+    .map((row) => String(row.project))
+    .filter((name) => !hiddenProjectNames.has(name));
   dashboardProjectsCache.set(cacheKey, { data: projects, expiresAt: Date.now() + 60000 });
   return projects;
 }
@@ -165,22 +180,24 @@ export async function getDashboardProjects() {
 const optionsCache = new Map<string, { data: unknown; expiresAt: number }>();
 
 export async function getProjectOptions() {
-  const { andWhere, params } = getAccessScope(await getCurrentUser());
-  const cacheKey = `project-opts:${andWhere}:${JSON.stringify(params)}`;
+  const user = await getCurrentUser();
+  const { andWhere, params } = getAccessScope(user);
+  const cacheKey = `project-opts:${user?.id ?? "anon"}:${andWhere}:${JSON.stringify(params)}`;
   const cached = optionsCache.get(cacheKey);
   if (cached && Date.now() < cached.expiresAt) {
     return cached.data as Array<{ value: string; label: string }>;
   }
 
-  const projectRows = await selectAll(
-    `SELECT "name" as value, "name" as label, "key"
+  const projectRows = (await selectAll(
+    `SELECT "id", "name" as value, "name" as label, "key", COALESCE("accessMode", 'workspace') as "accessMode"
      FROM "Project"
      WHERE "deletedAt" IS NULL AND "status" = 'active'${andWhere}
      ORDER BY "name" ASC`,
     params,
-  );
+  )) as Array<{ id: number; value: unknown; label: unknown; key: unknown; accessMode: string }>;
   if (projectRows.length > 0) {
-    const result = projectRows.map((r) => ({
+    const visibleRows = await filterAccessibleProjects(user, projectRows);
+    const result = visibleRows.map((r) => ({
       value: String(r.value ?? ""),
       label: r.key ? `[${String(r.key)}] ${String(r.label ?? "")}` : String(r.label ?? ""),
     }));

@@ -193,4 +193,6 @@ CREATE INDEX IF NOT EXISTS "idx_invite_project" ON "Invite"("projectId");
 CREATE UNIQUE INDEX IF NOT EXISTS "idx_invite_uuid" ON "Invite"("uuid");
 CREATE INDEX IF NOT EXISTS "idx_extensiondeviceconnection_user" ON "ExtensionDeviceConnection"("userId");
 CREATE INDEX IF NOT EXISTS "idx_extensionpairingcode_user" ON "ExtensionPairingCode"("userId");
+CREATE INDEX IF NOT EXISTS "idx_itemcomment_entity" ON "ItemComment"("workspaceId", "entityType", "entityId");
+CREATE INDEX IF NOT EXISTS "idx_itemcomment_parent" ON "ItemComment"("parentId");
 `;

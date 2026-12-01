@@ -4,6 +4,7 @@ export interface ProjectData {
   key: string;
   description: string;
   status: string;
+  accessMode?: "workspace" | "members_only";
   publicToken: string;
   createdAt: string;
 }

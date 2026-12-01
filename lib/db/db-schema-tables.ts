@@ -14,6 +14,7 @@ export const tables = [
       "key" TEXT NOT NULL DEFAULT '',
       "description" TEXT NOT NULL DEFAULT '',
       "status" TEXT NOT NULL DEFAULT 'active',
+      "accessMode" TEXT NOT NULL DEFAULT 'workspace',
       "deletedAt" DATE_TYPE,
       "createdAt" DATE_TYPE NOT NULL DEFAULT CURRENT_TIMESTAMP,
       "updatedAt" DATE_TYPE NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -143,6 +144,9 @@ export const tables = [
       "maturity" TEXT DEFAULT 'draft',
       "automationScript" TEXT DEFAULT '',
       "customFields" TEXT DEFAULT '',
+      "reviewStatus" TEXT NOT NULL DEFAULT 'Approved',
+      "reviewedBy" TEXT DEFAULT '',
+      "reviewedAt" DATE_TYPE,
       "sortOrder" INTEGER NOT NULL DEFAULT 0,
       "deletedAt" DATE_TYPE,
       "createdAt" DATE_TYPE NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -1003,6 +1007,25 @@ export const tables = [
       "isHealthy" INTEGER NOT NULL DEFAULT 1,
       "lastError" TEXT DEFAULT '',
       "active" INTEGER NOT NULL DEFAULT 1,
+      "deletedAt" DATE_TYPE,
+      "createdAt" DATE_TYPE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      "updatedAt" DATE_TYPE NOT NULL DEFAULT CURRENT_TIMESTAMP
+    `
+  },
+  {
+    name: "ItemComment",
+    schema: `
+      "id" SERIAL_OR_PK,
+      "company" TEXT NOT NULL DEFAULT '',
+      "workspaceId" INTEGER,
+      "entityType" TEXT NOT NULL,
+      "entityId" TEXT NOT NULL,
+      "parentId" INTEGER,
+      "authorId" INTEGER NOT NULL,
+      "authorName" TEXT NOT NULL,
+      "authorEmail" TEXT DEFAULT '',
+      "body" TEXT NOT NULL,
+      "mentions" TEXT DEFAULT '[]',
       "deletedAt" DATE_TYPE,
       "createdAt" DATE_TYPE NOT NULL DEFAULT CURRENT_TIMESTAMP,
       "updatedAt" DATE_TYPE NOT NULL DEFAULT CURRENT_TIMESTAMP

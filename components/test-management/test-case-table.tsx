@@ -45,6 +45,8 @@ export type TestCase = {
   category?: string;
   subModule?: string;
   deviceType?: string;
+  reviewStatus?: string;
+  reviewedBy?: string;
   suiteTitle: string | null;
   suiteToken: string | null;
   suiteStatus: string | null;

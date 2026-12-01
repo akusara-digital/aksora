@@ -8,6 +8,7 @@ import { PageShell } from "@/components/layout/page-shell";
 import { FolderSimple } from "@phosphor-icons/react/dist/ssr";
 import { Skeleton } from "@/components/ui/skeleton";
 import { listProjectMembers } from "@/lib/project-members";
+import { canAccessProject } from "@/lib/project-access";
 import { ProjectHubView } from "@/components/projects/project-hub-view";
 import {
   ProjectData,
@@ -58,7 +59,7 @@ export default async function ProjectDetailPage({
 
   // 1. Query Project details
   const project = await db.get<ProjectData>(
-    `SELECT p."id", p."name", p."key", p."description", p."status", p."publicToken", p."createdAt"
+    `SELECT p."id", p."name", p."key", p."description", p."status", COALESCE(p."accessMode", 'workspace') as "accessMode", p."publicToken", p."createdAt"
      FROM "Project" p
      WHERE (${isNumeric ? 'p."id" = CAST(? AS INTEGER) OR ' : ''}UPPER(p."key") = UPPER(?) OR p."name" = ?)
        AND p."deletedAt" IS NULL${andWhere}
@@ -68,7 +69,7 @@ export default async function ProjectDetailPage({
       : [decodedId, decodedId, ...scopeParams],
   );
 
-  if (!project) {
+  if (!project || !(await canAccessProject(user, project.id, project.accessMode))) {
     notFound();
     return null;
   }

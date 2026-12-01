@@ -17,7 +17,7 @@ vi.mock("@phosphor-icons/react", () => {
     "ArrowLeft", "DotsThree", "PencilSimple", "Trash", "PaperPlaneTilt", "Paperclip",
     "Note", "X", "ArrowSquareOut", "ArrowsClockwise", "Plus", "Cpu", "Bug", "Kanban",
     "ClipboardText", "PlayCircle", "Table", "Users", "Gear", "RocketLaunch", "Clock",
-    "Checks",
+    "Checks", "ArrowBendUpLeft", "ChatCircleDots",
   ];
   return Object.fromEntries(
     icons.map((name) => [name, (props: Record<string, unknown>) => <IconStub name={name} {...props} />])

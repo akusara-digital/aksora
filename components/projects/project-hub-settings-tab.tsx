@@ -30,6 +30,10 @@ export function ProjectHubSettingsTab({
   const [saving, setSaving] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [accessMode, setAccessMode] = useState<"workspace" | "members_only">(
+    project.accessMode === "members_only" ? "members_only" : "workspace",
+  );
+  const [savingAccess, setSavingAccess] = useState(false);
 
   const isArchived = project.status === "archived";
 
@@ -95,6 +99,34 @@ export function ProjectHubSettingsTab({
       router.refresh();
     } catch (err) {
       toast(err instanceof Error ? err.message : "Failed to change project status", "error");
+    }
+  };
+
+  const handleToggleAccessMode = async (nextMode: "workspace" | "members_only") => {
+    if (nextMode === accessMode) return;
+    setSavingAccess(true);
+    try {
+      const res = await fetch(`/api/projects/${project.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ accessMode: nextMode }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(json.error || "Failed to update project access mode.");
+      }
+      setAccessMode(nextMode);
+      toast(
+        nextMode === "members_only"
+          ? "Project restricted to assigned members and admins."
+          : "Project opened to all workspace members.",
+        "success",
+      );
+      router.refresh();
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Failed to update access mode", "error");
+    } finally {
+      setSavingAccess(false);
     }
   };
 
@@ -220,6 +252,51 @@ export function ProjectHubSettingsTab({
               </>
             )}
           </button>
+        </div>
+      </div>
+
+      {/* Access Isolation Card */}
+      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+        <h3 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-3">
+          Access Isolation
+        </h3>
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-xs font-bold text-slate-800">
+              {accessMode === "members_only" ? "Project Members Only" : "All Workspace Members"}
+            </p>
+            <p className="text-xs text-slate-500 mt-0.5">
+              {accessMode === "members_only"
+                ? "Only workspace admins and members assigned in the Team tab can view this project."
+                : "Every member in the workspace can view and select this project."}
+            </p>
+          </div>
+          <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 shrink-0">
+            <button
+              type="button"
+              disabled={savingAccess}
+              onClick={() => handleToggleAccessMode("workspace")}
+              className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                accessMode === "workspace"
+                  ? "bg-white text-slate-900 shadow-xs"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              Workspace
+            </button>
+            <button
+              type="button"
+              disabled={savingAccess}
+              onClick={() => handleToggleAccessMode("members_only")}
+              className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                accessMode === "members_only"
+                  ? "bg-white text-slate-900 shadow-xs"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              Members Only
+            </button>
+          </div>
         </div>
       </div>
 

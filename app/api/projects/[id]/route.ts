@@ -3,6 +3,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { getAccessScope, logActivity } from "@/lib/data-helpers";
 import { db } from "@/lib/db";
 import { invalidateDashboardCache } from "@/lib/data/data-dashboard-stats";
+import { canAccessProject } from "@/lib/project-access";
+import { isManagementAdmin } from "@/lib/roles";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +32,7 @@ export async function GET(
       key: string;
       description: string;
       status: string;
+      accessMode: string;
       publicToken: string;
       createdAt: string;
       updatedAt: string;
@@ -37,7 +40,7 @@ export async function GET(
       bugCount: number;
       taskCount: number;
     }>(
-      `SELECT p."id", p."name", p."key", p."description", p."status", p."publicToken", p."createdAt", p."updatedAt",
+      `SELECT p."id", p."name", p."key", p."description", p."status", COALESCE(p."accessMode", 'workspace') as "accessMode", p."publicToken", p."createdAt", p."updatedAt",
         (SELECT COUNT(*) FROM "TestPlan" tp WHERE tp."project" = p."name" AND tp."deletedAt" IS NULL) as "planCount",
         (SELECT COUNT(*) FROM "Bug" b WHERE b."project" = p."name" AND b."deletedAt" IS NULL) as "bugCount",
         (SELECT COUNT(*) FROM "Task" t WHERE t."project" = p."name" AND t."deletedAt" IS NULL) as "taskCount"
@@ -47,7 +50,7 @@ export async function GET(
       [projectId, ...params],
     );
 
-    if (!project) {
+    if (!project || !(await canAccessProject(user, projectId, project.accessMode))) {
       return NextResponse.json({ error: "Project not found" }, { status: 404 });
     }
 
@@ -81,16 +84,17 @@ export async function PATCH(
     key: string;
     description: string;
     status: string;
+    accessMode: string;
     publicToken: string;
   }>(
-    `SELECT "id", "name", "key", "description", "status", "publicToken"
+    `SELECT "id", "name", "key", "description", "status", COALESCE("accessMode", 'workspace') as "accessMode", "publicToken"
      FROM "Project"
      WHERE "id" = CAST(? AS INTEGER) AND "deletedAt" IS NULL${andWhere}
      LIMIT 1`,
     [projectId, ...params],
   );
 
-  if (!existing) {
+  if (!existing || !(await canAccessProject(user, projectId, existing.accessMode))) {
     return NextResponse.json({ error: "Project not found" }, { status: 404 });
   }
 
@@ -99,6 +103,7 @@ export async function PATCH(
     key?: string;
     description?: string;
     status?: "active" | "archived";
+    accessMode?: "workspace" | "members_only";
   } | null;
 
   if (!body) {
@@ -125,14 +130,20 @@ export async function PATCH(
   const newDesc = body.description !== undefined ? String(body.description).trim() : existing.description;
   const newStatus = body.status === "archived" ? "archived" : body.status === "active" ? "active" : existing.status;
 
+  if (body.accessMode !== undefined && body.accessMode !== existing.accessMode && !isManagementAdmin(user.role, user.company)) {
+    return NextResponse.json({ error: "Only workspace admins can change project access isolation" }, { status: 403 });
+  }
+  const newAccessMode =
+    body.accessMode === "members_only" ? "members_only" : body.accessMode === "workspace" ? "workspace" : existing.accessMode;
+
   const actor = user.name || user.email || "";
 
   try {
     await db.run(
       `UPDATE "Project"
-       SET "name" = ?, "key" = ?, "description" = ?, "status" = ?, "updatedAt" = CURRENT_TIMESTAMP
+       SET "name" = ?, "key" = ?, "description" = ?, "status" = ?, "accessMode" = ?, "updatedAt" = CURRENT_TIMESTAMP
        WHERE "id" = CAST(? AS INTEGER)${andWhere}`,
-      [newName, newKey, newDesc, newStatus, projectId, ...params],
+      [newName, newKey, newDesc, newStatus, newAccessMode, projectId, ...params],
     );
 
     // If project was renamed, cascade name update to child entities
@@ -176,6 +187,7 @@ export async function PATCH(
         key: newKey,
         description: newDesc,
         status: newStatus,
+        accessMode: newAccessMode,
         publicToken: existing.publicToken,
       },
     });

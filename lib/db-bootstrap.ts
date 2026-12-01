@@ -143,7 +143,7 @@ async function ensureKanbanSortOrderColumns(deps: DbBootstrapDeps) {
 
 const globalBootstrap = globalThis as unknown as { __schemaBootstrapDone?: boolean; __schemaVersion?: number };
 
-const CURRENT_MIGRATION_VERSION = 14;
+const CURRENT_MIGRATION_VERSION = 15;
 
 async function backfillUuids(deps: DbBootstrapDeps) {
   const pool = await deps.getPostgresPool();

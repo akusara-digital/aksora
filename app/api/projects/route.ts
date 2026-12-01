@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getAccessScope, logActivity } from "@/lib/data-helpers";
 import { db } from "@/lib/db";
 import { invalidateDashboardCache } from "@/lib/data/data-dashboard-stats";
+import { filterAccessibleProjects } from "@/lib/project-access";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -19,6 +20,7 @@ export async function GET() {
       key: string;
       description: string;
       status: string;
+      accessMode: string;
       publicToken: string;
       createdAt: string;
       updatedAt: string;
@@ -26,7 +28,7 @@ export async function GET() {
       bugCount: number;
       taskCount: number;
     }>(
-      `SELECT p."id", p."name", p."key", p."description", p."status", p."publicToken", p."createdAt", p."updatedAt",
+      `SELECT p."id", p."name", p."key", p."description", p."status", COALESCE(p."accessMode", 'workspace') as "accessMode", p."publicToken", p."createdAt", p."updatedAt",
         (SELECT COUNT(*) FROM "TestPlan" tp WHERE tp."project" = p."name" AND tp."deletedAt" IS NULL) as "planCount",
         (SELECT COUNT(*) FROM "Bug" b WHERE b."project" = p."name" AND b."deletedAt" IS NULL) as "bugCount",
         (SELECT COUNT(*) FROM "Task" t WHERE t."project" = p."name" AND t."deletedAt" IS NULL) as "taskCount"
@@ -36,8 +38,10 @@ export async function GET() {
       params,
     );
 
+    const accessibleProjects = await filterAccessibleProjects(user, projects);
+
     return NextResponse.json(
-      { data: projects },
+      { data: accessibleProjects },
       {
         headers: {
           "Cache-Control": "private, max-age=30, stale-while-revalidate=60",
