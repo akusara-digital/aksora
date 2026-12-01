@@ -387,7 +387,7 @@ export function ModuleWorkspaceTable({
             <button
               type="button"
               onClick={() => setBulkJiraModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-sm bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 text-xs font-semibold transition active:scale-95 shadow-2xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-sm bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 text-xs font-semibold transition shadow-2xs cursor-pointer"
             >
               <Ticket size={13} weight="bold" />
               <span>Push to Jira ({unpushedBugs.length})</span>
@@ -400,7 +400,7 @@ export function ModuleWorkspaceTable({
               type="button"
               onClick={handleBulkSyncJira}
               disabled={bulkJiraSyncing}
-              className="inline-flex items-center gap-1.5 rounded-sm border border-emerald-300 bg-white hover:bg-emerald-50 text-emerald-800 px-3 py-1.5 text-xs font-semibold transition active:scale-95 shadow-2xs cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-sm border border-emerald-300 bg-white hover:bg-emerald-50 text-emerald-800 px-3 py-1.5 text-xs font-semibold transition shadow-2xs cursor-pointer disabled:opacity-50"
             >
               <ArrowsClockwise size={13} weight="bold" className={cn(bulkJiraSyncing && "animate-spin text-emerald-600")} />
               <span>Sync Jira Status ({pushedBugs.length})</span>
@@ -455,7 +455,7 @@ export function ModuleWorkspaceTable({
             <button
               type="button"
               onClick={onBulkDelete}
-              className="inline-flex items-center gap-1.5 rounded-sm border border-rose-200 bg-white px-2.5 py-1 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 active:scale-95 cursor-pointer shadow-2xs"
+              className="inline-flex items-center gap-1.5 rounded-sm border border-rose-200 bg-white px-2.5 py-1 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 cursor-pointer shadow-2xs"
             >
               <Trash size={13} weight="bold" />
               Delete

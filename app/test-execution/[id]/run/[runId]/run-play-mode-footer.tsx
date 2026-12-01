@@ -96,7 +96,7 @@ export function RunPlayModeFooter({
             fontWeight: 900,
           }}
           className={cn(
-            "transition-all active:scale-95",
+            "transition-all",
             currentVerdict === "Passed"
               ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/30"
               : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20"
@@ -119,7 +119,7 @@ export function RunPlayModeFooter({
             fontWeight: 900,
           }}
           className={cn(
-            "transition-all active:scale-95",
+            "transition-all",
             currentVerdict === "Failed"
               ? "bg-rose-500 text-white shadow-lg shadow-rose-500/30"
               : "bg-rose-500/10 text-rose-400 border border-rose-500/30 hover:bg-rose-500/20"
@@ -142,7 +142,7 @@ export function RunPlayModeFooter({
             fontWeight: 900,
           }}
           className={cn(
-            "transition-all active:scale-95",
+            "transition-all",
             currentVerdict === "Blocked"
               ? "bg-amber-500 text-white shadow-lg shadow-amber-500/30"
               : "bg-amber-500/10 text-amber-400 border border-amber-500/30 hover:bg-amber-500/20"
@@ -185,7 +185,7 @@ export function RunPlayModeFooter({
             fontSize: "13px",
             fontWeight: 800,
           }}
-          className="bg-blue-600 text-white hover:bg-blue-500 transition-all active:scale-95 shadow-lg shadow-blue-600/20"
+          className="bg-blue-600 text-white hover:bg-blue-500 transition-all shadow-lg shadow-blue-600/20"
         >
           <CheckCircle size={18} weight="bold" /> Finish
         </button>

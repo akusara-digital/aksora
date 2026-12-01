@@ -32,7 +32,7 @@ export function RunPlayFailureBanner({
           <button
             type="button"
             onClick={onAutoDraftBug}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white shadow-md shadow-blue-600/20 hover:bg-blue-500 transition active:scale-95"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white shadow-md shadow-blue-600/20 hover:bg-blue-500 transition"
           >
             <Sparkle size={14} weight="bold" />
             <span>Auto-Draft Bug with AI</span>
@@ -40,7 +40,7 @@ export function RunPlayFailureBanner({
           <button
             type="button"
             onClick={onContinue}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/10 px-3 py-1.5 text-xs font-bold text-slate-200 hover:bg-white/15 hover:text-white transition active:scale-95"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/10 px-3 py-1.5 text-xs font-bold text-slate-200 hover:bg-white/15 hover:text-white transition"
           >
             <span>Continue to Next Case (J / →)</span>
             <ArrowRight size={13} weight="bold" />

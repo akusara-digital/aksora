@@ -83,7 +83,7 @@ export function SuiteRunHistory({ suite, runs }: { suite: Suite; runs: Run[] }) 
         {inProgressRun ? (
           <Link
             href={`/test-execution/${suite.publicToken}/run/${inProgressRun.id}`}
-            className="inline-flex h-10 items-center gap-2 rounded-md bg-blue-600 px-5 text-sm font-bold text-white shadow-xs transition hover:bg-blue-700 active:scale-95"
+            className="inline-flex h-10 items-center gap-2 rounded-md bg-blue-600 px-5 text-sm font-bold text-white shadow-xs transition hover:bg-blue-700"
           >
             <Lightning size={16} weight="fill" /> Continue Run #{inProgressRun.runNumber}
           </Link>
@@ -93,7 +93,7 @@ export function SuiteRunHistory({ suite, runs }: { suite: Suite; runs: Run[] }) 
           <button
             onClick={startNewRun}
             disabled={creating || suite.caseCount === 0}
-            className="inline-flex h-10 items-center gap-2 rounded-md bg-blue-600 px-5 text-sm font-bold text-white shadow-xs transition hover:bg-blue-700 active:scale-95 disabled:opacity-40"
+            className="inline-flex h-10 items-center gap-2 rounded-md bg-blue-600 px-5 text-sm font-bold text-white shadow-xs transition hover:bg-blue-700 disabled:opacity-40"
           >
             <Play size={16} weight="fill" /> {creating ? "Starting..." : "Start New Run"}
           </button>

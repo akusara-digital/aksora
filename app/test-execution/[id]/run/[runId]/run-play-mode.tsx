@@ -162,7 +162,7 @@ export function RunPlayMode({
           <button
             type="button"
             onClick={handleMarkAllPassed}
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-400 hover:bg-emerald-500/20 transition active:scale-95"
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-400 hover:bg-emerald-500/20 transition"
             title="Mark remaining pending cases as Passed"
           >
             <CheckCircle size={14} weight="bold" />
@@ -280,7 +280,7 @@ export function RunPlayMode({
                   <div className="flex items-center gap-2">
                     <label
                       title="Attach or paste screenshot evidence"
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-white/5 border border-white/10 px-2.5 py-1 text-[11px] font-bold text-slate-300 hover:bg-white/10 transition active:scale-95"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-white/5 border border-white/10 px-2.5 py-1 text-[11px] font-bold text-slate-300 hover:bg-white/10 transition"
                     >
                       <ImageIcon size={13} weight="bold" className="text-blue-400" />
                       <span>{currentCase.evidence ? "Change Image" : "Paste / Upload"}</span>
@@ -299,7 +299,7 @@ export function RunPlayMode({
                       <button
                         type="button"
                         onClick={() => setShowBugModal(true)}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-rose-500/20 px-2.5 py-1 text-[11px] font-bold text-rose-300 hover:bg-rose-500/30 transition border border-rose-500/40 active:scale-95"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-rose-500/20 px-2.5 py-1 text-[11px] font-bold text-rose-300 hover:bg-rose-500/30 transition border border-rose-500/40"
                       >
                         <Bug size={13} weight="bold" /> Log Bug
                       </button>

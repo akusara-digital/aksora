@@ -448,7 +448,7 @@ export function RunExecutionView({
       <div className="rounded-xl bg-white p-2 shadow-sm border border-slate-200">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between px-6 py-5">
           <div className="flex items-center gap-5">
-            <Link href={`/test-execution/${suite.publicToken}`} className="flex h-11 w-11 items-center justify-center rounded-md bg-slate-50 text-slate-400 transition hover:bg-blue-600 hover:text-white active:scale-90">
+            <Link href={`/test-execution/${suite.publicToken}`} className="flex h-11 w-11 items-center justify-center rounded-md bg-slate-50 text-slate-400 transition hover:bg-blue-600 hover:text-white">
               <ArrowLeft size={20} weight="bold" />
             </Link>
             <div>
@@ -477,19 +477,19 @@ export function RunExecutionView({
                 onClick={handleMarkAllAsPassed}
                 disabled={total === 0}
                 title="Execution by exception: Mark all pending cases as Passed"
-                className="inline-flex h-10 items-center gap-1.5 rounded-md border border-emerald-300 bg-emerald-50 px-3.5 text-xs font-bold text-emerald-700 transition hover:bg-emerald-100 hover:border-emerald-400 active:scale-95 disabled:opacity-30"
+                className="inline-flex h-10 items-center gap-1.5 rounded-md border border-emerald-300 bg-emerald-50 px-3.5 text-xs font-bold text-emerald-700 transition hover:bg-emerald-100 hover:border-emerald-400 disabled:opacity-30"
               >
                 <CheckCircle size={16} weight="bold" className="text-emerald-600" />
                 Mark All Passed
               </button>
             )}
             {!isCompleted && (
-              <button onClick={() => setIsPlayMode(true)} disabled={total === 0} className="inline-flex h-10 items-center gap-2 rounded-md bg-blue-600 px-4 text-sm font-bold text-white shadow-xs transition hover:bg-blue-700 active:scale-95 disabled:opacity-30">
+              <button onClick={() => setIsPlayMode(true)} disabled={total === 0} className="inline-flex h-10 items-center gap-2 rounded-md bg-blue-600 px-4 text-sm font-bold text-white shadow-xs transition hover:bg-blue-700 disabled:opacity-30">
                 <Play size={16} weight="fill" /> Focus Mode
               </button>
             )}
             {!isCompleted && (
-              <button onClick={() => setShowFinish(true)} disabled={total === 0} className="inline-flex h-10 items-center gap-2 rounded-md bg-slate-900 px-5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-600 active:scale-95 disabled:opacity-30">
+              <button onClick={() => setShowFinish(true)} disabled={total === 0} className="inline-flex h-10 items-center gap-2 rounded-md bg-slate-900 px-5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-600 disabled:opacity-30">
                 <CheckCircle size={16} weight="fill" className="text-emerald-400" /> Finish Run
               </button>
             )}
@@ -743,15 +743,15 @@ export function RunExecutionView({
                         </div>
                         {!isCompleted && (
                           <div className="flex items-center gap-2">
-                            <button onClick={() => updateVerdict(selectedIdx, "Passed", true)} className={cn("flex-1 h-12 rounded-lg flex flex-col items-center justify-center gap-0.5 transition-all active:scale-95", selectedCase.verdict === "Passed" ? "bg-emerald-500 text-white" : "bg-slate-800 hover:bg-emerald-500/20 text-slate-400 hover:text-emerald-400 border border-slate-700")}>
+                            <button onClick={() => updateVerdict(selectedIdx, "Passed", true)} className={cn("flex-1 h-12 rounded-lg flex flex-col items-center justify-center gap-0.5 transition-all", selectedCase.verdict === "Passed" ? "bg-emerald-500 text-white" : "bg-slate-800 hover:bg-emerald-500/20 text-slate-400 hover:text-emerald-400 border border-slate-700")}>
                               <CheckCircle size={18} weight={selectedCase.verdict === "Passed" ? "fill" : "bold"} />
                               <span className="text-[9px] font-bold uppercase tracking-widest">Pass</span>
                             </button>
-                            <button onClick={() => updateVerdict(selectedIdx, "Failed", true)} className={cn("flex-1 h-12 rounded-lg flex flex-col items-center justify-center gap-0.5 transition-all active:scale-95", selectedCase.verdict === "Failed" ? "bg-rose-500 text-white" : "bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-slate-700")}>
+                            <button onClick={() => updateVerdict(selectedIdx, "Failed", true)} className={cn("flex-1 h-12 rounded-lg flex flex-col items-center justify-center gap-0.5 transition-all", selectedCase.verdict === "Failed" ? "bg-rose-500 text-white" : "bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-slate-700")}>
                               <XCircle size={18} weight={selectedCase.verdict === "Failed" ? "fill" : "bold"} />
                               <span className="text-[9px] font-bold uppercase tracking-widest">Fail</span>
                             </button>
-                            <button onClick={() => updateVerdict(selectedIdx, "Blocked", true)} className={cn("flex-1 h-12 rounded-lg flex flex-col items-center justify-center gap-0.5 transition-all active:scale-95", selectedCase.verdict === "Blocked" ? "bg-amber-500 text-white" : "bg-slate-800 hover:bg-amber-500/20 text-slate-400 hover:text-amber-400 border border-slate-700")}>
+                            <button onClick={() => updateVerdict(selectedIdx, "Blocked", true)} className={cn("flex-1 h-12 rounded-lg flex flex-col items-center justify-center gap-0.5 transition-all", selectedCase.verdict === "Blocked" ? "bg-amber-500 text-white" : "bg-slate-800 hover:bg-amber-500/20 text-slate-400 hover:text-amber-400 border border-slate-700")}>
                               <Warning size={18} weight={selectedCase.verdict === "Blocked" ? "fill" : "bold"} />
                               <span className="text-[9px] font-bold uppercase tracking-widest">Block</span>
                             </button>
@@ -761,7 +761,7 @@ export function RunExecutionView({
                           <button
                             type="button"
                             onClick={() => setShowBugModal(true)}
-                            className="mt-3 w-full h-9 rounded-lg bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-bold flex items-center justify-center gap-2 border border-rose-500/50 transition-all active:scale-95 shadow-sm"
+                            className="mt-3 w-full h-9 rounded-lg bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-bold flex items-center justify-center gap-2 border border-rose-500/50 transition-all shadow-sm"
                           >
                             <Bug size={15} weight="bold" />
                             Log Bug from this Failure

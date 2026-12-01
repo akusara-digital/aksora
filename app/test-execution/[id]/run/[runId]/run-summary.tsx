@@ -182,7 +182,7 @@ export function RunSummary({ runId, suiteToken }: { runId: number; suiteToken: s
               "inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-[11px] font-bold transition",
               promoted
                 ? "border-emerald-300 bg-emerald-50 text-emerald-700 cursor-default"
-                : "border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 active:scale-95 disabled:opacity-50"
+                : "border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 disabled:opacity-50"
             )}
           >
             <RocketLaunch size={13} weight="bold" />

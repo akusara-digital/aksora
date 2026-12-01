@@ -212,7 +212,7 @@ export function ModuleMobileCards({
         <div
           key={String(row.id)}
           onClick={() => onViewRow(row)}
-          className="cursor-pointer  border border-gray-200 bg-white p-4 shadow-sm transition-all duration-150 active:scale-[0.98] "
+          className="cursor-pointer  border border-gray-200 bg-white p-4 shadow-sm transition-all duration-150 "
         >
           {/* Top row: code + actions */}
           <div className="flex items-start justify-between gap-2">

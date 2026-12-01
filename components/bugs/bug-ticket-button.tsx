@@ -167,7 +167,7 @@ export function BugTicketButton({
             type="button"
             onClick={handleSyncStatus}
             disabled={syncing}
-            className="inline-flex items-center gap-1 rounded-sm border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition active:scale-95 cursor-pointer shadow-2xs disabled:opacity-50"
+            className="inline-flex items-center gap-1 rounded-sm border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition cursor-pointer shadow-2xs disabled:opacity-50"
             title="Sync status from Jira"
           >
             <ArrowsClockwise size={12} weight="bold" className={cn("text-slate-500", syncing && "animate-spin text-blue-600")} />
@@ -179,7 +179,7 @@ export function BugTicketButton({
           type="button"
           onClick={handleOpenClick}
           disabled={creating}
-          className="inline-flex items-center gap-1.5 rounded-sm border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-600 transition hover:bg-gray-100 hover:text-gray-900 active:scale-95 cursor-pointer shadow-2xs whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 rounded-sm border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-600 transition hover:bg-gray-100 hover:text-gray-900 cursor-pointer shadow-2xs whitespace-nowrap"
           title="Create Jira ticket"
         >
           <Ticket size={14} weight="bold" className="text-gray-500" />

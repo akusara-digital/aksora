@@ -177,7 +177,7 @@ export function ExploratorySessionView({
           <button
             type="button"
             onClick={() => setShowCreateModal(true)}
-            className="flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-blue-700 active:scale-98 transition"
+            className="flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-blue-700 transition"
           >
             <Plus size={14} weight="bold" /> New Charter
           </button>
@@ -213,14 +213,14 @@ export function ExploratorySessionView({
                 <button
                   type="button"
                   onClick={() => setBugModalSession(activeSession)}
-                  className="flex h-8 items-center gap-1.5 rounded-lg bg-rose-600 px-2.5 text-xs font-bold text-white shadow-xs hover:bg-rose-700 active:scale-95 transition"
+                  className="flex h-8 items-center gap-1.5 rounded-lg bg-rose-600 px-2.5 text-xs font-bold text-white shadow-xs hover:bg-rose-700 transition"
                 >
                   <Bug size={14} weight="bold" /> Log Bug
                 </button>
                 <button
                   type="button"
                   onClick={() => updateStatus(activeSession.id, "completed")}
-                  className="flex h-8 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 active:scale-95 transition"
+                  className="flex h-8 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 transition"
                 >
                   <Check size={14} weight="bold" /> Complete
                 </button>

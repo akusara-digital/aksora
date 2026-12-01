@@ -178,7 +178,7 @@ export function ExecutionMatrixView({
                         disabled={isCompleted}
                         onClick={() => onUpdateViewportVerdict(item.testCaseId, "desktop", cycleVerdict(desktopV))}
                         className={cn(
-                          "inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold border transition active:scale-95",
+                          "inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold border transition",
                           desktopV === "Passed" ? "bg-emerald-50 text-emerald-700 border-emerald-300"
                           : desktopV === "Failed" ? "bg-rose-50 text-rose-700 border-rose-300"
                           : desktopV === "Blocked" ? "bg-amber-50 text-amber-700 border-amber-300"
@@ -200,7 +200,7 @@ export function ExecutionMatrixView({
                         disabled={isCompleted}
                         onClick={() => onUpdateViewportVerdict(item.testCaseId, "tablet", cycleVerdict(tabletV))}
                         className={cn(
-                          "inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold border transition active:scale-95",
+                          "inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold border transition",
                           tabletV === "Passed" ? "bg-emerald-50 text-emerald-700 border-emerald-300"
                           : tabletV === "Failed" ? "bg-rose-50 text-rose-700 border-rose-300"
                           : tabletV === "Blocked" ? "bg-amber-50 text-amber-700 border-amber-300"
@@ -222,7 +222,7 @@ export function ExecutionMatrixView({
                         disabled={isCompleted}
                         onClick={() => onUpdateViewportVerdict(item.testCaseId, "mobile", cycleVerdict(mobileV))}
                         className={cn(
-                          "inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold border transition active:scale-95",
+                          "inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold border transition",
                           mobileV === "Passed" ? "bg-emerald-50 text-emerald-700 border-emerald-300"
                           : mobileV === "Failed" ? "bg-rose-50 text-rose-700 border-rose-300"
                           : mobileV === "Blocked" ? "bg-amber-50 text-amber-700 border-amber-300"

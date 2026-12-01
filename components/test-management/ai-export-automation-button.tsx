@@ -29,7 +29,7 @@ export function AiExportAutomationButton({
         title="Export to Playwright or Cypress automation code"
         className={
           className ||
-          "inline-flex h-8 items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 text-xs font-bold text-blue-700 hover:bg-blue-100 transition active:scale-95"
+          "inline-flex h-8 items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 text-xs font-bold text-blue-700 hover:bg-blue-100 transition"
         }
       >
         <Code size={14} weight="bold" />

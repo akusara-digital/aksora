@@ -39,7 +39,7 @@ export function RunSummaryPage({ run, suite }: { run: RunData; suite: SuiteData 
       <div className="flex items-center gap-5">
         <Link
           href={`/test-execution/${suite.publicToken}`}
-          className="flex h-11 w-11 items-center justify-center rounded-md bg-slate-50 text-slate-400 transition hover:bg-blue-600 hover:text-white active:scale-90"
+          className="flex h-11 w-11 items-center justify-center rounded-md bg-slate-50 text-slate-400 transition hover:bg-blue-600 hover:text-white"
         >
           <ArrowLeft size={20} weight="bold" />
         </Link>
