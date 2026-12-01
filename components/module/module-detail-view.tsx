@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, PencilSimple, Trash, PaperPlaneTilt, Checks, X } from "@phosphor-icons/react";
 import { toast } from "@/components/ui/toast";
+import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
 import { Breadcrumb } from "@/components/layout/breadcrumb";
 import { CopyLinkButton } from "@/components/shared/copy-link-button";
 import { CollaborationIndicator } from "@/components/shared/collaboration-indicator";
@@ -208,15 +209,17 @@ export function ModuleDetailView({
           <div className="min-w-0 flex-1">
             {rowCode && <p className="text-[11px] font-semibold text-gray-400">{rowCode}</p>}
             {isEditingInline ? (
-              <input
-                type="text"
+              <AutoResizeTextarea
+                rows={1}
+                minHeight={40}
+                maxHeight={160}
                 value={draft[titleFieldName] ?? title}
                 onChange={(e) => setDraft((prev) => ({ ...prev, [titleFieldName]: e.target.value }))}
-                className="mt-0.5 h-9 w-full border border-slate-300 bg-white px-2.5 text-lg font-bold text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                className="mt-0.5 max-w-3xl border border-slate-300 bg-white px-2.5 py-1.5 text-lg font-bold leading-snug text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                 aria-label="Title"
               />
             ) : (
-              <h1 className="text-xl font-bold leading-snug text-gray-900">{title}</h1>
+              <h1 className="max-w-3xl break-words whitespace-pre-wrap text-xl font-bold leading-snug text-gray-900">{title}</h1>
             )}
           </div>
         </div>
