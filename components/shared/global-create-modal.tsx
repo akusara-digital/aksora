@@ -24,6 +24,7 @@ import {
   Key,
 } from "@phosphor-icons/react";
 import { toast } from "@/components/ui/toast";
+import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { InlineAlert } from "@/components/ui/inline-alert";
 import { cn } from "@/lib/utils";
@@ -797,13 +798,15 @@ export function GlobalCreateModal({ open, onClose, user }: GlobalCreateModalProp
             <label htmlFor="create-item-desc" className="block text-xs font-bold text-slate-700 mb-1">
               {currentOption.descLabel} <span className="text-slate-400 font-normal">(optional)</span>
             </label>
-            <textarea
+            <AutoResizeTextarea
               id="create-item-desc"
               rows={3}
+              minHeight={76}
+              maxHeight={260}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder={currentOption.descPlaceholder}
-              className="w-full bg-white border border-slate-200 rounded-md px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition resize-y"
+              className="w-full bg-white border border-slate-200 rounded-md px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
             />
           </div>
 
