@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { X, MagnifyingGlassPlus, MagnifyingGlassMinus, Copy, Check, ArrowSquareOut, FileText, VideoCamera, Image as ImageIcon } from "@phosphor-icons/react";
 import { toast } from "@/components/ui/toast";
 
@@ -24,6 +24,9 @@ export function isTextOrLogMedia(url: string): boolean {
 
 export function MediaLightbox({ url, name, onClose }: MediaLightboxProps) {
   const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
+  const dragStartRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
   const [textContent, setTextContent] = useState<string | null>(null);
   const [textLoading, setTextLoading] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -143,15 +146,58 @@ export function MediaLightbox({ url, name, onClose }: MediaLightboxProps) {
         </div>
 
         {/* Content Body */}
-        <div className="flex-1 overflow-auto p-4 sm:p-6 flex items-center justify-center min-h-[360px] max-h-[82vh] bg-slate-50">
+        <div
+          className="flex-1 overflow-hidden p-4 sm:p-6 flex items-center justify-center min-h-[360px] max-h-[82vh] bg-slate-50 select-none"
+          onWheel={
+            isImg
+              ? (e) => {
+                  e.preventDefault();
+                  const delta = e.deltaY < 0 ? 0.15 : -0.15;
+                  setZoom((z) => {
+                    const next = Math.min(4, Math.max(0.5, Number((z + delta).toFixed(2))));
+                    if (next <= 1) setPan({ x: 0, y: 0 });
+                    return next;
+                  });
+                }
+              : undefined
+          }
+        >
           {isImg ? (
-            <div className="overflow-auto max-h-full max-w-full flex items-center justify-center">
+            <div
+              className={`flex h-full w-full items-center justify-center ${
+                isDragging ? "cursor-grabbing" : "cursor-grab"
+              }`}
+              onMouseDown={(e) => {
+                if (e.button !== 0) return;
+                setIsDragging(true);
+                dragStartRef.current = { x: e.clientX, y: e.clientY, panX: pan.x, panY: pan.y };
+              }}
+              onMouseMove={(e) => {
+                if (!isDragging || !dragStartRef.current) return;
+                setPan({
+                  x: dragStartRef.current.panX + (e.clientX - dragStartRef.current.x),
+                  y: dragStartRef.current.panY + (e.clientY - dragStartRef.current.y),
+                });
+              }}
+              onMouseUp={() => {
+                setIsDragging(false);
+                dragStartRef.current = null;
+              }}
+              onMouseLeave={() => {
+                setIsDragging(false);
+                dragStartRef.current = null;
+              }}
+            >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={url}
                 alt={displayName}
-                style={{ transform: `scale(${zoom})`, transformOrigin: "center center" }}
-                className="max-h-[76vh] max-w-full object-contain transition-transform duration-100 rounded border border-slate-200 bg-white shadow-xs"
+                draggable={false}
+                style={{
+                  transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+                  transformOrigin: "center center",
+                }}
+                className="max-h-[76vh] max-w-full object-contain rounded border border-slate-200 bg-white shadow-xs select-none"
               />
             </div>
           ) : isVid ? (
