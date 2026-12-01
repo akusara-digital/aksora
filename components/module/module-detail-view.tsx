@@ -172,10 +172,10 @@ export function ModuleDetailView({
                 onClick={async () => {
                   setSavingInline(true);
                   try {
-                    const res = await fetch(`/api/items/${module}/${row.id}`, {
+                    const res = await fetch(`/api/items/${module}`, {
                       method: "PATCH",
                       headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify(draft),
+                      body: JSON.stringify({ id: row.id, entry: draft }),
                     });
                     const json = await res.json().catch(() => ({}));
                     if (!res.ok) throw new Error(json.error || "Failed to save changes.");
