@@ -7,22 +7,50 @@ import { isManagementAdmin, normalizeRole } from "@/lib/roles";
 export const TRACKER_KINDS = ["jira", "trello", "lark", "github"] as const;
 export type TrackerKind = (typeof TRACKER_KINDS)[number];
 
+function normalizeJiraHost(value: string): string {
+  const trimmed = value.trim();
+  const withProto = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    return new URL(withProto).host || trimmed;
+  } catch {
+    return trimmed.replace(/^https?:\/\//i, "").split("/")[0] || trimmed;
+  }
+}
+
+function normalizeTrelloBoardId(value: string): string {
+  const trimmed = value.trim();
+  const match = trimmed.match(/trello\.com\/b\/([a-zA-Z0-9]+)/i);
+  return match ? match[1] : trimmed;
+}
+
+function normalizeLarkBaseToken(value: string): string {
+  const trimmed = value.trim();
+  const match = trimmed.match(/\/base\/([a-zA-Z0-9]+)/i);
+  return match ? match[1] : trimmed;
+}
+
+function normalizeLarkTableId(value: string): string {
+  const trimmed = value.trim();
+  const match = trimmed.match(/[?&]table=(tbl[a-zA-Z0-9]+)/i);
+  return match ? match[1] : trimmed;
+}
+
 export const trackerConfigSchemas = {
   jira: z.object({
-    host: z.string().trim().min(1),
+    host: z.string().trim().min(1).transform(normalizeJiraHost),
     email: z.string().trim().email(),
-    projectKey: z.string().trim().min(1),
+    projectKey: z.string().trim().min(1).transform((v) => v.toUpperCase()),
     issueType: z.string().trim().min(1).default("Bug"),
   }),
   trello: z.object({
-    boardId: z.string().trim().min(1),
+    boardId: z.string().trim().min(1).transform(normalizeTrelloBoardId),
     listId: z.string().trim().min(1),
     apiKey: z.string().trim().min(1),
   }),
   lark: z.object({
     appId: z.string().trim().min(1),
-    baseToken: z.string().trim().min(1),
-    tableId: z.string().trim().min(1),
+    baseToken: z.string().trim().min(1).transform(normalizeLarkBaseToken),
+    tableId: z.string().trim().min(1).transform(normalizeLarkTableId),
   }),
   github: z.object({
     owner: z.string().trim().min(1),

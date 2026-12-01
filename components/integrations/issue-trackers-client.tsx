@@ -160,7 +160,13 @@ export function IssueTrackersClient({ canManage }: { canManage: boolean }) {
                     <td className="px-6 py-4 font-semibold text-slate-800">{t.name}</td>
                     <td className="px-6 py-4">{KIND_LABEL[t.kind] ?? t.kind}</td>
                     <td className="px-6 py-4 font-mono text-[11px] text-slate-600">
-                      {t.kind === "jira" ? `${t.config.host} / ${t.config.projectKey}` : t.kind === "trello" ? `list ${t.config.listId}` : `table ${t.config.tableId}`}
+                      {t.kind === "jira"
+                        ? `${t.config.host} / ${t.config.projectKey}`
+                        : t.kind === "trello"
+                          ? `list ${t.config.listId}`
+                          : t.kind === "github"
+                            ? `${t.config.owner}/${t.config.repo}`
+                            : `table ${t.config.tableId}`}
                     </td>
                     <td className="px-6 py-4">
                       <span className={`inline-flex border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${t.enabled ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-slate-200 bg-slate-50 text-slate-600"}`}>

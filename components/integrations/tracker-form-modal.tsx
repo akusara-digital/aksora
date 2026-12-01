@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ModalShell } from "@/components/ui/modal-shell";
 import { InlineAlert } from "@/components/ui/inline-alert";
 
-export type TrackerKind = "jira" | "trello" | "lark";
+export type TrackerKind = "jira" | "trello" | "lark" | "github";
 
 export type IssueTrackerItem = {
   id: number;
@@ -15,22 +15,118 @@ export type IssueTrackerItem = {
   hasSecret: boolean;
 };
 
-const KIND_FIELDS: Record<TrackerKind, { key: string; label: string; placeholder: string }[]> = {
+type FieldDef = {
+  key: string;
+  label: string;
+  placeholder: string;
+  hint: string;
+  normalize?: (value: string) => string;
+};
+
+const normalizeHost = (v: string) => {
+  const t = v.trim();
+  if (!t) return t;
+  try {
+    return new URL(/^https?:\/\//i.test(t) ? t : `https://${t}`).host || t;
+  } catch {
+    return t.replace(/^https?:\/\//i, "").split("/")[0] || t;
+  }
+};
+
+const KIND_FIELDS: Record<TrackerKind, FieldDef[]> = {
   jira: [
-    { key: "host", label: "Jira site", placeholder: "your-team.atlassian.net" },
-    { key: "email", label: "Account email", placeholder: "you@company.com" },
-    { key: "projectKey", label: "Project key", placeholder: "QA" },
-    { key: "issueType", label: "Issue type", placeholder: "Bug" },
+    {
+      key: "host",
+      label: "Jira site",
+      placeholder: "your-team.atlassian.net",
+      hint: "Atlassian Cloud hostname only (full URLs are auto-trimmed).",
+      normalize: normalizeHost,
+    },
+    {
+      key: "email",
+      label: "Account email",
+      placeholder: "you@company.com",
+      hint: "Email of the Atlassian account that owns the API token.",
+    },
+    {
+      key: "projectKey",
+      label: "Project key",
+      placeholder: "QA",
+      hint: "Uppercase project key (e.g. QA, APP) from your Jira project URL.",
+      normalize: (v) => v.trim().toUpperCase(),
+    },
+    {
+      key: "issueType",
+      label: "Issue type",
+      placeholder: "Bug",
+      hint: "Exact Jira issue type name in that project (usually Bug).",
+    },
   ],
   trello: [
-    { key: "boardId", label: "Board ID", placeholder: "From the board URL" },
-    { key: "listId", label: "List ID", placeholder: "List where cards are created" },
-    { key: "apiKey", label: "API key", placeholder: "From trello.com/power-ups/admin" },
+    {
+      key: "boardId",
+      label: "Board ID",
+      placeholder: "AbCd1234",
+      hint: "Short ID from trello.com/b/<BoardID>/... (full board URLs are auto-extracted).",
+      normalize: (v) => {
+        const m = v.trim().match(/trello\.com\/b\/([a-zA-Z0-9]+)/i);
+        return m ? m[1] : v.trim();
+      },
+    },
+    {
+      key: "listId",
+      label: "List ID",
+      placeholder: "5f8a1b2c3d4e5f6a7b8c9d0e",
+      hint: "24-char list ID (open trello.com/b/<BoardID>.json and copy lists[].id).",
+    },
+    {
+      key: "apiKey",
+      label: "API key",
+      placeholder: "32-character hex key",
+      hint: "Power-Up API key from trello.com/power-ups/admin.",
+    },
   ],
   lark: [
-    { key: "appId", label: "App ID", placeholder: "cli_xxxxxxxx" },
-    { key: "baseToken", label: "Base app token", placeholder: "From the Base URL" },
-    { key: "tableId", label: "Table ID", placeholder: "tblxxxxxxxx" },
+    {
+      key: "appId",
+      label: "App ID",
+      placeholder: "cli_xxxxxxxx",
+      hint: "Starts with cli_ from Lark Open Platform > Credentials & Basic Info.",
+    },
+    {
+      key: "baseToken",
+      label: "Base app token",
+      placeholder: "bascnxxxxxxxx",
+      hint: "Segment after /base/ in the Base URL (full Base URLs are auto-extracted).",
+      normalize: (v) => {
+        const m = v.trim().match(/\/base\/([a-zA-Z0-9]+)/i);
+        return m ? m[1] : v.trim();
+      },
+    },
+    {
+      key: "tableId",
+      label: "Table ID",
+      placeholder: "tblxxxxxxxx",
+      hint: "Starts with tbl from ?table=tbl... in the Base URL.",
+      normalize: (v) => {
+        const m = v.trim().match(/[?&]table=(tbl[a-zA-Z0-9]+)/i);
+        return m ? m[1] : v.trim();
+      },
+    },
+  ],
+  github: [
+    {
+      key: "owner",
+      label: "Repository owner",
+      placeholder: "akusara-digital",
+      hint: "GitHub organization or username.",
+    },
+    {
+      key: "repo",
+      label: "Repository name",
+      placeholder: "aksora",
+      hint: "Repository slug without .git.",
+    },
   ],
 };
 
@@ -38,9 +134,38 @@ const SECRET_LABEL: Record<TrackerKind, string> = {
   jira: "API token",
   trello: "API token",
   lark: "App secret",
+  github: "Personal access token",
 };
 
-export const KIND_LABEL: Record<TrackerKind, string> = { jira: "Jira", trello: "Trello", lark: "Lark Base" };
+const KIND_GUIDE: Record<TrackerKind, { docsUrl: string; docsLabel: string; summary: string }> = {
+  jira: {
+    docsUrl: "https://id.atlassian.com/manage-profile/security/api-tokens",
+    docsLabel: "Create Atlassian API token",
+    summary: "Uses Jira Cloud REST API v3 (Basic auth: email + API token).",
+  },
+  trello: {
+    docsUrl: "https://trello.com/power-ups/admin",
+    docsLabel: "Trello Power-Ups Admin",
+    summary: "Uses Trello REST API v1 (API key + user token).",
+  },
+  lark: {
+    docsUrl: "https://open.larksuite.com/app",
+    docsLabel: "Lark Open Platform",
+    summary: "Uses Bitable v1 API. Grant bitable:app permission and add the app to the Base.",
+  },
+  github: {
+    docsUrl: "https://github.com/settings/tokens",
+    docsLabel: "GitHub Access Tokens",
+    summary: "Uses GitHub REST API v3 with Issues (Read & Write) scope.",
+  },
+};
+
+export const KIND_LABEL: Record<TrackerKind, string> = {
+  jira: "Jira",
+  trello: "Trello",
+  lark: "Lark Base",
+  github: "GitHub",
+};
 
 const inputClass =
   "w-full h-9 border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20";
@@ -95,7 +220,7 @@ export function TrackerFormModal({
         {!initial && (
           <div>
             <span className={labelClass}>Tracker</span>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {(Object.keys(KIND_LABEL) as TrackerKind[]).map((k) => (
                 <button
                   key={k}
@@ -114,6 +239,18 @@ export function TrackerFormModal({
           </div>
         )}
 
+        <div className="border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600">
+          <span>{KIND_GUIDE[kind].summary} </span>
+          <a
+            href={KIND_GUIDE[kind].docsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-blue-600 hover:underline"
+          >
+            {KIND_GUIDE[kind].docsLabel} ↗
+          </a>
+        </div>
+
         <div>
           <label htmlFor="tracker-name" className={labelClass}>Name</label>
           <input id="tracker-name" required value={name} onChange={(e) => setName(e.target.value)} placeholder={`${KIND_LABEL[kind]} - Mobile team`} className={inputClass} />
@@ -127,9 +264,17 @@ export function TrackerFormModal({
               required
               value={config[field.key] ?? ""}
               onChange={(e) => setConfig((prev) => ({ ...prev, [field.key]: e.target.value }))}
+              onBlur={(e) => {
+                if (!field.normalize) return;
+                const normalized = field.normalize(e.target.value);
+                if (normalized !== e.target.value) {
+                  setConfig((prev) => ({ ...prev, [field.key]: normalized }));
+                }
+              }}
               placeholder={field.placeholder}
               className={inputClass}
             />
+            <p className="mt-1 text-[11px] text-slate-500">{field.hint}</p>
           </div>
         ))}
 
