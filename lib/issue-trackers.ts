@@ -142,41 +142,24 @@ function mapJiraPriority(priority?: string | null, severity?: string | null): st
   return "Medium";
 }
 
-function bugSections(
-  bug: TicketBug,
-  extra?: { environment?: string; scope?: string; assignee?: string; assigneeName?: string },
-  includeSeverityPriority = true,
-) {
-  const sections: [string, string][] = [
-    ["Project", [bug.project, bug.module, extra?.scope && extra.scope !== "None (Leave empty)" ? extra.scope : ""].filter(Boolean).join(" / ") || "-"],
-  ];
-  if (extra?.environment) {
-    sections.push(["Environment", extra.environment]);
-  }
-  if (extra?.assigneeName || (extra?.assignee && extra.assignee !== "Leave Unassigned")) {
-    const val = String(extra.assigneeName || extra.assignee || "").trim();
-    if (val) sections.push(["Assignee", val]);
-  }
-  if (includeSeverityPriority) {
-    sections.push(
-      ["Severity", bug.severity || "-"],
-      ["Priority", bug.priority || "-"],
-    );
-  }
-  sections.push(
+function bugDescriptionSections(bug: TicketBug): [string, string][] {
+  return [
     ["Preconditions", bug.preconditions || "-"],
-    ["Steps to reproduce", bug.stepsToReproduce || "-"],
     ["Expected result", bug.expectedResult || "-"],
     ["Actual result", bug.actualResult || "-"],
-  );
-  return sections;
+  ];
 }
 
-export function bugPlainText(bug: TicketBug, runUrl?: string, extra?: { environment?: string; scope?: string; assignee?: string }) {
-  const lines = bugSections(bug, extra).map(([label, value]) => `${label}:\n${value}`);
-  lines.push(`View in Aksora: ${bugDeepLink(bug)}`);
-  if (runUrl) lines.push(`Test run: ${runUrl}`);
-  return lines.join("\n\n");
+export function bugPlainText(bug: TicketBug, runUrl?: string) {
+  const parts: string[] = [];
+  const desc = String(bug.stepsToReproduce || "").trim();
+  if (desc) parts.push(desc);
+  for (const [label, value] of bugDescriptionSections(bug)) {
+    parts.push(`${label}:\n${value}`);
+  }
+  parts.push(`View in Aksora: ${bugDeepLink(bug)}`);
+  if (runUrl) parts.push(`Test run: ${runUrl}`);
+  return parts.join("\n\n");
 }
 
 function adfParagraph(text: string, link?: string, strong = false) {
@@ -200,12 +183,7 @@ function bugAdf(bug: TicketBug, runUrl?: string) {
     content.push(adfParagraph(line, undefined, true));
   }
 
-  const sections: [string, string][] = [
-    ["Preconditions", bug.preconditions || "-"],
-    ["Expected result", bug.expectedResult || "-"],
-    ["Actual result", bug.actualResult || "-"],
-  ];
-  for (const [label, value] of sections) {
+  for (const [label, value] of bugDescriptionSections(bug)) {
     content.push({ type: "heading", attrs: { level: 3 }, content: [{ type: "text", text: label }] });
     for (const line of String(value).split("\n")) {
       if (line.trim()) content.push(adfParagraph(line));
@@ -378,7 +356,7 @@ async function rankJiraIssueToTop(
 
 export async function createTicket(tracker: TrackerRow, bug: TicketBug, opts: CreateTicketOptions = {}): Promise<TicketResult> {
   const secret = secretOf(tracker);
-  const summary = `[${bug.severity || "Bug"}] ${bug.title}`.slice(0, 250);
+  const summary = String(bug.title || "Bug").trim().slice(0, 250);
 
   if (tracker.kind === "jira") {
     const cfg = parseConfig(tracker, "jira");
@@ -403,7 +381,7 @@ export async function createTicket(tracker: TrackerRow, bug: TicketBug, opts: Cr
     const fields: Record<string, unknown> = {
       project: { key: cfg.projectKey },
       issuetype: { name: cfg.issueType },
-      summary: String(bug.title || "Bug").trim().slice(0, 250),
+      summary,
       priority: { name: mapJiraPriority(bug.priority, bug.severity) },
       description: bugAdf(bug, opts.runUrl),
     };
@@ -460,7 +438,7 @@ export async function createTicket(tracker: TrackerRow, bug: TicketBug, opts: Cr
 
   if (tracker.kind === "trello") {
     const cfg = parseConfig(tracker, "trello");
-    const qs = new URLSearchParams({ key: cfg.apiKey, token: secret, idList: cfg.listId, name: summary, desc: bugPlainText(bug, opts.runUrl) });
+    const qs = new URLSearchParams({ key: cfg.apiKey, token: secret, idList: cfg.listId, name: summary, desc: bugPlainText(bug, opts.runUrl), pos: "top" });
     const res = await fetch(`https://api.trello.com/1/cards?${qs}`, { method: "POST", headers: { Accept: "application/json" } });
     if (!res.ok) throw await readError(res, "Trello");
     const json = (await res.json()) as { id: string; shortUrl?: string; url?: string };
