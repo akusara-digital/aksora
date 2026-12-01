@@ -59,8 +59,8 @@ export function AiIssueAgentContent({
   // Prompt & Options
   const [inputNotes, setInputNotes] = useState("");
   const [preset, setPreset] = useState<"standard" | "compact" | "technical">("technical");
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [imageBase64, setImageBase64] = useState<string | null>(null);
+const MAX_IMAGES = 10;
+  const [images, setImages] = useState<string[]>([]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -84,8 +84,12 @@ export function AiIssueAgentContent({
     if (session) {
       if (session.inputPrompt) setInputNotes(session.inputPrompt);
       if (session.imageBase64) {
-        setImagePreview(session.imageBase64);
-        setImageBase64(session.imageBase64);
+        try {
+          const parsed = JSON.parse(session.imageBase64);
+          setImages(Array.isArray(parsed) ? parsed.slice(0, MAX_IMAGES) : [session.imageBase64]);
+        } catch {
+          setImages([session.imageBase64]);
+        }
       }
       if (session.preset && (session.preset === "standard" || session.preset === "compact" || session.preset === "technical")) {
         setPreset(session.preset);
@@ -114,13 +118,30 @@ export function AiIssueAgentContent({
     saveAiSession("bug", { inputPrompt: val, project: activeProject, preset });
   };
 
-  const handleAttachImage = async (file: File) => {
+  const syncSessionImages = (next: string[]) => {
+    saveAiSession("bug", {
+      imageBase64: next.length === 0 ? undefined : next.length === 1 ? next[0] : JSON.stringify(next),
+    });
+  };
+
+  const handleAttachImages = async (files: File[]) => {
+    const remaining = MAX_IMAGES - images.length;
+    if (remaining <= 0) {
+      toast(`Maximum ${MAX_IMAGES} images allowed.`, "warning");
+      return;
+    }
+    const accepted = files.slice(0, remaining);
+    if (files.length > remaining) {
+      toast(`Maximum ${MAX_IMAGES} images allowed. Extra images were skipped.`, "warning");
+    }
     try {
-      const compressed = await compressImageToWebp(file, { maxDimension: 1440, quality: 0.8 });
-      setImagePreview(compressed.dataUrl);
-      setImageBase64(compressed.dataUrl);
-      saveAiSession("bug", { imageBase64: compressed.dataUrl });
-      toast("Screenshot attached", "success");
+      const compressedList = await Promise.all(
+        accepted.map((file) => compressImageToWebp(file, { maxDimension: 1280, quality: 0.72 })),
+      );
+      const next = [...images, ...compressedList.map((c) => c.dataUrl)].slice(0, MAX_IMAGES);
+      setImages(next);
+      syncSessionImages(next);
+      toast(`${compressedList.length} screenshot(s) attached`, "success");
     } catch {
       toast("Failed to process screenshot", "error");
     }
@@ -130,23 +151,23 @@ export function AiIssueAgentContent({
     clearAiSession("bug");
     setRestoredDraft(null);
     setInputNotes("");
-    setImagePreview(null);
-    setImageBase64(null);
+    setImages([]);
     toast("Draft cleared", "info");
   };
 
   const handlePaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
     const items = e.clipboardData?.items;
     if (!items) return;
+    const pastedFiles: File[] = [];
     for (let i = 0; i < items.length; i++) {
       if (items[i].type.startsWith("image/")) {
         const file = items[i].getAsFile();
-        if (file) {
-          e.preventDefault();
-          void handleAttachImage(file);
-          break;
-        }
+        if (file) pastedFiles.push(file);
       }
+    }
+    if (pastedFiles.length > 0) {
+      e.preventDefault();
+      void handleAttachImages(pastedFiles);
     }
   };
 
@@ -156,7 +177,7 @@ export function AiIssueAgentContent({
       return;
     }
 
-    if (!inputNotes.trim() && !imageBase64) {
+    if (!inputNotes.trim() && images.length === 0) {
       toast("Please describe the defect or attach a screenshot.", "error");
       textareaRef.current?.focus();
       return;
@@ -178,7 +199,7 @@ export function AiIssueAgentContent({
           prompt: inputNotes.trim(),
           project: activeProject,
           preset,
-          imageBase64: imageBase64 || undefined,
+          imageBase64: images[0] || undefined,
           mimeType: "image/webp",
         },
         aiCredentials: credentials,
@@ -195,7 +216,7 @@ export function AiIssueAgentContent({
           };
 
           const detectedUrl = inputNotes.match(/https?:\/\/[^\s)]+/i)?.[0] || "";
-          const finalEvidence = imageBase64 || rawTicket.evidence || detectedUrl || "";
+          const finalEvidence = images[0] || rawTicket.evidence || detectedUrl || "";
           return {
             ...rawTicket,
             evidence: finalEvidence,
@@ -248,24 +269,29 @@ export function AiIssueAgentContent({
         {/* Central Input Card Container */}
         <div className="flex flex-col rounded-none border border-slate-200 bg-white p-3.5 sm:p-4 shadow-2xs transition-all hover:border-slate-300 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15">
           {/* Screenshot Attachment Preview */}
-          {imagePreview && (
-            <div className="relative mb-2.5 inline-block rounded-none border border-slate-200 bg-slate-50 p-1">
-              <img
-                src={imagePreview}
-                alt="Screenshot attachment"
-                className="h-20 w-auto rounded-none object-contain border border-slate-200"
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  setImagePreview(null);
-                  setImageBase64(null);
-                }}
-                className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-slate-800 text-white shadow-xs hover:bg-rose-600 transition cursor-pointer"
-                title="Remove screenshot"
-              >
-                <X size={10} weight="bold" />
-              </button>
+          {images.length > 0 && (
+            <div className="mb-2.5 flex flex-wrap gap-2">
+              {images.map((src, idx) => (
+                <div key={`${idx}-${src.slice(0, 24)}`} className="relative inline-block rounded-none border border-slate-200 bg-slate-50 p-1">
+                  <img
+                    src={src}
+                    alt={`Screenshot attachment ${idx + 1}`}
+                    className="h-20 w-auto rounded-none object-contain border border-slate-200"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = images.filter((_, i) => i !== idx);
+                      setImages(next);
+                      syncSessionImages(next);
+                    }}
+                    className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-slate-800 text-white shadow-xs hover:bg-rose-600 transition cursor-pointer"
+                    title="Remove screenshot"
+                  >
+                    <X size={10} weight="bold" />
+                  </button>
+                </div>
+              ))}
             </div>
           )}
 
@@ -289,10 +315,11 @@ export function AiIssueAgentContent({
                 ref={fileInputRef}
                 type="file"
                 accept="image/*"
+                multiple
                 className="hidden"
                 onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) void handleAttachImage(file);
+                  const files = Array.from(e.target.files || []);
+                  if (files.length > 0) void handleAttachImages(files);
                   e.target.value = "";
                 }}
               />
