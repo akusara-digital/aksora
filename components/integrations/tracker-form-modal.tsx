@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ModalShell } from "@/components/ui/modal-shell";
 import { InlineAlert } from "@/components/ui/inline-alert";
+import { FieldHelpTooltip } from "@/components/integrations/field-help-tooltip";
 
 export type TrackerKind = "jira" | "trello" | "lark" | "github";
 
@@ -135,6 +136,13 @@ export const SECRET_LABEL: Record<TrackerKind, string> = {
   github: "Personal access token",
 };
 
+export const SECRET_HINT: Record<TrackerKind, string> = {
+  jira: "Generate at id.atlassian.com/manage-profile/security/api-tokens. Stored encrypted.",
+  trello: "Generate a Trello REST API token from Power-Ups Admin. Stored encrypted.",
+  lark: "App Secret from Lark Open Platform > Credentials & Basic Info. Stored encrypted.",
+  github: "Fine-grained or classic PAT with Issues (Read & Write) scope. Stored encrypted.",
+};
+
 export const KIND_GUIDE: Record<TrackerKind, { docsUrl: string; docsLabel: string; summary: string }> = {
   jira: {
     docsUrl: "https://id.atlassian.com/manage-profile/security/api-tokens",
@@ -259,7 +267,10 @@ export function TrackerFormModal({
 
         {KIND_FIELDS[kind].map((field) => (
           <div key={field.key}>
-            <label htmlFor={`tracker-${field.key}`} className={labelClass}>{field.label}</label>
+            <label htmlFor={`tracker-${field.key}`} className={`${labelClass} flex items-center gap-1.5`}>
+              <span>{field.label}</span>
+              <FieldHelpTooltip text={field.hint} />
+            </label>
             <input
               id={`tracker-${field.key}`}
               required={field.required !== false}
@@ -280,7 +291,10 @@ export function TrackerFormModal({
         ))}
 
         <div>
-          <label htmlFor="tracker-secret" className={labelClass}>{SECRET_LABEL[kind]}</label>
+          <label htmlFor="tracker-secret" className={`${labelClass} flex items-center gap-1.5`}>
+            <span>{SECRET_LABEL[kind]}</span>
+            <FieldHelpTooltip text={SECRET_HINT[kind]} />
+          </label>
           <input
             id="tracker-secret"
             type="password"

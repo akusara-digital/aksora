@@ -12,6 +12,7 @@ import {
   PlugsConnected,
 } from "@phosphor-icons/react";
 import { toast } from "@/components/ui/toast";
+import { FieldHelpTooltip } from "@/components/integrations/field-help-tooltip";
 import {
   getStoredSicmundusCreds,
   setStoredSicmundusCreds,
@@ -170,8 +171,9 @@ export function SicmundusSettingsCard() {
       <form onSubmit={handleValidateAndSave} className="mt-5 space-y-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Sicmundus Username / Email <span className="text-rose-500">*</span>
+            <label className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+              <span>Sicmundus Username / Email <span className="text-rose-500">*</span></span>
+              <FieldHelpTooltip text="Your Sicmundus login username or company email used to sign in to Sicmundus." />
             </label>
             <input
               type="text"
@@ -184,8 +186,9 @@ export function SicmundusSettingsCard() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Sicmundus Password <span className="text-rose-500">*</span>
+            <label className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+              <span>Sicmundus Password <span className="text-rose-500">*</span></span>
+              <FieldHelpTooltip text="Your Sicmundus account password. Stored only in your browser localStorage." />
             </label>
             <div className="relative">
               <input

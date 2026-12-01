@@ -19,11 +19,13 @@ import {
   KIND_FIELDS,
   KIND_GUIDE,
   KIND_LABEL,
+  SECRET_HINT,
   SECRET_LABEL,
   getDefaultTrackerName,
   type IssueTrackerItem,
   type TrackerKind,
 } from "@/components/integrations/tracker-form-modal";
+import { FieldHelpTooltip } from "@/components/integrations/field-help-tooltip";
 
 const PROVIDERS: TrackerKind[] = ["jira", "trello", "lark", "github"];
 
@@ -275,8 +277,9 @@ export function IssueTrackersClient({ canManage }: { canManage: boolean }) {
             <div className="grid gap-4 sm:grid-cols-2">
               {KIND_FIELDS[selectedKind].map((field) => (
                 <div key={field.key}>
-                  <label htmlFor={`inline-${selectedKind}-${field.key}`} className="mb-1 block text-xs font-semibold text-slate-700">
-                    {field.label}
+                  <label htmlFor={`inline-${selectedKind}-${field.key}`} className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                    <span>{field.label}</span>
+                    <FieldHelpTooltip text={field.hint} />
                   </label>
                   <input
                     id={`inline-${selectedKind}-${field.key}`}
@@ -299,8 +302,9 @@ export function IssueTrackersClient({ canManage }: { canManage: boolean }) {
               ))}
 
               <div>
-                <label htmlFor={`inline-${selectedKind}-secret`} className="mb-1 block text-xs font-semibold text-slate-700">
-                  {SECRET_LABEL[selectedKind]}
+                <label htmlFor={`inline-${selectedKind}-secret`} className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                  <span>{SECRET_LABEL[selectedKind]}</span>
+                  <FieldHelpTooltip text={SECRET_HINT[selectedKind]} />
                 </label>
                 <input
                   id={`inline-${selectedKind}-secret`}
