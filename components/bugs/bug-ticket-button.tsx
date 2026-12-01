@@ -38,6 +38,7 @@ export function BugTicketButton({
   const router = useRouter();
   const [linked, setLinked] = useState(String(externalTicket ?? "").trim());
   const [open, setOpen] = useState(false);
+  const [jiraConnected, setJiraConnected] = useState<boolean | undefined>(undefined);
   const [trackers, setTrackers] = useState<TrackerOption[] | null>(null);
   const [creating, setCreating] = useState(false);
   const [syncing, setSyncing] = useState(false);
@@ -90,10 +91,7 @@ export function BugTicketButton({
     }
     const list = await loadTrackers();
     const jira = list.find((t) => t.kind === "jira");
-    if (!jira) {
-      setOpen(true);
-      return;
-    }
+    setJiraConnected(Boolean(jira));
     setOpen(true);
   };
 
@@ -196,6 +194,7 @@ export function BugTicketButton({
         defaultProject={defaultProject}
         submitting={creating}
         hideSaveWithoutPush={true}
+        initialConnected={jiraConnected}
         returnUrl={`/bugs?view=${bugId}`}
         onConfirmPush={handleConfirmPush}
       />

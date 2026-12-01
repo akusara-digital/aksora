@@ -15,6 +15,7 @@ export interface PushToJiraModalProps {
   submitting?: boolean;
   hideSaveWithoutPush?: boolean;
   trackerId?: number;
+  initialConnected?: boolean;
   returnUrl?: string;
   onConfirmPush: (config: {
     assignee: string;
@@ -48,6 +49,7 @@ export function PushToJiraModal({
   submitting = false,
   hideSaveWithoutPush = false,
   trackerId,
+  initialConnected,
   returnUrl = "/bugs",
   onConfirmPush,
   onSaveWithoutPush,
@@ -56,7 +58,9 @@ export function PushToJiraModal({
   const [environment, setEnvironment] = useState("Development");
   const [scope, setScope] = useState(() => defaultModule || "");
   const [jiraMembers, setJiraMembers] = useState<Array<{ label: string; value: string }>>([]);
-  const [isJiraConnected, setIsJiraConnected] = useState<boolean | null>(null);
+  const [isJiraConnected, setIsJiraConnected] = useState<boolean | null>(() =>
+    initialConnected !== undefined ? initialConnected : null,
+  );
   const [connectionError, setConnectionError] = useState<string>("");
   const [loadingMembers, setLoadingMembers] = useState(false);
 
@@ -64,6 +68,12 @@ export function PushToJiraModal({
     if (!isOpen) {
       setLoadingMembers(false);
       setConnectionError("");
+      setIsJiraConnected(initialConnected !== undefined ? initialConnected : null);
+      return;
+    }
+    if (initialConnected === false) {
+      setIsJiraConnected(false);
+      setLoadingMembers(false);
       return;
     }
     let active = true;
@@ -146,7 +156,7 @@ export function PushToJiraModal({
         aria-labelledby="push-jira-title"
       >
         {/* State 1: Jira Not Connected Alert / Setup Gate */}
-        {isJiraConnected === false && !loadingMembers ? (
+        {isJiraConnected === false ? (
           <div>
             <div className="flex items-start gap-3.5">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 border border-amber-200">
