@@ -353,34 +353,40 @@ export function EvidenceUploadField({
               ))}
             </div>
           )}
-          <div className="flex items-center gap-1.5">
-            <input
-              type="text"
-              value={linkDraft}
-              onChange={(e) => setLinkDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  addLink(linkDraft);
-                }
-              }}
-              onBlur={() => {
-                if (linkDraft.trim()) addLink(linkDraft);
-              }}
-              disabled={disabled}
-              placeholder={placeholder || "e.g. https://bugsnap.akusaraproject.my.id/v/..."}
-              className="h-9 flex-1 rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-900 outline-none transition focus:border-blue-500 shadow-2xs"
-            />
-            <button
-              type="button"
-              disabled={disabled || !linkDraft.trim()}
-              onClick={() => addLink(linkDraft)}
-              className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
-            >
-              <Plus size={13} weight="bold" />
-              Add ({links.length}/{MAX_IMAGES})
-            </button>
-          </div>
+          {links.length < MAX_IMAGES ? (
+            <div className="flex items-center gap-1.5">
+              <input
+                type="text"
+                value={linkDraft}
+                onChange={(e) => setLinkDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    addLink(linkDraft);
+                  }
+                }}
+                onBlur={() => {
+                  if (linkDraft.trim()) addLink(linkDraft);
+                }}
+                disabled={disabled}
+                placeholder={placeholder || "e.g. https://bugsnap.akusaraproject.my.id/v/..."}
+                className="h-9 flex-1 rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-900 outline-none transition focus:border-blue-500 shadow-2xs"
+              />
+              <button
+                type="button"
+                disabled={disabled || !linkDraft.trim()}
+                onClick={() => addLink(linkDraft)}
+                className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+              >
+                <Plus size={13} weight="bold" />
+                Add ({links.length}/{MAX_IMAGES})
+              </button>
+            </div>
+          ) : (
+            <p className="text-[11px] font-medium text-amber-700">
+              Maximum {MAX_IMAGES} external links reached. Remove one to add another.
+            </p>
+          )}
           <p className="text-[10px] text-slate-400">
             Up to {MAX_IMAGES} external links, preserved alongside uploaded screenshots.
           </p>
