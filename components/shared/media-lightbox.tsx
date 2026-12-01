@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { X, MagnifyingGlassPlus, MagnifyingGlassMinus, Copy, Check, ArrowSquareOut, FileText, VideoCamera, Image as ImageIcon } from "@phosphor-icons/react";
+import { X, MagnifyingGlassPlus, MagnifyingGlassMinus, Copy, Check, ArrowSquareOut, DownloadSimple, FileText, VideoCamera, Image as ImageIcon } from "@phosphor-icons/react";
 import { toast } from "@/components/ui/toast";
 
 export interface MediaLightboxProps {
@@ -134,7 +134,7 @@ export function MediaLightbox({ url, name, onClose }: MediaLightboxProps) {
               className="p-1.5 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition"
               title={isDataUrl ? "Download image" : "Open Original in New Tab"}
             >
-              <ArrowSquareOut size={16} weight="bold" />
+              {isDataUrl ? <DownloadSimple size={16} weight="bold" /> : <ArrowSquareOut size={16} weight="bold" />}
             </a>
 
             <button

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Image as ImageIcon, LinkSimple, SquaresFour, ArrowSquareOut } from "@phosphor-icons/react";
+import { Image as ImageIcon, LinkSimple, SquaresFour, ArrowSquareOut, Eye } from "@phosphor-icons/react";
 import { formatDate } from "@/lib/utils";
 
 interface AttachmentsPanelProps {
@@ -174,7 +174,7 @@ export function AttachmentsPanel({ value, dateAdded, addedBy, onPreview }: Attac
                       {authorName}
                     </td>
                     <td className="px-2 py-2.5 text-right text-slate-400 group-hover:text-blue-600">
-                      <ArrowSquareOut size={14} weight="bold" className="inline" />
+                      {isImg ? <Eye size={14} weight="bold" className="inline" /> : <ArrowSquareOut size={14} weight="bold" className="inline" />}
                     </td>
                   </tr>
                 );
