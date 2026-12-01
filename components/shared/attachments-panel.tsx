@@ -34,8 +34,8 @@ function getAttachmentLabel(src: string, index: number): string {
   }
   try {
     const url = new URL(src);
-    const last = url.pathname.split("/").filter(Boolean).pop();
-    return last ? decodeURIComponent(last) : url.hostname;
+    const full = `${url.hostname}${url.pathname === "/" ? "" : url.pathname}`;
+    return full.length > 52 ? `${full.slice(0, 49)}...` : full;
   } catch {
     return src.length > 48 ? `${src.slice(0, 45)}...` : src;
   }
@@ -70,8 +70,8 @@ export function AttachmentsPanel({ value, dateAdded, addedBy, onPreview }: Attac
     });
 
   const formattedDate = dateAdded ? formatDate(String(dateAdded)) : "—";
-  const authorName = addedBy?.trim() || "Team";
-  const authorInitial = authorName.charAt(0).toUpperCase();
+  const authorName = addedBy?.trim() || "";
+  const authorInitial = authorName ? authorName.charAt(0).toUpperCase() : "";
 
   return (
     <div className="space-y-2.5">
@@ -155,12 +155,16 @@ export function AttachmentsPanel({ value, dateAdded, addedBy, onPreview }: Attac
                     </td>
                     <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap">{formattedDate}</td>
                     <td className="px-3 py-2.5">
-                      <span
-                        className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-blue-100 text-[10px] font-bold text-blue-700"
-                        title={authorName}
-                      >
-                        {authorInitial}
-                      </span>
+                      {authorInitial ? (
+                        <span
+                          className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-blue-100 text-[10px] font-bold text-blue-700"
+                          title={authorName}
+                        >
+                          {authorInitial}
+                        </span>
+                      ) : (
+                        <span className="text-slate-400">—</span>
+                      )}
                     </td>
                     <td className="px-2 py-2.5 text-right text-slate-400 group-hover:text-blue-600">
                       <ArrowSquareOut size={14} weight="bold" className="inline" />
