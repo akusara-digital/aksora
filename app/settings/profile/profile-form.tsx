@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
-import { EnvelopeSimple, Briefcase, User, CheckCircle, Warning, Globe, Camera, Trash } from "@phosphor-icons/react";
+import { EnvelopeSimple, Briefcase, User, CheckCircle, Globe, Camera, Trash } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/components/ui/toast";
 import { FormFieldError } from "@/components/shared/form-field-error";
 import { getRoleLabel } from "@/lib/roles";
 import { useTranslation } from "@/hooks/use-translation";
 import { ProfileTwoFactor } from "@/components/settings/profile-two-factor";
+import { humanizeErrorMessage } from "@/lib/error-utils";
 
 interface UserProfile {
   id: number;
@@ -101,8 +102,6 @@ export function ProfileForm({ user }: { user: UserProfile }) {
     name: user.name || "",
     role: user.role || "",
     locale: (user.locale as "en" | "id") || currentLocale || "en",
-    password: "",
-    confirmPassword: "",
   });
 
   useEffect(() => {
@@ -110,8 +109,6 @@ export function ProfileForm({ user }: { user: UserProfile }) {
       name: user.name || "",
       role: user.role || "",
       locale: (user.locale as "en" | "id") || currentLocale || "en",
-      password: "",
-      confirmPassword: "",
     });
   }, [user, currentLocale]);
 
@@ -121,14 +118,6 @@ export function ProfileForm({ user }: { user: UserProfile }) {
 
     if (!formData.name.trim()) {
       nextErrors.name = "Full name is required";
-    }
-
-    if (formData.password && formData.password.length < 8) {
-      nextErrors.password = "Password must be at least 8 characters";
-    }
-
-    if (formData.password && formData.password !== formData.confirmPassword) {
-      nextErrors.confirmPassword = "Passwords do not match";
     }
 
     setFieldErrors(nextErrors);
@@ -141,10 +130,14 @@ export function ProfileForm({ user }: { user: UserProfile }) {
     setLoading(true);
 
     try {
-      const res = await fetch("/api/settings/profile", {
-        method: "PUT",
+      const res = await fetch("/api/auth/profile", {
+        method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          name: formData.name,
+          role: formData.role,
+          locale: formData.locale,
+        }),
       });
 
       if (!res.ok) {
@@ -155,10 +148,10 @@ export function ProfileForm({ user }: { user: UserProfile }) {
       setLocale(formData.locale);
       setFieldErrors({});
       toast("Profile updated successfully!", "success");
-      setFormData((prev) => ({ ...prev, password: "", confirmPassword: "" }));
+      window.dispatchEvent(new Event("qa:profile-updated"));
       router.refresh();
     } catch (err: unknown) {
-      toast(err instanceof Error ? err.message : "An error occurred", "error");
+      toast(humanizeErrorMessage(err, "Failed to update profile"), "error");
     } finally {
       setLoading(false);
     }
@@ -307,60 +300,6 @@ export function ProfileForm({ user }: { user: UserProfile }) {
             <option value="id">Bahasa Indonesia</option>
           </select>
           <p className="text-[11px] text-gray-500">Changes apply immediately across navigation, forms, and alerts.</p>
-        </div>
-      </div>
-
-      {/* Password Change Section */}
-      <div className="pt-8 border-t border-gray-100">
-        <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-2">Security & Password</h3>
-        <p className="text-xs text-gray-500 mb-6">Leave blank if you don&apos;t want to change your password</p>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div className="space-y-2">
-            <label className="text-xs font-bold uppercase tracking-wider text-gray-500">
-              New Password
-            </label>
-            <input
-              type="password"
-              value={formData.password}
-              onChange={(e) => {
-                setFormData({ ...formData, password: e.target.value });
-                setFieldErrors((current) => {
-                  const next = { ...current };
-                  delete next.password;
-                  return next;
-                });
-              }}
-              className="w-full h-11 px-4 bg-gray-50 border border-gray-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition text-sm font-bold text-gray-800"
-              placeholder="••••••••"
-            />
-            <FormFieldError message={fieldErrors.password} />
-            <div className="flex items-center gap-1.5 text-gray-500 text-[11px] font-medium pt-1">
-              <Warning size={12} weight="bold" />
-              Must be at least 8 characters
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-xs font-bold uppercase tracking-wider text-gray-500">
-              Confirm New Password
-            </label>
-            <input
-              type="password"
-              value={formData.confirmPassword}
-              onChange={(e) => {
-                setFormData({ ...formData, confirmPassword: e.target.value });
-                setFieldErrors((current) => {
-                  const next = { ...current };
-                  delete next.confirmPassword;
-                  return next;
-                });
-              }}
-              className="w-full h-11 px-4 bg-gray-50 border border-gray-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition text-sm font-bold text-gray-800"
-              placeholder="••••••••"
-            />
-            <FormFieldError message={fieldErrors.confirmPassword} />
-          </div>
         </div>
       </div>
 
