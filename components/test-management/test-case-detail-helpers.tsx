@@ -3,9 +3,9 @@
 import type { KeyboardEvent, ReactNode } from "react";
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
-import { compressImageToWebp } from "@/lib/image-compress";
+import { compressImageToWebp, uploadCompressedDataUrl } from "@/lib/image-compress";
 import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
-import { openMediaPreview } from "@/components/shared/media-lightbox";
+import { isImageMedia, openMediaPreview } from "@/components/shared/media-lightbox";
 
 export type TestCaseRow = {
  id?: number;
@@ -113,7 +113,7 @@ export function Th({ children, w, className }: { children?: ReactNode; w: number
 }
 
 export function ReadCell({ value, w, onClick }: { value: string; w: number; onClick?: () => void }) {
- if (value && value.startsWith("data:image/")) {
+ if (value && isImageMedia(value)) {
    return (
      <td
        style={{ width: w, minWidth: w, maxWidth: w }}
@@ -252,7 +252,8 @@ export function EditTextCell({
          e.preventDefault();
          try {
            const res = await compressImageToWebp(blob);
-           onChange(res.dataUrl);
+           const url = await uploadCompressedDataUrl(res.dataUrl, "evidence.webp");
+           onChange(url);
          } catch {
            // ignore error
          }
@@ -262,7 +263,7 @@ export function EditTextCell({
    }
  }
 
-  if (value && value.startsWith("data:image/")) {
+  if (value && isImageMedia(value)) {
     return (
       <td
         style={{ width: w, minWidth: w, maxWidth: w }}

@@ -7,7 +7,7 @@ import {
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { QuickBugModal } from "@/components/bugs/quick-bug-modal";
-import { compressImageToWebp } from "@/lib/image-compress";
+import { compressImageToWebp, uploadCompressedDataUrl } from "@/lib/image-compress";
 import { RunPlayModeFooter } from "./run-play-mode-footer";
 import { RunPlayFailureBanner } from "./run-play-failure-banner";
 import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
@@ -111,7 +111,8 @@ export function RunPlayMode({
   const handleEvidenceFile = useCallback(async (file: File | Blob) => {
     try {
       const res = await compressImageToWebp(file, { maxDimension: 1440, quality: 0.8 });
-      updateEvidence(res.dataUrl);
+      const url = await uploadCompressedDataUrl(res.dataUrl, res.fileName);
+      updateEvidence(url);
     } catch {
       // ignore compression failure
     }

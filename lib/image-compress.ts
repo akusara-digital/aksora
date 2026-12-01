@@ -158,3 +158,25 @@ export async function compressImage(file: File): Promise<File> {
     return file;
   }
 }
+
+/**
+ * Upload a compressed data URL to /api/upload (Vercel Blob in prod, local disk in dev)
+ * and return the resulting URL. Falls back to the original dataUrl if upload is unavailable.
+ */
+export async function uploadCompressedDataUrl(
+  dataUrl: string,
+  fileName = "evidence.webp",
+): Promise<string> {
+  try {
+    const blob = await fetch(dataUrl).then((res) => res.blob());
+    const baseName = fileName.replace(/\.[^.]+$/, "") || "evidence";
+    const fd = new FormData();
+    fd.append("file", new File([blob], `${baseName}.webp`, { type: "image/webp" }));
+    const res = await fetch("/api/upload", { method: "POST", body: fd });
+    const json = (await res.json().catch(() => null)) as { url?: string } | null;
+    if (res.ok && json?.url) return json.url;
+  } catch {
+    // Fallback to dataUrl when upload endpoint is unavailable
+  }
+  return dataUrl;
+}

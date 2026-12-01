@@ -8,7 +8,7 @@ import { toast } from "@/components/ui/toast";
 import { isAiConfigured, getActiveAiCredentials } from "@/lib/ai-keys";
 import { AiUnconfiguredModal } from "@/components/shared/ai-unconfigured-modal";
 import { QuickBugFormContent } from "@/components/bugs/quick-bug-form-content";
-import { compressImageToWebp } from "@/lib/image-compress";
+import { compressImageToWebp, uploadCompressedDataUrl } from "@/lib/image-compress";
 import { cn } from "@/lib/utils";
 import {
   saveAiSession,
@@ -235,7 +235,8 @@ export function QuickBugModal({
     setAnalyzingImage(true);
     try {
       const compressed = await compressImageToWebp(file, { maxDimension: 1440, quality: 0.8 });
-      setEvidenceImage(compressed.dataUrl);
+      const uploadedUrl = await uploadCompressedDataUrl(compressed.dataUrl, file.name);
+      setEvidenceImage(uploadedUrl);
 
       if (!isAiConfigured()) {
         toast("Screenshot attached as evidence! Configure AI in settings to enable auto-OCR.", "info");
