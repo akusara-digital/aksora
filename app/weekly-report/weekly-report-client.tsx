@@ -15,6 +15,8 @@ import {
   CaretRight,
 } from "@phosphor-icons/react";
 import type { WeeklyReportData, DetailModal } from "./report-types";
+import { humanizeErrorMessage } from "@/lib/error-utils";
+import { InlineAlert } from "@/components/ui/inline-alert";
 import { getMonday, toDateStr, getSunday } from "./report-utils";
 import { StatCard, Panel, TrendIcon } from "./report-shared";
 import dynamic from "next/dynamic";
@@ -56,12 +58,17 @@ export function WeeklyReportClient({ initialReport }: { initialReport: WeeklyRep
     setError(null);
     fetch(`/api/weekly-report?from=${toDateStr(from)}&to=${toDateStr(to)}`)
       .then(async (response) => {
-        const payload = await response.json();
-        if (!response.ok) throw new Error(payload?.error || "Failed to load report");
+        const contentType = response.headers.get("content-type") || "";
+        const payload = contentType.includes("application/json")
+          ? await response.json().catch(() => null)
+          : null;
+        if (!response.ok || !payload) {
+          throw new Error(payload?.error || "Unable to load report right now. Please try again.");
+        }
         setReport(payload);
       })
       .catch((err) => {
-        setError(err instanceof Error ? err.message : "Failed to load report");
+        setError(humanizeErrorMessage(err, "Unable to load report right now. Please try again."));
       })
       .finally(() => setLoading(false));
   }, []);
@@ -69,10 +76,10 @@ export function WeeklyReportClient({ initialReport }: { initialReport: WeeklyRep
   useEffect(() => {
     if (isInitialLoad.current) {
       isInitialLoad.current = false;
-      return;
+      if (initialReport) return;
     }
     queueMicrotask(() => fetchReport(weekStart, customEnd));
-  }, [weekStart, customEnd, fetchReport]);
+  }, [weekStart, customEnd, fetchReport, initialReport]);
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -213,9 +220,12 @@ export function WeeklyReportClient({ initialReport }: { initialReport: WeeklyRep
   if (error || !report) {
     return (
       <PageShell icon={<TrendUp size={22} weight="bold" />} title="Weekly Report" description="Track bugs, tasks, sessions, and sprint activity for the selected period." crumbs={[{ label: "Reports", href: "/weekly-report" }, { label: "Weekly Report" }]}>
-        <div className="glass-card p-8">
-          <p className="text-sm font-semibold text-gray-900">Failed to load report.</p>
-          <p className="mt-1 text-sm text-gray-500">{error ?? "No data available."}</p>
+        <div className="glass-card p-6">
+          <InlineAlert
+            variant="error"
+            title="Unable to load report"
+            message={error ?? "No data available right now. Please try again."}
+          />
         </div>
       </PageShell>
     );

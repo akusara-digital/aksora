@@ -128,6 +128,18 @@ export function humanizeErrorMessage(
       : "The server returned an unexpected error page. Please check your network connection or try again.";
   }
 
+  // 2b. Detect JSON parse errors caused by HTML/non-JSON server responses
+  if (
+    lower.includes("not valid json") ||
+    lower.includes("unexpected token") ||
+    lower.includes("unexpected end of json") ||
+    lower.includes("json.parse")
+  ) {
+    return isAiContext
+      ? "The AI service returned an invalid response. Please check your configuration or try again."
+      : "Unable to load data from the server. Please refresh the page or try again.";
+  }
+
   // 3. Database / SQL / Constraint errors
   if (lower.includes("violates unique constraint") || lower.includes("unique constraint")) {
     return "A record with this information already exists. Please choose a different name or identifier.";

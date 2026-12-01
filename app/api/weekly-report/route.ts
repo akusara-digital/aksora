@@ -74,6 +74,7 @@ function toDateStr(d: Date): string {
 }
 
 export async function GET(request: NextRequest) {
+  try {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
@@ -295,6 +296,10 @@ export async function GET(request: NextRequest) {
       createdAt: activity.createdAt,
     })),
   });
+  } catch (err) {
+    console.error("[weekly-report] Failed to load report:", err);
+    return NextResponse.json({ error: "Unable to load weekly report right now." }, { status: 500 });
+  }
 }
 
 
