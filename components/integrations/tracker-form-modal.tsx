@@ -15,11 +15,12 @@ export type IssueTrackerItem = {
   hasSecret: boolean;
 };
 
-type FieldDef = {
+export type FieldDef = {
   key: string;
   label: string;
   placeholder: string;
   hint: string;
+  required?: boolean;
   normalize?: (value: string) => string;
 };
 
@@ -33,33 +34,30 @@ const normalizeHost = (v: string) => {
   }
 };
 
-const KIND_FIELDS: Record<TrackerKind, FieldDef[]> = {
+export const KIND_FIELDS: Record<TrackerKind, FieldDef[]> = {
   jira: [
     {
       key: "host",
       label: "Jira site",
       placeholder: "your-team.atlassian.net",
-      hint: "Atlassian Cloud hostname only (full URLs are auto-trimmed).",
+      hint: "Atlassian Cloud hostname (full URLs are auto-trimmed).",
+      required: true,
       normalize: normalizeHost,
     },
     {
       key: "email",
       label: "Account email",
       placeholder: "you@company.com",
-      hint: "Email of the Atlassian account that owns the API token.",
+      hint: "Atlassian account email that owns the API token.",
+      required: true,
     },
     {
       key: "projectKey",
       label: "Project key",
       placeholder: "QA",
-      hint: "Uppercase project key (e.g. QA, APP) from your Jira project URL.",
+      hint: "Uppercase project key from your Jira project URL.",
+      required: true,
       normalize: (v) => v.trim().toUpperCase(),
-    },
-    {
-      key: "issueType",
-      label: "Issue type",
-      placeholder: "Bug",
-      hint: "Exact Jira issue type name in that project (usually Bug).",
     },
   ],
   trello: [
@@ -130,14 +128,14 @@ const KIND_FIELDS: Record<TrackerKind, FieldDef[]> = {
   ],
 };
 
-const SECRET_LABEL: Record<TrackerKind, string> = {
+export const SECRET_LABEL: Record<TrackerKind, string> = {
   jira: "API token",
   trello: "API token",
   lark: "App secret",
   github: "Personal access token",
 };
 
-const KIND_GUIDE: Record<TrackerKind, { docsUrl: string; docsLabel: string; summary: string }> = {
+export const KIND_GUIDE: Record<TrackerKind, { docsUrl: string; docsLabel: string; summary: string }> = {
   jira: {
     docsUrl: "https://id.atlassian.com/manage-profile/security/api-tokens",
     docsLabel: "Create Atlassian API token",
@@ -171,6 +169,12 @@ const inputClass =
   "w-full h-9 border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20";
 const labelClass = "block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1";
 
+export function getDefaultTrackerName(kind: TrackerKind, config: Record<string, string>): string {
+  if (kind === "jira" && config.projectKey?.trim()) return `Jira (${config.projectKey.trim().toUpperCase()})`;
+  if (kind === "github" && config.owner?.trim() && config.repo?.trim()) return `${config.owner.trim()}/${config.repo.trim()}`;
+  return KIND_LABEL[kind];
+}
+
 export function TrackerFormModal({
   initial,
   defaultKind = "jira",
@@ -194,9 +198,11 @@ export function TrackerFormModal({
     setSaving(true);
     setError(null);
     try {
+      const effectiveName = name.trim() || getDefaultTrackerName(kind, config);
+      const effectiveConfig = kind === "jira" ? { issueType: "Bug", ...config } : config;
       const body = initial
-        ? { name, config, ...(secret.trim() ? { secret } : {}) }
-        : { kind, name, config, secret };
+        ? { name: effectiveName, config: effectiveConfig, ...(secret.trim() ? { secret } : {}) }
+        : { kind, name: effectiveName, config: effectiveConfig, secret };
       const res = await fetch(initial ? `/api/issue-trackers/${initial.id}` : "/api/issue-trackers", {
         method: initial ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
@@ -251,17 +257,12 @@ export function TrackerFormModal({
           </a>
         </div>
 
-        <div>
-          <label htmlFor="tracker-name" className={labelClass}>Name</label>
-          <input id="tracker-name" required value={name} onChange={(e) => setName(e.target.value)} placeholder={`${KIND_LABEL[kind]} - Mobile team`} className={inputClass} />
-        </div>
-
         {KIND_FIELDS[kind].map((field) => (
           <div key={field.key}>
             <label htmlFor={`tracker-${field.key}`} className={labelClass}>{field.label}</label>
             <input
               id={`tracker-${field.key}`}
-              required
+              required={field.required !== false}
               value={config[field.key] ?? ""}
               onChange={(e) => setConfig((prev) => ({ ...prev, [field.key]: e.target.value }))}
               onBlur={(e) => {
