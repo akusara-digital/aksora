@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, PencilSimple, Trash, PaperPlaneTilt } from "@phosphor-icons/react";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, PencilSimple, Trash, PaperPlaneTilt, Checks, X } from "@phosphor-icons/react";
+import { toast } from "@/components/ui/toast";
 import { Breadcrumb } from "@/components/layout/breadcrumb";
 import { CopyLinkButton } from "@/components/shared/copy-link-button";
 import { CollaborationIndicator } from "@/components/shared/collaboration-indicator";
@@ -58,8 +60,12 @@ export function ModuleDetailView({
   initialTab,
   onTabChange,
 }: ModuleDetailViewProps) {
+  const router = useRouter();
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
   const [showSicmundusModal, setShowSicmundusModal] = useState(false);
+  const [isEditingInline, setIsEditingInline] = useState(false);
+  const [draft, setDraft] = useState<Record<string, string>>({});
+  const [savingInline, setSavingInline] = useState(false);
   const activityRef = useRef<HTMLDivElement | null>(null);
   const didScrollToActivity = useRef(false);
 
@@ -132,15 +138,62 @@ export function ModuleDetailView({
               Delete
             </button>
           )}
-          {canEdit && (
+          {canEdit && !isEditingInline && (
             <button
               type="button"
-              onClick={onEdit}
+              onClick={() => {
+                const initial: Record<string, string> = {};
+                for (const f of config.fields) {
+                  initial[f.name] = String(row[f.name] ?? "");
+                }
+                setDraft(initial);
+                setIsEditingInline(true);
+              }}
               className="inline-flex items-center gap-1.5 rounded-sm border border-sky-200 bg-white px-3 py-1.5 text-xs font-semibold text-sky-700 transition hover:bg-sky-50 cursor-pointer shadow-2xs"
             >
               <PencilSimple size={12} weight="bold" />
               Edit
             </button>
+          )}
+          {canEdit && isEditingInline && (
+            <>
+              <button
+                type="button"
+                disabled={savingInline}
+                onClick={() => setIsEditingInline(false)}
+                className="inline-flex items-center gap-1.5 rounded-sm border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 transition hover:bg-gray-50 cursor-pointer shadow-2xs disabled:opacity-50"
+              >
+                <X size={12} weight="bold" />
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={savingInline}
+                onClick={async () => {
+                  setSavingInline(true);
+                  try {
+                    const res = await fetch(`/api/items/${module}/${row.id}`, {
+                      method: "PATCH",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify(draft),
+                    });
+                    const json = await res.json().catch(() => ({}));
+                    if (!res.ok) throw new Error(json.error || "Failed to save changes.");
+                    toast("Changes saved", "success");
+                    setIsEditingInline(false);
+                    router.refresh();
+                  } catch (err) {
+                    toast(err instanceof Error ? err.message : "Failed to save changes.", "error");
+                  } finally {
+                    setSavingInline(false);
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 rounded-sm bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-700 cursor-pointer shadow-2xs disabled:opacity-50"
+              >
+                <Checks size={12} weight="bold" />
+                {savingInline ? "Saving..." : "Save Changes"}
+              </button>
+            </>
           )}
         </div>
       </div>
@@ -217,6 +270,9 @@ export function ModuleDetailView({
           fieldIcons={fieldIcons}
           setLightboxSrc={setLightboxSrc}
           activityRef={activityRef}
+          isEditing={isEditingInline}
+          draft={draft}
+          onDraftChange={(field, value) => setDraft((prev) => ({ ...prev, [field]: value }))}
         />
         <ModuleDetailViewSidebar
           row={row}

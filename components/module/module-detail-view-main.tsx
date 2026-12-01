@@ -5,6 +5,8 @@ import { Paperclip } from "@phosphor-icons/react";
 import { renderFieldValue, type FieldConfig } from "@/components/module/module-detail-field-renderer";
 import { ActivityTab } from "@/components/module/module-view-modal-parts";
 import { AttachmentsPanel } from "@/components/shared/attachments-panel";
+import { EvidenceUploadField } from "@/components/shared/evidence-upload-field";
+import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
 import type { TableRow } from "@/components/module/module-workspace-table-row";
 
 export function ModuleDetailViewMain({
@@ -14,6 +16,9 @@ export function ModuleDetailViewMain({
   fieldIcons,
   setLightboxSrc,
   activityRef,
+  isEditing = false,
+  draft,
+  onDraftChange,
 }: {
   row: TableRow;
   module: string;
@@ -21,9 +26,16 @@ export function ModuleDetailViewMain({
   fieldIcons: Record<string, ReactNode>;
   setLightboxSrc: (src: string) => void;
   activityRef: RefObject<HTMLDivElement | null>;
+  isEditing?: boolean;
+  draft?: Record<string, string>;
+  onDraftChange?: (field: string, value: string) => void;
 }) {
   const evidenceField = contentFields.find((f) => f.name === "evidence");
-  const evidenceValue = evidenceField ? String(row[evidenceField.name] ?? "").trim() : "";
+  const evidenceValue = isEditing
+    ? (draft?.evidence ?? String(row.evidence ?? ""))
+    : evidenceField
+      ? String(row[evidenceField.name] ?? "").trim()
+      : "";
   const otherFields = contentFields.filter((f) => f.name !== "evidence");
 
   return (
@@ -34,7 +46,26 @@ export function ModuleDetailViewMain({
             {fieldIcons[field.name]}
             {field.label}
           </h3>
-          {renderFieldValue(field, row, setLightboxSrc)}
+          {isEditing && onDraftChange ? (
+            field.kind === "textarea" || field.name === "stepsToReproduce" || field.name === "description" || field.name === "expectedResult" || field.name === "actualResult" || field.name === "notes" ? (
+              <AutoResizeTextarea
+                value={draft?.[field.name] ?? String(row[field.name] ?? "")}
+                onChange={(e) => onDraftChange(field.name, e.target.value)}
+                rows={3}
+                maxHeight={320}
+                className="w-full border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+              />
+            ) : (
+              <input
+                type="text"
+                value={draft?.[field.name] ?? String(row[field.name] ?? "")}
+                onChange={(e) => onDraftChange(field.name, e.target.value)}
+                className="h-9 w-full border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+              />
+            )
+          ) : (
+            renderFieldValue(field, row, setLightboxSrc)
+          )}
         </section>
       ))}
 
@@ -43,12 +74,19 @@ export function ModuleDetailViewMain({
           <Paperclip size={16} className="text-gray-400" />
           Attachments
         </h3>
-        <AttachmentsPanel
-          value={evidenceValue}
-          dateAdded={String(row.updatedAt ?? row.createdAt ?? "")}
-          addedBy={String(row.reportedBy ?? row.author ?? row.suggestedDev ?? "")}
-          onPreview={setLightboxSrc}
-        />
+        {isEditing && onDraftChange ? (
+          <EvidenceUploadField
+            value={evidenceValue}
+            onChange={(val) => onDraftChange("evidence", val)}
+          />
+        ) : (
+          <AttachmentsPanel
+            value={evidenceValue}
+            dateAdded={String(row.updatedAt ?? row.createdAt ?? "")}
+            addedBy={String(row.reportedBy ?? row.author ?? row.suggestedDev ?? "")}
+            onPreview={setLightboxSrc}
+          />
+        )}
       </section>
 
       <section ref={activityRef} className="border-t border-gray-100 pt-4">
