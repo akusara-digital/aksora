@@ -302,6 +302,41 @@ async function uploadEvidenceToLarkDrive(
   return null;
 }
 
+async function rankJiraIssueToTop(
+  origin: string,
+  projectKey: string,
+  authHeader: string,
+  issueKey: string,
+): Promise<void> {
+  try {
+    const jql = `project = "${projectKey.replace(/"/g, "")}" AND statusCategory = "To Do" ORDER BY Rank ASC`;
+    const searchRes = await fetch(
+      `${origin}/rest/api/3/search/jql?jql=${encodeURIComponent(jql)}&maxResults=2&fields=key`,
+      {
+        headers: { Authorization: authHeader, Accept: "application/json" },
+        redirect: "error",
+      },
+    );
+    if (!searchRes.ok) return;
+    const searchJson = (await searchRes.json()) as { issues?: Array<{ key?: string }> };
+    const topKey = searchJson.issues?.find((item) => item.key && item.key !== issueKey)?.key;
+    if (!topKey) return;
+
+    await fetch(`${origin}/rest/agile/1.0/issue/rank`, {
+      method: "PUT",
+      headers: {
+        Authorization: authHeader,
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      redirect: "error",
+      body: JSON.stringify({ issues: [issueKey], rankBeforeIssue: topKey }),
+    });
+  } catch {
+    // Best-effort ranking; do not fail issue creation if board/rank API is unavailable
+  }
+}
+
 export async function createTicket(tracker: TrackerRow, bug: TicketBug, opts: CreateTicketOptions = {}): Promise<TicketResult> {
   const secret = secretOf(tracker);
   const summary = `[${bug.severity || "Bug"}] ${bug.title}`.slice(0, 250);
@@ -379,12 +414,11 @@ export async function createTicket(tracker: TrackerRow, bug: TicketBug, opts: Cr
 
     if (!res.ok) throw await readError(res, "Jira");
     const json = (await res.json()) as { key: string };
-    await attachEvidenceToJira(
-      origin,
-      json.key,
-      `Basic ${Buffer.from(`${cfg.email}:${secret}`).toString("base64")}`,
-      bug.evidence,
-    );
+    const authHeader = `Basic ${Buffer.from(`${cfg.email}:${secret}`).toString("base64")}`;
+    await Promise.all([
+      attachEvidenceToJira(origin, json.key, authHeader, bug.evidence),
+      rankJiraIssueToTop(origin, cfg.projectKey, authHeader, json.key),
+    ]);
     return { key: json.key, url: `${origin}/browse/${json.key}` };
   }
 
