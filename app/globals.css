@@ -593,3 +593,10 @@ select {
   border-radius: 0 !important;
 }
 
+/* Keep CTAs and interactive controls stationary on click (disable active:scale-* jitter) */
+button:active,
+a:active,
+[role="button"]:active {
+  scale: 1 !important;
+}
+
