@@ -206,12 +206,12 @@ export function ModuleDetailView({
           {rowCode && <p className="text-[11px] font-semibold text-gray-400">{rowCode}</p>}
           {isEditingInline ? (
             <AutoResizeTextarea
-              rows={2}
-              minHeight={44}
-              maxHeight={240}
+              rows={1}
+              minHeight={36}
+              maxHeight={200}
               value={draft[titleFieldName] ?? title}
               onChange={(e) => setDraft((prev) => ({ ...prev, [titleFieldName]: e.target.value }))}
-              className="mt-0.5 w-full border border-slate-300 bg-white px-3 py-2 text-lg font-bold leading-snug text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+              className="mt-0.5 w-full border border-slate-300 bg-white px-3 py-1.5 text-lg font-bold leading-snug text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
               aria-label="Title"
             />
           ) : (
