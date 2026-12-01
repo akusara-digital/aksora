@@ -1,0 +1,167 @@
+"use client";
+
+import { useState } from "react";
+import { Image as ImageIcon, LinkSimple, SquaresFour, ArrowSquareOut } from "@phosphor-icons/react";
+import { formatDate } from "@/lib/utils";
+
+interface AttachmentsPanelProps {
+  value: string;
+  dateAdded?: string | number | null;
+  addedBy?: string | null;
+  onPreview: (src: string) => void;
+}
+
+function parseAttachments(raw: string): string[] {
+  const trimmed = raw.trim();
+  if (!trimmed) return [];
+  if (trimmed.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (Array.isArray(parsed)) {
+        return parsed.map((v) => String(v ?? "").trim()).filter(Boolean);
+      }
+    } catch {
+      // fall through to single value
+    }
+  }
+  return [trimmed];
+}
+
+function getAttachmentLabel(src: string, index: number): string {
+  if (src.startsWith("data:image/")) {
+    const ext = src.match(/^data:image\/([a-zA-Z0-9+.-]+)/)?.[1]?.replace(/[^a-z0-9]/gi, "") || "webp";
+    return `evidence-${index + 1}.${ext}`;
+  }
+  try {
+    const url = new URL(src);
+    const last = url.pathname.split("/").filter(Boolean).pop();
+    return last ? decodeURIComponent(last) : url.hostname;
+  } catch {
+    return src.length > 48 ? `${src.slice(0, 45)}...` : src;
+  }
+}
+
+function isImageSource(src: string): boolean {
+  return src.startsWith("data:image/") || /\.(png|jpe?g|gif|webp|svg|bmp)(\?.*)?$/i.test(src);
+}
+
+export function AttachmentsPanel({ value, dateAdded, addedBy, onPreview }: AttachmentsPanelProps) {
+  const [view, setView] = useState<"list" | "grid">("list");
+  const items = parseAttachments(value);
+
+  if (items.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-gray-200 bg-gray-50 py-8 text-center">
+        <p className="text-xs font-semibold text-gray-500">No attachments yet</p>
+        <p className="text-[11px] text-gray-400">Screenshots or recordings can be added here</p>
+      </div>
+    );
+  }
+
+  const formattedDate = dateAdded ? formatDate(String(dateAdded)) : "—";
+  const authorName = addedBy?.trim() || "Team";
+  const authorInitial = authorName.charAt(0).toUpperCase();
+
+  return (
+    <div className="space-y-2.5">
+      <div className="flex items-center justify-end gap-1">
+        <div className="inline-flex items-center rounded-md border border-slate-200 bg-slate-50 p-0.5">
+          <button
+            type="button"
+            onClick={() => setView("list")}
+            className={`rounded px-2 py-0.5 text-[11px] font-semibold transition cursor-pointer ${
+              view === "list" ? "bg-white text-slate-900 shadow-2xs" : "text-slate-500 hover:text-slate-700"
+            }`}
+          >
+            All
+          </button>
+          <button
+            type="button"
+            onClick={() => setView("grid")}
+            aria-label="Grid view"
+            className={`rounded p-1 transition cursor-pointer ${
+              view === "grid" ? "bg-white text-slate-900 shadow-2xs" : "text-slate-500 hover:text-slate-700"
+            }`}
+          >
+            <SquaresFour size={13} weight="bold" />
+          </button>
+        </div>
+      </div>
+
+      {view === "list" ? (
+        <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+          <table className="w-full text-left text-xs">
+            <thead className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold text-slate-500">
+              <tr>
+                <th className="px-3 py-2">Name</th>
+                <th className="px-3 py-2">Date added</th>
+                <th className="px-3 py-2">Added by</th>
+                <th className="w-10 px-2 py-2 text-right" />
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {items.map((src, idx) => {
+                const isImg = isImageSource(src);
+                const label = getAttachmentLabel(src, idx);
+                return (
+                  <tr
+                    key={`${idx}-${src.slice(0, 24)}`}
+                    onClick={() => (isImg ? onPreview(src) : window.open(src, "_blank", "noopener,noreferrer"))}
+                    className="group cursor-pointer hover:bg-slate-50/80 transition"
+                  >
+                    <td className="px-3 py-2.5">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-slate-100 text-slate-500">
+                          {isImg ? <ImageIcon size={14} weight="bold" /> : <LinkSimple size={14} weight="bold" />}
+                        </span>
+                        <span className="truncate font-medium text-slate-800 group-hover:text-blue-600">{label}</span>
+                      </div>
+                    </td>
+                    <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap">{formattedDate}</td>
+                    <td className="px-3 py-2.5">
+                      <span
+                        className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-blue-100 text-[10px] font-bold text-blue-700"
+                        title={authorName}
+                      >
+                        {authorInitial}
+                      </span>
+                    </td>
+                    <td className="px-2 py-2.5 text-right text-slate-400 group-hover:text-blue-600">
+                      <ArrowSquareOut size={14} weight="bold" className="inline" />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          {items.map((src, idx) => {
+            const isImg = isImageSource(src);
+            const label = getAttachmentLabel(src, idx);
+            return (
+              <button
+                key={`${idx}-${src.slice(0, 24)}`}
+                type="button"
+                onClick={() => (isImg ? onPreview(src) : window.open(src, "_blank", "noopener,noreferrer"))}
+                className="group overflow-hidden rounded-lg border border-slate-200 bg-white text-left hover:border-blue-300 transition cursor-pointer"
+              >
+                <div className="flex h-24 items-center justify-center bg-slate-50 overflow-hidden">
+                  {isImg ? (
+                    <img src={src} alt={label} className="h-full w-full object-cover group-hover:scale-[1.02] transition" />
+                  ) : (
+                    <LinkSimple size={22} weight="bold" className="text-slate-400" />
+                  )}
+                </div>
+                <div className="truncate border-t border-slate-100 px-2.5 py-1.5 text-[11px] font-medium text-slate-700">
+                  {label}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

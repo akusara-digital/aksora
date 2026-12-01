@@ -3,7 +3,8 @@
 import { type ReactNode, type RefObject } from "react";
 import { Paperclip } from "@phosphor-icons/react";
 import { renderFieldValue, type FieldConfig } from "@/components/module/module-detail-field-renderer";
-import { ActivityTab, renderEvidence } from "@/components/module/module-view-modal-parts";
+import { ActivityTab } from "@/components/module/module-view-modal-parts";
+import { AttachmentsPanel } from "@/components/shared/attachments-panel";
 import type { TableRow } from "@/components/module/module-workspace-table-row";
 
 export function ModuleDetailViewMain({
@@ -42,14 +43,12 @@ export function ModuleDetailViewMain({
           <Paperclip size={16} className="text-gray-400" />
           Attachments
         </h3>
-        {evidenceValue ? (
-          renderEvidence(evidenceValue, setLightboxSrc)
-        ) : (
-          <div className="flex flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-gray-200 bg-gray-50 py-8 text-center">
-            <p className="text-xs font-semibold text-gray-500">No attachments yet</p>
-            <p className="text-[11px] text-gray-400">Screenshots or recordings can be added here</p>
-          </div>
-        )}
+        <AttachmentsPanel
+          value={evidenceValue}
+          dateAdded={String(row.updatedAt ?? row.createdAt ?? "")}
+          addedBy={String(row.reportedBy ?? row.author ?? row.suggestedDev ?? "")}
+          onPreview={setLightboxSrc}
+        />
       </section>
 
       <section ref={activityRef} className="border-t border-gray-100 pt-4">
