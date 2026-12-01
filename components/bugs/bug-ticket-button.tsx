@@ -91,14 +91,6 @@ export function BugTicketButton({
     const list = await loadTrackers();
     const jira = list.find((t) => t.kind === "jira");
     if (!jira) {
-      toast("Jira is not connected. Configure your Jira API in Settings.", "warning", {
-        actionLabel: "Setup Jira",
-        duration: 6000,
-        onAction: () => {
-          router.push(`/settings/integrations?add=jira&returnUrl=${encodeURIComponent(`/bugs?view=${bugId}`)}`);
-        },
-      });
-      // Also open PushToJiraModal so user gets the detailed setup card modal directly
       setOpen(true);
       return;
     }

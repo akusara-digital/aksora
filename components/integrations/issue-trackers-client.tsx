@@ -11,7 +11,11 @@ import { KIND_LABEL, TrackerFormModal, type IssueTrackerItem } from "@/component
 export function IssueTrackersClient({ canManage }: { canManage: boolean }) {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const returnUrl = searchParams.get("returnUrl");
+  const rawReturnUrl = searchParams.get("returnUrl");
+  const returnUrl =
+    rawReturnUrl && rawReturnUrl.startsWith("/") && !rawReturnUrl.startsWith("//") && !rawReturnUrl.startsWith("/settings/integrations")
+      ? rawReturnUrl
+      : null;
   const autoAddKind = searchParams.get("add");
 
   const [trackers, setTrackers] = useState<IssueTrackerItem[]>([]);

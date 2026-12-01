@@ -61,7 +61,11 @@ export function PushToJiraModal({
   const [loadingMembers, setLoadingMembers] = useState(false);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      setLoadingMembers(false);
+      setConnectionError("");
+      return;
+    }
     let active = true;
     setLoadingMembers(true);
     fetch(`/api/issue-trackers/jira/members${trackerId ? `?trackerId=${trackerId}` : ""}`)
@@ -92,6 +96,15 @@ export function PushToJiraModal({
     };
   }, [isOpen, trackerId]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !submitting) onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, submitting, onClose]);
+
   if (!isOpen) return null;
 
   const effectiveDevOptions = jiraMembers.length > 0
@@ -120,7 +133,12 @@ export function PushToJiraModal({
   ];
 
   const modal = (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-2xs p-4 animate-in fade-in duration-150">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-2xs p-4 animate-in fade-in duration-150"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget && !submitting) onClose();
+      }}
+    >
       <div
         className="w-full max-w-md rounded-2xl bg-white p-5 sm:p-6 shadow-xl border border-slate-100 animate-in zoom-in-95 duration-150"
         role="dialog"
