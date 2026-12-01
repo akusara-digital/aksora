@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { cloneElement, isValidElement, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 
 type Props = {
   width?: number | string;
@@ -20,7 +20,7 @@ export function ResponsiveContainer({
   children,
 }: Props) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const [ready, setReady] = useState(false);
+  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
 
   useEffect(() => {
     const element = ref.current;
@@ -28,7 +28,11 @@ export function ResponsiveContainer({
 
     const measure = () => {
       const { width: measuredWidth, height: measuredHeight } = element.getBoundingClientRect();
-      setReady(measuredWidth >= minWidth && measuredHeight >= minHeight);
+      if (measuredWidth >= minWidth && measuredHeight >= minHeight) {
+        setSize({ width: Math.floor(measuredWidth), height: Math.floor(measuredHeight) });
+      } else {
+        setSize(null);
+      }
     };
 
     measure();
@@ -46,6 +50,16 @@ export function ResponsiveContainer({
     return () => observer.disconnect();
   }, [minHeight, minWidth]);
 
+  const content =
+    size && isValidElement(children)
+      ? cloneElement(children as ReactElement<{ width?: number; height?: number }>, {
+          width: (children.props as { width?: number }).width ?? size.width,
+          height: (children.props as { height?: number }).height ?? size.height,
+        })
+      : size
+        ? children
+        : null;
+
   return (
     <div
       ref={ref}
@@ -57,7 +71,7 @@ export function ResponsiveContainer({
         minHeight,
       }}
     >
-      {ready ? children : null}
+      {content}
     </div>
   );
 }
