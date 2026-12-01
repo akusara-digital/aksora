@@ -44,6 +44,7 @@ type ModuleWorkspaceFormProps = {
  checkSprintDuplicate: (sprint: string) => void;
  versionSequenceLabel?: string;
  versionSequenceDefaultValue?: string;
+ submitLabel?: string;
 };
 
 export function ModuleWorkspaceForm({
@@ -75,6 +76,7 @@ export function ModuleWorkspaceForm({
  checkSprintDuplicate,
  versionSequenceLabel,
  versionSequenceDefaultValue,
+ submitLabel,
 }: ModuleWorkspaceFormProps) {
   const isBugModule = module === "bugs";
   const isWorkLogModule = module === "work-logs";
@@ -474,7 +476,7 @@ export function ModuleWorkspaceForm({
 "bg-emerald-600 hover:bg-emerald-500",
  )}
  >
- {pending ?"Processing..." : editingRow ?`Save ${shortTitle.replace(/s$/i, "")}` :`Add ${shortTitle.replace(/s$/i, "")}`}
+ {pending ?"Processing..." : editingRow ?`Save ${shortTitle.replace(/s$/i, "")}` : (submitLabel ?? `Add ${shortTitle.replace(/s$/i, "")}`)}
  </button>
  <button
  type="button"

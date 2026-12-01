@@ -32,6 +32,9 @@ import type { AppUser } from "@/components/layout/account-dropdown";
 import { saveFormDraft, getFormDraft, clearFormDraft } from "@/lib/form-draft-cache";
 import { StreamlinedBugForm } from "@/components/bugs/streamlined-bug-form";
 import { StreamlinedTestCaseForm } from "@/components/test-management/streamlined-test-case-form";
+import { ModuleWorkspaceForm } from "@/components/module/module-workspace-form";
+import { getFieldIcons } from "@/components/module/module-workspace-utils";
+import { moduleConfigs, type ModuleKey } from "@/lib/modules";
 import { humanizeErrorMessage } from "@/lib/error-utils";
 
 export interface GlobalCreateModalProps {
@@ -219,6 +222,11 @@ export function GlobalCreateModal({ open, onClose, user }: GlobalCreateModalProp
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const titleInputRef = useRef<HTMLTextAreaElement>(null);
+  const fieldIcons = useMemo(() => getFieldIcons(), []);
+  const [moduleFieldErrors, setModuleFieldErrors] = useState<Record<string, string>>({});
+  const [moduleSelectValues, setModuleSelectValues] = useState<Record<string, string>>({});
+  const [openSelectField, setOpenSelectField] = useState<string | null>(null);
+  const [dateWarnings, setDateWarnings] = useState<Record<string, "past" | "future">>({});
 
   // Slider Navigation State
   const tabsContainerRef = useRef<HTMLDivElement>(null);
@@ -546,6 +554,41 @@ export function GlobalCreateModal({ open, onClose, user }: GlobalCreateModalProp
     }
   };
 
+  const handleModuleFormSubmit = async (moduleKey: ModuleKey, formData: FormData) => {
+    if (submitting) return;
+    setError(null);
+    setSubmitting(true);
+    try {
+      const entry: Record<string, string> = {};
+      formData.forEach((val, key) => {
+        if (typeof val === "string") entry[key] = val;
+      });
+      const res = await fetch(`/api/items/${moduleKey}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(entry),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) {
+        const errMsg = humanizeErrorMessage(json?.error, `Failed to create ${currentOption.label}.`);
+        setError(errMsg);
+        toast(errMsg, "error");
+        return;
+      }
+      toast(`${currentOption.label} created successfully`, "success");
+      setModuleFieldErrors({});
+      setModuleSelectValues({});
+      onClose();
+      startTransition(() => router.refresh());
+    } catch (err) {
+      const errMsg = humanizeErrorMessage(err, "Network error. Please try again.");
+      setError(errMsg);
+      toast(errMsg, "error");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const handleStreamlinedBugSubmit = async (entry: Record<string, unknown>) => {
     if (submitting) return;
     setError(null);
@@ -638,7 +681,7 @@ export function GlobalCreateModal({ open, onClose, user }: GlobalCreateModalProp
           onClose();
         }}
       />
-      <div className="relative w-full max-w-xl sm:max-w-2xl bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden z-10 animate-in zoom-in-95 duration-150 my-auto">
+      <div className="relative w-full max-w-2xl sm:max-w-3xl bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden z-10 animate-in zoom-in-95 duration-150 my-auto">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5 bg-slate-50/70">
           <h2 id="global-create-modal-title" className="text-sm font-bold text-slate-900">
@@ -747,6 +790,44 @@ export function GlobalCreateModal({ open, onClose, user }: GlobalCreateModalProp
               pending={submitting}
               onCancel={onClose}
               onSubmit={handleStreamlinedTestCaseSubmit}
+            />
+          </div>
+        ) : type === "tasks" || type === "test-suites" || type === "test-plans" || type === "work-logs" ? (
+          <div className="max-h-[75vh] overflow-y-auto">
+            <ModuleWorkspaceForm
+              key={type}
+              module={type}
+              shortTitle={moduleConfigs[type].shortTitle}
+              fields={moduleConfigs[type].fields}
+              editingRow={null}
+              hiddenFields={[]}
+              fieldIcons={fieldIcons}
+              fieldErrors={moduleFieldErrors}
+              setFieldErrors={setModuleFieldErrors}
+              canAdd
+              canEdit
+              pending={submitting}
+              isViewer={false}
+              relatedOptions={{
+                project: projectOptions,
+                assignee: assigneeOptions.filter((o) => o.value !== ""),
+                person: assigneeOptions.filter((o) => o.value !== ""),
+              }}
+              selectValues={moduleSelectValues}
+              openSelectField={openSelectField}
+              setOpenSelectField={setOpenSelectField}
+              setSelectValues={setModuleSelectValues}
+              duplicates={[]}
+              sprintDuplicate={false}
+              lastSprint={null}
+              dateWarnings={dateWarnings}
+              setDateWarnings={setDateWarnings}
+              onFormChange={() => {}}
+              onSubmit={(fd) => void handleModuleFormSubmit(type, fd)}
+              onCancel={onClose}
+              checkDuplicates={() => {}}
+              checkSprintDuplicate={() => {}}
+              submitLabel={type === "tasks" ? "Create Task" : undefined}
             />
           </div>
         ) : (
