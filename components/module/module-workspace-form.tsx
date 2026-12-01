@@ -394,10 +394,14 @@ export function ModuleWorkspaceForm({
                   {renderField("evidence", "w-full")}
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 md:items-start">
-                  {renderField("startDate")}
-                  {renderField("endDate")}
-                  {renderField("durationMinutes")}
+                <div className="grid grid-cols-1 gap-5 rounded-xl border border-slate-200/80 bg-white p-4 md:grid-cols-2 md:items-start">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {renderField("startDate", "w-full")}
+                    {renderField("endDate", "w-full")}
+                  </div>
+                  <div className="md:border-l md:border-slate-200/80 md:pl-5">
+                    {renderField("durationMinutes", "w-full")}
+                  </div>
                 </div>
 
                 <div className="w-full">
