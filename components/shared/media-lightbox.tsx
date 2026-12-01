@@ -51,10 +51,13 @@ export function MediaLightbox({ url, name, onClose }: MediaLightboxProps) {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        e.stopImmediatePropagation();
+        onClose();
+      }
     };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
   }, [onClose]);
 
   const handleCopy = () => {
@@ -75,7 +78,7 @@ export function MediaLightbox({ url, name, onClose }: MediaLightboxProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-6 animate-in fade-in duration-150"
+      className="fixed inset-0 z-[999] flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-6 animate-in fade-in duration-150"
       onClick={onClose}
     >
       <div
@@ -232,4 +235,30 @@ export function MediaLightbox({ url, name, onClose }: MediaLightboxProps) {
       </div>
     </div>
   );
+}
+
+type PreviewPayload = { url: string; name?: string } | null;
+let previewHandler: ((payload: PreviewPayload) => void) | undefined;
+
+export function openMediaPreview(url: string, name?: string) {
+  if (!url) return;
+  previewHandler?.({ url, name });
+}
+
+export function closeMediaPreview() {
+  previewHandler?.(null);
+}
+
+export function GlobalMediaLightbox() {
+  const [payload, setPayload] = useState<PreviewPayload>(null);
+
+  useEffect(() => {
+    previewHandler = setPayload;
+    return () => {
+      if (previewHandler === setPayload) previewHandler = undefined;
+    };
+  }, []);
+
+  if (!payload) return null;
+  return <MediaLightbox url={payload.url} name={payload.name} onClose={() => setPayload(null)} />;
 }

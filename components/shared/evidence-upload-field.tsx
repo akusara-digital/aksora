@@ -11,7 +11,7 @@ import {
 } from "@phosphor-icons/react";
 import { compressImageToWebp, formatFileSize } from "@/lib/image-compress";
 import { toast } from "@/components/ui/toast";
-import { MediaLightbox } from "@/components/shared/media-lightbox";
+import { openMediaPreview } from "@/components/shared/media-lightbox";
 import { cn } from "@/lib/utils";
 
 const MAX_IMAGES = 10;
@@ -73,7 +73,6 @@ export function EvidenceUploadField({
   const [linkDraft, setLinkDraft] = useState("");
   const [compressing, setCompressing] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
-  const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -269,7 +268,7 @@ export function EvidenceUploadField({
                     <img src={src} alt={`Evidence ${idx + 1}`} className="h-full w-full object-cover" />
                     <button
                       type="button"
-                      onClick={() => setLightboxSrc(src)}
+                      onClick={() => openMediaPreview(src)}
                       className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition text-white"
                       title="Preview image"
                     >
@@ -390,10 +389,6 @@ export function EvidenceUploadField({
             Up to {MAX_IMAGES} external links, preserved alongside uploaded screenshots.
           </p>
         </div>
-      )}
-
-      {lightboxSrc && (
-        <MediaLightbox url={lightboxSrc} onClose={() => setLightboxSrc(null)} />
       )}
     </div>
   );

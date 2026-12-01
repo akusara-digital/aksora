@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CaretDown, CaretRight, CheckCircle, MagicWand, Wheelchair, XCircle, ArrowsClockwise } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
+import { openMediaPreview } from "@/components/shared/media-lightbox";
 import type { RunnerCase } from "./use-runner-state";
 
 const VERDICT_TONE: Record<string, string> = {
@@ -16,7 +17,6 @@ export function CaseStepList({
   item, onFix, onReviewHealed,
 }: { item: RunnerCase; onFix: () => void; onReviewHealed: () => void }) {
   const [open, setOpen] = useState(item.verdict === "Failed");
-  const [zoom, setZoom] = useState<string | null>(null);
   const hasDetail = item.steps.length > 0 || item.a11y.length > 0 || item.runnerError;
 
   return (
@@ -60,7 +60,7 @@ export function CaseStepList({
               {item.steps.map((s) => (
                 <li key={s.index} className="flex gap-3 border border-slate-200 bg-white p-2">
                   {s.screenshot ? (
-                    <button type="button" onClick={() => setZoom(s.screenshot!)} className="shrink-0" aria-label={`Enlarge screenshot of step ${s.index + 1}`}>
+                    <button type="button" onClick={() => openMediaPreview(s.screenshot!, `Step ${s.index + 1} screenshot`)} className="shrink-0 cursor-pointer" aria-label={`Enlarge screenshot of step ${s.index + 1}`}>
                       {/* eslint-disable-next-line @next/next/no-img-element -- data URL from the runner */}
                       <img src={s.screenshot} alt="" className="h-16 w-28 border border-slate-200 object-cover object-top" />
                     </button>
@@ -94,13 +94,6 @@ export function CaseStepList({
               </ul>
             </div>
           )}
-        </div>
-      )}
-
-      {zoom && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 p-4" onClick={() => setZoom(null)} role="dialog" aria-label="Screenshot">
-          {/* eslint-disable-next-line @next/next/no-img-element -- data URL from the runner */}
-          <img src={zoom} alt="Step screenshot" className="max-h-full max-w-full border border-slate-200 bg-white" />
         </div>
       )}
     </li>

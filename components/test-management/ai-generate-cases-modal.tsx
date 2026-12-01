@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { AiGeneratedCaseCard, type CandidateAction, type GeneratedCase } from "@/components/test-management/ai-generated-case-card";
 import { findClosestCase, NEAR_DUPLICATE_SCORE } from "@/components/test-management/case-similarity";
 import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
+import { openMediaPreview } from "@/components/shared/media-lightbox";
 import {
   saveFormDraft,
   getFormDraft,
@@ -401,10 +402,15 @@ export function AiGenerateCasesModal({
             </div>
           ) : (
             <div className="relative flex items-center gap-3 rounded-lg border border-sky-200 bg-sky-50/40 p-2.5">
-              <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded border border-slate-200 bg-slate-900">
+              <button
+                type="button"
+                onClick={() => openMediaPreview(imageBase64, fileName || "Attached UI Image")}
+                title="Preview attached screenshot"
+                className="relative h-14 w-20 shrink-0 overflow-hidden rounded border border-slate-200 bg-slate-900 cursor-pointer hover:ring-2 hover:ring-sky-400 transition"
+              >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={imageBase64} alt="Attached screenshot" className="h-full w-full object-cover" />
-              </div>
+              </button>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <span className="truncate text-xs font-bold text-slate-800">{fileName || "Attached UI Image"}</span>

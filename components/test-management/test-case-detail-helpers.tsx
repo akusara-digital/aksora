@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { compressImageToWebp } from "@/lib/image-compress";
 import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
+import { openMediaPreview } from "@/components/shared/media-lightbox";
 
 export type TestCaseRow = {
  id?: number;
@@ -268,8 +269,18 @@ export function EditTextCell({
         className={cn("relative border-b border-r border-gray-100 bg-transparent px-[6px] py-[4px] align-middle", cellClassName)}
       >
         <div className="flex items-center gap-1.5 rounded bg-blue-50 border border-blue-200 px-1.5 py-0.5 text-[10px] font-bold text-blue-700 w-fit">
-          <img src={value} alt="Evidence" className="h-4 w-5 rounded object-cover" />
-          <span>Image Attached</span>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              openMediaPreview(value, "Evidence");
+            }}
+            className="flex items-center gap-1.5 cursor-pointer hover:underline"
+            title="Preview image"
+          >
+            <img src={value} alt="Evidence" className="h-4 w-5 rounded object-cover" />
+            <span>Image Attached</span>
+          </button>
           <button
             type="button"
             onClick={(e) => {

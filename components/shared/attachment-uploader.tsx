@@ -4,7 +4,7 @@ import { useState, useRef, useCallback, useEffect } from"react";
 import { Paperclip, Link, X, Image as ImageIcon, FilePdf, ArrowSquareOut } from"@phosphor-icons/react";
 import { cn, isSafeHref } from"@/lib/utils";
 import { compressImage } from"@/lib/image-compress";
-import { MediaLightbox } from "@/components/shared/media-lightbox";
+import { openMediaPreview } from "@/components/shared/media-lightbox";
 
 export type Attachment = { type:"file" |"link"; url: string; name: string };
 
@@ -26,7 +26,6 @@ export function AttachmentUploader({ value, onChange, disabled }: AttachmentUplo
  const [linkInput, setLinkInput] = useState("");
  const [showLinkInput, setShowLinkInput] = useState(false);
  const [drag, setDrag] = useState(false);
- const [previewMedia, setPreviewMedia] = useState<{ url: string; name: string } | null>(null);
  const fileInputRef = useRef<HTMLInputElement>(null);
 
  const uploadFile = useCallback(async (file: File) => {
@@ -145,7 +144,7 @@ export function AttachmentUploader({ value, onChange, disabled }: AttachmentUplo
  {att.type === "file" ? (
    <button
      type="button"
-     onClick={() => setPreviewMedia({ url: att.url, name: att.name })}
+     onClick={() => openMediaPreview(att.url, att.name)}
      className="flex-1 min-w-0 text-left text-xs font-medium text-gray-700 truncate hover:text-sky-600 hover:underline"
    >
      {att.name}
@@ -177,14 +176,6 @@ export function AttachmentUploader({ value, onChange, disabled }: AttachmentUplo
  </div>
  ))}
  </div>
- )}
-
- {previewMedia && (
-   <MediaLightbox
-     url={previewMedia.url}
-     name={previewMedia.name}
-     onClose={() => setPreviewMedia(null)}
-   />
  )}
  </div>
  );

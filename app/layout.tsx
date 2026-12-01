@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { AppWrapper } from "@/components/layout/app-wrapper";
 import { Toaster } from "@/components/ui/toast";
+import { GlobalMediaLightbox } from "@/components/shared/media-lightbox";
 import { ServiceWorkerRegister } from "@/components/layout/service-worker-register";
 import { WebVitals } from "@/components/layout/web-vitals";
 import { getLocale, getDictionary } from "@/lib/i18n";
@@ -176,6 +177,7 @@ export default async function RootLayout({
               {children}
             </AppWrapper>
             <Toaster />
+            <GlobalMediaLightbox />
             <ServiceWorkerRegister />
             <WebVitals />
           </LocaleProvider>
