@@ -78,15 +78,8 @@ export function ModuleWorkspaceHeader({
       <div className="border-b border-gray-200 bg-white px-4 sm:px-5 py-3 sm:py-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-3xl">
-            <div className="flex items-center gap-2.5">
-              {icon ? (
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center bg-blue-50 text-blue-700 border border-blue-100">
-                  {icon}
-                </div>
-              ) : null}
-              <div className="min-w-0">
-                <h2 className="text-xl font-bold tracking-tight text-gray-900">{title}</h2>
-              </div>
+            <div className="min-w-0">
+              <h2 className="text-xl font-bold tracking-tight text-gray-900">{title}</h2>
             </div>
             <p className="mt-1 text-sm text-gray-500">{description}</p>
           </div>
