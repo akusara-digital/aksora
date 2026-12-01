@@ -1,8 +1,9 @@
 "use client";
 
 import { type Dispatch, type SetStateAction } from "react";
+import Link from "next/link";
 import { createPortal } from "react-dom";
-import { CaretDown } from "@phosphor-icons/react";
+import { ArrowRight, CaretDown, Users } from "@phosphor-icons/react";
 import { FormFieldError } from "@/components/shared/form-field-error";
 import { cn } from "@/lib/utils";
 import { usePortalDropdown } from "@/hooks/use-portal-dropdown";
@@ -108,14 +109,38 @@ export function ModuleWorkspaceFormSelect({
   }
 
   if (field.name !== "project") {
+    const isAssigneeField =
+      field.name === "assignee" || field.name === "suggestedDev" || field.name === "tester";
+    const selectOptions = isAssigneeField
+      ? [{ value: "", label: "Unassigned" }, ...options.filter((opt) => opt.value !== "")]
+      : options;
+    const inviteUsersUrl =
+      typeof window !== "undefined" && new URLSearchParams(window.location.search).get("ws")
+        ? `/settings/users?ws=${encodeURIComponent(new URLSearchParams(window.location.search).get("ws")!)}`
+        : "/settings/users";
+
     return (
       <div className="space-y-0" data-custom-select>
         <CustomSelect
           name={field.name}
           value={selectedValue}
           onChange={(val) => setSelectValues((p) => ({ ...p, [field.name]: val }))}
-          options={options}
+          options={selectOptions}
           placeholder={placeholderText}
+          footer={
+            isAssigneeField ? (
+              <Link
+                href={inviteUsersUrl}
+                className="flex w-full items-center justify-between rounded-md px-2 py-1 text-xs font-semibold text-slate-600 hover:text-blue-600 hover:bg-slate-100 transition"
+              >
+                <span className="flex items-center gap-1.5">
+                  <Users size={13} weight="bold" />
+                  <span>Invite Members</span>
+                </span>
+                <ArrowRight size={11} weight="bold" />
+              </Link>
+            ) : undefined
+          }
           className={cn(
             "min-h-10 rounded-lg border-gray-200 px-4 py-2.5 text-sm font-normal text-gray-800",
             fieldError && "border-rose-400 focus:border-rose-400 focus:ring-rose-500/10",

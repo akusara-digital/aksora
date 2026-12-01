@@ -222,33 +222,70 @@ export async function getBacklogOptions() {
 }
 
 export async function getAssigneeOptions() {
-  const { andWhere, params } = getAccessScope(await getCurrentUser());
-  const cacheKey = `assignee-opts:${andWhere}:${JSON.stringify(params)}`;
+  const user = await getCurrentUser();
+  const scope = getAccessScope(user);
+  const { andWhere, params, workspaceId, isAdmin: isSuperAdmin } = scope;
+  const currentUserName = String(user?.name ?? "").trim().toLowerCase();
+  const currentUserEmail = String(user?.email ?? "").trim().toLowerCase();
+  const cacheKey = `assignee-opts:${workspaceId ?? ""}:${andWhere}:${JSON.stringify(params)}:${currentUserName}`;
   const cached = optionsCache.get(cacheKey);
   if (cached && Date.now() < cached.expiresAt) {
     return cached.data as Array<{ value: string; label: string; role?: string }>;
   }
 
-  const rows = await selectAll(
-    `SELECT DISTINCT COALESCE("name", "email") as value, "role"
+  const userRows = await selectAll(
+    `SELECT DISTINCT COALESCE(NULLIF(TRIM("name"), ''), "email") as value, "email", "role"
      FROM "User"
      WHERE (COALESCE("name", '') != '' OR COALESCE("email", '') != '') AND "deletedAt" IS NULL
      ${andWhere}
-     ORDER BY COALESCE("name", "email") ASC`,
+     ORDER BY value ASC`,
     params,
   );
-  const result = rows
-    .filter((row) => normalizeRole(String(row.role ?? "")) !== "admin")
-    .map((row) => {
-      const name = String(row.value ?? "").trim();
-      const role = normalizeRole(String(row.role ?? "").trim());
-      return {
+
+  const memberRows = workspaceId
+    ? await selectAll(
+        `SELECT DISTINCT COALESCE(NULLIF(TRIM(u."name"), ''), u."email") as value, u."email", COALESCE(NULLIF(TRIM(wm."role"), ''), u."role") as role
+         FROM "WorkspaceMembership" wm
+         INNER JOIN "User" u ON u."id" = wm."userId"
+         WHERE wm."workspaceId" = ?
+           AND COALESCE(wm."status", 'active') = 'active'
+           AND u."deletedAt" IS NULL
+           AND (COALESCE(u."name", '') != '' OR COALESCE(u."email", '') != '')
+         ORDER BY value ASC`,
+        [workspaceId],
+      )
+    : [];
+
+  const deduped = new Map<string, { value: string; label: string; role?: string; isSelf: boolean }>();
+  for (const row of [...userRows, ...memberRows]) {
+    const name = String(row.value ?? "").trim();
+    if (!name) continue;
+    const role = normalizeRole(String(row.role ?? "").trim());
+    if (role === "superadmin" && !isSuperAdmin) continue;
+    const email = String(row.email ?? "").trim().toLowerCase();
+    const isSelf = Boolean(
+      (currentUserName && name.toLowerCase() === currentUserName) ||
+      (currentUserEmail && email === currentUserEmail),
+    );
+    const key = name.toLowerCase();
+    if (!deduped.has(key)) {
+      const baseLabel = role ? `${name} (${getRoleLabel(role)})` : name;
+      deduped.set(key, {
         value: name,
-        label: role ? `${name} (${getRoleLabel(role)})` : name,
+        label: isSelf ? `${baseLabel} — You` : baseLabel,
         role,
-      };
+        isSelf,
+      });
+    }
+  }
+
+  const result = Array.from(deduped.values())
+    .sort((a, b) => {
+      if (a.isSelf !== b.isSelf) return a.isSelf ? -1 : 1;
+      return a.value.localeCompare(b.value);
     })
-    .filter((row) => Boolean(row.value));
+    .map(({ value, label, role }) => ({ value, label, role }));
+
   optionsCache.set(cacheKey, { data: result, expiresAt: Date.now() + 30000 });
   return result;
 }

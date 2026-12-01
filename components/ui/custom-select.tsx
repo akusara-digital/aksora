@@ -33,6 +33,7 @@ export interface CustomSelectProps {
   customOptionLabel?: string;
   customOptionValue?: string;
   onCustomSelect?: () => void;
+  footer?: ReactNode;
   "aria-label"?: string;
   name?: string;
 }
@@ -60,6 +61,7 @@ export function CustomSelect({
   customOptionLabel = "+ Enter custom name...",
   customOptionValue = "__custom__",
   onCustomSelect,
+  footer,
   "aria-label": ariaLabel,
   name,
 }: CustomSelectProps) {
@@ -421,6 +423,11 @@ export function CustomSelect({
                 </div>
               )}
             </div>
+            {footer && (
+              <div className="mt-1 border-t border-slate-100 dark:border-slate-800 p-1 bg-slate-50/80 dark:bg-slate-900/80 rounded-b-md">
+                {footer}
+              </div>
+            )}
           </div>,
           document.body
         )}
