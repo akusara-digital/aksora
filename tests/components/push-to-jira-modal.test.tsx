@@ -60,7 +60,7 @@ describe("PushToJiraModal", () => {
       assignee: "",
       assigneeName: "",
       environment: "Development",
-      scope: "Brainstorming",
+      scope: "",
     });
   });
 

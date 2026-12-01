@@ -56,7 +56,9 @@ export function PushToJiraModal({
 }: PushToJiraModalProps) {
   const [assignee, setAssignee] = useState(() => defaultAssignee || "");
   const [environment, setEnvironment] = useState("Development");
-  const [scope, setScope] = useState(() => defaultModule || "");
+  const [scope, setScope] = useState(() =>
+    BASE_SCOPE_OPTIONS.some((o) => o.value === defaultModule) ? defaultModule : "",
+  );
   const [jiraMembers, setJiraMembers] = useState<Array<{ label: string; value: string }>>([]);
   const [isJiraConnected, setIsJiraConnected] = useState<boolean | null>(() =>
     initialConnected !== undefined ? initialConnected : null,
@@ -135,12 +137,7 @@ export function PushToJiraModal({
     });
   };
 
-  const scopeOptions = [
-    ...BASE_SCOPE_OPTIONS,
-    ...(defaultModule && !BASE_SCOPE_OPTIONS.some((o) => o.value === defaultModule)
-      ? [{ label: defaultModule, value: defaultModule }]
-      : []),
-  ];
+  const scopeOptions = BASE_SCOPE_OPTIONS;
 
   const modal = (
     <div
