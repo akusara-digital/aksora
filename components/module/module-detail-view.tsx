@@ -201,101 +201,103 @@ export function ModuleDetailView({
         </div>
       </div>
 
-      <div>
-        <div className="min-w-0">
-          {rowCode && <p className="text-[11px] font-semibold text-gray-400">{rowCode}</p>}
-          {isEditingInline ? (
-            <AutoResizeTextarea
-              rows={1}
-              minHeight={36}
-              maxHeight={200}
-              value={draft[titleFieldName] ?? title}
-              onChange={(e) => setDraft((prev) => ({ ...prev, [titleFieldName]: e.target.value }))}
-              className="mt-0.5 w-full border border-slate-300 bg-white px-3 py-1.5 text-lg font-bold leading-snug text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
-              aria-label="Title"
-            />
-          ) : (
-            <h1 className="max-w-3xl break-words whitespace-pre-wrap text-xl font-bold leading-snug text-gray-900">{title}</h1>
-          )}
-        </div>
-
-        {(badgeFields.length > 0 ||
-          module === "bugs" ||
-          module === "test-cases" ||
-          module === "tasks" ||
-          module === "test-sessions" ||
-          module === "work-logs") && (
-          <div className="mt-2.5 flex flex-wrap items-center gap-2">
-            {badgeFields.map((field) => (
-              <span key={field.name} className="inline-flex items-center rounded-full border border-gray-200 bg-gray-50 px-2.5 py-0.5">
-                {renderFieldValue(field, row, setLightboxSrc)}
-              </span>
-            ))}
-
-            {badgeFields.length > 0 &&
-              (module === "bugs" ||
-                module === "test-cases" ||
-                module === "tasks" ||
-                module === "test-sessions" ||
-                module === "work-logs") && (
-                <span className="mx-0.5 h-4 w-px bg-gray-200" aria-hidden="true" />
+      <div className="flex flex-col gap-6 lg:flex-row">
+        <div className="min-w-0 flex-1 space-y-6">
+          <div>
+            <div className="min-w-0">
+              {rowCode && <p className="text-[11px] font-semibold text-gray-400">{rowCode}</p>}
+              {isEditingInline ? (
+                <AutoResizeTextarea
+                  rows={1}
+                  minHeight={36}
+                  maxHeight={200}
+                  value={draft[titleFieldName] ?? title}
+                  onChange={(e) => setDraft((prev) => ({ ...prev, [titleFieldName]: e.target.value }))}
+                  className="mt-0.5 w-full border border-slate-300 bg-white px-3 py-1.5 text-lg font-bold leading-snug text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                  aria-label="Title"
+                />
+              ) : (
+                <h1 className="break-words whitespace-pre-wrap text-xl font-bold leading-snug text-gray-900">{title}</h1>
               )}
+            </div>
 
-            {module === "bugs" && (
-              <BugTicketButton
-                bugId={row.id}
-                externalTicket={row.externalTicket}
-                defaultAssignee={String(row.suggestedDev || "")}
-                defaultModule={String(row.module || "")}
-                defaultProject={String(row.project || "")}
-                devOptions={config.fields.find((f) => f.name === "suggestedDev")?.options || []}
-              />
-            )}
-            {module === "test-cases" && (
-              <AiExportAutomationButton
-                caseName={String(row.caseName || row.title || "Test Case")}
-                preCondition={String(row.preCondition || "")}
-                testStep={String(row.testStep || "")}
-                expectedResult={String(row.expectedResult || "")}
-              />
-            )}
-            {module === "tasks" && <AiTaskToCasesButton task={row} />}
-            {module === "test-sessions" && (
-              <AiSessionSummaryButton
-                sessionTitle={String(row.scope || row.project || row.title || "Test Session")}
-                totalCases={Number(row.totalCases || 0)}
-                passed={Number(row.passed || 0)}
-                failed={Number(row.failed || 0)}
-                blocked={Number(row.blocked || 0)}
-                failedSummary={String(row.notes || "")}
-              />
-            )}
-            {module === "work-logs" && (
-              <button
-                type="button"
-                onClick={() => setShowSicmundusModal(true)}
-                className="inline-flex h-8 items-center gap-1.5 border border-sky-300 bg-sky-50 px-3 text-xs font-bold text-sky-700 transition hover:bg-sky-100"
-              >
-                <PaperPlaneTilt size={13} weight="bold" />
-                Sync to Sicmundus
-              </button>
+            {(badgeFields.length > 0 ||
+              module === "bugs" ||
+              module === "test-cases" ||
+              module === "tasks" ||
+              module === "test-sessions" ||
+              module === "work-logs") && (
+              <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                {badgeFields.map((field) => (
+                  <span key={field.name} className="inline-flex items-center rounded-full border border-gray-200 bg-gray-50 px-2.5 py-0.5">
+                    {renderFieldValue(field, row, setLightboxSrc)}
+                  </span>
+                ))}
+
+                {badgeFields.length > 0 &&
+                  (module === "bugs" ||
+                    module === "test-cases" ||
+                    module === "tasks" ||
+                    module === "test-sessions" ||
+                    module === "work-logs") && (
+                    <span className="mx-0.5 h-4 w-px bg-gray-200" aria-hidden="true" />
+                  )}
+
+                {module === "bugs" && (
+                  <BugTicketButton
+                    bugId={row.id}
+                    externalTicket={row.externalTicket}
+                    defaultAssignee={String(row.suggestedDev || "")}
+                    defaultModule={String(row.module || "")}
+                    defaultProject={String(row.project || "")}
+                    devOptions={config.fields.find((f) => f.name === "suggestedDev")?.options || []}
+                  />
+                )}
+                {module === "test-cases" && (
+                  <AiExportAutomationButton
+                    caseName={String(row.caseName || row.title || "Test Case")}
+                    preCondition={String(row.preCondition || "")}
+                    testStep={String(row.testStep || "")}
+                    expectedResult={String(row.expectedResult || "")}
+                  />
+                )}
+                {module === "tasks" && <AiTaskToCasesButton task={row} />}
+                {module === "test-sessions" && (
+                  <AiSessionSummaryButton
+                    sessionTitle={String(row.scope || row.project || row.title || "Test Session")}
+                    totalCases={Number(row.totalCases || 0)}
+                    passed={Number(row.passed || 0)}
+                    failed={Number(row.failed || 0)}
+                    blocked={Number(row.blocked || 0)}
+                    failedSummary={String(row.notes || "")}
+                  />
+                )}
+                {module === "work-logs" && (
+                  <button
+                    type="button"
+                    onClick={() => setShowSicmundusModal(true)}
+                    className="inline-flex h-8 items-center gap-1.5 border border-sky-300 bg-sky-50 px-3 text-xs font-bold text-sky-700 transition hover:bg-sky-100"
+                  >
+                    <PaperPlaneTilt size={13} weight="bold" />
+                    Sync to Sicmundus
+                  </button>
+                )}
+              </div>
             )}
           </div>
-        )}
-      </div>
 
-      <div className="flex flex-col gap-6 lg:flex-row">
-        <ModuleDetailViewMain
-          row={row}
-          module={module}
-          contentFields={contentFields}
-          fieldIcons={fieldIcons}
-          setLightboxSrc={setLightboxSrc}
-          activityRef={activityRef}
-          isEditing={isEditingInline}
-          draft={draft}
-          onDraftChange={(field, value) => setDraft((prev) => ({ ...prev, [field]: value }))}
-        />
+          <ModuleDetailViewMain
+            row={row}
+            module={module}
+            contentFields={contentFields}
+            fieldIcons={fieldIcons}
+            setLightboxSrc={setLightboxSrc}
+            activityRef={activityRef}
+            isEditing={isEditingInline}
+            draft={draft}
+            onDraftChange={(field, value) => setDraft((prev) => ({ ...prev, [field]: value }))}
+          />
+        </div>
         <ModuleDetailViewSidebar
           row={row}
           metadataFields={metadataFields}

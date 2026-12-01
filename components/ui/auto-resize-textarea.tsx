@@ -106,22 +106,23 @@ export const AutoResizeTextarea = forwardRef<
       return;
     }
 
+    const borderY = el.offsetHeight - el.clientHeight;
     const minH = calculateMinHeight();
     const maxH = maxHeight;
 
     // Temporarily collapse to auto to compute accurate scrollHeight
     el.style.height = "auto";
-    const scrollH = el.scrollHeight;
+    const scrollH = el.scrollHeight + borderY;
 
     if (scrollH > maxH) {
       el.style.height = `${maxH}px`;
       el.style.overflowY = "auto";
     } else if (scrollH <= minH) {
       el.style.height = `${minH}px`;
-      el.style.overflowY = "auto";
+      el.style.overflowY = "hidden";
     } else {
       el.style.height = `${scrollH}px`;
-      el.style.overflowY = "auto";
+      el.style.overflowY = "hidden";
     }
   };
 
