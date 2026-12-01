@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { PageShell } from "@/components/layout/page-shell";
 import { getCurrentUser } from "@/lib/auth";
 import { PlugsConnected } from "@phosphor-icons/react/dist/ssr";
@@ -26,7 +27,9 @@ export default async function IntegrationsPage() {
       crumbs={crumbs}
     >
       <SicmundusSettingsCard />
-      <IssueTrackersClient canManage={canManageTrackers(user.role, user.company)} />
+      <Suspense fallback={null}>
+        <IssueTrackersClient canManage={canManageTrackers(user.role, user.company)} />
+      </Suspense>
     </PageShell>
   );
 }

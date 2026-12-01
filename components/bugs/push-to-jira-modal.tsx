@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { CircleNotch, GearSix, ArrowSquareOut, WarningCircle } from "@phosphor-icons/react";
 
@@ -118,7 +119,7 @@ export function PushToJiraModal({
       : []),
   ];
 
-  return (
+  const modal = (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-2xs p-4 animate-in fade-in duration-150">
       <div
         className="w-full max-w-md rounded-2xl bg-white p-5 sm:p-6 shadow-xl border border-slate-100 animate-in zoom-in-95 duration-150"
@@ -172,6 +173,7 @@ export function PushToJiraModal({
               )}
               <Link
                 href={`/settings/integrations?add=jira&returnUrl=${encodeURIComponent(returnUrl)}`}
+                onClick={onClose}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 px-4 py-2 text-xs font-bold text-white transition shadow-sm text-center"
               >
                 <GearSix size={14} weight="bold" />
@@ -314,4 +316,6 @@ export function PushToJiraModal({
       </div>
     </div>
   );
+
+  return typeof document !== "undefined" ? createPortal(modal, document.body) : null;
 }
