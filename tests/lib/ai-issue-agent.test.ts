@@ -134,8 +134,9 @@ describe("actionIssueAgent", () => {
     expect(res.ticket?.module).toBe("Image Studio");
     expect(res.ticket?.expectedResult).toBe("Brief yang sudah diisi tetap tersimpan dan tampil di form Image Studio setelah proses generate berjalan atau selesai.");
     expect(res.ticket?.actualResult).toBe("Brief hilang dari form Image Studio dan kolom brief kembali kosong.");
-    expect(res.ticket?.stepsToReproduce).toContain("Description:\nBrief yang sudah diisi pengguna di Image Studio hilang dari form");
-    expect(res.ticket?.stepsToReproduce).toContain("Acceptance Criteria:\n☐ Setelah pengguna mengisi brief");
+    expect(res.ticket?.stepsToReproduce).toContain("Brief yang sudah diisi pengguna di Image Studio hilang dari form");
+    expect(res.ticket?.stepsToReproduce).not.toContain("Description:\n");
+    expect(res.ticket?.stepsToReproduce).not.toContain("Acceptance Criteria:");
     expect(res.ticket?.stepsToReproduce).not.toContain("Steps to Reproduce");
     expect(res.ticket?.stepsToReproduce).not.toContain("1. Navigate to");
     expect(res.ticket?.evidence).toBe("https://bugsnap.akusaraproject.my.id/v/4028ab27-4282-4c36-8229-082cfffca9b9");

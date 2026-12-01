@@ -450,15 +450,13 @@ export function StreamlinedBugForm({
         {/* Row 3: DESCRIPTION & ACCEPTANCE CRITERIA */}
         <div>
           <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
-            Description & Acceptance Criteria
+            Description
           </label>
           <AutoResizeTextarea
             value={stepsToReproduce}
             onChange={(e) => setStepsToReproduce(e.target.value)}
             rows={4}
-            placeholder={
-              "Description:\nBrief yang diisi pengguna hilang setelah generate...\n\nAcceptance Criteria:\n☐ Setelah pengguna mengisi brief lalu generate, isi brief tetap tersimpan..."
-            }
+            placeholder="Brief yang diisi pengguna hilang setelah generate..."
             className="w-full rounded-none border border-slate-200 bg-white p-2.5 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 leading-relaxed font-sans"
           />
         </div>

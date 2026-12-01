@@ -255,15 +255,15 @@ Return ONLY a valid JSON object (no markdown code blocks, no \`\`\`json):
 
   const extractedUrl = String(payload.prompt || "").match(/https?:\/\/[^\s)]+/i)?.[0] || "";
 
-  const rawDesc = String(parsed.description || "").trim();
-  const rawAc = String(parsed.acceptanceCriteria || parsed.acceptance_criteria || "").trim();
-  let rawSteps = String(parsed.stepsToReproduce || "").trim();
+  const rawDesc = String(parsed.description || "").trim().replace(/^Description:\s*/i, "");
+  let rawSteps = String(parsed.stepsToReproduce || "")
+    .trim()
+    .replace(/^Description:\s*/i, "")
+    .replace(/\n{0,2}Acceptance Criteria:[\s\S]*$/i, "")
+    .trim();
 
-  if (rawDesc || rawAc) {
-    const parts: string[] = [];
-    if (rawDesc) parts.push(`Description:\n${rawDesc}`);
-    if (rawAc) parts.push(`Acceptance Criteria:\n${rawAc}`);
-    rawSteps = parts.join("\n\n");
+  if (rawDesc) {
+    rawSteps = rawDesc;
   }
 
   const ticket: IssueAgentTicketDraft = {
@@ -273,7 +273,7 @@ Return ONLY a valid JSON object (no markdown code blocks, no \`\`\`json):
     title: String(parsed.title || "").trim(),
     preconditions: String(parsed.preconditions || "None").trim(),
     description: rawDesc || undefined,
-    acceptanceCriteria: rawAc || undefined,
+    acceptanceCriteria: undefined,
     stepsToReproduce: rawSteps,
     expectedResult: String(parsed.expectedResult || "").trim(),
     actualResult: String(parsed.actualResult || "").trim(),
