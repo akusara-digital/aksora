@@ -77,13 +77,6 @@ export function BugCollapsibleDetails({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-            Evidence
-          </label>
-          <EvidenceUploadField value={evidence} onChange={setEvidence} />
-        </div>
-
-        <div>
-          <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
             Preconditions
           </label>
           <AutoResizeTextarea
@@ -94,6 +87,13 @@ export function BugCollapsibleDetails({
             placeholder="e.g. User logged in with standard account"
             className="w-full rounded-none border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-blue-500"
           />
+        </div>
+
+        <div>
+          <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+            Evidence
+          </label>
+          <EvidenceUploadField value={evidence} onChange={setEvidence} />
         </div>
       </div>
 
