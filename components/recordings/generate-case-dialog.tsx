@@ -5,6 +5,7 @@ import Link from "next/link";
 import { MagicWand, SpinnerGap, GearSix } from "@phosphor-icons/react";
 import { ModalShell } from "@/components/ui/modal-shell";
 import { InlineAlert } from "@/components/ui/inline-alert";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { toast } from "@/components/ui/toast";
 import { getAiRequestPayload } from "@/lib/ai-keys";
 import type { RecordingRow } from "./recordings-client";
@@ -66,9 +67,13 @@ export function GenerateCaseDialog({
         ) : (
           <div>
             <label htmlFor="recording-suite" className="mb-1 block text-xs font-semibold text-slate-700">Add to suite</label>
-            <select id="recording-suite" value={suiteId} onChange={(e) => setSuiteId(e.target.value)} className="h-9 w-full border border-slate-200 bg-white px-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
-              {suites.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
-            </select>
+            <CustomSelect
+              id="recording-suite"
+              value={suiteId}
+              onChange={setSuiteId}
+              options={suites.map((s) => ({ value: String(s.id), label: s.title }))}
+              className="h-9 border-slate-200 px-3 text-sm font-normal"
+            />
           </div>
         )}
         <p className="text-xs text-slate-500">Uses the AI model selected in Settings. Typed passwords and emails are replaced with {"{{variables}}"} in the script.</p>

@@ -10,6 +10,7 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
 import { ResponsiveContainer } from "@/components/shared/responsive-container";
 import { getRoleLabel } from "@/lib/roles";
 import { LoadingSkeleton, MetricCard, ActionBtn, UsagePill } from "./admin-shared";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { formatDate, timeAgo } from "./admin-utils";
 
 type CompanyDetail = {
@@ -165,12 +166,28 @@ export function OverviewTab() {
               <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search company..."
                 className="h-7 w-44 border border-gray-200 bg-white pl-7 pr-2 text-[11px] outline-none focus:border-blue-400 transition" />
             </div>
-            <select value={filterPlan} onChange={(e) => setFilterPlan(e.target.value)} className="h-8 rounded-md border border-gray-200 bg-white px-2.5 text-xs font-semibold text-gray-700 hover:border-gray-300 outline-none transition touch-manipulation">
-              <option value="all">All Plans</option><option value="free">Free</option><option value="pro">Pro</option><option value="enterprise">Enterprise</option>
-            </select>
-            <select value={filterHealth} onChange={(e) => setFilterHealth(e.target.value)} className="h-8 rounded-md border border-gray-200 bg-white px-2.5 text-xs font-semibold text-gray-700 hover:border-gray-300 outline-none transition touch-manipulation">
-              <option value="all">All Health</option><option value="green">Healthy</option><option value="yellow">Warning</option><option value="red">Critical</option>
-            </select>
+            <CustomSelect
+              value={filterPlan}
+              onChange={setFilterPlan}
+              options={[
+                { value: "all", label: "All Plans" },
+                { value: "free", label: "Free" },
+                { value: "pro", label: "Pro" },
+                { value: "enterprise", label: "Enterprise" },
+              ]}
+              className="h-8 w-auto min-w-[120px] rounded-md border-gray-200 px-2.5 py-1 text-xs font-semibold text-gray-700"
+            />
+            <CustomSelect
+              value={filterHealth}
+              onChange={setFilterHealth}
+              options={[
+                { value: "all", label: "All Health" },
+                { value: "green", label: "Healthy" },
+                { value: "yellow", label: "Warning" },
+                { value: "red", label: "Critical" },
+              ]}
+              className="h-8 w-auto min-w-[120px] rounded-md border-gray-200 px-2.5 py-1 text-xs font-semibold text-gray-700"
+            />
           </div>
         </div>
         <div className="space-y-3">

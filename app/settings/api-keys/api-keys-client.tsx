@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { CustomSelect } from "@/components/ui/custom-select";
 import {
   Key,
   Plus,
@@ -567,17 +568,12 @@ export function ApiKeysClient() {
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                   Workspace Scope
                 </label>
-                <select
+                <CustomSelect
                   value={selectedWorkspaceId}
-                  onChange={(e) => setSelectedWorkspaceId(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
-                >
-                  {workspaces.map((ws) => (
-                    <option key={ws.id} value={String(ws.id)}>
-                      {ws.name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setSelectedWorkspaceId}
+                  options={workspaces.map((ws) => ({ value: String(ws.id), label: ws.name }))}
+                  className="h-10 rounded-lg border-slate-200 px-3 text-xs font-medium text-slate-900"
+                />
                 <p className="mt-1 text-[11px] text-slate-500">Isolated to this workspace.</p>
               </div>
             )}
@@ -586,16 +582,17 @@ export function ApiKeysClient() {
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Expiration
               </label>
-              <select
+              <CustomSelect
                 value={expiresInDaysOption}
-                onChange={(e) => setExpiresInDaysOption(e.target.value)}
-                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
-              >
-                <option value="30">30 days</option>
-                <option value="90">90 days</option>
-                <option value="365">1 year</option>
-                <option value="no_expiration">No expiration</option>
-              </select>
+                onChange={setExpiresInDaysOption}
+                options={[
+                  { value: "30", label: "30 days" },
+                  { value: "90", label: "90 days" },
+                  { value: "365", label: "1 year" },
+                  { value: "no_expiration", label: "No expiration" },
+                ]}
+                className="h-10 rounded-lg border-slate-200 px-3 text-xs font-medium text-slate-900"
+              />
               <p className="mt-1 text-[11px] text-slate-500">Auto-expires after duration.</p>
             </div>
           </div>

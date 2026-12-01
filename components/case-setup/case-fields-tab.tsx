@@ -6,6 +6,7 @@ import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { InlineAlert } from "@/components/ui/inline-alert";
 import { CASE_FIELD_KINDS, type CaseFieldDef, type CaseFieldKind } from "@/lib/case-fields";
 import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { useSetupList } from "./use-setup-list";
 
 const inputCls =
@@ -51,11 +52,12 @@ function FieldForm({ initial, onCancel, onSave }: { initial: CaseFieldDef; onCan
         </label>
         <label className={labelCls}>
           Type
-          <select value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value as CaseFieldKind })} className={inputCls}>
-            {CASE_FIELD_KINDS.map((k) => (
-              <option key={k} value={k}>{k}</option>
-            ))}
-          </select>
+          <CustomSelect
+            value={f.kind}
+            onChange={(val) => setF({ ...f, kind: val as CaseFieldKind })}
+            options={CASE_FIELD_KINDS}
+            className="mt-1 h-9 border-slate-300 px-3 text-xs font-medium normal-case tracking-normal text-slate-900"
+          />
         </label>
         <label className={labelCls}>
           Order

@@ -2,6 +2,7 @@
 
 import { Clock, PencilSimple } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
+import { CustomSelect } from "@/components/ui/custom-select";
 
 export type WorkLogCreateMode = "manual" | "gap_fill";
 
@@ -19,17 +20,21 @@ export function WorkLogModalModeSelector({
   return (
     <div className="flex items-center gap-1.5">
       {/* Mobile compact select menu */}
-      <select
-        value={mode}
-        onChange={(e) => onChange(e.target.value as WorkLogCreateMode)}
-        className="h-7 rounded-md border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-800 outline-none sm:hidden"
-        aria-label="Work Log Entry Mode"
-      >
-        <option value="manual">Manual Entry</option>
-        <option value="gap_fill">
-          {remainingHours ? `Fill Daily Gap (+${remainingHours}h)` : "Fill Daily Gap"}
-        </option>
-      </select>
+      <div className="sm:hidden">
+        <CustomSelect
+          value={mode}
+          onChange={(val) => onChange(val as WorkLogCreateMode)}
+          aria-label="Work Log Entry Mode"
+          options={[
+            { value: "manual", label: "Manual Entry" },
+            {
+              value: "gap_fill",
+              label: remainingHours ? `Fill Daily Gap (+${remainingHours}h)` : "Fill Daily Gap",
+            },
+          ]}
+          className="h-7 w-auto min-w-[130px] rounded-md border-slate-200 px-2 py-1 text-xs font-semibold text-slate-800"
+        />
+      </div>
 
       {/* Desktop segmented buttons */}
       <div className="hidden sm:inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs font-semibold">

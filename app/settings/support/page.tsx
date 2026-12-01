@@ -10,6 +10,7 @@ import {
   ChatCircleDots,
 } from "@phosphor-icons/react";
 import { PageShell } from "@/components/layout/page-shell";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { toast } from "@/components/ui/toast";
 import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
 
@@ -119,26 +120,28 @@ export default function SupportPage() {
               className="px-3 py-2.5 text-sm"
             />
             <div className="flex flex-wrap gap-2">
-              <select
+              <CustomSelect
                 value={form.category}
-                onChange={(e) => setForm({ ...form, category: e.target.value })}
-                className="border border-gray-200 bg-white px-3 py-2 text-xs outline-none"
-              >
-                <option value="general">General</option>
-                <option value="billing">Billing</option>
-                <option value="technical">Technical Issue</option>
-                <option value="feature-request">Feature Request</option>
-              </select>
-              <select
+                onChange={(val) => setForm({ ...form, category: val })}
+                options={[
+                  { value: "general", label: "General" },
+                  { value: "billing", label: "Billing" },
+                  { value: "technical", label: "Technical Issue" },
+                  { value: "feature-request", label: "Feature Request" },
+                ]}
+                className="h-9 w-auto min-w-[160px] border-gray-200 px-3 py-1.5 text-xs font-medium"
+              />
+              <CustomSelect
                 value={form.priority}
-                onChange={(e) => setForm({ ...form, priority: e.target.value })}
-                className="border border-gray-200 bg-white px-3 py-2 text-xs outline-none"
-              >
-                <option value="low">Low</option>
-                <option value="normal">Normal</option>
-                <option value="high">High</option>
-                <option value="urgent">Urgent</option>
-              </select>
+                onChange={(val) => setForm({ ...form, priority: val })}
+                options={[
+                  { value: "low", label: "Low" },
+                  { value: "normal", label: "Normal" },
+                  { value: "high", label: "High" },
+                  { value: "urgent", label: "Urgent" },
+                ]}
+                className="h-9 w-auto min-w-[130px] border-gray-200 px-3 py-1.5 text-xs font-medium"
+              />
             </div>
             <div className="flex gap-2">
               <button

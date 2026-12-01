@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { CaseFieldDef, CustomFieldValues } from "@/lib/case-fields";
+import { CustomSelect } from "@/components/ui/custom-select";
 
 type Props = {
   value: CustomFieldValues;
@@ -59,12 +60,15 @@ export function CustomFieldsEditor({ value, onChange, defs: givenDefs, errors = 
               <label htmlFor={id} className="block text-xs font-bold uppercase tracking-wider text-slate-700">
                 {label}
                 {def.kind === "select" ? (
-                  <select id={id} disabled={disabled} value={String(current ?? "")} onChange={(e) => set(def.key, e.target.value)} className={`${inputCls} normal-case tracking-normal`}>
-                    <option value="">Select...</option>
-                    {def.options.map((o) => (
-                      <option key={o} value={o}>{o}</option>
-                    ))}
-                  </select>
+                  <CustomSelect
+                    id={id}
+                    disabled={disabled}
+                    value={String(current ?? "")}
+                    onChange={(val) => set(def.key, val)}
+                    placeholder="Select..."
+                    options={[{ value: "", label: "Select..." }, ...def.options.map((o) => ({ value: o, label: o }))]}
+                    className="mt-1 h-9 border-slate-300 px-3 text-xs font-medium normal-case tracking-normal text-slate-900"
+                  />
                 ) : (
                   <input
                     id={id}

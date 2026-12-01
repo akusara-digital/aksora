@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { useRef, useEffect } from "react";
 import { CaretRight } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { getJakartaNow } from "./gantt-helpers";
 import type { GanttFilter, ViewMode } from "./gantt-helpers";
 
@@ -71,18 +72,17 @@ export function GanttToolbar({
     <div className="grid w-full gap-3 lg:grid-cols-[minmax(170px,220px)_auto_minmax(180px,240px)_auto] lg:items-end lg:justify-items-end">
       <div className="flex w-full flex-col gap-1 lg:max-w-[220px]">
         <label className="text-[11px] font-bold uppercase tracking-[0.18em] text-gray-400">Filter by</label>
-        <div className="relative">
-          <select
-            value={filter}
-            onChange={(e) => setFilter(e.target.value as GanttFilter)}
-            className="h-9 min-w-[170px] appearance-none  border border-gray-200 bg-white px-3 pr-9 text-xs font-bold text-gray-700 shadow-sm outline-none transition hover:bg-gray-50 focus:border-sky-300"
-          >
-            <option value="all">All items</option>
-            <option value="sprint">Sprints only</option>
-            <option value="plan">Test plans only</option>
-            <option value="task">Tasks only</option>
-          </select>
-        </div>
+        <CustomSelect
+          value={filter}
+          onChange={(v) => setFilter(v as GanttFilter)}
+          options={[
+            { value: "all", label: "All items" },
+            { value: "sprint", label: "Sprints only" },
+            { value: "plan", label: "Test plans only" },
+            { value: "task", label: "Tasks only" },
+          ]}
+          className="h-9 min-w-[170px] border-gray-200 px-3 text-xs font-bold text-gray-700 shadow-sm"
+        />
       </div>
       <div className="flex w-full flex-col gap-1">
         <label className="text-[11px] font-bold uppercase tracking-[0.18em] text-gray-400">Status</label>

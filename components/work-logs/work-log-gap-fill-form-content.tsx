@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { CustomSelect } from "@/components/ui/custom-select";
 import {
   Clock,
   ArrowsClockwise,
@@ -233,17 +234,12 @@ export function WorkLogGapFillFormContent({
             <Briefcase size={14} weight="bold" />
             <span>Target Project</span>
           </label>
-          <select
+          <CustomSelect
             value={project}
-            onChange={(e) => setProject(e.target.value)}
-            className="w-full h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-800 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition"
-          >
-            {projectList.map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
-          </select>
+            onChange={setProject}
+            options={projectList.map((p) => ({ value: p, label: p }))}
+            className="h-10 rounded-xl border-slate-200 px-3 text-xs font-semibold text-slate-800"
+          />
         </div>
 
         <div className="space-y-1.5">
@@ -251,17 +247,12 @@ export function WorkLogGapFillFormContent({
             <Tag size={14} weight="bold" />
             <span>Work Category</span>
           </label>
-          <select
+          <CustomSelect
             value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="w-full h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-800 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition"
-          >
-            {WORK_CATEGORIES.map((cat) => (
-              <option key={cat.value} value={cat.value}>
-                {cat.label}
-              </option>
-            ))}
-          </select>
+            onChange={setCategory}
+            options={WORK_CATEGORIES}
+            className="h-10 rounded-xl border-slate-200 px-3 text-xs font-semibold text-slate-800"
+          />
         </div>
       </div>
 

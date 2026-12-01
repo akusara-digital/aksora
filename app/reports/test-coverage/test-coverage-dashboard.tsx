@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { PageShell } from "@/components/layout/page-shell";
 import { Badge } from "@/components/shared/badge";
+import { CustomSelect } from "@/components/ui/custom-select";
 import {
   ChartPieSlice,
   CheckCircle,
@@ -114,16 +115,12 @@ export function TestCoverageDashboard({ initialData }: { initialData: CoverageDa
         projects.length > 1 ? (
           <div className="flex items-center gap-2">
             <Funnel size={14} weight="bold" className="text-gray-400" />
-            <select
+            <CustomSelect
               value={projectFilter}
-              onChange={(e) => setProjectFilter(e.target.value)}
-              className="h-8 rounded-md border border-gray-200 bg-white px-2.5 text-xs font-semibold text-gray-700 hover:border-gray-300 outline-none transition touch-manipulation"
-            >
-              <option value="all">All Projects</option>
-              {projects.map((p) => (
-                <option key={p} value={p}>{p}</option>
-              ))}
-            </select>
+              onChange={setProjectFilter}
+              options={[{ value: "all", label: "All Projects" }, ...projects.map((p) => ({ value: p, label: p }))]}
+              className="h-8 w-auto min-w-[140px] rounded-md border-gray-200 px-2.5 py-1 text-xs font-semibold text-gray-700"
+            />
           </div>
         ) : undefined
       }

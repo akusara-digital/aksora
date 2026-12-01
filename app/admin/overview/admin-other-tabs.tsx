@@ -5,6 +5,7 @@ import { Plus, Trash, Eye, EyeSlash, Headset, MagnifyingGlass, ClockCounterClock
 import { ModernDatePicker } from "@/components/shared/date-picker";
 import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
 import { LoadingSkeleton } from "./admin-shared";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { formatDate, formatDateTime } from "./admin-utils";
 
 type Announcement = { id: number; title: string; message: string; type: string; targetCompany: string; active: number; createdBy: string; expiresAt: string | null; createdAt: string };
@@ -50,7 +51,17 @@ export function AnnouncementsTab() {
           <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Title" className="w-full border border-gray-200 bg-white px-3 py-2 text-xs outline-none focus:border-blue-400" />
           <AutoResizeTextarea value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} placeholder="Message..." rows={3} maxHeight={220} className="p-2 text-xs" />
           <div className="flex flex-wrap gap-2">
-            <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className="border border-gray-200 bg-white px-2 py-1.5 text-xs outline-none"><option value="info">Info</option><option value="warning">Warning</option><option value="maintenance">Maintenance</option><option value="update">Update</option></select>
+            <CustomSelect
+              value={form.type}
+              onChange={(val) => setForm({ ...form, type: val })}
+              options={[
+                { value: "info", label: "Info" },
+                { value: "warning", label: "Warning" },
+                { value: "maintenance", label: "Maintenance" },
+                { value: "update", label: "Update" },
+              ]}
+              className="h-8 w-auto min-w-[130px] border-gray-200 px-2.5 py-1 text-xs font-medium"
+            />
             <input value={form.targetCompany} onChange={(e) => setForm({ ...form, targetCompany: e.target.value })} placeholder="Target company (empty = all)" className="flex-1 border border-gray-200 bg-white px-2 py-1.5 text-xs outline-none" />
             <div className="w-52"><ModernDatePicker name="expiresAt" value={form.expiresAt} onChange={(val) => setForm({ ...form, expiresAt: val })} /></div>
           </div>
@@ -132,9 +143,18 @@ export function TicketsTab() {
         </div>
         <div className="flex items-center gap-2">
           <Funnel size={12} weight="bold" className="text-gray-400" />
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="h-8 rounded-md border border-gray-200 bg-white px-2.5 text-xs font-semibold text-gray-700 hover:border-gray-300 outline-none transition touch-manipulation">
-            <option value="all">All Status</option><option value="open">Open</option><option value="in-progress">In Progress</option><option value="replied">Replied</option><option value="closed">Closed</option>
-          </select>
+          <CustomSelect
+            value={statusFilter}
+            onChange={setStatusFilter}
+            options={[
+              { value: "all", label: "All Status" },
+              { value: "open", label: "Open" },
+              { value: "in-progress", label: "In Progress" },
+              { value: "replied", label: "Replied" },
+              { value: "closed", label: "Closed" },
+            ]}
+            className="h-8 w-auto min-w-[130px] rounded-md border-gray-200 px-2.5 py-1 text-xs font-semibold text-gray-700"
+          />
         </div>
       </div>
       {tickets.length === 0 ? (

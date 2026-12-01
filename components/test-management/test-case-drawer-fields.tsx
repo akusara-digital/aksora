@@ -4,6 +4,7 @@ import React from "react";
 import { ListNumbers } from "@phosphor-icons/react";
 import { formatStepScenario, handleStepKeyDown } from "@/lib/test-step-utils";
 import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
+import { CustomSelect } from "@/components/ui/custom-select";
 import type { TestCase } from "@/components/test-management/test-case-table";
 
 interface MetadataBarProps {
@@ -41,16 +42,17 @@ export function TestCaseMetadataBar({
         <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
           STATUS
         </span>
-        <select
+        <CustomSelect
           value={status}
-          onChange={(e) => onStatusChange(e.target.value)}
-          className="h-8 w-full text-xs font-semibold rounded-none border border-slate-200 bg-white px-2 text-slate-800 outline-none focus:border-blue-500 cursor-pointer"
-        >
-          <option value="Pending">NOT YET STARTED</option>
-          <option value="Passed">PASSED</option>
-          <option value="Failed">FAILED</option>
-          <option value="Blocked">BLOCKED</option>
-        </select>
+          onChange={onStatusChange}
+          options={[
+            { value: "Pending", label: "NOT YET STARTED" },
+            { value: "Passed", label: "PASSED" },
+            { value: "Failed", label: "FAILED" },
+            { value: "Blocked", label: "BLOCKED" },
+          ]}
+          className="h-8 border-slate-200 px-2 py-1 text-xs font-semibold text-slate-800"
+        />
       </div>
 
       <div>
@@ -58,16 +60,12 @@ export function TestCaseMetadataBar({
           DEVICE TYPE
         </span>
         {editing ? (
-          <select
+          <CustomSelect
             value={deviceType}
-            onChange={(e) => onDeviceTypeChange(e.target.value)}
-            className="h-8 w-full text-xs font-semibold rounded border border-slate-200 bg-white px-2 text-slate-800 outline-none cursor-pointer"
-          >
-            <option value="Desktop Web">Desktop Web</option>
-            <option value="Mobile Web">Mobile Web</option>
-            <option value="Android">Android</option>
-            <option value="iOS">iOS</option>
-          </select>
+            onChange={onDeviceTypeChange}
+            options={["Desktop Web", "Mobile Web", "Android", "iOS"]}
+            className="h-8 rounded border-slate-200 px-2 py-1 text-xs font-semibold text-slate-800"
+          />
         ) : (
           <span className="inline-flex items-center h-8 text-xs font-semibold text-rose-800">
             {testCase.deviceType || "Desktop Web"}
@@ -80,14 +78,12 @@ export function TestCaseMetadataBar({
           CASE TYPE
         </span>
         {editing ? (
-          <select
+          <CustomSelect
             value={typeCase}
-            onChange={(e) => onTypeCaseChange(e.target.value)}
-            className="h-8 w-full text-xs font-semibold rounded border border-slate-200 bg-white px-2 text-slate-800 outline-none cursor-pointer"
-          >
-            <option value="Positive">Positive</option>
-            <option value="Negative">Negative</option>
-          </select>
+            onChange={onTypeCaseChange}
+            options={["Positive", "Negative"]}
+            className="h-8 rounded border-slate-200 px-2 py-1 text-xs font-semibold text-slate-800"
+          />
         ) : (
           <span className="inline-flex items-center h-8 text-xs font-semibold text-emerald-700">
             {testCase.typeCase || "Positive"}
@@ -120,16 +116,12 @@ export function TestCaseMetadataBar({
           PRIORITY
         </span>
         {editing ? (
-          <select
+          <CustomSelect
             value={priority}
-            onChange={(e) => onPriorityChange(e.target.value)}
-            className="h-8 w-full text-xs font-semibold rounded border border-slate-200 bg-white px-2 text-slate-800 outline-none cursor-pointer"
-          >
-            <option value="Critical">Critical</option>
-            <option value="High">High</option>
-            <option value="Medium">Medium</option>
-            <option value="Low">Low</option>
-          </select>
+            onChange={onPriorityChange}
+            options={["Critical", "High", "Medium", "Low"]}
+            className="h-8 rounded border-slate-200 px-2 py-1 text-xs font-semibold text-slate-800"
+          />
         ) : (
           <span className="inline-flex items-center h-8 text-xs font-semibold text-slate-700">
             {testCase.priority || "Medium"}

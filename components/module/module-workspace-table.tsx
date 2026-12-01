@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useId, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { CustomSelect } from "@/components/ui/custom-select";
 import {
   DndContext,
   DragOverlay,
@@ -410,45 +411,29 @@ export function ModuleWorkspaceTable({
           {canEdit && statusOptions && statusOptions.length > 0 && onBulkStatusChange && (
             <div className="flex items-center gap-1.5">
               <span className="text-xs text-blue-900 font-medium">Status:</span>
-              <select
-                onChange={(e) => {
-                  if (e.target.value) {
-                    onBulkStatusChange(e.target.value);
-                    e.target.value = "";
-                  }
+              <CustomSelect
+                value=""
+                placeholder="Change status..."
+                onChange={(val) => {
+                  if (val) onBulkStatusChange(val);
                 }}
-                defaultValue=""
-                className="rounded-sm border border-blue-200 bg-white px-2.5 py-1 text-xs font-semibold text-gray-700 hover:border-blue-400 focus:border-blue-500 focus:outline-none cursor-pointer shadow-2xs"
-              >
-                <option value="" disabled>Change status...</option>
-                {statusOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+                options={statusOptions}
+                className="h-7 w-auto min-w-[140px] rounded-sm border-blue-200 px-2.5 py-1 text-xs font-semibold text-gray-700"
+              />
             </div>
           )}
           {canEdit && assigneeOptions && assigneeOptions.length > 0 && onBulkAssign && (
             <div className="flex items-center gap-1.5">
               <span className="text-xs text-blue-900 font-medium">Assign:</span>
-              <select
-                onChange={(e) => {
-                  if (e.target.value) {
-                    onBulkAssign(e.target.value);
-                    e.target.value = "";
-                  }
+              <CustomSelect
+                value=""
+                placeholder="Assign to..."
+                onChange={(val) => {
+                  if (val) onBulkAssign(val);
                 }}
-                defaultValue=""
-                className="rounded-sm border border-blue-200 bg-white px-2.5 py-1 text-xs font-semibold text-gray-700 hover:border-blue-400 focus:border-blue-500 focus:outline-none cursor-pointer shadow-2xs"
-              >
-                <option value="" disabled>Assign to...</option>
-                {assigneeOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+                options={assigneeOptions}
+                className="h-7 w-auto min-w-[130px] rounded-sm border-blue-200 px-2.5 py-1 text-xs font-semibold text-gray-700"
+              />
             </div>
           )}
           {canDelete && onBulkDelete && (

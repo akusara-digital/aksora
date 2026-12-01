@@ -2,6 +2,7 @@
 
 import { Trash, CaretDown, CaretUp } from "@phosphor-icons/react";
 import type { InitialCaseItem } from "./quick-create-suite-ai-section";
+import { CustomSelect } from "@/components/ui/custom-select";
 
 interface QuickCreateSuiteCaseRowProps {
   item: InitialCaseItem;
@@ -37,25 +38,19 @@ export function QuickCreateSuiteCaseRow({
           className="h-8 flex-1 w-full text-xs rounded border border-slate-200 px-2.5 text-slate-900 outline-none focus:border-blue-500"
         />
 
-        <select
+        <CustomSelect
           value={item.typeCase}
-          onChange={(e) => onUpdate("typeCase", e.target.value as "Positive" | "Negative")}
-          className="h-8 w-24 text-xs rounded border border-slate-200 px-1.5 text-slate-700 outline-none"
-        >
-          <option value="Positive">Positive</option>
-          <option value="Negative">Negative</option>
-        </select>
+          onChange={(val) => onUpdate("typeCase", val as "Positive" | "Negative")}
+          options={["Positive", "Negative"]}
+          className="h-8 w-24 rounded border-slate-200 px-2 py-1 text-xs font-medium text-slate-700"
+        />
 
-        <select
+        <CustomSelect
           value={item.priority || "Medium"}
-          onChange={(e) => onUpdate("priority", e.target.value)}
-          className="h-8 w-24 text-xs rounded border border-slate-200 px-1.5 text-slate-700 outline-none"
-        >
-          <option value="Critical">Critical</option>
-          <option value="High">High</option>
-          <option value="Medium">Medium</option>
-          <option value="Low">Low</option>
-        </select>
+          onChange={(val) => onUpdate("priority", val)}
+          options={["Critical", "High", "Medium", "Low"]}
+          className="h-8 w-24 rounded border-slate-200 px-2 py-1 text-xs font-medium text-slate-700"
+        />
 
         <input
           type="text"

@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, screen, fireEvent, cleanup } from "@testing-library/react";
+import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react";
 import { PushToJiraModal } from "@/components/bugs/push-to-jira-modal";
 
 describe("PushToJiraModal", () => {
@@ -40,13 +40,27 @@ describe("PushToJiraModal", () => {
     expect(screen.getByRole("button", { name: /push without assignee/i })).toBeDefined();
   });
 
-  it("changes button to 'Push to Jira' when an assignee is selected", () => {
-    render(<PushToJiraModal {...defaultProps} />);
-    const selects = screen.getAllByRole("combobox");
-    const assigneeSelect = selects[0];
-
-    fireEvent.change(assigneeSelect, { target: { value: "alice@company.com" } });
-    expect(screen.getByRole("button", { name: /push to jira/i })).toBeDefined();
+  it("changes button to 'Push to Jira' when an assignee is selected", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        connected: true,
+        data: [
+          { label: "Alice", value: "alice@company.com" },
+          { label: "Bob", value: "bob@company.com" },
+        ],
+      }),
+    } as Response);
+    try {
+      render(<PushToJiraModal {...defaultProps} />);
+      const assigneeTrigger = screen.getByRole("button", { name: /leave unassigned/i }) as HTMLButtonElement;
+      await waitFor(() => expect(assigneeTrigger.disabled).toBe(false));
+      fireEvent.click(assigneeTrigger);
+      fireEvent.click(screen.getByRole("option", { name: "Alice" }));
+      expect(screen.getByRole("button", { name: /push to jira/i })).toBeDefined();
+    } finally {
+      fetchSpy.mockRestore();
+    }
   });
 
   it("calls onConfirmPush with selected config on push click", () => {

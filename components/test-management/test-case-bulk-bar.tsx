@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CustomSelect } from "@/components/ui/custom-select";
 import {
   CheckCircle,
   XCircle,
@@ -157,23 +158,16 @@ export function TestCaseBulkBar({
           {/* Priority selector */}
           <div className="flex items-center gap-1">
             <span className="text-[11px] uppercase tracking-wider text-slate-400 mr-1">Priority:</span>
-            <select
+            <CustomSelect
               aria-label="Bulk priority selector"
-              onChange={(e) => {
-                if (e.target.value) {
-                  handlePriority(e.target.value);
-                  e.target.value = "";
-                }
+              value=""
+              placeholder="Change..."
+              onChange={(val) => {
+                if (val) handlePriority(val);
               }}
-              defaultValue=""
-              className="h-7 rounded border border-slate-700 bg-slate-800 px-2 text-xs text-slate-200 outline-none hover:bg-slate-700 cursor-pointer"
-            >
-              <option value="" disabled>Change...</option>
-              <option value="Critical">Critical</option>
-              <option value="High">High</option>
-              <option value="Medium">Medium</option>
-              <option value="Low">Low</option>
-            </select>
+              options={["Critical", "High", "Medium", "Low"]}
+              className="h-7 w-auto min-w-[110px] rounded border-slate-700 bg-slate-800 px-2 py-0.5 text-xs text-slate-200 hover:bg-slate-700 hover:border-slate-600"
+            />
           </div>
 
           <div className="h-4 w-px bg-slate-700" />

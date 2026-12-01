@@ -142,9 +142,9 @@ describe("TestCaseLibrary menu", () => {
     expect(screen.getAllByText("Checkout").length).toBeGreaterThan(0);
 
     // Filter by project ECOSHOP WEB
-    const selects = screen.getAllByRole("combobox");
-    const projSelect = selects[0];
-    fireEvent.change(projSelect, { target: { value: "ECOSHOP WEB" } });
+    const projTrigger = screen.getByRole("button", { name: /all projects/i });
+    fireEvent.click(projTrigger);
+    fireEvent.click(screen.getByRole("option", { name: "ECOSHOP WEB" }));
 
     expect(screen.getAllByText("User Registration").length).toBeGreaterThan(0);
     expect(screen.queryByText("Checkout")).toBeNull();

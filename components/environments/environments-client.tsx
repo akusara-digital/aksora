@@ -7,6 +7,7 @@ import { toast } from "@/components/ui/toast";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { InlineAlert } from "@/components/ui/inline-alert";
 import { FormDrawer } from "@/components/shared/form-drawer";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { VariablesEditor, isExpiredDate, type EditableVariable } from "./variables-editor";
 
 type Environment = {
@@ -225,10 +226,17 @@ export function EnvironmentsClient() {
               </div>
               <div>
                 <label htmlFor="env-project" className={labelCls}>Project</label>
-                <select id="env-project" value={form.project} onChange={(e) => setForm({ ...form, project: e.target.value })} className={inputCls}>
-                  <option value="">All projects</option>
-                  {[...new Set([...projects, form.project].filter(Boolean))].map((p) => <option key={p} value={p}>{p}</option>)}
-                </select>
+                <CustomSelect
+                  id="env-project"
+                  value={form.project}
+                  onChange={(val) => setForm({ ...form, project: val })}
+                  placeholder="All projects"
+                  options={[
+                    { value: "", label: "All projects" },
+                    ...[...new Set([...projects, form.project].filter(Boolean))].map((p) => ({ value: p, label: p })),
+                  ]}
+                  className="h-9 border-slate-300 px-3 text-xs font-medium text-slate-900"
+                />
               </div>
             </div>
             <div>

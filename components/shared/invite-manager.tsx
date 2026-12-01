@@ -5,6 +5,7 @@ import { Plus, Trash, Warning } from"@phosphor-icons/react";
 import { toast } from"@/components/ui/toast";
 import { getInviteRoleOptions, getRoleLabel } from"@/lib/roles";
 import { cn } from"@/lib/utils";
+import { CustomSelect } from "@/components/ui/custom-select";
 
 type Invite = {
  token: string;
@@ -197,51 +198,34 @@ export function InviteManager({ embedded = false, compact = false }: { embedded?
  {!compact && showInviteForm && (
  <div className={embedded ?"mt-4 grid gap-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_104px_110px_120px]" :"mt-5 grid gap-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_104px_110px_120px]"}>
 <div className="relative min-w-0">
- <select
+ <CustomSelect
   value={workspaceId}
-  onChange={(e) => setWorkspaceId(e.target.value)}
-  className="h-11 w-full appearance-none border border-gray-200 bg-white px-3 pr-10 text-sm outline-none"
- >
-  <option value="" disabled hidden>
-   Select workspace
-  </option>
-  {workspaces.map((workspace) => (
-   <option key={workspace.id} value={workspace.id}>
-    {workspace.name}
-   </option>
-  ))}
- </select>
+  onChange={setWorkspaceId}
+  placeholder="Select workspace"
+  options={workspaces.map((workspace) => ({ value: String(workspace.id), label: workspace.name }))}
+  className="h-11 border-gray-200 px-3 text-sm font-normal"
+ />
 </div>
 <div className="relative min-w-0">
- <select
+ <CustomSelect
   value={projectId}
-  onChange={(e) => setProjectId(e.target.value)}
-  className="h-11 w-full appearance-none border border-gray-200 bg-white px-3 pr-10 text-sm outline-none"
- >
-  <option value="">All Projects (Workspace)</option>
-  {projects.map((project) => (
-   <option key={project.id} value={project.id}>
-    Project: {project.name}
-   </option>
-  ))}
- </select>
+  onChange={setProjectId}
+  placeholder="All Projects (Workspace)"
+  options={[
+    { value: "", label: "All Projects (Workspace)" },
+    ...projects.map((project) => ({ value: String(project.id), label: `Project: ${project.name}` })),
+  ]}
+  className="h-11 border-gray-200 px-3 text-sm font-normal"
+ />
 </div>
 <div className="relative min-w-0">
- <select
+ <CustomSelect
   value={role}
-  onChange={(e) => setRole(e.target.value)}
-  className="h-11 w-full appearance-none  border border-gray-200 bg-white px-3 pr-10 text-sm outline-none"
- >
-
- <option value="" disabled hidden>
- Select a role
- </option>
- {getInviteRoleOptions().map((option) => (
- <option key={option.value} value={option.value}>
- {option.label}
- </option>
- ))}
- </select>
+  onChange={setRole}
+  placeholder="Select a role"
+  options={getInviteRoleOptions()}
+  className="h-11 border-gray-200 px-3 text-sm font-normal"
+ />
  </div>
  <input
  value={expiresInDays}

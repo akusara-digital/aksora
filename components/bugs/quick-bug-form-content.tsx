@@ -3,6 +3,7 @@
 import { Image as ImageIcon, Warning, Sparkle, X, CheckCircle } from "@phosphor-icons/react";
 import { DuplicateBugsBanner, type DuplicateBugItem } from "@/components/bugs/duplicate-bugs-banner";
 import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
+import { CustomSelect } from "@/components/ui/custom-select";
 
 interface QuickBugFormContentProps {
   project: string;
@@ -220,27 +221,21 @@ export function QuickBugFormContent({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Severity</label>
-              <select
+              <CustomSelect
                 value={severity}
-                onChange={(e) => setSeverity(e.target.value)}
-                className="h-8 w-full rounded-none border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700"
-              >
-                {["Critical", "Major", "Minor", "Low"].map((s) => (
-                  <option key={s} value={s}>{s}</option>
-                ))}
-              </select>
+                onChange={setSeverity}
+                options={["Critical", "Major", "Minor", "Low"]}
+                className="h-8 border-slate-200 px-2 py-1 text-xs font-semibold text-slate-700"
+              />
             </div>
             <div>
               <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Bug Type</label>
-              <select
+              <CustomSelect
                 value={bugType}
-                onChange={(e) => setBugType(e.target.value)}
-                className="h-8 w-full rounded-none border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700"
-              >
-                {["Functional", "UI", "Performance", "Security", "Crash"].map((b) => (
-                  <option key={b} value={b}>{b}</option>
-                ))}
-              </select>
+                onChange={setBugType}
+                options={["Functional", "UI", "Performance", "Security", "Crash"]}
+                className="h-8 border-slate-200 px-2 py-1 text-xs font-semibold text-slate-700"
+              />
             </div>
           </div>
 

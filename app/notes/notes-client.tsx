@@ -8,6 +8,7 @@ import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { FormDrawer } from "@/components/shared/form-drawer";
 import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
 import { cn } from "@/lib/utils";
+import { CustomSelect } from "@/components/ui/custom-select";
 
 type Note = {
   id: number;
@@ -243,26 +244,21 @@ export function NotesClient() {
                 Filters
               </span>
 
-              <div className="relative">
-                <select
-                  value={filterColor}
-                  onChange={(e) => setFilterColor(e.target.value)}
-                  aria-label="Filter by color"
-                  className={cn(
-                    "h-8 rounded-md border px-2.5 text-xs font-semibold outline-none transition touch-manipulation cursor-pointer capitalize",
-                    filterColor !== "all"
-                      ? "border-blue-300 bg-blue-50 text-blue-700 font-bold"
-                      : "border-gray-200 bg-white text-gray-700 hover:border-gray-300",
-                  )}
-                >
-                  <option value="all">All Colors</option>
-                  {COLORS.map((c) => (
-                    <option key={c} value={c}>
-                      {c.charAt(0).toUpperCase() + c.slice(1)}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <CustomSelect
+                value={filterColor}
+                onChange={setFilterColor}
+                aria-label="Filter by color"
+                options={[
+                  { value: "all", label: "All Colors" },
+                  ...COLORS.map((c) => ({ value: c, label: c.charAt(0).toUpperCase() + c.slice(1) })),
+                ]}
+                className={cn(
+                  "h-8 w-auto min-w-[120px] rounded-md px-2.5 py-1 text-xs font-semibold",
+                  filterColor !== "all"
+                    ? "border-blue-300 bg-blue-50 text-blue-700 font-bold"
+                    : "border-gray-200 bg-white text-gray-700",
+                )}
+              />
 
               {(filterColor !== "all" || filterTab !== "all" || search) && (
                 <button

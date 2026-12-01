@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { CustomSelect } from "@/components/ui/custom-select";
 import {
   Funnel,
   Plus,
@@ -213,47 +214,38 @@ export function TestPlanLibrary({
 
           {/* Project Filter */}
           {allProjects.length > 0 && (
-            <div className="relative">
-              <select
-                value={filterProject}
-                onChange={(e) => setFilterProject(e.target.value)}
-                className={cn(
-                  "h-8 rounded-md border px-2.5 text-xs font-semibold outline-none transition max-w-[140px] sm:max-w-none truncate touch-manipulation cursor-pointer",
-                  filterProject !== ALL
-                    ? "border-blue-300 bg-blue-50 text-blue-700 font-bold"
-                    : "border-gray-200 bg-white text-gray-700 hover:border-gray-300",
-                )}
-              >
-                <option value={ALL}>All Projects</option>
-                {allProjects.map((p) => (
-                  <option key={p} value={p}>
-                    {p}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <CustomSelect
+              value={filterProject}
+              onChange={setFilterProject}
+              options={[{ value: ALL, label: "All Projects" }, ...allProjects.map((p) => ({ value: p, label: p }))]}
+              className={cn(
+                "h-8 w-auto min-w-[130px] rounded-md px-2.5 py-1 text-xs font-semibold",
+                filterProject !== ALL
+                  ? "border-blue-300 bg-blue-50 text-blue-700 font-bold"
+                  : "border-gray-200 bg-white text-gray-700",
+              )}
+            />
           )}
 
           {/* Status Filter */}
-          <div className="relative">
-            <select
-              value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value)}
-              className={cn(
-                "h-8 rounded-md border px-2.5 text-xs font-semibold outline-none transition touch-manipulation cursor-pointer",
-                filterStatus !== ALL
-                  ? "border-blue-300 bg-blue-50 text-blue-700 font-bold"
-                  : "border-gray-200 bg-white text-gray-700 hover:border-gray-300",
-              )}
-            >
-              <option value={ALL}>All Statuses</option>
-              <option value="draft">Draft</option>
-              <option value="active">Active</option>
-              <option value="in_progress">In Progress</option>
-              <option value="completed">Completed</option>
-              <option value="archived">Archived</option>
-            </select>
-          </div>
+          <CustomSelect
+            value={filterStatus}
+            onChange={setFilterStatus}
+            options={[
+              { value: ALL, label: "All Statuses" },
+              { value: "draft", label: "Draft" },
+              { value: "active", label: "Active" },
+              { value: "in_progress", label: "In Progress" },
+              { value: "completed", label: "Completed" },
+              { value: "archived", label: "Archived" },
+            ]}
+            className={cn(
+              "h-8 w-auto min-w-[130px] rounded-md px-2.5 py-1 text-xs font-semibold",
+              filterStatus !== ALL
+                ? "border-blue-300 bg-blue-50 text-blue-700 font-bold"
+                : "border-gray-200 bg-white text-gray-700",
+            )}
+          />
 
           {(filterProject !== ALL || filterStatus !== ALL) && (
             <button

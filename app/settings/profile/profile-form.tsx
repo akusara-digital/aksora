@@ -10,6 +10,7 @@ import { useTranslation } from "@/hooks/use-translation";
 import { ProfileTwoFactor } from "@/components/settings/profile-two-factor";
 import { ThemeSwitcher } from "@/components/shared/theme-switcher";
 import { humanizeErrorMessage } from "@/lib/error-utils";
+import { CustomSelect } from "@/components/ui/custom-select";
 
 interface UserProfile {
   id: number;
@@ -296,14 +297,15 @@ export function ProfileForm({ user }: { user: UserProfile }) {
           <label className="text-xs font-bold uppercase tracking-wider text-gray-500 block">
             Interface Language
           </label>
-          <select
+          <CustomSelect
             value={formData.locale}
-            onChange={(e) => setFormData({ ...formData, locale: e.target.value as "en" | "id" })}
-            className="w-full h-11 px-4 bg-gray-50 border border-gray-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition text-sm font-bold text-gray-800"
-          >
-            <option value="en">English (US)</option>
-            <option value="id">Bahasa Indonesia</option>
-          </select>
+            onChange={(val) => setFormData({ ...formData, locale: val as "en" | "id" })}
+            options={[
+              { value: "en", label: "English (US)" },
+              { value: "id", label: "Bahasa Indonesia" },
+            ]}
+            className="h-11 px-4 bg-gray-50 border-gray-200 text-sm font-bold text-gray-800"
+          />
           <p className="text-[11px] text-gray-500">Changes apply immediately across navigation, forms, and alerts.</p>
         </div>
       </div>

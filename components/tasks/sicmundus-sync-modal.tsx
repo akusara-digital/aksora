@@ -9,6 +9,7 @@ import {
   WarningCircle,
 } from "@phosphor-icons/react";
 import { toast } from "@/components/ui/toast";
+import { CustomSelect } from "@/components/ui/custom-select";
 import {
   DEFAULT_PRESET_TASKS,
   SicmundusSyncHeader,
@@ -291,18 +292,16 @@ export function SicmundusSyncModal({
                   />
                 ) : (
                   <>
-                    <select
+                    <CustomSelect
                       id={parentTaskId}
                       value={selectedTaskId}
-                      onChange={(e) => setSelectedTaskId(e.target.value)}
-                      className="w-full border border-gray-300 bg-white px-2.5 py-1.5 text-xs text-gray-900 focus:border-sky-600 focus:outline-none"
-                    >
-                      {tasksList.map((t) => (
-                        <option key={t.id} value={t.id}>
-                          {t.title} {t.project_name ? `(${t.project_name})` : ""}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={setSelectedTaskId}
+                      options={tasksList.map((t) => ({
+                        value: t.id,
+                        label: `${t.title}${t.project_name ? ` (${t.project_name})` : ""}`,
+                      }))}
+                      className="border-gray-300 px-2.5 py-1.5 text-xs font-normal text-gray-900"
+                    />
                     {task.project && (() => {
                       const selected = tasksList.find((t) => t.id === selectedTaskId);
                       if (!selected?.project_name) return null;

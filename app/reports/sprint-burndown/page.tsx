@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { PageShell } from "@/components/layout/page-shell";
+import { CustomSelect } from "@/components/ui/custom-select";
 import {
   ChartLineUp,
   CheckCircle,
@@ -108,19 +109,15 @@ export default function SprintBurndownPage() {
           <div className="flex items-center gap-3">
             <span className="text-xs font-semibold text-slate-700">Select Sprint:</span>
             {data?.sprints && data.sprints.length > 0 ? (
-              <div className="relative">
-                <select
-                  value={selectedSprintId || ""}
-                  onChange={(e) => setSelectedSprintId(Number(e.target.value))}
-                  className="rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-3 pr-8 text-xs font-semibold text-slate-800 outline-none focus:ring-1 focus:ring-indigo-500"
-                >
-                  {data.sprints.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name} ({s.status})
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <CustomSelect
+                value={String(selectedSprintId || "")}
+                onChange={(v) => setSelectedSprintId(Number(v))}
+                options={data.sprints.map((s) => ({
+                  value: String(s.id),
+                  label: `${s.name} (${s.status})`,
+                }))}
+                className="h-8 w-auto min-w-[200px] rounded-lg border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800"
+              />
             ) : (
               <span className="text-xs text-slate-400">No active sprints</span>
             )}

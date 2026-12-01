@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Compass, X } from "@phosphor-icons/react";
 import { toast } from "@/components/ui/toast";
 import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
+import { CustomSelect } from "@/components/ui/custom-select";
 import type { ExploratorySessionItem } from "./exploratory-session-view";
 
 interface ExploratoryCharterModalProps {
@@ -131,31 +132,33 @@ export function ExploratoryCharterModal({
               <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
                 Environment
               </label>
-              <select
+              <CustomSelect
                 value={newEnvironment}
-                onChange={(e) => setNewEnvironment(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white"
-              >
-                <option value="staging">Staging</option>
-                <option value="production">Production</option>
-                <option value="dev">Dev</option>
-              </select>
+                onChange={setNewEnvironment}
+                options={[
+                  { value: "staging", label: "Staging" },
+                  { value: "production", label: "Production" },
+                  { value: "dev", label: "Dev" },
+                ]}
+                className="h-8 rounded-lg border-slate-300 px-2.5 py-1.5 text-xs font-medium"
+              />
             </div>
             <div>
               <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
                 Timebox
               </label>
-              <select
-                value={newDuration}
-                onChange={(e) => setNewDuration(Number(e.target.value))}
-                className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white"
-              >
-                <option value={15}>15 mins</option>
-                <option value={30}>30 mins</option>
-                <option value={45}>45 mins</option>
-                <option value={60}>60 mins</option>
-                <option value={90}>90 mins</option>
-              </select>
+              <CustomSelect
+                value={String(newDuration)}
+                onChange={(val) => setNewDuration(Number(val))}
+                options={[
+                  { value: "15", label: "15 mins" },
+                  { value: "30", label: "30 mins" },
+                  { value: "45", label: "45 mins" },
+                  { value: "60", label: "60 mins" },
+                  { value: "90", label: "90 mins" },
+                ]}
+                className="h-8 rounded-lg border-slate-300 px-2.5 py-1.5 text-xs font-medium"
+              />
             </div>
           </div>
 

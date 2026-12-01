@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Copy } from "@phosphor-icons/react";
 import { toast } from "@/components/ui/toast";
 import { ModalShell } from "@/components/ui/modal-shell";
+import { CustomSelect } from "@/components/ui/custom-select";
 
 type Suite = { id: number; title: string };
 type CaseRow = { id: number; tcId: string; caseName: string };
@@ -106,10 +107,14 @@ function CopyCasesModal({ sourceSuiteId, onClose }: { sourceSuiteId: string; onC
       <div className="space-y-4">
         <div>
           <label htmlFor="copy-target" className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-700">Target suite</label>
-          <select id="copy-target" value={targetSuiteId} onChange={(e) => setTargetSuiteId(e.target.value)} className={selectClass}>
-            <option value="">Choose a suite</option>
-            {suites.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
-          </select>
+          <CustomSelect
+            id="copy-target"
+            value={targetSuiteId}
+            onChange={setTargetSuiteId}
+            placeholder="Choose a suite"
+            options={[{ value: "", label: "Choose a suite" }, ...suites.map((s) => ({ value: String(s.id), label: s.title }))]}
+            className="h-9 border-slate-200 px-3 text-sm font-normal text-slate-900"
+          />
         </div>
 
         {cases === null ? (

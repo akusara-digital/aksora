@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { CustomSelect } from "@/components/ui/custom-select";
 
 type EnvOption = { id: number; name: string; project: string; enabled: boolean };
 
@@ -26,19 +27,20 @@ export function EnvironmentSelect({
   }, []);
 
   return (
-    <select
+    <CustomSelect
       id={id}
       aria-label="Environment"
       value={value}
-      onChange={(e) => onChange(e.target.value)}
-      className={className ?? "h-10 border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"}
-    >
-      <option value="">No environment</option>
-      {options.map((e) => (
-        <option key={e.id} value={String(e.id)}>
-          {e.project ? `${e.project} / ${e.name}` : e.name}
-        </option>
-      ))}
-    </select>
+      onChange={onChange}
+      placeholder="No environment"
+      options={[
+        { value: "", label: "No environment" },
+        ...options.map((e) => ({
+          value: String(e.id),
+          label: e.project ? `${e.project} / ${e.name}` : e.name,
+        })),
+      ]}
+      className={className ?? "h-10 border-slate-300 px-3 text-xs font-medium text-slate-900"}
+    />
   );
 }

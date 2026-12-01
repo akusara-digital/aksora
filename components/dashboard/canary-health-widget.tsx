@@ -7,6 +7,7 @@ import {
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { toast } from "@/components/ui/toast";
+import { CustomSelect } from "@/components/ui/custom-select";
 
 export type CanaryItem = {
   id: number;
@@ -223,15 +224,16 @@ export function CanaryHealthWidget() {
                   <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
                     Environment
                   </label>
-                  <select
+                  <CustomSelect
                     value={environment}
-                    onChange={(e) => setEnvironment(e.target.value)}
-                    className="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-xs bg-white"
-                  >
-                    <option value="staging">Staging</option>
-                    <option value="production">Production</option>
-                    <option value="uat">UAT</option>
-                  </select>
+                    onChange={setEnvironment}
+                    options={[
+                      { value: "staging", label: "Staging" },
+                      { value: "production", label: "Production" },
+                      { value: "uat", label: "UAT" },
+                    ]}
+                    className="h-8 rounded-md border-slate-300 px-2.5 py-1.5 text-xs font-medium"
+                  />
                 </div>
                 <div>
                   <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">

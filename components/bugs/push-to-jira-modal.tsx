@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { CircleNotch, GearSix, ArrowSquareOut, WarningCircle } from "@phosphor-icons/react";
+import { CustomSelect } from "@/components/ui/custom-select";
 
 export interface PushToJiraModalProps {
   isOpen: boolean;
@@ -240,19 +241,16 @@ export function PushToJiraModal({
                     </span>
                   )}
                 </div>
-                <select
+                <CustomSelect
                   value={assignee}
-                  onChange={(e) => setAssignee(e.target.value)}
+                  onChange={setAssignee}
                   disabled={submitting || loadingMembers}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-medium text-slate-700 shadow-2xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer disabled:opacity-50"
-                >
-                  <option value="">Leave Unassigned</option>
-                  {effectiveDevOptions.map((dev) => (
-                    <option key={dev.value} value={dev.value}>
-                      {dev.label || dev.value}
-                    </option>
-                  ))}
-                </select>
+                  options={[
+                    { value: "", label: "Leave Unassigned" },
+                    ...effectiveDevOptions.map((dev) => ({ value: dev.value, label: dev.label || dev.value })),
+                  ]}
+                  className="rounded-xl border-slate-200 px-3.5 py-2.5 text-xs font-medium text-slate-700"
+                />
               </div>
 
               {/* Card 2: Environment Label */}
@@ -260,18 +258,13 @@ export function PushToJiraModal({
                 <label className="block text-xs font-semibold text-slate-800 mb-1.5">
                   Select Environment Label:
                 </label>
-                <select
+                <CustomSelect
                   value={environment}
-                  onChange={(e) => setEnvironment(e.target.value)}
+                  onChange={setEnvironment}
                   disabled={submitting}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-medium text-slate-700 shadow-2xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer disabled:opacity-50"
-                >
-                  {ENVIRONMENT_OPTIONS.map((env) => (
-                    <option key={env.value} value={env.value}>
-                      {env.label}
-                    </option>
-                  ))}
-                </select>
+                  options={ENVIRONMENT_OPTIONS}
+                  className="rounded-xl border-slate-200 px-3.5 py-2.5 text-xs font-medium text-slate-700"
+                />
               </div>
 
               {/* Card 3: Scope / Domain Label */}
@@ -279,18 +272,13 @@ export function PushToJiraModal({
                 <label className="block text-xs font-semibold text-slate-800 mb-1.5">
                   Select Scope / Domain Label (optional):
                 </label>
-                <select
+                <CustomSelect
                   value={scope}
-                  onChange={(e) => setScope(e.target.value)}
+                  onChange={setScope}
                   disabled={submitting}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-medium text-slate-700 shadow-2xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer disabled:opacity-50"
-                >
-                  {scopeOptions.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
+                  options={scopeOptions}
+                  className="rounded-xl border-slate-200 px-3.5 py-2.5 text-xs font-medium text-slate-700"
+                />
               </div>
             </div>
 

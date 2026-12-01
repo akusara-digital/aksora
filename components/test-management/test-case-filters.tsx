@@ -2,6 +2,7 @@
 
 import React from "react";
 import { cn } from "@/lib/utils";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { Funnel, X, Table, Kanban } from "@phosphor-icons/react";
 
 export interface TestCaseFiltersProps {
@@ -80,46 +81,37 @@ export function TestCaseFilters({
 
         {/* Project Filter */}
         {projectOptions.length > 0 && (
-          <div className="relative">
-            <select
-              value={filterProject}
-              onChange={(e) => setFilterProject(e.target.value)}
-              className={cn(
-                "h-8 rounded-md border px-2.5 text-xs font-semibold outline-none transition max-w-[140px] sm:max-w-none truncate touch-manipulation cursor-pointer",
-                filterProject !== allConstant
-                  ? "border-blue-300 bg-blue-50 text-blue-700 font-bold"
-                  : "border-gray-200 bg-white text-gray-700 hover:border-gray-300",
-              )}
-            >
-              <option value={allConstant}>All Projects</option>
-              {projectOptions.map((p) => (
-                <option key={p} value={p}>
-                  {p}
-                </option>
-              ))}
-            </select>
-          </div>
+          <CustomSelect
+            value={filterProject}
+            onChange={setFilterProject}
+            options={[{ value: allConstant, label: "All Projects" }, ...projectOptions.map((p) => ({ value: p, label: p }))]}
+            className={cn(
+              "h-8 w-auto min-w-[130px] max-w-[180px] rounded-md px-2.5 py-1 text-xs font-semibold",
+              filterProject !== allConstant
+                ? "border-blue-300 bg-blue-50 text-blue-700 font-bold"
+                : "border-gray-200 bg-white text-gray-700",
+            )}
+          />
         )}
 
         {/* Status Filter */}
-        <div className="relative">
-          <select
-            value={filterStatus}
-            onChange={(e) => setFilterStatus(e.target.value)}
-            className={cn(
-              "h-8 rounded-md border px-2.5 text-xs font-semibold outline-none transition touch-manipulation cursor-pointer",
-              filterStatus !== allConstant
-                ? "border-blue-300 bg-blue-50 text-blue-700 font-bold"
-                : "border-gray-200 bg-white text-gray-700 hover:border-gray-300",
-            )}
-          >
-            <option value={allConstant}>All Statuses</option>
-            <option value="Passed">Passed</option>
-            <option value="Failed">Failed</option>
-            <option value="Blocked">Blocked</option>
-            <option value="Pending">Pending</option>
-          </select>
-        </div>
+        <CustomSelect
+          value={filterStatus}
+          onChange={setFilterStatus}
+          options={[
+            { value: allConstant, label: "All Statuses" },
+            { value: "Passed", label: "Passed" },
+            { value: "Failed", label: "Failed" },
+            { value: "Blocked", label: "Blocked" },
+            { value: "Pending", label: "Pending" },
+          ]}
+          className={cn(
+            "h-8 w-auto min-w-[130px] rounded-md px-2.5 py-1 text-xs font-semibold",
+            filterStatus !== allConstant
+              ? "border-blue-300 bg-blue-50 text-blue-700 font-bold"
+              : "border-gray-200 bg-white text-gray-700",
+          )}
+        />
 
         {(filterProject !== allConstant || filterStatus !== allConstant) && (
           <button

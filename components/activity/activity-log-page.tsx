@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { CustomSelect } from "@/components/ui/custom-select";
 import {
   Clock,
   User,
@@ -164,14 +165,13 @@ export function ActivityLogPage() {
 
             <div className="h-4 w-px bg-gray-200 hidden sm:block" />
 
-            <div className="relative">
-              <FunnelSimple size={13} weight="bold" className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
-              <select value={filterType} onChange={(e) => setFilterType(e.target.value)} className={cn("h-8 appearance-none rounded-md border pl-8 pr-7 text-xs font-semibold outline-none transition cursor-pointer touch-manipulation", filterType !== "All" ? "border-blue-300 bg-blue-50 text-blue-700 font-bold" : "border-gray-200 bg-white text-gray-700 hover:border-gray-300")}>
-                {ENTITY_TYPES.map((t) => (
-                  <option key={t} value={t}>{t === "All" ? "All Types" : formatDisplayText(t)}</option>
-                ))}
-              </select>
-            </div>
+            <CustomSelect
+              value={filterType}
+              onChange={setFilterType}
+              icon={<FunnelSimple size={13} weight="bold" />}
+              options={ENTITY_TYPES.map((t) => ({ value: t, label: t === "All" ? "All Types" : formatDisplayText(t) }))}
+              className={cn("h-8 w-auto min-w-[130px] rounded-md px-2.5 py-1 text-xs font-semibold", filterType !== "All" ? "border-blue-300 bg-blue-50 text-blue-700 font-bold" : "border-gray-200 bg-white text-gray-700")}
+            />
           </div>
 
           <div className="relative">

@@ -3,6 +3,7 @@
 import React from "react";
 import { cn } from "@/lib/utils";
 import { MaturityBadge } from "@/components/test-management/maturity-badge";
+import { CustomSelect } from "@/components/ui/custom-select";
 import {
   DotsSixVertical,
   CaretDown,
@@ -203,19 +204,20 @@ export function SortableTestCaseRow({
       <td className="px-3 py-3 align-top border-r border-slate-200 whitespace-nowrap min-w-[130px]">
         {onQuickStatusChange ? (
           <div className="flex items-center gap-1.5">
-            <select
+            <CustomSelect
               value={testCase.status || "Pending"}
-              onChange={(e) => onQuickStatusChange(testCase.id, e.target.value)}
+              onChange={(val) => onQuickStatusChange(testCase.id, val)}
+              options={[
+                { value: "Pending", label: "NOT YET STARTED" },
+                { value: "Passed", label: "PASSED" },
+                { value: "Failed", label: "FAILED" },
+                { value: "Blocked", label: "BLOCKED" },
+              ]}
               className={cn(
-                "h-7 rounded border px-2 text-[11px] font-bold uppercase tracking-wider outline-none cursor-pointer transition",
+                "h-7 w-auto min-w-[130px] rounded px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider",
                 STATUS_PILL_STYLES[testCase.status] || STATUS_PILL_STYLES.Pending,
               )}
-            >
-              <option value="Pending">NOT YET STARTED</option>
-              <option value="Passed">PASSED</option>
-              <option value="Failed">FAILED</option>
-              <option value="Blocked">BLOCKED</option>
-            </select>
+            />
             {onOpenDetail && (
               <button
                 type="button"

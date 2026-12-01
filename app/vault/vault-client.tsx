@@ -8,6 +8,7 @@ import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { FormDrawer } from "@/components/shared/form-drawer";
 import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
 import { isSafeHref, cn } from "@/lib/utils";
+import { CustomSelect } from "@/components/ui/custom-select";
 
 type VaultEntry = {
   id: number;
@@ -317,26 +318,21 @@ export function VaultClient() {
                 Filters
               </span>
 
-              <div className="relative">
-                <select
-                  value={filterCategory}
-                  onChange={(e) => setFilterCategory(e.target.value)}
-                  aria-label="Filter by category"
-                  className={cn(
-                    "h-8 rounded-md border px-2.5 text-xs font-semibold outline-none transition touch-manipulation cursor-pointer capitalize",
-                    filterCategory !== "all"
-                      ? "border-blue-300 bg-blue-50 text-blue-700 font-bold"
-                      : "border-gray-200 bg-white text-gray-700 hover:border-gray-300",
-                  )}
-                >
-                  <option value="all">All Categories</option>
-                  {CATEGORIES.map((c) => (
-                    <option key={c} value={c}>
-                      {c.charAt(0).toUpperCase() + c.slice(1)}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <CustomSelect
+                value={filterCategory}
+                onChange={setFilterCategory}
+                aria-label="Filter by category"
+                options={[
+                  { value: "all", label: "All Categories" },
+                  ...CATEGORIES.map((c) => ({ value: c, label: c.charAt(0).toUpperCase() + c.slice(1) })),
+                ]}
+                className={cn(
+                  "h-8 w-auto min-w-[140px] rounded-md px-2.5 py-1 text-xs font-semibold",
+                  filterCategory !== "all"
+                    ? "border-blue-300 bg-blue-50 text-blue-700 font-bold"
+                    : "border-gray-200 bg-white text-gray-700",
+                )}
+              />
 
               {(filterCategory !== "all" || search) && (
                 <button
@@ -512,15 +508,12 @@ export function VaultClient() {
             </div>
             <div>
               <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-slate-700">Category</label>
-              <select
+              <CustomSelect
                 value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
-              >
-                {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
+                onChange={setCategory}
+                options={CATEGORIES.map((c) => ({ value: c, label: c }))}
+                className="h-9 rounded-lg border-slate-300 px-3 text-sm font-medium"
+              />
             </div>
           </div>
           {/* Row 2: URL */}

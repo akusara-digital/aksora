@@ -2,6 +2,7 @@
 
 import { Sparkle, PencilSimple } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
+import { CustomSelect } from "@/components/ui/custom-select";
 
 export type BugCreateMode = "manual" | "ai";
 
@@ -14,15 +15,18 @@ export function BugModalModeSelector({ mode, onChange }: BugModalModeSelectorPro
   return (
     <div className="flex items-center gap-1.5">
       {/* Mobile compact select menu */}
-      <select
-        value={mode}
-        onChange={(e) => onChange(e.target.value as BugCreateMode)}
-        className="h-7 rounded-md border border-gray-200 bg-white px-2 text-xs font-semibold text-gray-800 outline-none sm:hidden"
-        aria-label="Creation Mode"
-      >
-        <option value="ai">By AI (Fast)</option>
-        <option value="manual">Manual</option>
-      </select>
+      <div className="sm:hidden">
+        <CustomSelect
+          value={mode}
+          onChange={(val) => onChange(val as BugCreateMode)}
+          aria-label="Creation Mode"
+          options={[
+            { value: "ai", label: "By AI (Fast)" },
+            { value: "manual", label: "Manual" },
+          ]}
+          className="h-7 w-auto min-w-[115px] rounded-md border-gray-200 px-2 py-1 text-xs font-semibold text-gray-800"
+        />
+      </div>
 
       {/* Desktop segmented buttons */}
       <div className="hidden sm:inline-flex rounded-lg border border-gray-200 bg-gray-100 p-0.5 text-xs font-semibold">

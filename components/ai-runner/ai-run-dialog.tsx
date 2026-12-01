@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Robot, SpinnerGap } from "@phosphor-icons/react";
 import { ModalShell } from "@/components/ui/modal-shell";
 import { InlineAlert } from "@/components/ui/inline-alert";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { toast } from "@/components/ui/toast";
 import { getAiRequestPayload, getApiKey, getStoredProviderModels } from "@/lib/ai-keys";
 import { inferModelFamily } from "@/lib/ai-runner-models";
@@ -103,11 +104,16 @@ export function AiRunDialog({ runId, open, onClose, onQueued }: { runId: number;
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="ai-run-provider" className={labelCls}>Provider</label>
-            <select id="ai-run-provider" className={inputCls} value={provider} onChange={(e) => { setProvider(e.target.value); setModel(""); }}>
-              {Object.keys(catalog?.providers || { [provider]: [] }).map((p) => (
-                <option key={p} value={p}>{catalog?.labels[p]?.label || p}</option>
-              ))}
-            </select>
+            <CustomSelect
+              id="ai-run-provider"
+              value={provider}
+              onChange={(val) => { setProvider(val); setModel(""); }}
+              options={Object.keys(catalog?.providers || { [provider]: [] }).map((p) => ({
+                value: p,
+                label: catalog?.labels[p]?.label || p,
+              }))}
+              className="h-9 border-slate-200 px-3 text-xs font-medium text-slate-900"
+            />
           </div>
           <div>
             <label htmlFor="ai-run-model" className={labelCls}>Model</label>

@@ -20,10 +20,11 @@ describe("BugModalModeSelector", () => {
     fireEvent.click(aiBtn);
     expect(handleChange).toHaveBeenCalledWith("ai");
 
-    // Check mobile select
-    const select = screen.getByLabelText("Creation Mode") as HTMLSelectElement;
-    expect(select.value).toBe("manual");
-    fireEvent.change(select, { target: { value: "ai" } });
+    // Check mobile select (CustomSelect)
+    const selectTrigger = screen.getByRole("button", { name: "Creation Mode" });
+    expect(selectTrigger.textContent).toContain("Manual");
+    fireEvent.click(selectTrigger);
+    fireEvent.click(screen.getByRole("option", { name: /by ai/i }));
     expect(handleChange).toHaveBeenCalledWith("ai");
   });
 });

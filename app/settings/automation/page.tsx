@@ -5,6 +5,7 @@ import { Lightning, Plus, Trash, Check, X, ShieldCheck, ArrowRight, Gear } from 
 import { PageShell } from "@/components/layout/page-shell";
 import { toast } from "@/components/ui/toast";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
+import { CustomSelect } from "@/components/ui/custom-select";
 
 interface Rule {
   id: number;
@@ -265,32 +266,34 @@ export default function AutomationSettingsPage() {
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700">Target Module</label>
-                  <select
+                  <CustomSelect
                     value={module}
-                    onChange={(e) => {
-                      const next = e.target.value as "tasks" | "bugs";
+                    onChange={(val) => {
+                      const next = val as "tasks" | "bugs";
                       setModule(next);
                       if (next === "bugs" && triggerField === "category") setTriggerField("status");
                     }}
-                    className="mt-1 h-9 w-full rounded-lg border border-slate-200 px-2 text-xs outline-none"
-                  >
-                    <option value="tasks">Tasks</option>
-                    <option value="bugs">Bugs</option>
-                  </select>
+                    options={[
+                      { value: "tasks", label: "Tasks" },
+                      { value: "bugs", label: "Bugs" },
+                    ]}
+                    className="mt-1 h-9 rounded-lg border-slate-200 px-2.5 text-xs font-medium"
+                  />
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700">When Field...</label>
-                  <select
+                  <CustomSelect
                     value={triggerField}
-                    onChange={(e) => setTriggerField(e.target.value)}
-                    className="mt-1 h-9 w-full rounded-lg border border-slate-200 px-2 text-xs outline-none"
-                  >
-                    <option value="status">status</option>
-                    <option value="priority">priority</option>
-                    {module === "bugs" && <option value="severity">severity</option>}
-                    <option value="category">category</option>
-                  </select>
+                    onChange={setTriggerField}
+                    options={[
+                      { value: "status", label: "status" },
+                      { value: "priority", label: "priority" },
+                      ...(module === "bugs" ? [{ value: "severity", label: "severity" }] : []),
+                      { value: "category", label: "category" },
+                    ]}
+                    className="mt-1 h-9 rounded-lg border-slate-200 px-2.5 text-xs font-medium"
+                  />
                 </div>
               </div>
 
@@ -307,15 +310,16 @@ export default function AutomationSettingsPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700">Action Type</label>
-                <select
+                <CustomSelect
                   value={actionType}
-                  onChange={(e) => setActionType(e.target.value as "assign" | "status" | "webhook")}
-                  className="mt-1 h-9 w-full rounded-lg border border-slate-200 px-2 text-xs outline-none"
-                >
-                  <option value="assign">Auto-Assign (Assignee / Suggested Dev)</option>
-                  <option value="status">Auto-Update Status</option>
-                  <option value="webhook">Send Outbound Webhook</option>
-                </select>
+                  onChange={(val) => setActionType(val as "assign" | "status" | "webhook")}
+                  options={[
+                    { value: "assign", label: "Auto-Assign (Assignee / Suggested Dev)" },
+                    { value: "status", label: "Auto-Update Status" },
+                    { value: "webhook", label: "Send Outbound Webhook" },
+                  ]}
+                  className="mt-1 h-9 rounded-lg border-slate-200 px-2.5 text-xs font-medium"
+                />
               </div>
 
               <div>

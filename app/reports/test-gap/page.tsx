@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { PageShell } from "@/components/layout/page-shell";
 import { Badge } from "@/components/shared/badge";
+import { CustomSelect } from "@/components/ui/custom-select";
 import {
   MagnifyingGlass,
   CheckCircle,
@@ -140,36 +141,34 @@ export default function TestGapPage() {
           <div className="flex items-center gap-1.5">
             <Funnel size={14} weight="bold" className="text-gray-400" />
             {projects.length > 1 && (
-              <select
+              <CustomSelect
                 value={projectFilter}
-                onChange={(e) => setProjectFilter(e.target.value)}
-                className="h-8 rounded-md border border-gray-200 bg-white px-2.5 text-xs font-semibold text-gray-700 hover:border-gray-300 outline-none transition touch-manipulation"
-              >
-                <option value="all">All Projects</option>
-                {projects.map((p) => (
-                  <option key={p} value={p}>{p}</option>
-                ))}
-              </select>
+                onChange={setProjectFilter}
+                options={[{ value: "all", label: "All Projects" }, ...projects.map((p) => ({ value: p, label: p }))]}
+                className="h-8 w-auto min-w-[140px] rounded-md border-gray-200 px-2.5 py-1 text-xs font-semibold text-gray-700"
+              />
             )}
-            <select
+            <CustomSelect
               value={coverageFilter}
-              onChange={(e) => setCoverageFilter(e.target.value)}
-              className="h-8 rounded-md border border-gray-200 bg-white px-2.5 text-xs font-semibold text-gray-700 hover:border-gray-300 outline-none transition touch-manipulation"
-            >
-              <option value="all">All Coverage</option>
-              <option value="uncovered">Uncovered</option>
-              <option value="partial">Partial</option>
-              <option value="covered">Covered</option>
-            </select>
-            <select
+              onChange={setCoverageFilter}
+              options={[
+                { value: "all", label: "All Coverage" },
+                { value: "uncovered", label: "Uncovered" },
+                { value: "partial", label: "Partial" },
+                { value: "covered", label: "Covered" },
+              ]}
+              className="h-8 w-auto min-w-[130px] rounded-md border-gray-200 px-2.5 py-1 text-xs font-semibold text-gray-700"
+            />
+            <CustomSelect
               value={sourceFilter}
-              onChange={(e) => setSourceFilter(e.target.value)}
-              className="h-8 rounded-md border border-gray-200 bg-white px-2.5 text-xs font-semibold text-gray-700 hover:border-gray-300 outline-none transition touch-manipulation"
-            >
-              <option value="all">All Sources</option>
-              <option value="task">Tasks (Features)</option>
-              <option value="bug">Bugs (Regression)</option>
-            </select>
+              onChange={setSourceFilter}
+              options={[
+                { value: "all", label: "All Sources" },
+                { value: "task", label: "Tasks (Features)" },
+                { value: "bug", label: "Bugs (Regression)" },
+              ]}
+              className="h-8 w-auto min-w-[140px] rounded-md border-gray-200 px-2.5 py-1 text-xs font-semibold text-gray-700"
+            />
           </div>
         </div>
       }

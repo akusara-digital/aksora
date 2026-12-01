@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Sparkle, Check, Trash, Plus, CircleNotch, FolderPlus } from "@phosphor-icons/react";
 import { ModalShell } from "@/components/ui/modal-shell";
 import { toast } from "@/components/ui/toast";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { isAiConfigured, getActiveAiCredentials } from "@/lib/ai-keys";
 import { AiUnconfiguredModal } from "@/components/shared/ai-unconfigured-modal";
 import type { TableRow } from "@/components/module/module-workspace-table-row";
@@ -205,17 +206,12 @@ export function AiTaskToCasesButton({ task, className }: AiTaskToCasesButtonProp
                   No test suites found. Please create a test suite in Test Cases first.
                 </p>
               ) : (
-                <select
+                <CustomSelect
                   value={selectedSuiteId}
-                  onChange={(e) => setSelectedSuiteId(e.target.value)}
-                  className="h-9 w-full rounded-md border border-slate-200 bg-white px-2.5 text-xs text-slate-800 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-                >
-                  {suites.map((s) => (
-                    <option key={s.id} value={String(s.id)}>
-                      {s.title}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setSelectedSuiteId}
+                  options={suites.map((s) => ({ value: String(s.id), label: s.title }))}
+                  className="h-9 rounded-md border-slate-200 px-2.5 text-xs font-normal text-slate-800"
+                />
               )}
             </div>
 
@@ -228,26 +224,20 @@ export function AiTaskToCasesButton({ task, className }: AiTaskToCasesButtonProp
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono font-bold text-slate-500">Case #{idx + 1}</span>
                     <div className="flex items-center gap-2">
-                      <select
+                      <CustomSelect
                         value={c.typeCase}
-                        onChange={(e) =>
-                          updateCase(c.id, "typeCase", e.target.value as "Positive" | "Negative")
+                        onChange={(val) =>
+                          updateCase(c.id, "typeCase", val as "Positive" | "Negative")
                         }
-                        className="h-7 rounded border border-slate-200 bg-white px-2 text-[11px] font-semibold text-slate-700"
-                      >
-                        <option value="Positive">Positive</option>
-                        <option value="Negative">Negative</option>
-                      </select>
-                      <select
+                        options={["Positive", "Negative"]}
+                        className="h-7 w-auto min-w-[95px] rounded border-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-700"
+                      />
+                      <CustomSelect
                         value={c.priority}
-                        onChange={(e) => updateCase(c.id, "priority", e.target.value)}
-                        className="h-7 rounded border border-slate-200 bg-white px-2 text-[11px] font-semibold text-slate-700"
-                      >
-                        <option value="Critical">Critical</option>
-                        <option value="High">High</option>
-                        <option value="Medium">Medium</option>
-                        <option value="Low">Low</option>
-                      </select>
+                        onChange={(val) => updateCase(c.id, "priority", val)}
+                        options={["Critical", "High", "Medium", "Low"]}
+                        className="h-7 w-auto min-w-[90px] rounded border-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-700"
+                      />
                       {cases.length > 1 && (
                         <button
                           type="button"

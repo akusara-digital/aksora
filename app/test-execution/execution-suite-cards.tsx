@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CustomSelect } from "@/components/ui/custom-select";
 import {
   Play,
   Lightning,
@@ -397,44 +398,28 @@ export function ExecutionSuiteCards({
           </span>
 
           {projects.length > 0 && (
-            <div className="relative">
-              <select
-                aria-label="Filter by project"
-                value={selectedProject}
-                onChange={(e) => setSelectedProject(e.target.value)}
-                className={cn("h-8 rounded-md border px-2.5 text-xs font-semibold outline-none transition touch-manipulation", selectedProject !== "all" ? "border-blue-300 bg-blue-50 text-blue-700 font-bold" : "border-gray-200 bg-white text-gray-700 hover:border-gray-300")}
-              >
-                <option value="all">All Projects</option>
-                {projects.map((p) => (
-                  <option key={p} value={p}>
-                    {p}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <CustomSelect
+              aria-label="Filter by project"
+              value={selectedProject}
+              onChange={setSelectedProject}
+              options={[{ value: "all", label: "All Projects" }, ...projects.map((p) => ({ value: p, label: p }))]}
+              className={cn("h-8 w-auto min-w-[130px] rounded-md px-2.5 py-1 text-xs font-semibold", selectedProject !== "all" ? "border-blue-300 bg-blue-50 text-blue-700 font-bold" : "border-gray-200 bg-white text-gray-700")}
+            />
           )}
 
           {planOptions.length > 0 && (
-            <div className="relative">
-              <select
-                aria-label="Filter by test plan"
-                value={selectedPlan}
-                onChange={(e) => setSelectedPlan(e.target.value)}
-                className={cn(
-                  "h-8 rounded-md border px-2.5 text-xs font-semibold outline-none transition touch-manipulation cursor-pointer max-w-[150px] truncate",
-                  selectedPlan !== "all"
-                    ? "border-blue-300 bg-blue-50 text-blue-700 font-bold"
-                    : "border-gray-200 bg-white text-gray-700 hover:border-gray-300",
-                )}
-              >
-                <option value="all">All Plans</option>
-                {planOptions.map((p) => (
-                  <option key={p.id || p.title} value={String(p.id || p.title)}>
-                    {p.title}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <CustomSelect
+              aria-label="Filter by test plan"
+              value={selectedPlan}
+              onChange={setSelectedPlan}
+              options={[{ value: "all", label: "All Plans" }, ...planOptions.map((p) => ({ value: String(p.id || p.title), label: p.title }))]}
+              className={cn(
+                "h-8 w-auto min-w-[130px] max-w-[180px] rounded-md px-2.5 py-1 text-xs font-semibold",
+                selectedPlan !== "all"
+                  ? "border-blue-300 bg-blue-50 text-blue-700 font-bold"
+                  : "border-gray-200 bg-white text-gray-700",
+              )}
+            />
           )}
 
           {(selectedProject !== "all" || selectedPlan !== "all") && (

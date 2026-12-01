@@ -7,6 +7,7 @@ import { InlineAlert } from "@/components/ui/inline-alert";
 import type { CustomFieldValues } from "@/lib/case-fields";
 import { CustomFieldsEditor } from "./custom-fields-editor";
 import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { useSetupList } from "./use-setup-list";
 
 type TemplateFields = {
@@ -51,12 +52,13 @@ function TemplateForm({ initial, onCancel, onSave }: { initial: Template; onCanc
   const select = (key: "priority" | "typeCase", label: string, options: string[]) => (
     <label className={labelCls}>
       {label}
-      <select value={t.fields[key] ?? ""} onChange={(e) => setField({ [key]: e.target.value })} className={`${inputCls} h-9 py-0`}>
-        <option value="">No default</option>
-        {options.map((o) => (
-          <option key={o} value={o}>{o}</option>
-        ))}
-      </select>
+      <CustomSelect
+        value={t.fields[key] ?? ""}
+        onChange={(val) => setField({ [key]: val })}
+        placeholder="No default"
+        options={[{ value: "", label: "No default" }, ...options.map((o) => ({ value: o, label: o }))]}
+        className="mt-1 h-9 border-slate-300 px-3 text-xs font-medium normal-case tracking-normal text-slate-900"
+      />
     </label>
   );
 

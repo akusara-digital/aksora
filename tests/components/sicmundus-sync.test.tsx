@@ -142,8 +142,8 @@ describe("SicmundusSyncModal", () => {
 
     await waitFor(() => {
       expect(screen.getByText("Matches current project: Other")).toBeDefined();
-      const select = screen.getByRole("combobox") as HTMLSelectElement;
-      expect(select.value).toBe("task-2");
+      const trigger = screen.getByLabelText("Target Sicmundus Task");
+      expect(trigger.textContent).toContain("Second Task (Other)");
     });
   });
 

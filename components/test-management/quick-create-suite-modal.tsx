@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { CustomSelect } from "@/components/ui/custom-select";
 import {
   Plus,
   CaretDown,
@@ -722,18 +723,19 @@ export function QuickCreateSuiteModal({
                     <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                       Linked Test Plan (Optional)
                     </label>
-                    <select
+                    <CustomSelect
                       value={testPlanId}
-                      onChange={(e) => setTestPlanId(e.target.value)}
-                      className="h-9 w-full rounded-md border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 cursor-pointer"
-                    >
-                      <option value="">No plan linked</option>
-                      {(availablePlans.length > 0 ? availablePlans : plans).map((plan) => (
-                        <option key={plan.id} value={String(plan.id)}>
-                          {plan.project ? `${plan.project} — ${plan.title}` : plan.title}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={setTestPlanId}
+                      placeholder="No plan linked"
+                      options={[
+                        { value: "", label: "No plan linked" },
+                        ...(availablePlans.length > 0 ? availablePlans : plans).map((plan) => ({
+                          value: String(plan.id),
+                          label: plan.project ? `${plan.project} — ${plan.title}` : plan.title,
+                        })),
+                      ]}
+                      className="h-9 rounded-md border-slate-200 px-2.5 text-xs font-semibold text-slate-800"
+                    />
                   </div>
                 </div>
 

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { CustomSelect } from "@/components/ui/custom-select";
 
 const TIMEZONES = [
   "Asia/Jakarta", "Asia/Makassar", "Asia/Jayapura",
@@ -57,15 +58,12 @@ export function WorkspaceBrandingForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className="block text-xs font-semibold text-gray-600 mb-1">Timezone</label>
-          <select
+          <CustomSelect
             value={timezone}
-            onChange={(e) => { setTimezone(e.target.value); setSaved(false); }}
-            className="w-full border border-gray-200 px-3 py-2 text-sm text-gray-800 focus:outline-none focus:border-blue-400"
-          >
-            {TIMEZONES.map((tz) => (
-              <option key={tz} value={tz}>{tz}</option>
-            ))}
-          </select>
+            onChange={(val) => { setTimezone(val); setSaved(false); }}
+            options={TIMEZONES}
+            className="h-9 border-gray-200 px-3 py-2 text-sm font-normal text-gray-800"
+          />
         </div>
 
         <div>

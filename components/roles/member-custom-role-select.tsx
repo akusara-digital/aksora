@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/components/ui/toast";
+import { CustomSelect } from "@/components/ui/custom-select";
 
 type Props = {
   userId: number;
@@ -29,17 +30,17 @@ export function MemberCustomRoleSelect({ userId, value, roles }: Props) {
   };
 
   return (
-    <select
+    <CustomSelect
       aria-label="Custom role"
-      value={value ?? ""}
+      value={value ? String(value) : ""}
       disabled={saving}
-      onChange={(e) => change(e.target.value)}
-      className="h-8 border border-gray-300 bg-white px-2 text-xs text-gray-800 disabled:opacity-50"
-    >
-      <option value="">Built-in role</option>
-      {roles.map((r) => (
-        <option key={r.id} value={r.id}>{r.name}</option>
-      ))}
-    </select>
+      onChange={change}
+      placeholder="Built-in role"
+      options={[
+        { value: "", label: "Built-in role" },
+        ...roles.map((r) => ({ value: String(r.id), label: r.name })),
+      ]}
+      className="h-8 w-auto min-w-[130px] border-gray-300 px-2.5 py-1 text-xs font-medium text-gray-800"
+    />
   );
 }

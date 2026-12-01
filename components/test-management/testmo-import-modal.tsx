@@ -6,6 +6,7 @@ import { CloudArrowDown } from "@phosphor-icons/react";
 import { toast } from "@/components/ui/toast";
 import { ModalShell } from "@/components/ui/modal-shell";
 import { InlineAlert } from "@/components/ui/inline-alert";
+import { CustomSelect } from "@/components/ui/custom-select";
 
 type Project = { id: number; name: string };
 
@@ -113,9 +114,13 @@ function TestmoImportModal({ suiteId, onClose }: { suiteId: string; onClose: () 
             ) : (
               <div>
                 <label htmlFor="testmo-project" className={labelClass}>Project</label>
-                <select id="testmo-project" value={projectId} onChange={(e) => setProjectId(e.target.value)} className={inputClass}>
-                  {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-                </select>
+                <CustomSelect
+                  id="testmo-project"
+                  value={projectId}
+                  onChange={setProjectId}
+                  options={projects.map((p) => ({ value: String(p.id), label: p.name }))}
+                  className="h-9 border-slate-200 px-3 text-xs font-medium text-slate-900"
+                />
               </div>
             )}
             <div className="flex justify-end gap-2">

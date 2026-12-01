@@ -5,6 +5,7 @@ import { FormDrawer } from "@/components/shared/form-drawer";
 import { InlineAlert } from "@/components/ui/inline-alert";
 import { toast } from "@/components/ui/toast";
 import { EnvironmentSelect } from "@/components/environments/environment-select";
+import { CustomSelect } from "@/components/ui/custom-select";
 
 export type Preset = "nightly" | "hourly" | "prerelease" | "custom";
 
@@ -78,9 +79,13 @@ export function ScheduleForm({
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="sch-suite" className={labelCls}>Test suite</label>
-            <select id="sch-suite" required value={testSuiteId} onChange={(e) => setTestSuiteId(e.target.value)} className={inputCls}>
-              {suites.map((s) => <option key={s.id} value={String(s.id)}>{s.title}</option>)}
-            </select>
+            <CustomSelect
+              id="sch-suite"
+              value={testSuiteId}
+              onChange={setTestSuiteId}
+              options={suites.map((s) => ({ value: String(s.id), label: s.title }))}
+              className={inputCls}
+            />
           </div>
           <div>
             <label htmlFor="sch-env" className={labelCls}>Environment</label>
@@ -89,20 +94,33 @@ export function ScheduleForm({
         </div>
         <div>
           <label htmlFor="sch-preset" className={labelCls}>When</label>
-          <select id="sch-preset" value={preset} onChange={(e) => setPreset(e.target.value as Preset)} className={inputCls}>
-            <option value="nightly">Nightly: every day at 00:00</option>
-            <option value="hourly">Hourly: 09:00 to 17:00, Mon to Fri</option>
-            <option value="prerelease">Pre-release: 06:00 on weekdays</option>
-            <option value="custom">Custom hour</option>
-          </select>
+          <CustomSelect
+            id="sch-preset"
+            value={preset}
+            onChange={(val) => setPreset(val as Preset)}
+            options={[
+              { value: "nightly", label: "Nightly: every day at 00:00" },
+              { value: "hourly", label: "Hourly: 09:00 to 17:00, Mon to Fri" },
+              { value: "prerelease", label: "Pre-release: 06:00 on weekdays" },
+              { value: "custom", label: "Custom hour" },
+            ]}
+            className={inputCls}
+          />
         </div>
         {preset === "custom" && (
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="sch-hour" className={labelCls}>Hour</label>
-              <select id="sch-hour" value={hour} onChange={(e) => setHour(Number(e.target.value))} className={inputCls}>
-                {Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{String(h).padStart(2, "0")}:00</option>)}
-              </select>
+              <CustomSelect
+                id="sch-hour"
+                value={String(hour)}
+                onChange={(val) => setHour(Number(val))}
+                options={Array.from({ length: 24 }, (_, h) => ({
+                  value: String(h),
+                  label: `${String(h).padStart(2, "0")}:00`,
+                }))}
+                className={inputCls}
+              />
             </div>
             <label className="flex items-center gap-2 self-end pb-2 text-xs font-semibold text-slate-800">
               <input type="checkbox" checked={weekdaysOnly} onChange={(e) => setWeekdaysOnly(e.target.checked)} className="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
