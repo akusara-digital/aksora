@@ -32,12 +32,11 @@ export function TestCaseDetailPage({
   const suiteId = String(scenario.id ?? "");
   void suiteToken;
 
-  const crumbs = [
+  const crumbs: { label: string; href?: string }[] = [
     { label: "Test Management", href: "/test-cases" },
-    { label: "Test Cases", href: "/test-cases" },
-  ] as { label: string; href?: string }[];
-
-  crumbs.push({ label: t.defaultTitle });
+    { label: "Cases & Suites", href: "/test-cases" },
+    { label: suiteLabel || t.defaultTitle },
+  ];
 
   async function handleSubmitExecution() {
     if (rows.length === 0 || isPending) return;

@@ -84,8 +84,8 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
  title={projectName}
  description={`${stats.totalPlans} test plans · ${stats.totalCases} test cases · ${stats.totalBugs} defects tracked`}
  crumbs={[
- { label:"Dashboard", href:"/dashboard" },
- { label:"Projects", href:"/projects" },
+ { label:"Test Management", href:"/test-cases" },
+ { label:"Test Plans", href:"/test-plans" },
  { label: projectName },
  ]}
  >

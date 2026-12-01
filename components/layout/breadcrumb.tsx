@@ -64,6 +64,9 @@ export function getDefaultCrumbsForPath(pathname: string): Crumb[] {
   if (p === "/test-cases" || p.startsWith("/test-cases/")) {
     return [{ label: "Test Management", href: "/test-cases" }, { label: "Cases & Suites" }];
   }
+  if (p.startsWith("/test-plans/projects/")) {
+    return [{ label: "Test Management", href: "/test-cases" }, { label: "Test Plans", href: "/test-plans" }, { label: "Project Plans" }];
+  }
   if (p.startsWith("/test-plans/")) {
     return [{ label: "Test Management", href: "/test-cases" }, { label: "Test Plans", href: "/test-plans" }, { label: "Plan Detail" }];
   }
@@ -71,7 +74,7 @@ export function getDefaultCrumbsForPath(pathname: string): Crumb[] {
     return [{ label: "Test Management", href: "/test-cases" }, { label: "Test Plans" }];
   }
   if (p.startsWith("/test-suites/")) {
-    return [{ label: "Test Management", href: "/test-cases" }, { label: "Cases & Suites", href: "/test-cases" }, { label: "Suite Detail" }];
+    return [{ label: "Test Management", href: "/test-cases" }, { label: "Test Suites", href: "/test-suites" }, { label: "Suite Detail" }];
   }
   if (p === "/test-suites") {
     return [{ label: "Test Management", href: "/test-cases" }, { label: "Test Suites" }];
@@ -79,7 +82,7 @@ export function getDefaultCrumbsForPath(pathname: string): Crumb[] {
   if (p.startsWith("/test-execution/")) {
     return [{ label: "Test Management", href: "/test-cases" }, { label: "Test Runs", href: "/test-execution" }, { label: "Execution Run" }];
   }
-  if (p === "/test-execution") {
+  if (p === "/test-execution" || p === "/test-sessions") {
     return [{ label: "Test Management", href: "/test-cases" }, { label: "Test Runs" }];
   }
   if (p === "/exploratory") {
@@ -93,6 +96,9 @@ export function getDefaultCrumbsForPath(pathname: string): Crumb[] {
   }
   if (p === "/tasks" || p.startsWith("/tasks/")) {
     return [{ label: "Tasks", href: "/tasks" }, { label: "Tasks Board" }];
+  }
+  if (p === "/sprints") {
+    return [{ label: "Tasks", href: "/tasks" }, { label: "Sprints" }];
   }
   if (p === "/gantt") {
     return [{ label: "Tasks", href: "/tasks" }, { label: "Gantt Timeline" }];

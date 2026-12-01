@@ -27,7 +27,7 @@ export default async function MyWorkPage() {
       description="Open tasks and bugs assigned to you across all your workspaces."
       actions={<DashboardViewToggle activeView="my-work" />}
       crumbs={[
-        { label: "Dashboard", href: "/dashboard" },
+        { label: "My Space", href: "/projects" },
         { label: "My Work" },
       ]}
     >

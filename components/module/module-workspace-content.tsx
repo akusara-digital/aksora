@@ -616,7 +616,7 @@ export function ModuleWorkspace({
 
   return (
     <div className="space-y-6">
-      <Breadcrumb crumbs={crumbs} />
+      {!viewingRow && <Breadcrumb crumbs={crumbs} />}
       <ModuleWorkspaceShell
         module={module}
         config={resolvedConfig as ModuleConfig}

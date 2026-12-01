@@ -87,8 +87,9 @@ export default function SupportPage() {
       icon={<Headset size={20} weight="bold" />}
       description="Submit a request or report an issue to the platform team."
       crumbs={[
-        { label: "System Settings", href: "/settings" },
-        { label: "Support" },
+        { label: "Dashboard", href: "/dashboard" },
+        { label: "Settings", href: "/settings" },
+        { label: "Help & Support" },
       ]}
       actions={
         <button

@@ -46,6 +46,7 @@ export default async function WorkspacesPage() {
       description="Switch between your workspaces and see the role you have in each one."
       crumbs={[
         { label: "Dashboard", href: "/dashboard" },
+        { label: "Settings", href: "/settings" },
         { label: "Workspaces" },
       ]}
     >

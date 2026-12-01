@@ -24,6 +24,7 @@ vi.mock("next/link", () => ({
 
 import { TopBreadcrumbs, getDefaultCrumbsForPath } from "@/components/layout/breadcrumb";
 import { BreadcrumbProvider } from "@/components/layout/breadcrumb-context";
+import { getDetailViewCrumbs } from "@/components/module/module-workspace-utils";
 
 describe("TopBreadcrumbs", () => {
   it("derives default breadcrumbs for /work-logs at the top", () => {
@@ -95,6 +96,45 @@ describe("TopBreadcrumbs", () => {
     expect(getDefaultCrumbsForPath("/vault")).toEqual([
       { label: "Daily Work", href: "/work-logs" },
       { label: "Password Vault" },
+    ]);
+    expect(getDefaultCrumbsForPath("/test-plans/projects/VanApp")).toEqual([
+      { label: "Test Management", href: "/test-cases" },
+      { label: "Test Plans", href: "/test-plans" },
+      { label: "Project Plans" },
+    ]);
+    expect(getDefaultCrumbsForPath("/test-suites/st-1")).toEqual([
+      { label: "Test Management", href: "/test-cases" },
+      { label: "Test Suites", href: "/test-suites" },
+      { label: "Suite Detail" },
+    ]);
+    expect(getDefaultCrumbsForPath("/sprints")).toEqual([
+      { label: "Tasks", href: "/tasks" },
+      { label: "Sprints" },
+    ]);
+  });
+
+  it("derives item title instead of module title in getDetailViewCrumbs when code is missing", () => {
+    expect(
+      getDetailViewCrumbs("bugs", "Bugs", {
+        project: "VanApp",
+        title: "[Notifications] - Pengguna belum dapat menghapus notifikasi",
+      })
+    ).toEqual([
+      { label: "Bugs", href: "/bugs" },
+      { label: "VanApp", href: "/bugs?project=VanApp" },
+      { label: "[Notifications] - Pengguna belum dapat men…" },
+    ]);
+
+    expect(
+      getDetailViewCrumbs("bugs", "Bugs", {
+        project: "VanApp",
+        code: "BUG-172",
+        title: "Some title",
+      })
+    ).toEqual([
+      { label: "Bugs", href: "/bugs" },
+      { label: "VanApp", href: "/bugs?project=VanApp" },
+      { label: "BUG-172" },
     ]);
   });
 });

@@ -87,11 +87,13 @@ export function getModuleWorkspaceCrumbs(module: ModuleKey, title: string) {
   ];
 }
 
-/** 3-level breadcrumb for the detail view: Module > Project > Code (falls back to 2-level when the row has no project/code). */
+/** 3-level breadcrumb for the detail view: Module > Project > Code/Title (falls back to 2-level when the row has no project). */
 export function getDetailViewCrumbs(module: ModuleKey, title: string, row: Record<string, unknown>) {
   const [rootCrumb] = getModuleWorkspaceCrumbs(module, title);
   const project = String(row.project ?? row.projectName ?? "").trim();
   const code = String(row.code ?? "").trim();
+  const rawItemTitle = String(row.title ?? row.caseName ?? row.name ?? "").trim();
+  const itemTitle = rawItemTitle.length > 45 ? `${rawItemTitle.slice(0, 42).trimEnd()}…` : rawItemTitle;
   const baseHref = "href" in rootCrumb ? rootCrumb.href : undefined;
 
   const crumbs: { label: string; href?: string }[] = [rootCrumb];
@@ -101,7 +103,7 @@ export function getDetailViewCrumbs(module: ModuleKey, title: string, row: Recor
       href: baseHref ? `${baseHref}?project=${encodeURIComponent(project)}` : undefined,
     });
   }
-  crumbs.push({ label: code || title });
+  crumbs.push({ label: code || itemTitle || "Detail" });
   return crumbs;
 }
 
