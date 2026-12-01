@@ -25,9 +25,9 @@ interface EvidenceUploadFieldProps {
   className?: string;
 }
 
-function parseEvidenceItems(raw: string): { images: string[]; link: string } {
+function parseEvidenceItems(raw: string): { images: string[]; links: string[] } {
   const trimmed = (raw || "").trim();
-  if (!trimmed) return { images: [], link: "" };
+  if (!trimmed) return { images: [], links: [] };
   let list: string[] = [trimmed];
   if (trimmed.startsWith("[")) {
     try {
@@ -40,13 +40,13 @@ function parseEvidenceItems(raw: string): { images: string[]; link: string } {
     }
   }
   const images = list.filter((v) => v.startsWith("data:image/"));
-  const link = list.find((v) => !v.startsWith("data:image/")) || "";
-  return { images, link };
+  const links = list.filter((v) => !v.startsWith("data:image/"));
+  return { images, links };
 }
 
-function serializeEvidenceItems(images: string[], link: string): string {
-  const cleanLink = link.trim();
-  const all = [...(cleanLink ? [cleanLink] : []), ...images.slice(0, MAX_IMAGES)];
+function serializeEvidenceItems(images: string[], links: string[]): string {
+  const cleanLinks = links.map((l) => l.trim()).filter(Boolean).slice(0, MAX_IMAGES);
+  const all = [...cleanLinks, ...images.slice(0, MAX_IMAGES)];
   if (all.length === 0) return "";
   if (all.length === 1) return all[0];
   return JSON.stringify(all);
@@ -64,11 +64,12 @@ export function EvidenceUploadField({
   const isControlled = controlledValue !== undefined;
   const [internalValue, setInternalValue] = useState(defaultValue || "");
   const currentValue = isControlled ? controlledValue : internalValue;
-  const { images, link } = parseEvidenceItems(currentValue);
+  const { images, links } = parseEvidenceItems(currentValue);
 
   const [activeTab, setActiveTab] = useState<"image" | "url">(
-    images.length === 0 && link ? "url" : "image",
+    images.length === 0 && links.length > 0 ? "url" : "image",
   );
+  const [linkDraft, setLinkDraft] = useState("");
   const [compressing, setCompressing] = useState(false);
   const [lastSummary, setLastSummary] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -109,7 +110,7 @@ export function EvidenceUploadField({
           accepted.map((file) => compressImageToWebp(file)),
         );
         const nextImages = [...images, ...results.map((r) => r.dataUrl)].slice(0, MAX_IMAGES);
-        updateValue(serializeEvidenceItems(nextImages, link));
+        updateValue(serializeEvidenceItems(nextImages, links));
         const last = results[results.length - 1];
         setLastSummary(
           `${formatFileSize(last.originalSize)} → ${formatFileSize(last.compressedSize)} (${last.compressionRatio}% smaller)`,
@@ -126,7 +127,7 @@ export function EvidenceUploadField({
         setCompressing(false);
       }
     },
-    [disabled, images, link, updateValue],
+    [disabled, images, links, updateValue],
   );
 
   const handlePaste = useCallback(
@@ -160,8 +161,27 @@ export function EvidenceUploadField({
 
   const removeImageAt = (index: number) => {
     const nextImages = images.filter((_, i) => i !== index);
-    updateValue(serializeEvidenceItems(nextImages, link));
+    updateValue(serializeEvidenceItems(nextImages, links));
     if (nextImages.length === 0) setLastSummary(null);
+  };
+
+  const addLink = (raw: string) => {
+    const clean = raw.trim();
+    if (!clean) return;
+    if (links.length >= MAX_IMAGES) {
+      toast(`Maximum ${MAX_IMAGES} external links allowed.`, "warning");
+      return;
+    }
+    if (links.includes(clean)) {
+      setLinkDraft("");
+      return;
+    }
+    updateValue(serializeEvidenceItems(images, [...links, clean]));
+    setLinkDraft("");
+  };
+
+  const removeLinkAt = (index: number) => {
+    updateValue(serializeEvidenceItems(images, links.filter((_, i) => i !== index)));
   };
 
   return (
@@ -190,7 +210,7 @@ export function EvidenceUploadField({
             )}
           >
             <LinkSimple size={13} weight="bold" />
-            <span>External Link{link ? " •" : ""}</span>
+            <span>External Link{links.length > 0 ? ` (${links.length}/${MAX_IMAGES})` : ""}</span>
           </button>
         </div>
 
@@ -198,7 +218,7 @@ export function EvidenceUploadField({
           <button
             type="button"
             onClick={() => {
-              updateValue(serializeEvidenceItems([], link));
+              updateValue(serializeEvidenceItems([], links));
               setLastSummary(null);
             }}
             className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-600 hover:text-rose-800 transition"
@@ -207,14 +227,17 @@ export function EvidenceUploadField({
             Clear images
           </button>
         )}
-        {activeTab === "url" && link && (
+        {activeTab === "url" && links.length > 0 && (
           <button
             type="button"
-            onClick={() => updateValue(serializeEvidenceItems(images, ""))}
+            onClick={() => {
+              updateValue(serializeEvidenceItems(images, []));
+              setLinkDraft("");
+            }}
             className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-600 hover:text-rose-800 transition"
           >
             <X size={12} weight="bold" />
-            Clear link
+            Clear links
           </button>
         )}
       </div>
@@ -320,17 +343,56 @@ export function EvidenceUploadField({
       )}
 
       {activeTab === "url" && (
-        <div>
-          <input
-            type="text"
-            value={link}
-            onChange={(e) => updateValue(serializeEvidenceItems(images, e.target.value))}
-            disabled={disabled}
-            placeholder={placeholder || "e.g. https://bugsnap.akusaraproject.my.id/v/..."}
-            className="h-9 w-full rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-900 outline-none transition focus:border-blue-500 shadow-2xs"
-          />
-          <p className="mt-1 text-[10px] text-slate-400">
-            External link is preserved alongside uploaded screenshots.
+        <div className="space-y-2">
+          {links.length > 0 && (
+            <div className="space-y-1.5">
+              {links.map((item, idx) => (
+                <div key={`${idx}-${item}`} className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">
+                  <span className="truncate text-[11px] font-medium text-slate-700">{item}</span>
+                  {!disabled && (
+                    <button
+                      type="button"
+                      onClick={() => removeLinkAt(idx)}
+                      className="shrink-0 rounded p-0.5 text-slate-400 hover:bg-slate-200 hover:text-rose-600 transition"
+                      title="Remove link"
+                    >
+                      <X size={12} weight="bold" />
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="flex items-center gap-1.5">
+            <input
+              type="text"
+              value={linkDraft}
+              onChange={(e) => setLinkDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  addLink(linkDraft);
+                }
+              }}
+              onBlur={() => {
+                if (linkDraft.trim()) addLink(linkDraft);
+              }}
+              disabled={disabled}
+              placeholder={placeholder || "e.g. https://bugsnap.akusaraproject.my.id/v/..."}
+              className="h-9 flex-1 rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-900 outline-none transition focus:border-blue-500 shadow-2xs"
+            />
+            <button
+              type="button"
+              disabled={disabled || !linkDraft.trim()}
+              onClick={() => addLink(linkDraft)}
+              className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+            >
+              <Plus size={13} weight="bold" />
+              Add ({links.length}/{MAX_IMAGES})
+            </button>
+          </div>
+          <p className="text-[10px] text-slate-400">
+            Up to {MAX_IMAGES} external links, preserved alongside uploaded screenshots.
           </p>
         </div>
       )}
