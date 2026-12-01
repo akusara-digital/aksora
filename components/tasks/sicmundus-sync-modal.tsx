@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useId } from "react";
+import { createPortal } from "react-dom";
 import {
   PaperPlaneTilt,
   Sparkle,
@@ -237,7 +238,7 @@ export function SicmundusSyncModal({
 
   if (!isOpen) return null;
 
-  return (
+  const modal = (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 animate-in fade-in duration-150"
       onMouseDown={(e) => {
@@ -432,4 +433,6 @@ export function SicmundusSyncModal({
       </div>
     </div>
   );
+
+  return typeof document !== "undefined" ? createPortal(modal, document.body) : null;
 }

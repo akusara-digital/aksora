@@ -204,6 +204,7 @@ export function TestCaseDrawer({
             {suiteIdentifier && (
               <Link
                 href={`/test-cases/${suiteIdentifier}`}
+                onClick={onClose}
                 className="p-1.5 text-slate-400 hover:text-slate-700 transition"
                 title="Open full page view"
               >

@@ -292,6 +292,7 @@ export function PlanScopeChecklistModal({
             </p>
             <Link
               href="/test-cases"
+              onClick={onClose}
               className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 transition"
             >
               <Checks size={14} weight="bold" />
