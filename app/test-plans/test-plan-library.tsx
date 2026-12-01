@@ -12,6 +12,7 @@ import {
   ClipboardText,
 } from "@phosphor-icons/react";
 import { toast } from "@/components/ui/toast";
+import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { cn } from "@/lib/utils";
 import {
   TestPlanKanbanBoard,
@@ -114,10 +115,16 @@ export function TestPlanLibrary({
     }
   };
 
-  const handleDeletePlan = async (plan: TestPlanItem) => {
-    if (!window.confirm(`Are you sure you want to delete test plan "${plan.title}"?`)) {
-      return;
-    }
+  const [planToDelete, setPlanToDelete] = useState<TestPlanItem | null>(null);
+
+  const handleDeletePlan = (plan: TestPlanItem) => {
+    setPlanToDelete(plan);
+  };
+
+  const confirmDeletePlan = async () => {
+    if (!planToDelete) return;
+    const plan = planToDelete;
+    setPlanToDelete(null);
     try {
       const res = await fetch(`/api/items/test-plans?id=${plan.id}`, {
         method: "DELETE",
@@ -316,6 +323,17 @@ export function TestPlanLibrary({
         onCreated={(planId) => {
           router.push(`/test-plans/${planId}`);
         }}
+      />
+
+      <ConfirmModal
+        isOpen={Boolean(planToDelete)}
+        title="Delete Test Plan"
+        message={`Are you sure you want to delete test plan "${planToDelete?.title ?? ""}"?`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        type="danger"
+        onConfirm={confirmDeletePlan}
+        onCancel={() => setPlanToDelete(null)}
       />
     </div>
   );

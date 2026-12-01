@@ -8,6 +8,7 @@ import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { FormDrawer } from "@/components/shared/form-drawer";
 import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
 import { isSafeHref, cn } from "@/lib/utils";
+import { EmptyState } from "@/components/shared/empty-state";
 import { CustomSelect } from "@/components/ui/custom-select";
 
 type VaultEntry = {
@@ -368,27 +369,25 @@ export function VaultClient() {
           ))}
         </div>
       ) : entries.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-16 text-center">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
-            <LockKey size={20} weight="bold" />
-          </div>
-          <p className="mt-1 text-sm font-bold text-slate-700">No saved passwords yet</p>
-          <p className="text-xs text-slate-400">Click &quot;New Entry&quot; to save your first password.</p>
-        </div>
+        <EmptyState
+          icon={<LockKey size={20} weight="bold" />}
+          title="No saved passwords yet"
+          description={'Click "New Entry" to save your first password.'}
+        />
       ) : filteredEntries.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-16 text-center">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
-            <MagnifyingGlass size={20} weight="bold" />
-          </div>
-          <p className="mt-1 text-sm font-bold text-slate-700">No passwords match your search</p>
-          <p className="text-xs text-slate-400">Try searching with a different title, username, or URL.</p>
-          <button
-            onClick={() => setSearch("")}
-            className="mt-2 text-xs font-semibold text-blue-600 hover:underline"
-          >
-            Clear search
-          </button>
-        </div>
+        <EmptyState
+          icon={<MagnifyingGlass size={20} weight="bold" />}
+          title="No passwords match your search"
+          description="Try searching with a different title, username, or URL."
+          action={
+            <button
+              onClick={() => setSearch("")}
+              className="mt-2 text-xs font-semibold text-blue-600 hover:underline"
+            >
+              Clear search
+            </button>
+          }
+        />
       ) : (
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
           <div className="overflow-x-auto">

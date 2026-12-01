@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Code, FloppyDisk, MagicWand, SpinnerGap } from "@phosphor-icons/react";
 import { InlineAlert } from "@/components/ui/inline-alert";
+import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { toast } from "@/components/ui/toast";
 import { getAiRequestPayload } from "@/lib/ai-keys";
 
@@ -24,6 +25,7 @@ export function AutomationScriptEditor({ testCaseId, initialScript }: { testCase
   const [busy, setBusy] = useState<"" | "generate" | "save">("");
   const [error, setError] = useState("");
   const [notes, setNotes] = useState("");
+  const [confirmReplaceOpen, setConfirmReplaceOpen] = useState(false);
 
   useEffect(() => {
     if (initialScript !== undefined) return;
@@ -34,8 +36,7 @@ export function AutomationScriptEditor({ testCaseId, initialScript }: { testCase
       .finally(() => setLoading(false));
   }, [testCaseId, initialScript]);
 
-  const generate = async () => {
-    if (script.trim() && !window.confirm("Replace the current script with a new one generated from the test steps?")) return;
+  const runGenerate = async () => {
     setBusy("generate");
     setError("");
     setNotes("");
@@ -57,6 +58,14 @@ export function AutomationScriptEditor({ testCaseId, initialScript }: { testCase
     } finally {
       setBusy("");
     }
+  };
+
+  const generate = () => {
+    if (script.trim()) {
+      setConfirmReplaceOpen(true);
+      return;
+    }
+    void runGenerate();
   };
 
   const save = async () => {
@@ -126,6 +135,19 @@ export function AutomationScriptEditor({ testCaseId, initialScript }: { testCase
         {notes && <p className="text-xs text-slate-600">{notes}</p>}
         {error && <InlineAlert variant="error" compact message={error} />}
       </div>
+      <ConfirmModal
+        isOpen={confirmReplaceOpen}
+        title="Replace Automation Script"
+        message="Replace the current script with a new one generated from the test steps?"
+        confirmText="Replace"
+        cancelText="Cancel"
+        type="warning"
+        onConfirm={() => {
+          setConfirmReplaceOpen(false);
+          void runGenerate();
+        }}
+        onCancel={() => setConfirmReplaceOpen(false)}
+      />
     </section>
   );
 }

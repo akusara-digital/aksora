@@ -3,6 +3,7 @@
 import { Badge } from "@/components/shared/badge";
 import { formatDate, formatDisplayText } from "@/lib/utils";
 import { toast } from "@/components/ui/toast";
+import { ModalShell } from "@/components/ui/modal-shell";
 import { diffDays, parseDate, isValidDateRange } from "./gantt-helpers";
 import type { EnhancedEditModalState } from "./gantt-helpers";
 
@@ -14,35 +15,56 @@ interface GanttEditModalProps {
 
 export function GanttEditModal({ editModal, setEditModal, refresh }: GanttEditModalProps) {
   return (
-    <div
-      className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-[2px]"
-      onClick={() => setEditModal(null)}
-    >
-      <div
-        className="w-full max-w-2xl rounded-3xl border border-gray-200/80 bg-white p-5 shadow-md"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.22em] text-gray-400">Timeline details</p>
-            <h3 className="mt-2 text-xl font-bold text-gray-900">{editModal.item.label}</h3>
-            <a
-              href={editModal.navigationLink}
-              className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 hover:text-indigo-800 transition"
+    <ModalShell
+      isOpen={true}
+      onClose={() => setEditModal(null)}
+      title={editModal.item.label}
+      description="Timeline details"
+      maxWidth="2xl"
+      footer={
+        editModal.canEdit ? (
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setEditModal(null)}
+              className="h-9 rounded-lg border border-gray-200 bg-white px-4 text-xs font-semibold text-gray-600 hover:bg-gray-50"
             >
-              Go to {editModal.item.type === "sprint" ? "Sprints" : editModal.item.type === "plan" ? "Test Plans" : "Tasks"} →
-            </a>
+              Close
+            </button>
+            <button
+              type="button"
+              disabled={!isValidDateRange(editModal.startDate, editModal.endDate)}
+              onClick={async () => {
+                const [type, id] = editModal.key.split(":");
+                try {
+                  const res = await fetch("/api/gantt", {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ id: Number(id), type, startDate: editModal.startDate, endDate: editModal.endDate }),
+                  });
+                  if (!res.ok) throw new Error("Failed");
+                  setEditModal(null);
+                  refresh();
+                } catch {
+                  toast("Failed to save changes", "error");
+                }
+              }}
+              className="h-9 rounded-lg bg-blue-600 px-4 text-xs font-bold text-white shadow-sm hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Save Changes
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => setEditModal(null)}
-            className=" border border-gray-200 bg-white px-3 py-1.5 text-xs font-bold text-gray-600 shadow-sm hover:bg-gray-50"
-          >
-            Close
-          </button>
-        </div>
+        ) : undefined
+      }
+    >
+      <a
+        href={editModal.navigationLink}
+        className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-800 transition"
+      >
+        Go to {editModal.item.type === "sprint" ? "Sprints" : editModal.item.type === "plan" ? "Test Plans" : "Tasks"} →
+      </a>
 
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className=" border border-gray-200/80 bg-gray-50 p-4">
             <p className="text-xs font-bold uppercase tracking-widest text-gray-400">Type</p>
             <p className="mt-2 text-sm font-bold text-gray-900">
@@ -133,34 +155,6 @@ export function GanttEditModal({ editModal, setEditModal, refresh }: GanttEditMo
             </div>
           </div>
         </div>
-
-        {editModal.canEdit && (
-          <div className="mt-4 flex justify-end">
-            <button
-              type="button"
-              disabled={!isValidDateRange(editModal.startDate, editModal.endDate)}
-              onClick={async () => {
-                const [type, id] = editModal.key.split(":");
-                try {
-                  const res = await fetch("/api/gantt", {
-                    method: "PATCH",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ id: Number(id), type, startDate: editModal.startDate, endDate: editModal.endDate }),
-                  });
-                  if (!res.ok) throw new Error("Failed");
-                  setEditModal(null);
-                  refresh();
-                } catch {
-                  toast("Failed to save changes", "error");
-                }
-              }}
-              className=" bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-indigo-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              Save Changes
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
+    </ModalShell>
   );
 }

@@ -162,6 +162,7 @@ export function CommandPalette() {
 
     const actions: CommandItem[] = [
       { id: "action-search", label: "Search Everything", description: "Full-text search across all modules", icon: <MagnifyingGlass size={16} weight="bold" />, category: "action", keywords: ["search", "find", "query", "lookup"], action: () => { setOpen(false); setTimeout(() => { const btn = document.querySelector("[data-global-search-trigger]") as HTMLButtonElement; btn?.click(); }, 100); } },
+      { id: "action-switch-workspace", label: "Switch Workspace", description: "Manage or switch active workspace", icon: <Users size={16} weight="bold" />, category: "action", keywords: ["workspace", "switch", "team", "organization"], href: "/settings/workspaces", action: () => navigate("/settings/workspaces") },
       { id: "action-refresh", label: "Refresh Page", description: "Reload current data", icon: <ArrowsClockwise size={16} weight="bold" />, category: "action", keywords: ["refresh", "reload", "update", "sync"], action: () => { setOpen(false); router.refresh(); } },
       { id: "action-logout", label: "Logout", description: "Sign out of your account", icon: <SignOut size={16} weight="bold" />, category: "action", keywords: ["logout", "sign out", "exit", "leave"], action: () => { setOpen(false); fetch("/api/auth/logout", { method: "POST" }).then(() => { router.replace("/"); router.refresh(); }); } },
     ];
