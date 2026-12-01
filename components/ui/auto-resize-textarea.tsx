@@ -53,9 +53,12 @@ function syncGroupHeights(groupName: string, activeEl?: HTMLTextAreaElement | nu
 
   // Calculate maximum target height across all entries in the group
   let maxTargetHeight = 0;
+  const naturalHeights = new Map<SyncEntry, number>();
   for (const entry of connected) {
+    const borderY = entry.element.offsetHeight - entry.element.clientHeight;
     const minH = entry.calculateMinHeight();
-    const naturalH = entry.element.scrollHeight;
+    const naturalH = entry.element.scrollHeight + borderY;
+    naturalHeights.set(entry, naturalH);
     const clampedH = Math.min(Math.max(naturalH, minH), entry.maxHeight);
     if (clampedH > maxTargetHeight) {
       maxTargetHeight = clampedH;
@@ -65,7 +68,8 @@ function syncGroupHeights(groupName: string, activeEl?: HTMLTextAreaElement | nu
   // Apply synchronized height to all elements in the group
   for (const entry of connected) {
     entry.element.style.height = `${maxTargetHeight}px`;
-    entry.element.style.overflowY = maxTargetHeight >= entry.maxHeight ? "auto" : "hidden";
+    const naturalH = naturalHeights.get(entry) ?? 0;
+    entry.element.style.overflowY = naturalH > maxTargetHeight ? "auto" : "hidden";
   }
 }
 

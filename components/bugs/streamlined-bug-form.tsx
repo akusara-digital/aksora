@@ -473,7 +473,7 @@ export function StreamlinedBugForm({
               onChange={(e) => setExpectedResult(e.target.value)}
               rows={2}
               placeholder="Order placed with confirmation screen"
-              className="w-full flex-1 rounded-none border border-slate-200 bg-white p-2.5 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 leading-relaxed"
+              className="w-full rounded-none border border-slate-200 bg-white p-2.5 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 leading-relaxed"
             />
           </div>
 
@@ -487,7 +487,7 @@ export function StreamlinedBugForm({
               onChange={(e) => setActualResult(e.target.value)}
               rows={2}
               placeholder="Page crashes with 500 error toast"
-              className="w-full flex-1 rounded-none border border-slate-200 bg-white p-2.5 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 leading-relaxed"
+              className="w-full rounded-none border border-slate-200 bg-white p-2.5 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 leading-relaxed"
             />
           </div>
         </div>

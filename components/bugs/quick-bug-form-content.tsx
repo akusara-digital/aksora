@@ -262,7 +262,7 @@ export function QuickBugFormContent({
                 onChange={(e) => setExpected(e.target.value)}
                 rows={2}
                 maxHeight={160}
-                className="w-full flex-1 border-emerald-200 bg-emerald-50/50 p-2 text-xs font-medium text-emerald-900 leading-relaxed"
+                className="w-full border-emerald-200 bg-emerald-50/50 p-2 text-xs font-medium text-emerald-900 leading-relaxed"
               />
             </div>
             <div className="flex flex-col">
@@ -273,7 +273,7 @@ export function QuickBugFormContent({
                 onChange={(e) => setActual(e.target.value)}
                 rows={2}
                 maxHeight={160}
-                className="w-full flex-1 border-rose-200 bg-rose-50/50 p-2 text-xs font-medium text-rose-900 leading-relaxed"
+                className="w-full border-rose-200 bg-rose-50/50 p-2 text-xs font-medium text-rose-900 leading-relaxed"
               />
             </div>
           </div>
