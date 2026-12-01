@@ -72,20 +72,20 @@ export function MediaLightbox({ url, name, onClose }: MediaLightboxProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 animate-in fade-in duration-150"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-6 animate-in fade-in duration-150"
       onClick={onClose}
     >
       <div
-        className="relative flex flex-col max-h-[90vh] w-full max-w-4xl overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 text-white shadow-2xl"
+        className="relative flex flex-col max-h-[92vh] w-[94vw] max-w-6xl overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Toolbar Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3.5 bg-slate-900/90">
+        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 bg-white">
           <div className="flex items-center gap-2.5 min-w-0 pr-4">
-            {isImg && <ImageIcon size={18} weight="bold" className="text-emerald-400 shrink-0" />}
-            {isVid && <VideoCamera size={18} weight="bold" className="text-blue-400 shrink-0" />}
-            {isTxt && <FileText size={18} weight="bold" className="text-amber-400 shrink-0" />}
-            <span className="truncate text-xs font-semibold text-slate-200">{displayName}</span>
+            {isImg && <ImageIcon size={18} weight="bold" className="text-emerald-600 shrink-0" />}
+            {isVid && <VideoCamera size={18} weight="bold" className="text-blue-600 shrink-0" />}
+            {isTxt && <FileText size={18} weight="bold" className="text-amber-600 shrink-0" />}
+            <span className="truncate text-xs font-semibold text-slate-800">{displayName}</span>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -94,16 +94,16 @@ export function MediaLightbox({ url, name, onClose }: MediaLightboxProps) {
                 <button
                   type="button"
                   onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))}
-                  className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition"
+                  className="p-1.5 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition cursor-pointer"
                   title="Zoom Out"
                 >
                   <MagnifyingGlassMinus size={16} weight="bold" />
                 </button>
-                <span className="text-[11px] font-mono text-slate-400 w-12 text-center">{Math.round(zoom * 100)}%</span>
+                <span className="text-[11px] font-mono text-slate-500 w-12 text-center">{Math.round(zoom * 100)}%</span>
                 <button
                   type="button"
                   onClick={() => setZoom((z) => Math.min(3, z + 0.25))}
-                  className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition"
+                  className="p-1.5 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition cursor-pointer"
                   title="Zoom In"
                 >
                   <MagnifyingGlassPlus size={16} weight="bold" />
@@ -115,9 +115,9 @@ export function MediaLightbox({ url, name, onClose }: MediaLightboxProps) {
               <button
                 type="button"
                 onClick={handleCopy}
-                className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-slate-300 hover:text-white rounded-lg hover:bg-slate-800 transition"
+                className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition cursor-pointer"
               >
-                {copied ? <Check size={14} weight="bold" className="text-emerald-400" /> : <Copy size={14} weight="bold" />}
+                {copied ? <Check size={14} weight="bold" className="text-emerald-600" /> : <Copy size={14} weight="bold" />}
                 {copied ? "Copied" : "Copy Log"}
               </button>
             )}
@@ -125,7 +125,7 @@ export function MediaLightbox({ url, name, onClose }: MediaLightboxProps) {
             <a
               href={url}
               {...(isDataUrl ? { download: displayName } : { target: "_blank", rel: "noopener noreferrer" })}
-              className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition"
+              className="p-1.5 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition"
               title={isDataUrl ? "Download image" : "Open Original in New Tab"}
             >
               <ArrowSquareOut size={16} weight="bold" />
@@ -134,7 +134,7 @@ export function MediaLightbox({ url, name, onClose }: MediaLightboxProps) {
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-800 transition"
+              className="p-1.5 text-slate-500 hover:text-rose-600 rounded-lg hover:bg-slate-100 transition cursor-pointer"
               title="Close"
             >
               <X size={16} weight="bold" />
@@ -143,7 +143,7 @@ export function MediaLightbox({ url, name, onClose }: MediaLightboxProps) {
         </div>
 
         {/* Content Body */}
-        <div className="flex-1 overflow-auto p-4 flex items-center justify-center min-h-[300px] max-h-[75vh] bg-slate-950">
+        <div className="flex-1 overflow-auto p-4 sm:p-6 flex items-center justify-center min-h-[360px] max-h-[82vh] bg-slate-50">
           {isImg ? (
             <div className="overflow-auto max-h-full max-w-full flex items-center justify-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -151,11 +151,11 @@ export function MediaLightbox({ url, name, onClose }: MediaLightboxProps) {
                 src={url}
                 alt={displayName}
                 style={{ transform: `scale(${zoom})`, transformOrigin: "center center" }}
-                className="max-h-[65vh] max-w-full object-contain transition-transform duration-100 rounded"
+                className="max-h-[76vh] max-w-full object-contain transition-transform duration-100 rounded border border-slate-200 bg-white shadow-xs"
               />
             </div>
           ) : isVid ? (
-            <video controls src={url} className="max-h-[65vh] max-w-full rounded shadow-lg">
+            <video controls src={url} className="max-h-[76vh] max-w-full rounded shadow-lg">
               Your browser does not support HTML5 video.
             </video>
           ) : isTxt ? (
