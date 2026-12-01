@@ -71,7 +71,6 @@ export function EvidenceUploadField({
   );
   const [linkDraft, setLinkDraft] = useState("");
   const [compressing, setCompressing] = useState(false);
-  const [lastSummary, setLastSummary] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
 
@@ -112,9 +111,6 @@ export function EvidenceUploadField({
         const nextImages = [...images, ...results.map((r) => r.dataUrl)].slice(0, MAX_IMAGES);
         updateValue(serializeEvidenceItems(nextImages, links));
         const last = results[results.length - 1];
-        setLastSummary(
-          `${formatFileSize(last.originalSize)} → ${formatFileSize(last.compressedSize)} (${last.compressionRatio}% smaller)`,
-        );
         toast(
           results.length === 1
             ? `Image compressed to ${formatFileSize(last.compressedSize)}`
@@ -162,7 +158,6 @@ export function EvidenceUploadField({
   const removeImageAt = (index: number) => {
     const nextImages = images.filter((_, i) => i !== index);
     updateValue(serializeEvidenceItems(nextImages, links));
-    if (nextImages.length === 0) setLastSummary(null);
   };
 
   const addLink = (raw: string) => {
@@ -214,19 +209,6 @@ export function EvidenceUploadField({
           </button>
         </div>
 
-        {activeTab === "image" && images.length > 0 && (
-          <button
-            type="button"
-            onClick={() => {
-              updateValue(serializeEvidenceItems([], links));
-              setLastSummary(null);
-            }}
-            className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-600 hover:text-rose-800 transition"
-          >
-            <X size={12} weight="bold" />
-            Clear images
-          </button>
-        )}
         {activeTab === "url" && links.length > 0 && (
           <button
             type="button"
@@ -264,21 +246,29 @@ export function EvidenceUploadField({
                 <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
                   <CheckCircle size={14} weight="bold" className="text-emerald-600" />
                   <span>{images.length} Image{images.length > 1 ? "s" : ""} Attached</span>
-                  <span className="rounded bg-emerald-100 text-emerald-800 px-1.5 py-0.5 text-[10px] font-bold">
-                    WebP
-                  </span>
-                  {lastSummary && <span className="text-[11px] font-normal text-slate-500">{lastSummary}</span>}
                 </div>
-                {images.length < MAX_IMAGES && !disabled && (
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-white px-2 py-1 text-[11px] font-bold text-blue-700 hover:bg-blue-50 transition"
-                  >
-                    <Plus size={12} weight="bold" />
-                    Add ({images.length}/{MAX_IMAGES})
-                  </button>
-                )}
+                <div className="flex items-center gap-2">
+                  {images.length < MAX_IMAGES && !disabled && (
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-white px-2 py-1 text-[11px] font-bold text-blue-700 hover:bg-blue-50 transition"
+                    >
+                      <Plus size={12} weight="bold" />
+                      Add ({images.length}/{MAX_IMAGES})
+                    </button>
+                  )}
+                  {!disabled && (
+                    <button
+                      type="button"
+                      onClick={() => updateValue(serializeEvidenceItems([], links))}
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-600 hover:text-rose-800 transition"
+                    >
+                      <X size={12} weight="bold" />
+                      Clear all
+                    </button>
+                  )}
+                </div>
               </div>
 
               <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
