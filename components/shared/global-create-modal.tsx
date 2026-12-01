@@ -30,6 +30,9 @@ import { InlineAlert } from "@/components/ui/inline-alert";
 import { cn } from "@/lib/utils";
 import type { AppUser } from "@/components/layout/account-dropdown";
 import { saveFormDraft, getFormDraft, clearFormDraft } from "@/lib/form-draft-cache";
+import { StreamlinedBugForm } from "@/components/bugs/streamlined-bug-form";
+import { StreamlinedTestCaseForm } from "@/components/test-management/streamlined-test-case-form";
+import { humanizeErrorMessage } from "@/lib/error-utils";
 
 export interface GlobalCreateModalProps {
   open: boolean;
@@ -215,7 +218,7 @@ export function GlobalCreateModal({ open, onClose, user }: GlobalCreateModalProp
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const titleInputRef = useRef<HTMLInputElement>(null);
+  const titleInputRef = useRef<HTMLTextAreaElement>(null);
 
   // Slider Navigation State
   const tabsContainerRef = useRef<HTMLDivElement>(null);
@@ -535,7 +538,67 @@ export function GlobalCreateModal({ open, onClose, user }: GlobalCreateModalProp
       onClose();
       startTransition(() => router.refresh());
     } catch (err) {
-      const errMsg = err instanceof Error ? err.message : "Network error. Please try again.";
+      const errMsg = humanizeErrorMessage(err, "Network error. Please try again.");
+      setError(errMsg);
+      toast(errMsg, "error");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleStreamlinedBugSubmit = async (entry: Record<string, unknown>) => {
+    if (submitting) return;
+    setError(null);
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/items/bugs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(entry),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) {
+        const errMsg = humanizeErrorMessage(json?.error, "Failed to log bug.");
+        setError(errMsg);
+        toast(errMsg, "error");
+        return;
+      }
+      toast("Bug logged successfully", "success");
+      onClose();
+      startTransition(() => router.refresh());
+    } catch (err) {
+      const errMsg = humanizeErrorMessage(err, "Network error. Please try again.");
+      setError(errMsg);
+      toast(errMsg, "error");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleStreamlinedTestCaseSubmit = async (entry: Record<string, unknown>, createAnother?: boolean) => {
+    if (submitting) return;
+    setError(null);
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/items/test-cases", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(entry),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) {
+        const errMsg = humanizeErrorMessage(json?.error, "Failed to create test case.");
+        setError(errMsg);
+        toast(errMsg, "error");
+        return;
+      }
+      toast("Test Case created successfully", "success");
+      if (!createAnother) {
+        onClose();
+      }
+      startTransition(() => router.refresh());
+    } catch (err) {
+      const errMsg = humanizeErrorMessage(err, "Network error. Please try again.");
       setError(errMsg);
       toast(errMsg, "error");
     } finally {
@@ -666,6 +729,27 @@ export function GlobalCreateModal({ open, onClose, user }: GlobalCreateModalProp
           </div>
         )}
 
+        {type === "bugs" ? (
+          <div className="p-5 max-h-[75vh] overflow-y-auto">
+            <StreamlinedBugForm
+              projectOptions={projectOptions}
+              devOptions={assigneeOptions.filter((o) => o.value !== "")}
+              pending={submitting}
+              onCancel={onClose}
+              onSubmit={handleStreamlinedBugSubmit}
+            />
+          </div>
+        ) : type === "test-cases" ? (
+          <div className="p-5 max-h-[75vh] overflow-y-auto">
+            <StreamlinedTestCaseForm
+              projectOptions={projectOptions}
+              devOptions={assigneeOptions.filter((o) => o.value !== "")}
+              pending={submitting}
+              onCancel={onClose}
+              onSubmit={handleStreamlinedTestCaseSubmit}
+            />
+          </div>
+        ) : (
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
           {/* Project selector (hidden when creating a Project itself) */}
           {type !== "projects" && (
@@ -694,8 +778,9 @@ export function GlobalCreateModal({ open, onClose, user }: GlobalCreateModalProp
                     className="rounded-xl py-2"
                   />
                   {project === "__custom__" && (
-                    <input
-                      type="text"
+                    <AutoResizeTextarea
+                      rows={1}
+                      minHeight={36}
                       value={customProject}
                       onChange={(e) => setCustomProject(e.target.value)}
                       placeholder="Enter custom project name..."
@@ -722,9 +807,10 @@ export function GlobalCreateModal({ open, onClose, user }: GlobalCreateModalProp
                       </button>
                     </div>
                   </div>
-                  <input
+                  <AutoResizeTextarea
                     id="create-item-project"
-                    type="text"
+                    rows={1}
+                    minHeight={36}
                     value={customProject}
                     onChange={(e) => setCustomProject(e.target.value)}
                     placeholder="e.g. Mobile App"
@@ -742,10 +828,11 @@ export function GlobalCreateModal({ open, onClose, user }: GlobalCreateModalProp
                 <label htmlFor="create-item-title" className="block text-xs font-bold text-slate-700 mb-1">
                   Project Name <span className="text-rose-500">*</span>
                 </label>
-                <input
+                <AutoResizeTextarea
                   ref={titleInputRef}
                   id="create-item-title"
-                  type="text"
+                  rows={1}
+                  minHeight={38}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. ECOSHOP WEB"
@@ -780,10 +867,11 @@ export function GlobalCreateModal({ open, onClose, user }: GlobalCreateModalProp
               <label htmlFor="create-item-title" className="block text-xs font-bold text-slate-700 mb-1">
                 {currentOption.titleLabel} <span className="text-rose-500">*</span>
               </label>
-              <input
+              <AutoResizeTextarea
                 ref={titleInputRef}
                 id="create-item-title"
-                type="text"
+                rows={1}
+                minHeight={38}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder={currentOption.titlePlaceholder}
@@ -814,7 +902,7 @@ export function GlobalCreateModal({ open, onClose, user }: GlobalCreateModalProp
           {type !== "projects" && (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {/* Field 1: Priority or Status */}
-              {type === "tasks" || type === "bugs" || type === "test-cases" ? (
+              {type === "tasks" ? (
                 <div>
                   <label htmlFor="create-item-priority" className="block text-[11px] font-bold text-slate-700 mb-1 flex items-center gap-1">
                     <Flag size={13} weight="bold" className="text-slate-500" />
@@ -862,7 +950,7 @@ export function GlobalCreateModal({ open, onClose, user }: GlobalCreateModalProp
                 </div>
               )}
 
-              {/* Field 2: Category, Severity, or Sprint */}
+              {/* Field 2: Category or Sprint */}
               {type === "tasks" ? (
                 <div>
                   <label htmlFor="create-item-category" className="block text-[11px] font-bold text-slate-700 mb-1 flex items-center gap-1">
@@ -877,43 +965,16 @@ export function GlobalCreateModal({ open, onClose, user }: GlobalCreateModalProp
                     className="rounded-md py-1.5"
                   />
                 </div>
-              ) : type === "bugs" ? (
-                <div>
-                  <label htmlFor="create-item-severity" className="block text-[11px] font-bold text-slate-700 mb-1 flex items-center gap-1">
-                    <Flame size={13} weight="bold" className="text-rose-500" />
-                    <span>Severity</span>
-                  </label>
-                  <CustomSelect
-                    id="create-item-severity"
-                    value={severity}
-                    onChange={(val) => setSeverity(val as (typeof SEVERITIES)[number]["value"])}
-                    options={severityOptions}
-                    className="rounded-md py-1.5"
-                  />
-                </div>
-              ) : type === "test-cases" ? (
-                <div>
-                  <label htmlFor="create-item-typecase" className="block text-[11px] font-bold text-slate-700 mb-1 flex items-center gap-1">
-                    <Tag size={13} weight="bold" className="text-slate-500" />
-                    <span>Case Type</span>
-                  </label>
-                  <CustomSelect
-                    id="create-item-typecase"
-                    value={category}
-                    onChange={(val) => setCategory(val)}
-                    options={TEST_CASE_TYPES.map((t) => ({ value: t, label: t }))}
-                    className="rounded-md py-1.5"
-                  />
-                </div>
               ) : type === "test-plans" ? (
                 <div>
                   <label htmlFor="create-item-sprint" className="block text-[11px] font-bold text-slate-700 mb-1 flex items-center gap-1">
                     <Tag size={13} weight="bold" className="text-slate-500" />
                     <span>Sprint / Milestone</span>
                   </label>
-                  <input
+                  <AutoResizeTextarea
                     id="create-item-sprint"
-                    type="text"
+                    rows={1}
+                    minHeight={32}
                     value={sprintText}
                     onChange={(e) => setSprintText(e.target.value)}
                     placeholder="e.g. Sprint 14"
@@ -942,7 +1003,7 @@ export function GlobalCreateModal({ open, onClose, user }: GlobalCreateModalProp
               <div>
                 <label htmlFor="create-item-assignee" className="block text-[11px] font-bold text-slate-700 mb-1 flex items-center gap-1">
                   <User size={13} weight="bold" className="text-slate-500" />
-                  <span>{type === "bugs" ? "Suggested Dev" : "Assignee"}</span>
+                  <span>Assignee</span>
                 </label>
                 <CustomSelect
                   id="create-item-assignee"
@@ -1008,6 +1069,7 @@ export function GlobalCreateModal({ open, onClose, user }: GlobalCreateModalProp
             </div>
           </div>
         </form>
+        )}
       </div>
     </div>
   );
