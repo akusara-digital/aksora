@@ -94,10 +94,12 @@ export function GoogleIcon({ className = "w-5 h-5 shrink-0" }: { className?: str
 
 export function GoogleSignInButton({
   inviteToken,
+  turnstileToken,
   onMfaRequired,
   onErrorChange,
 }: {
   inviteToken?: string;
+  turnstileToken?: string;
   onMfaRequired?: (tempToken: string) => void;
   onErrorChange?: (error: string) => void;
 }) {
@@ -105,6 +107,8 @@ export function GoogleSignInButton({
   const { dict } = useTranslation();
   const t = dict.login;
   const buttonHostRef = useRef<HTMLDivElement | null>(null);
+  const turnstileTokenRef = useRef(turnstileToken || "");
+  turnstileTokenRef.current = turnstileToken || "";
   const [pending, setPending] = useState(false);
   const [gisRendered, setGisRendered] = useState(false);
   const [localError, setLocalError] = useState("");
@@ -127,7 +131,7 @@ export function GoogleSignInButton({
       const res = await fetch("/api/auth/google", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ credential: `dev_gmail:${inputEmail.trim()}`, inviteToken }),
+        body: JSON.stringify({ credential: `dev_gmail:${inputEmail.trim()}`, inviteToken, turnstileToken: turnstileTokenRef.current }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -173,7 +177,7 @@ export function GoogleSignInButton({
             const res = await fetch("/api/auth/google", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ credential: response.credential, inviteToken }),
+              body: JSON.stringify({ credential: response.credential, inviteToken, turnstileToken: turnstileTokenRef.current }),
             });
             const data = (await res.json().catch(() => ({}))) as {
               error?: string;

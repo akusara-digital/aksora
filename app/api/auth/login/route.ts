@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authEnabled, createSessionToken, validateCredentials, sessionCookieName, sessionCookieOptions, DEFAULT_SESSION_MAX_AGE_SECONDS, createTempMfaToken } from "@/lib/auth";
 import { rateLimitKey, isRateLimited, recordFailedAttempt, clearRateLimit, getClientIp } from "@/lib/rate-limit";
+import { verifyTurnstile } from "@/lib/turnstile";
 
 function validateEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -14,9 +15,10 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const body = await request.json().catch(() => null) as { email?: string; password?: string; rememberMe?: boolean } | null;
+    const body = await request.json().catch(() => null) as { email?: string; password?: string; rememberMe?: boolean; turnstileToken?: string } | null;
     const email = body?.email?.trim() || "";
     const password = body?.password || "";
+    const turnstileToken = body?.turnstileToken?.trim() || "";
     const rememberMe = Boolean(body?.rememberMe);
 
     // Input validation
@@ -30,8 +32,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters.` }, { status: 400 });
     }
 
-    // Rate limiting
+    // Rate limiting & Cloudflare Turnstile anti-bot check
     const ip = getClientIp(request);
+    if (!(await verifyTurnstile(turnstileToken, ip))) {
+      return NextResponse.json({ error: "Security verification failed. Please refresh and try again." }, { status: 400 });
+    }
     const key = rateLimitKey(ip, email);
     const { limited, retryAfterSeconds } = await isRateLimited(key);
     if (limited) {

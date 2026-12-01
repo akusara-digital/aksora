@@ -14,6 +14,7 @@ import { isInviteRole, normalizeRole } from "@/lib/roles";
 import { checkCompanyUserLimit } from "@/lib/plan-limits";
 import { rateLimitKey, isRateLimited, recordFailedAttempt, clearRateLimit, getClientIp } from "@/lib/rate-limit";
 import { ensureWorkspaceForUser, ensureWorkspaceMembership } from "@/lib/workspace-memberships";
+import { verifyTurnstile } from "@/lib/turnstile";
 
 function getGoogleClientId(): string {
   return (process.env.GOOGLE_CLIENT_ID || "").trim();
@@ -103,9 +104,10 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const body = (await request.json().catch(() => null)) as { credential?: string; inviteToken?: string } | null;
+    const body = (await request.json().catch(() => null)) as { credential?: string; inviteToken?: string; turnstileToken?: string } | null;
     const credential = body?.credential?.trim() || "";
     const inviteToken = body?.inviteToken?.trim() || "";
+    const turnstileToken = body?.turnstileToken?.trim() || "";
 
     if (!credential) {
       return NextResponse.json({ error: "Google credential is required." }, { status: 400 });
@@ -116,6 +118,9 @@ export async function POST(request: NextRequest) {
     // key would put each attempt in its own fresh bucket and make the rate
     // limit a no-op.
     const ip = getClientIp(request);
+    if (!(await verifyTurnstile(turnstileToken, ip))) {
+      return NextResponse.json({ error: "Security verification failed. Please refresh and try again." }, { status: 400 });
+    }
     const key = rateLimitKey(ip, "google-signin");
     const { limited, retryAfterSeconds } = await isRateLimited(key);
     if (limited) {

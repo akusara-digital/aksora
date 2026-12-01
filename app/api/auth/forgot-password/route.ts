@@ -3,6 +3,7 @@ import { randomBytes } from "crypto";
 import { db } from "@/lib/db";
 import { sendPasswordResetEmail } from "@/lib/email";
 import { rateLimitKey, isRateLimited, recordFailedAttempt, getClientIp } from "@/lib/rate-limit";
+import { verifyTurnstile } from "@/lib/turnstile";
 
 function validateEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -12,14 +13,18 @@ const RESET_TOKEN_TTL_MS = 60 * 60 * 1000; // 1 hour
 
 export async function POST(request: NextRequest) {
   try {
-    const body = (await request.json().catch(() => null)) as { email?: string } | null;
+    const body = (await request.json().catch(() => null)) as { email?: string; turnstileToken?: string } | null;
     const email = body?.email?.trim().toLowerCase() || "";
+    const turnstileToken = body?.turnstileToken?.trim() || "";
 
     if (!email || !validateEmail(email)) {
       return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
     }
 
     const ip = getClientIp(request);
+    if (!(await verifyTurnstile(turnstileToken, ip))) {
+      return NextResponse.json({ error: "Security verification failed. Please refresh and try again." }, { status: 400 });
+    }
     const key = rateLimitKey(ip, `forgot-${email}`);
     const { limited, retryAfterSeconds } = await isRateLimited(key);
     if (limited) {

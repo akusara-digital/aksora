@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, ShieldCheck } from "@phosphor-icons/react";
 import { toast } from "@/components/ui/toast";
 import { InlineAlert } from "@/components/ui/inline-alert";
 import { GoogleSignInButton } from "@/components/oauth/google-signin-button";
+import { TurnstileWidget } from "@/components/shared/turnstile-widget";
 import { ThemeSwitcher } from "@/components/shared/theme-switcher";
 import { AppLoader } from "@/components/shared/app-loader";
 import { useTranslation } from "@/hooks/use-translation";
@@ -35,6 +36,7 @@ export function LoginContent() {
   const [mfaTotpCode, setMfaTotpCode] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
 
   useEffect(() => {
     fetch("/api/auth/me", { cache: "no-store" })
@@ -187,12 +189,17 @@ export function LoginContent() {
             <div className="w-full max-w-sm sm:max-w-md mt-8">
               <GoogleSignInButton
                 inviteToken={inviteToken}
+                turnstileToken={turnstileToken}
                 onMfaRequired={(tempToken) => {
                   setMfaTempToken(tempToken);
                   setError("");
                   setMode("verify-mfa");
                 }}
                 onErrorChange={setError}
+              />
+              <TurnstileWidget
+                onToken={setTurnstileToken}
+                onExpire={() => setTurnstileToken("")}
               />
             </div>
 
