@@ -13,10 +13,20 @@ import {
   SquaresFour,
   PencilSimple,
 } from "@phosphor-icons/react";
+import dynamic from "next/dynamic";
 import { ProjectMembersModal } from "@/components/projects/project-members-modal";
 import { QuickEditProjectModal } from "@/components/projects/quick-edit-project-modal";
-import { QuickBugModal } from "@/components/bugs/quick-bug-modal";
 import { QuickTaskModal } from "@/components/projects/quick-task-modal";
+import { FormDrawer } from "@/components/shared/form-drawer";
+import { BugModalHeader } from "@/components/bugs/bug-modal-header";
+import { toast } from "@/components/ui/toast";
+
+const AiIssueAgentContent = dynamic(
+  () => import("@/components/bugs/ai-issue-agent-content").then((m) => m.AiIssueAgentContent),
+);
+const StreamlinedBugForm = dynamic(
+  () => import("@/components/bugs/streamlined-bug-form").then((m) => m.StreamlinedBugForm),
+);
 import {
   ProjectData,
   TaskItem,
@@ -92,6 +102,11 @@ export function ProjectHubView({
   // Modals state
   const [taskModalOpen, setTaskModalOpen] = useState(false);
   const [bugModalOpen, setBugModalOpen] = useState(false);
+  const [bugCreateMode, setBugCreateMode] = useState<"ai" | "manual">("ai");
+  const [bugSubmitting, setBugSubmitting] = useState(false);
+  const [isBugAiBusy, setIsBugAiBusy] = useState(false);
+  const [manualBugDraft, setManualBugDraft] = useState<Record<string, unknown> | null>(null);
+  const [selectedBugProject, setSelectedBugProject] = useState(project.name);
   const [membersModalOpen, setMembersModalOpen] = useState(false);
   const [editProjectModalOpen, setEditProjectModalOpen] = useState(false);
 
@@ -140,11 +155,16 @@ export function ProjectHubView({
             </button>
             <button
               type="button"
-              onClick={() => setBugModalOpen(true)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3.5 text-xs font-bold text-rose-700 shadow-xs transition hover:bg-rose-100"
+              onClick={() => {
+                setBugCreateMode("ai");
+                setManualBugDraft(null);
+                setSelectedBugProject(project.name);
+                setBugModalOpen(true);
+              }}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-bold text-slate-700 shadow-xs transition hover:bg-slate-50 hover:text-blue-600 cursor-pointer"
             >
               <Bug size={14} weight="bold" />
-              Log Bug
+              New Bug
             </button>
             <button
               type="button"
@@ -300,12 +320,103 @@ export function ProjectHubView({
         members={members}
       />
 
-      {/* Quick Bug Modal */}
-      <QuickBugModal
-        isOpen={bugModalOpen}
-        onClose={() => setBugModalOpen(false)}
-        defaultProject={project.name}
-      />
+      {/* Unified New Bug Modal (matches /bugs) */}
+      <FormDrawer
+        open={bugModalOpen}
+        title="New Bug"
+        size="lg"
+        isBusy={isBugAiBusy || bugSubmitting}
+        closeOnBackdrop={!isBugAiBusy && !bugSubmitting}
+        customHeader={
+          <BugModalHeader
+            title="New Bug"
+            project={selectedBugProject || project.name}
+            onProjectChange={setSelectedBugProject}
+            projectOptions={[{ label: project.key ? `[${project.key}] ${project.name}` : project.name, value: project.name }]}
+            mode={bugCreateMode}
+            onModeChange={setBugCreateMode}
+            onClose={() => {
+              setBugModalOpen(false);
+              setManualBugDraft(null);
+            }}
+          />
+        }
+        onClose={() => {
+          setBugModalOpen(false);
+          setManualBugDraft(null);
+        }}
+      >
+        {bugCreateMode === "ai" ? (
+          <AiIssueAgentContent
+            projectOptions={[{ label: project.key ? `[${project.key}] ${project.name}` : project.name, value: project.name }]}
+            defaultProject={project.name}
+            selectedProject={selectedBugProject || project.name}
+            onCancel={() => {
+              setBugModalOpen(false);
+              setManualBugDraft(null);
+            }}
+            onBusyChange={setIsBugAiBusy}
+            pending={bugSubmitting}
+            onDirectSubmit={async (payload) => {
+              setBugSubmitting(true);
+              try {
+                const res = await fetch("/api/items/bugs", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ entry: payload }),
+                });
+                const json = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(json.error || "Failed to create bug.");
+                toast("Bug created successfully", "success");
+                setBugModalOpen(false);
+                setManualBugDraft(null);
+                router.refresh();
+              } catch (err) {
+                toast(err instanceof Error ? err.message : "Failed to create bug.", "error");
+              } finally {
+                setBugSubmitting(false);
+              }
+            }}
+            onSwitchToManual={(draft) => {
+              setManualBugDraft(draft as Record<string, unknown>);
+              setBugCreateMode("manual");
+            }}
+          />
+        ) : (
+          <StreamlinedBugForm
+            projectOptions={[{ label: project.key ? `[${project.key}] ${project.name}` : project.name, value: project.name }]}
+            defaultProject={project.name}
+            selectedProject={selectedBugProject || project.name}
+            devOptions={members.map((m) => ({ label: m.name || m.email, value: m.email || m.name }))}
+            initialData={manualBugDraft}
+            pending={bugSubmitting}
+            onCancel={() => {
+              setBugModalOpen(false);
+              setManualBugDraft(null);
+            }}
+            onSubmit={async (payload) => {
+              setBugSubmitting(true);
+              try {
+                const res = await fetch("/api/items/bugs", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ entry: payload }),
+                });
+                const json = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(json.error || "Failed to create bug.");
+                toast("Bug created successfully", "success");
+                setBugModalOpen(false);
+                setManualBugDraft(null);
+                router.refresh();
+              } catch (err) {
+                toast(err instanceof Error ? err.message : "Failed to create bug.", "error");
+              } finally {
+                setBugSubmitting(false);
+              }
+            }}
+          />
+        )}
+      </FormDrawer>
 
       {/* Project Members Modal */}
       <ProjectMembersModal

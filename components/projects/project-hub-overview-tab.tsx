@@ -301,10 +301,10 @@ export function ProjectHubOverviewTab({
                 <button
                   type="button"
                   onClick={onOpenBugModal}
-                  className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-600 hover:bg-rose-100"
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700 hover:bg-blue-100 cursor-pointer"
                 >
                   <Plus size={13} weight="bold" />
-                  Log Bug
+                  New Bug
                 </button>
               </div>
             ) : (

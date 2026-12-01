@@ -125,7 +125,7 @@ describe("ProjectHubView Component", () => {
     expect(html).toContain("Aksora Web");
     expect(html).toContain("active");
     expect(html).toContain("Create Task");
-    expect(html).toContain("Log Bug");
+    expect(html).toContain("New Bug");
     expect(html).toContain("Members (1)");
   });
 

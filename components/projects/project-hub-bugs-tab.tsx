@@ -123,10 +123,10 @@ export function ProjectHubBugsTab({
           <button
             type="button"
             onClick={onOpenBugModal}
-            className="inline-flex h-9 items-center gap-1.5 rounded-md bg-rose-600 px-4 text-xs font-bold text-white shadow-xs transition hover:bg-rose-700 cursor-pointer"
+            className="inline-flex h-9 items-center gap-1.5 rounded-md bg-blue-600 px-4 text-xs font-bold text-white shadow-xs transition hover:bg-blue-700 cursor-pointer"
           >
             <Plus size={14} weight="bold" />
-            Log Bug
+            New Bug
           </button>
           <Link
             href={`/bugs?project=${encodeURIComponent(projectName)}`}
@@ -155,10 +155,10 @@ export function ProjectHubBugsTab({
             <button
               type="button"
               onClick={onOpenBugModal}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-rose-700"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-blue-700 cursor-pointer"
             >
               <Plus size={13} weight="bold" />
-              Log First Bug
+              New Bug
             </button>
           </div>
         ) : (
@@ -175,7 +175,7 @@ export function ProjectHubBugsTab({
                     </span>
                     <Link
                       href={`/bugs?view=${bug.publicToken || bug.id}`}
-                      className="truncate text-xs font-bold text-slate-900 group-hover:text-rose-600 transition"
+                      className="truncate text-xs font-bold text-slate-900 group-hover:text-blue-600 transition"
                     >
                       {bug.title}
                     </Link>
