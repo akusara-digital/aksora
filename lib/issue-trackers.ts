@@ -403,7 +403,7 @@ export async function createTicket(tracker: TrackerRow, bug: TicketBug, opts: Cr
     const fields: Record<string, unknown> = {
       project: { key: cfg.projectKey },
       issuetype: { name: cfg.issueType },
-      summary,
+      summary: String(bug.title || "Bug").trim().slice(0, 250),
       priority: { name: mapJiraPriority(bug.priority, bug.severity) },
       description: bugAdf(bug, opts.runUrl),
     };
