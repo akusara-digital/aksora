@@ -141,7 +141,10 @@ const MAX_IMAGES = 10;
       const next = [...images, ...compressedList.map((c) => c.dataUrl)].slice(0, MAX_IMAGES);
       setImages(next);
       syncSessionImages(next);
-      toast(`${compressedList.length} screenshot(s) attached`, "success");
+      toast(
+        compressedList.length === 1 ? "Screenshot attached" : `${compressedList.length} screenshots attached`,
+        "success",
+      );
     } catch {
       toast("Failed to process screenshot", "error");
     }

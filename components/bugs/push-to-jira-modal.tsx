@@ -157,7 +157,7 @@ export function PushToJiraModal({
                   Jira Not Connected
                 </h2>
                 <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                  Your workspace has not been connected to the Jira API yet. Please configure your Jira Host URL, Email, and API Token first in Settings.
+                  Connect Jira in Settings (Host URL, Email, and API Token) before pushing tickets.
                 </p>
               </div>
             </div>
