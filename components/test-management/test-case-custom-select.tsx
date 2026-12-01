@@ -3,7 +3,7 @@
 import type { KeyboardEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { CaretDown } from "@phosphor-icons/react";
+import { CaretDown, Check } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { getToneClass } from "./test-case-detail-helpers";
 
@@ -145,11 +145,17 @@ export function CustomSelect({
           >
             {options.map((opt) => {
               const optTone = getToneClass(fieldKey, opt);
+              const isSelected = opt.toLowerCase() === value.toLowerCase();
               return (
                 <li key={opt}>
                   <button
                     type="button"
-                    className="flex w-full items-center gap-2 px-3 py-[5px] text-left text-xs font-bold uppercase tracking-wide text-gray-700 hover:bg-gray-50"
+                    className={cn(
+                      "flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-bold uppercase tracking-wide transition cursor-pointer",
+                      isSelected
+                        ? "bg-blue-50 text-blue-700"
+                        : "text-gray-700 hover:bg-slate-50 hover:text-slate-900"
+                    )}
                     onMouseDown={(e) => e.stopPropagation()}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -163,7 +169,8 @@ export function CustomSelect({
                         optTone || "bg-gray-300"
                       )}
                     />
-                    <span className={optTone ? "" : "text-gray-600"}>{opt}</span>
+                    <span className={cn("truncate", isSelected ? "text-blue-700" : optTone ? "" : "text-gray-600")}>{opt}</span>
+                    {isSelected && <Check size={12} weight="bold" className="ml-auto text-blue-600 shrink-0" />}
                   </button>
                 </li>
               );

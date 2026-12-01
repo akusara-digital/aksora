@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
-import { Funnel, X, CaretDown } from "@phosphor-icons/react";
+import { Funnel, X, CaretDown, Check } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
 export type FilterValue = {
@@ -126,25 +126,30 @@ function FilterDropdown({
               type="button"
               onClick={() => { onSelect(""); setOpen(false); }}
               className={cn(
-                "block w-full rounded-md px-2.5 py-1.5 text-left text-xs font-medium transition cursor-pointer",
-                !activeValue ? "bg-blue-50 text-blue-700 font-bold" : "text-gray-700 hover:bg-gray-50",
+                "flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-xs font-medium transition cursor-pointer",
+                !activeValue ? "bg-blue-50 text-blue-700 font-semibold" : "text-slate-700 hover:bg-slate-50 hover:text-slate-900",
               )}
             >
-              All {filter.label}
+              <span>All {filter.label}</span>
+              {!activeValue && <Check size={12} weight="bold" className="text-blue-600 shrink-0 ml-1.5" />}
             </button>
-            {filter.options.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                onClick={() => { onSelect(option.value); setOpen(false); }}
-                className={cn(
-                  "block w-full truncate rounded-md px-2.5 py-1.5 text-left text-xs font-medium transition cursor-pointer",
-                  activeValue === option.value ? "bg-blue-50 text-blue-700 font-bold" : "text-gray-700 hover:bg-gray-50",
-                )}
-              >
-                {option.label}
-              </button>
-            ))}
+            {filter.options.map((option) => {
+              const isSelected = activeValue === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => { onSelect(option.value); setOpen(false); }}
+                  className={cn(
+                    "flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-xs font-medium transition cursor-pointer",
+                    isSelected ? "bg-blue-50 text-blue-700 font-semibold" : "text-slate-700 hover:bg-slate-50 hover:text-slate-900",
+                  )}
+                >
+                  <span className="truncate">{option.label}</span>
+                  {isSelected && <Check size={12} weight="bold" className="text-blue-600 shrink-0 ml-1.5" />}
+                </button>
+              );
+            })}
           </div>,
           document.body,
         )}
