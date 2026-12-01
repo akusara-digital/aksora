@@ -247,28 +247,16 @@ export function EvidenceUploadField({
                   <CheckCircle size={14} weight="bold" className="text-emerald-600" />
                   <span>{images.length} Image{images.length > 1 ? "s" : ""} Attached</span>
                 </div>
-                <div className="flex items-center gap-2">
-                  {images.length < MAX_IMAGES && !disabled && (
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-white px-2 py-1 text-[11px] font-bold text-blue-700 hover:bg-blue-50 transition"
-                    >
-                      <Plus size={12} weight="bold" />
-                      Add ({images.length}/{MAX_IMAGES})
-                    </button>
-                  )}
-                  {!disabled && (
-                    <button
-                      type="button"
-                      onClick={() => updateValue(serializeEvidenceItems([], links))}
-                      className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-600 hover:text-rose-800 transition"
-                    >
-                      <X size={12} weight="bold" />
-                      Clear all
-                    </button>
-                  )}
-                </div>
+                {!disabled && (
+                  <button
+                    type="button"
+                    onClick={() => updateValue(serializeEvidenceItems([], links))}
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-600 hover:text-rose-800 transition"
+                  >
+                    <X size={12} weight="bold" />
+                    Clear all
+                  </button>
+                )}
               </div>
 
               <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
@@ -298,6 +286,16 @@ export function EvidenceUploadField({
                     )}
                   </div>
                 ))}
+                {images.length < MAX_IMAGES && !disabled && (
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="flex h-16 flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-blue-300 bg-white/80 text-[11px] font-bold text-blue-700 hover:border-blue-500 hover:bg-blue-50/70 transition cursor-pointer"
+                  >
+                    <Plus size={15} weight="bold" />
+                    <span>Add ({images.length}/{MAX_IMAGES})</span>
+                  </button>
+                )}
               </div>
             </div>
           ) : (
