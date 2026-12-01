@@ -105,8 +105,9 @@ export function QuickEditProjectModal({
           <label className="text-xs font-bold text-slate-700">
             Project Name <span className="text-rose-500">*</span>
           </label>
-          <input
-            type="text"
+          <AutoResizeTextarea
+            rows={1}
+            minHeight={40}
             required
             value={name}
             onChange={(e) => {
@@ -114,7 +115,7 @@ export function QuickEditProjectModal({
               if (error) setError(null);
             }}
             placeholder="e.g. Mobile App, E-Commerce Platform"
-            className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none"
+            className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none"
             autoFocus
           />
         </div>

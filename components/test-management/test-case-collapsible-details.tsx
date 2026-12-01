@@ -55,12 +55,13 @@ export function TestCaseCollapsibleDetails({
           <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
             Custom Case ID (Optional)
           </label>
-          <input
-            type="text"
+          <AutoResizeTextarea
+            rows={1}
+            minHeight={32}
             value={tcId}
             onChange={(e) => setTcId(e.target.value)}
             placeholder="e.g. TC-001"
-            className="h-8 w-full rounded-none border border-slate-200 bg-white px-2.5 text-xs text-slate-700 outline-none focus:border-blue-500"
+            className="w-full rounded-none border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-blue-500"
           />
         </div>
 
@@ -77,12 +78,13 @@ export function TestCaseCollapsibleDetails({
               className="h-8 rounded-none py-1 text-xs"
             />
           ) : (
-            <input
-              type="text"
+            <AutoResizeTextarea
+              rows={1}
+              minHeight={32}
               value={assignee}
               onChange={(e) => setAssignee(e.target.value)}
               placeholder="e.g. qa@company.com"
-              className="h-8 w-full rounded-none border border-slate-200 bg-white px-2.5 text-xs text-slate-700 outline-none focus:border-blue-500"
+              className="w-full rounded-none border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-blue-500"
             />
           )}
         </div>
@@ -107,12 +109,13 @@ export function TestCaseCollapsibleDetails({
           <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
             Sub-Module / Category
           </label>
-          <input
-            type="text"
+          <AutoResizeTextarea
+            rows={1}
+            minHeight={32}
             value={subModule}
             onChange={(e) => setSubModule(e.target.value)}
             placeholder="e.g. Authentication / Sign-in"
-            className="h-8 w-full rounded-none border border-slate-200 bg-white px-2.5 text-xs text-slate-700 outline-none focus:border-blue-500"
+            className="w-full rounded-none border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-blue-500"
           />
         </div>
       </div>
@@ -137,12 +140,13 @@ export function TestCaseCollapsibleDetails({
           <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
             Observed Actual Result (If already run)
           </label>
-          <input
-            type="text"
+          <AutoResizeTextarea
+            rows={1}
+            minHeight={32}
             value={actualResult}
             onChange={(e) => setActualResult(e.target.value)}
             placeholder="Optional notes from test execution"
-            className="h-8 w-full rounded-none border border-slate-200 bg-white px-2.5 text-xs text-slate-700 outline-none focus:border-blue-500"
+            className="w-full rounded-none border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-blue-500"
           />
         </div>
 

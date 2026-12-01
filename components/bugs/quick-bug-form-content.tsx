@@ -67,12 +67,13 @@ export function QuickBugFormContent({
         <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
           Project Name
         </label>
-        <input
-          type="text"
+        <AutoResizeTextarea
+          rows={1}
+          minHeight={36}
           value={project}
           onChange={(e) => setProject(e.target.value)}
           placeholder="e.g. Mobile App, Web Dashboard"
-          className="h-9 w-full rounded-none border border-slate-200 px-3 text-xs font-medium text-slate-900 outline-none transition focus:border-blue-500"
+          className="w-full rounded-none border border-slate-200 px-3 py-2 text-xs font-medium text-slate-900 outline-none transition focus:border-blue-500"
         />
       </div>
 
@@ -207,11 +208,12 @@ export function QuickBugFormContent({
 
           <div>
             <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1">Standardized Title</label>
-            <input
-              type="text"
+            <AutoResizeTextarea
+              rows={1}
+              minHeight={32}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="h-8 w-full rounded-none border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-900"
+              className="w-full rounded-none border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-900"
             />
           </div>
 

@@ -3,6 +3,7 @@
 import React from "react";
 import { ListNumbers } from "@phosphor-icons/react";
 import { formatStepScenario, handleStepKeyDown } from "@/lib/test-step-utils";
+import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
 import type { TestCase } from "@/components/test-management/test-case-table";
 
 interface MetadataBarProps {
@@ -99,12 +100,13 @@ export function TestCaseMetadataBar({
           SUB MODULE
         </span>
         {editing ? (
-          <input
-            type="text"
+          <AutoResizeTextarea
+            rows={1}
+            minHeight={32}
             value={subModule}
             onChange={(e) => onSubModuleChange(e.target.value)}
             placeholder="e.g. Access Control"
-            className="h-8 w-full text-xs font-semibold rounded border border-slate-200 bg-white px-2 text-slate-800 outline-none"
+            className="w-full text-xs font-semibold rounded border border-slate-200 bg-white px-2 py-1.5 text-slate-800 outline-none"
           />
         ) : (
           <span className="inline-flex items-center h-8 text-xs font-semibold text-amber-800 truncate">

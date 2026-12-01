@@ -163,8 +163,9 @@ export function QuickTaskModal({
           <label className="block text-xs font-bold text-slate-700 mb-1">
             Task Title <span className="text-rose-500">*</span>
           </label>
-          <input
-            type="text"
+          <AutoResizeTextarea
+            rows={1}
+            minHeight={36}
             required
             value={title}
             onChange={(e) => setTitle(e.target.value)}

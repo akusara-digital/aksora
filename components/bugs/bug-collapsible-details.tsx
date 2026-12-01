@@ -3,6 +3,7 @@
 import { Link as LinkIcon, X } from "@phosphor-icons/react";
 import { EvidenceUploadField } from "@/components/shared/evidence-upload-field";
 import { CustomSelect } from "@/components/ui/custom-select";
+import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
 
 interface BugCollapsibleDetailsProps {
   devOptions: Array<{ label: string; value: string }>;
@@ -47,12 +48,13 @@ export function BugCollapsibleDetails({
               className="h-8 rounded-none py-1 text-xs"
             />
           ) : (
-            <input
-              type="text"
+            <AutoResizeTextarea
+              rows={1}
+              minHeight={32}
               value={suggestedDev}
               onChange={(e) => setSuggestedDev(e.target.value)}
               placeholder="e.g. dev@company.com"
-              className="h-8 w-full rounded-none border border-slate-200 bg-white px-2.5 text-xs text-slate-700 outline-none focus:border-blue-500"
+              className="w-full rounded-none border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-blue-500"
             />
           )}
         </div>
@@ -61,12 +63,13 @@ export function BugCollapsibleDetails({
           <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
             Feature / Module
           </label>
-          <input
-            type="text"
+          <AutoResizeTextarea
+            rows={1}
+            minHeight={32}
             value={moduleName}
             onChange={(e) => setModuleName(e.target.value)}
             placeholder="e.g. Checkout flow"
-            className="h-8 w-full rounded-none border border-slate-200 bg-white px-2.5 text-xs text-slate-700 outline-none focus:border-blue-500"
+            className="w-full rounded-none border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-blue-500"
           />
         </div>
       </div>
@@ -83,12 +86,13 @@ export function BugCollapsibleDetails({
           <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
             Preconditions
           </label>
-          <input
-            type="text"
+          <AutoResizeTextarea
+            rows={1}
+            minHeight={32}
             value={preconditions}
             onChange={(e) => setPreconditions(e.target.value)}
             placeholder="e.g. User logged in with standard account"
-            className="h-8 w-full rounded-none border border-slate-200 bg-white px-2.5 text-xs text-slate-700 outline-none focus:border-blue-500"
+            className="w-full rounded-none border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-blue-500"
           />
         </div>
       </div>
@@ -97,12 +101,13 @@ export function BugCollapsibleDetails({
         <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
           Linked Items
         </label>
-        <input
-          type="text"
+        <AutoResizeTextarea
+          rows={1}
+          minHeight={32}
           value={relatedItems}
           onChange={(e) => setRelatedItems(e.target.value)}
           placeholder="e.g. TC-042, Task #12"
-          className="h-8 w-full rounded-none border border-slate-200 bg-white px-2.5 text-xs text-slate-700 outline-none focus:border-blue-500"
+          className="w-full rounded-none border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-blue-500"
         />
       </div>
     </div>

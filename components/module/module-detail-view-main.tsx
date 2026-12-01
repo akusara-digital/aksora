@@ -58,11 +58,12 @@ export function ModuleDetailViewMain({
                 className="w-full border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
               />
             ) : (
-              <input
-                type="text"
+              <AutoResizeTextarea
+                rows={1}
+                minHeight={36}
                 value={draft?.[field.name] ?? String(row[field.name] ?? "")}
                 onChange={(e) => onDraftChange(field.name, e.target.value)}
-                className="h-9 w-full border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                className="w-full border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
               />
             )
           ) : (
