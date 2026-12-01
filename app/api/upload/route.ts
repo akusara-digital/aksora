@@ -54,12 +54,17 @@ export async function POST(request: Request) {
     const filename = `${Date.now()}-${uniqueSuffix}.${ext}`;
 
     // Prefer Vercel Blob when BLOB_READ_WRITE_TOKEN is configured (keeps Neon DB free of base64 bloat)
+    // If Blob quota/ops limit is exhausted, fall back to inline base64 (Vercel) or local disk.
     if (process.env.BLOB_READ_WRITE_TOKEN) {
-      const blob = await put(`uploads/${filename}`, buffer, {
-        access: "public",
-        contentType: file.type,
-      });
-      return NextResponse.json({ url: blob.url });
+      try {
+        const blob = await put(`uploads/${filename}`, buffer, {
+          access: "public",
+          contentType: file.type,
+        });
+        return NextResponse.json({ url: blob.url });
+      } catch (blobErr) {
+        console.warn("[Upload] Vercel Blob failed/exhausted, falling back:", blobErr instanceof Error ? blobErr.message : String(blobErr));
+      }
     }
 
     // Vercel serverless filesystem is read-only/ephemeral; return inline data URL for small files

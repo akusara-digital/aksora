@@ -66,8 +66,54 @@ function toMs(value: Date | string | null | undefined): number {
   return Number.isFinite(time) ? time : 0;
 }
 
-// In-memory sliding window fallback when DB is down or for high-frequency requests
+// Upstash Redis REST support (zero-dependency via fetch). Falls back to Postgres / memory when unset.
+function getUpstashConfig(): { url: string; token: string } | null {
+  const url = (process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || "").trim().replace(/\/+$/, "");
+  const token = (process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || "").trim();
+  return url && token ? { url, token } : null;
+}
+
+async function upstashPipeline(commands: Array<Array<string | number>>): Promise<Array<{ result?: unknown }> | null> {
+  const cfg = getUpstashConfig();
+  if (!cfg) return null;
+  try {
+    const res = await fetch(`${cfg.url}/pipeline`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${cfg.token}`, "Content-Type": "application/json" },
+      body: JSON.stringify(commands),
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as Array<{ result?: unknown }>;
+  } catch {
+    return null;
+  }
+}
+
+// In-memory sliding window fallback when Redis is unset or unreachable
 const memoryRateLimitStore = new Map<string, { count: number; expiresAt: number }>();
+
+export async function checkDistributedRateLimit(
+  key: string,
+  limit = 60,
+  windowMs = 60 * 1000,
+): Promise<{ limited: boolean; remaining: number; resetAfterMs: number }> {
+  const redisKey = `rl:mem:${key}`;
+  const resp = await upstashPipeline([
+    ["INCR", redisKey],
+    ["PTTL", redisKey],
+  ]);
+  if (resp && resp.length >= 2) {
+    const count = Number(resp[0]?.result ?? 1);
+    let ttl = Number(resp[1]?.result ?? -1);
+    if (ttl < 0) {
+      await upstashPipeline([["PEXPIRE", redisKey, windowMs]]);
+      ttl = windowMs;
+    }
+    const limited = count > limit;
+    return { limited, remaining: Math.max(0, limit - count), resetAfterMs: Math.max(0, ttl) };
+  }
+  return checkMemoryRateLimit(key, limit, windowMs);
+}
 
 export function checkMemoryRateLimit(
   key: string,
@@ -95,7 +141,19 @@ export function rateLimitKey(ip: string, email: string): string {
 }
 
 export async function isRateLimited(key: string, options?: RateLimitOptions): Promise<{ limited: boolean; retryAfterSeconds?: number }> {
-  const { windowMs } = getRateLimitOptions(options);
+  const { maxAttempts, windowMs } = getRateLimitOptions(options);
+  const redisResp = await upstashPipeline([
+    ["GET", `rl:auth:${key}`],
+    ["PTTL", `rl:auth:${key}`],
+  ]);
+  if (redisResp && redisResp.length >= 2 && redisResp[0]?.result !== null && redisResp[0]?.result !== undefined) {
+    const count = Number(redisResp[0].result);
+    const pttl = Number(redisResp[1]?.result ?? 0);
+    if (count >= maxAttempts && pttl > 0) {
+      return { limited: true, retryAfterSeconds: Math.ceil(pttl / 1000) };
+    }
+    return { limited: false };
+  }
   try {
     const rows = await db.query<RateLimitRow>(`${cleanupSql(windowMs)} SELECT "attempts", "firstAttempt", "lockedUntil" FROM "RateLimitAttempt" WHERE "key" = ? LIMIT 1`, [key]);
     const entry = rows[0];
@@ -124,6 +182,14 @@ export async function isRateLimited(key: string, options?: RateLimitOptions): Pr
 
 export async function recordFailedAttempt(key: string, options?: RateLimitOptions): Promise<void> {
   const { maxAttempts, windowMs, lockoutMs } = getRateLimitOptions(options);
+  const redisKey = `rl:auth:${key}`;
+  const redisResp = await upstashPipeline([["INCR", redisKey]]);
+  if (redisResp && redisResp[0]?.result !== undefined) {
+    const count = Number(redisResp[0].result);
+    const ttl = count >= maxAttempts ? lockoutMs : windowMs;
+    await upstashPipeline([["PEXPIRE", redisKey, ttl]]);
+    return;
+  }
   await db.run(
     `${cleanupSql(windowMs)}
      INSERT INTO "RateLimitAttempt" AS r ("key", "attempts", "firstAttempt", "lockedUntil")
@@ -147,5 +213,9 @@ export async function recordFailedAttempt(key: string, options?: RateLimitOption
 }
 
 export async function clearRateLimit(key: string): Promise<void> {
+  if (getUpstashConfig()) {
+    await upstashPipeline([["DEL", `rl:auth:${key}`]]);
+    return;
+  }
   await db.run('DELETE FROM "RateLimitAttempt" WHERE "key" = ?', [key]);
 }
