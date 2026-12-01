@@ -74,7 +74,7 @@ export function BugCollapsibleDetails({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-            Evidence (Image / Ctrl+V / Link)
+            Evidence
           </label>
           <EvidenceUploadField value={evidence} onChange={setEvidence} />
         </div>

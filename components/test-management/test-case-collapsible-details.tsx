@@ -148,7 +148,7 @@ export function TestCaseCollapsibleDetails({
 
         <div>
           <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-            Evidence (Image / Ctrl+V / Link)
+            Evidence
           </label>
           <EvidenceUploadField value={evidence} onChange={setEvidence} />
         </div>
