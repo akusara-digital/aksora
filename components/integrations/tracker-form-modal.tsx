@@ -118,13 +118,13 @@ export const KIND_FIELDS: Record<TrackerKind, FieldDef[]> = {
     {
       key: "owner",
       label: "Repository owner",
-      placeholder: "akusara-digital",
+      placeholder: "your-org",
       hint: "GitHub organization or username.",
     },
     {
       key: "repo",
       label: "Repository name",
-      placeholder: "aksora",
+      placeholder: "your-repo",
       hint: "Repository slug without .git.",
     },
   ],

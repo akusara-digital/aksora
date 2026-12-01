@@ -293,7 +293,7 @@ if (expected !== req.headers["x-aksora-signature"]) throw new Error("Invalid sig
                 <input
                   type="url"
                   required
-                  placeholder="https://your-server.com/webhooks/aksora"
+                  placeholder="https://example.com/webhooks"
                   value={url}
                   onChange={(e) => setUrl(e.target.value)}
                   className="w-full h-9 border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"

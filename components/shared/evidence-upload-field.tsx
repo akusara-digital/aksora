@@ -367,7 +367,7 @@ export function EvidenceUploadField({
                   if (linkDraft.trim()) addLink(linkDraft);
                 }}
                 disabled={disabled}
-                placeholder={placeholder || "e.g. https://bugsnap.akusaraproject.my.id/v/..."}
+                placeholder={placeholder || "e.g. https://example.com/evidence"}
                 className="h-9 flex-1 rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-900 outline-none transition focus:border-blue-500 shadow-2xs"
               />
               <button
