@@ -50,9 +50,18 @@ const ICONS: Record<
   webhooks: WebhooksLogo,
 };
 
-export default async function SettingsPage() {
+export default async function SettingsPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ ws?: string }>;
+}) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+
+  const resolvedParams = searchParams ? await searchParams : {};
+  const ws = typeof resolvedParams?.ws === "string" ? resolvedParams.ws.trim() : "";
+  const appendWs = (href: string) =>
+    ws ? (href.includes("?") ? `${href}&ws=${encodeURIComponent(ws)}` : `${href}?ws=${encodeURIComponent(ws)}`) : href;
 
   const role = normalizeRole(user.role);
   const isAdmin = isManagementAdmin(user.role, user.company);
@@ -99,7 +108,7 @@ export default async function SettingsPage() {
                 return (
                   <Link
                     key={item.href}
-                    href={item.href}
+                    href={appendWs(item.href)}
                     className="group flex cursor-pointer items-center gap-4 px-4 py-3.5 transition-colors hover:bg-slate-50/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600"
                   >
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-600 transition-colors group-hover:bg-blue-50 group-hover:text-blue-600">

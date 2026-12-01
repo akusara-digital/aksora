@@ -152,7 +152,7 @@ export function AccountDropdown({
               Profile
             </Link>
             <Link
-              href={`/settings/appearance${wsParam}`}
+              href={`/settings/profile${wsParam}`}
               onClick={() => setAccountOpen(false)}
               className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
             >

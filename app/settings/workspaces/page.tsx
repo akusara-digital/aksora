@@ -27,7 +27,7 @@ export default async function WorkspacesPage() {
     : [];
   const members = activeWorkspace
     ? await db.query<{ userId: number; name: string; email: string; role: string; customRoleId: number | null }>(
-        'SELECT u."id" as "userId", u."name", u."email", wm."role", wm."customRoleId" FROM "WorkspaceMembership" wm INNER JOIN "User" u ON u."id" = wm."userId" WHERE wm."workspaceId" = CAST(? AS INTEGER) ORDER BY u."name" ASC',
+        'SELECT u."id" as "userId", u."name", u."email", wm."role", wm."customRoleId" FROM "WorkspaceMembership" wm INNER JOIN "User" u ON u."id" = wm."userId" WHERE wm."workspaceId" = CAST(? AS INTEGER) AND COALESCE(wm."status", \'active\') = \'active\' AND u."deletedAt" IS NULL ORDER BY u."name" ASC',
         [activeWorkspace.workspaceId],
       )
     : [];

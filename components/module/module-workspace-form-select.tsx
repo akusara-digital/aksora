@@ -116,8 +116,8 @@ export function ModuleWorkspaceFormSelect({
       : options;
     const inviteUsersUrl =
       typeof window !== "undefined" && new URLSearchParams(window.location.search).get("ws")
-        ? `/settings/users?ws=${encodeURIComponent(new URLSearchParams(window.location.search).get("ws")!)}`
-        : "/settings/users";
+        ? `/settings/workspaces?ws=${encodeURIComponent(new URLSearchParams(window.location.search).get("ws")!)}`
+        : "/settings/workspaces";
 
     return (
       <div className="space-y-0" data-custom-select>
