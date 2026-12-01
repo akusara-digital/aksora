@@ -4,8 +4,8 @@
  * Keeps UI text, buttons, and logs razor-sharp while shrinking 3-5MB screenshots to ~30-70KB.
  */
 
-const DEFAULT_MAX_DIMENSION = 1440;
-const DEFAULT_QUALITY = 0.80;
+const DEFAULT_MAX_DIMENSION = 1280;
+const DEFAULT_QUALITY = 0.72;
 
 export interface CompressedImageResult {
   dataUrl: string;
