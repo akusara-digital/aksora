@@ -26,8 +26,15 @@ import {
   type TrackerKind,
 } from "@/components/integrations/tracker-form-modal";
 import { FieldHelpTooltip } from "@/components/integrations/field-help-tooltip";
+import { SicmundusSettingsCard } from "@/components/integrations/sicmundus-settings-card";
+import { getStoredSicmundusCreds } from "@/lib/sicmundus-client";
 
-const PROVIDERS: TrackerKind[] = ["jira", "trello", "lark", "github"];
+type IntegrationProvider = TrackerKind | "sicmundus";
+const PROVIDERS: IntegrationProvider[] = ["sicmundus", "jira", "trello", "lark", "github"];
+const PROVIDER_LABEL: Record<IntegrationProvider, string> = {
+  sicmundus: "Sicmundus",
+  ...KIND_LABEL,
+};
 
 const inputClass =
   "w-full h-9 border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20";
@@ -43,11 +50,12 @@ export function IssueTrackersClient({ canManage }: { canManage: boolean }) {
     !rawReturnUrl.startsWith("/settings/integrations")
       ? rawReturnUrl
       : null;
-  const autoAddKind = searchParams.get("add") as TrackerKind | null;
+  const autoAddKind = searchParams.get("add") as IntegrationProvider | null;
 
-  const [selectedKind, setSelectedKind] = useState<TrackerKind>(
-    autoAddKind && PROVIDERS.includes(autoAddKind) ? autoAddKind : "jira",
+  const [selectedKind, setSelectedKind] = useState<IntegrationProvider>(
+    autoAddKind && PROVIDERS.includes(autoAddKind) ? autoAddKind : "sicmundus",
   );
+  const [sicmundusConnected, setSicmundusConnected] = useState(false);
   const [trackers, setTrackers] = useState<IssueTrackerItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -75,18 +83,20 @@ export function IssueTrackersClient({ canManage }: { canManage: boolean }) {
 
   useEffect(() => {
     void load();
+    setSicmundusConnected(Boolean(getStoredSicmundusCreds()?.validated));
   }, []);
 
-  const currentTracker = trackers.find((t) => t.kind === selectedKind) ?? null;
+  const currentTracker = selectedKind === "sicmundus" ? null : trackers.find((t) => t.kind === selectedKind) ?? null;
 
   useEffect(() => {
+    if (selectedKind === "sicmundus") return;
     setConfig(currentTracker?.config ?? (selectedKind === "jira" ? { issueType: "Bug" } : {}));
     setSecret("");
   }, [selectedKind, currentTracker?.id]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canManage) return;
+    if (!canManage || selectedKind === "sicmundus") return;
     setSaving(true);
     setError(null);
     try {
@@ -201,11 +211,12 @@ export function IssueTrackersClient({ canManage }: { canManage: boolean }) {
           <span className="text-xs text-slate-400">Select an integration to connect</span>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {PROVIDERS.map((kind) => {
-            const tracker = trackers.find((t) => t.kind === kind);
+            const tracker = kind === "sicmundus" ? null : trackers.find((t) => t.kind === kind);
             const isSelected = selectedKind === kind;
-            const isActive = Boolean(tracker?.enabled);
+            const isActive = kind === "sicmundus" ? sicmundusConnected : Boolean(tracker?.enabled);
+            const isConfigured = kind === "sicmundus" ? sicmundusConnected : Boolean(tracker);
             return (
               <button
                 key={kind}
@@ -217,14 +228,14 @@ export function IssueTrackersClient({ canManage }: { canManage: boolean }) {
                     : "border-slate-200 bg-white hover:border-slate-300"
                 }`}
               >
-                <span className="text-xs font-bold text-slate-900">{KIND_LABEL[kind]}</span>
+                <span className="text-xs font-bold text-slate-900">{PROVIDER_LABEL[kind]}</span>
                 <span
                   className={`mt-1 inline-flex items-center gap-1 text-[11px] font-semibold ${
-                    isActive ? "text-emerald-600" : tracker ? "text-amber-600" : "text-slate-400"
+                    isActive ? "text-emerald-600" : isConfigured ? "text-amber-600" : "text-slate-400"
                   }`}
                 >
                   {isActive && <Check size={11} weight="bold" />}
-                  {isActive ? "Active" : tracker ? "Disabled" : "Not configured"}
+                  {isActive ? "Active" : isConfigured ? "Disabled" : "Not configured"}
                 </span>
               </button>
             );
@@ -232,7 +243,11 @@ export function IssueTrackersClient({ canManage }: { canManage: boolean }) {
         </div>
 
         {/* Inline Provider Config Card */}
-        {loading ? (
+        {selectedKind === "sicmundus" ? (
+          <div className="mt-4">
+            <SicmundusSettingsCard />
+          </div>
+        ) : loading ? (
           <div className="h-48 animate-pulse rounded-xl bg-slate-100" />
         ) : (
           <form onSubmit={handleSave} className="mt-4 space-y-4 rounded-xl border border-slate-200 bg-white p-5">
