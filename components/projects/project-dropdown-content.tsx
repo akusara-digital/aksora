@@ -64,7 +64,7 @@ export function ProjectDropdownContent({
                     onClose?.();
                   }}
                   className={cn(
-                    "w-full text-left px-3 py-1.5 text-xs font-medium transition cursor-pointer flex items-center justify-between",
+                    "w-full text-left px-3 py-2 text-xs font-medium transition cursor-pointer flex items-center justify-between",
                     isSelected
                       ? "bg-blue-50 font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300"
                       : "text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
