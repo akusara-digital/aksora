@@ -179,19 +179,37 @@ export function bugPlainText(bug: TicketBug, runUrl?: string, extra?: { environm
   return lines.join("\n\n");
 }
 
-function adfParagraph(text: string, link?: string) {
+function adfParagraph(text: string, link?: string, strong = false) {
+  const marks: unknown[] = [];
+  if (link) marks.push({ type: "link", attrs: { href: link } });
+  if (strong) marks.push({ type: "strong" });
   return {
     type: "paragraph",
-    content: [{ type: "text", text, ...(link ? { marks: [{ type: "link", attrs: { href: link } }] } : {}) }],
+    content: [{ type: "text", text, ...(marks.length > 0 ? { marks } : {}) }],
   };
 }
 
 /** Jira Cloud requires Atlassian Document Format for v3 descriptions. */
-function bugAdf(bug: TicketBug, runUrl?: string, extra?: { environment?: string; scope?: string; assignee?: string; assigneeName?: string }) {
+function bugAdf(bug: TicketBug, runUrl?: string) {
   const content: unknown[] = [];
-  for (const [label, value] of bugSections(bug, extra, false)) {
+  const descLines = String(bug.stepsToReproduce || "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  for (const line of descLines) {
+    content.push(adfParagraph(line, undefined, true));
+  }
+
+  const sections: [string, string][] = [
+    ["Preconditions", bug.preconditions || "-"],
+    ["Expected result", bug.expectedResult || "-"],
+    ["Actual result", bug.actualResult || "-"],
+  ];
+  for (const [label, value] of sections) {
     content.push({ type: "heading", attrs: { level: 3 }, content: [{ type: "text", text: label }] });
-    for (const line of String(value).split("\n")) if (line.trim()) content.push(adfParagraph(line));
+    for (const line of String(value).split("\n")) {
+      if (line.trim()) content.push(adfParagraph(line));
+    }
   }
   content.push(adfParagraph("View in Aksora", bugDeepLink(bug)));
   if (runUrl) content.push(adfParagraph("Test run", runUrl));
@@ -387,12 +405,7 @@ export async function createTicket(tracker: TrackerRow, bug: TicketBug, opts: Cr
       issuetype: { name: cfg.issueType },
       summary,
       priority: { name: mapJiraPriority(bug.priority, bug.severity) },
-      description: bugAdf(bug, opts.runUrl, {
-        environment: opts.environment,
-        scope: opts.scope,
-        assignee: opts.assignee,
-        assigneeName: opts.assigneeName,
-      }),
+      description: bugAdf(bug, opts.runUrl),
     };
 
     if (labels.length > 0) {
