@@ -273,6 +273,35 @@ async function attachEvidenceToTrello(
   }
 }
 
+async function uploadEvidenceToLarkDrive(
+  token: string,
+  baseToken: string,
+  evidence?: string,
+): Promise<string | null> {
+  const img = parseDataImage(evidence);
+  if (!img) return null;
+  try {
+    const form = new FormData();
+    form.append("file_name", img.filename);
+    form.append("parent_type", "bitable_image");
+    form.append("parent_node", baseToken);
+    form.append("size", String(img.buffer.length));
+    form.append("file", new Blob([new Uint8Array(img.buffer)], { type: img.mimeType }), img.filename);
+    const res = await fetch("https://open.larksuite.com/open-apis/drive/v1/medias/upload_all", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      body: form,
+    });
+    const json = (await res.json().catch(() => ({}))) as { code?: number; data?: { file_token?: string } };
+    if (res.ok && json.code === 0 && json.data?.file_token) {
+      return json.data.file_token;
+    }
+  } catch {
+    // Best-effort: never fail record creation if media upload fails.
+  }
+  return null;
+}
+
 export async function createTicket(tracker: TrackerRow, bug: TicketBug, opts: CreateTicketOptions = {}): Promise<TicketResult> {
   const secret = secretOf(tracker);
   const summary = `[${bug.severity || "Bug"}] ${bug.title}`.slice(0, 250);
@@ -372,13 +401,21 @@ export async function createTicket(tracker: TrackerRow, bug: TicketBug, opts: Cr
   if (tracker.kind === "lark") {
     const cfg = parseConfig(tracker, "lark");
     const token = await larkTenantToken(cfg.appId, secret);
+    const fileToken = await uploadEvidenceToLarkDrive(token, cfg.baseToken, bug.evidence);
+    const larkFields: Record<string, unknown> = {
+      Title: summary,
+      Description: bugPlainText(bug, opts.runUrl),
+    };
+    if (fileToken) {
+      larkFields.Attachments = [{ file_token: fileToken }];
+    }
     const res = await fetch(
       `https://open.larksuite.com/open-apis/bitable/v1/apps/${encodeURIComponent(cfg.baseToken)}/tables/${encodeURIComponent(cfg.tableId)}/records`,
       {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json; charset=utf-8" },
         // shortcut: assumes text columns named "Title" and "Description"; add a field map to config if teams need other names.
-        body: JSON.stringify({ fields: { Title: summary, Description: bugPlainText(bug, opts.runUrl) } }),
+        body: JSON.stringify({ fields: larkFields }),
       },
     );
     const json = (await res.json().catch(() => ({}))) as { code?: number; msg?: string; data?: { record?: { record_id?: string } } };

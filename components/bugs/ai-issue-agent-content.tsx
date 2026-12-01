@@ -200,6 +200,7 @@ const MAX_IMAGES = 10;
           project: activeProject,
           preset,
           imageBase64: images[0] || undefined,
+          images: images.length > 0 ? images : undefined,
           mimeType: "image/webp",
         },
         aiCredentials: credentials,

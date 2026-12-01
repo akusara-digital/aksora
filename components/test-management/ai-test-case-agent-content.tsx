@@ -208,6 +208,7 @@ export function AiTestCaseAgentContent({
           story: inputNotes.trim(),
           featureName: activeProject,
           imageBase64: images[0] || undefined,
+          images: images.length > 0 ? images : undefined,
           mimeType: "image/webp",
         },
         aiCredentials: credentials,
