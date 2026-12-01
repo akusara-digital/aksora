@@ -13,14 +13,9 @@ import {
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { TestCase } from "@/components/test-management/test-case-table";
+import { PILL_STATUS_STYLES } from "@/components/shared/badge";
 
-export const STATUS_PILL_STYLES: Record<string, string> = {
-  Passed: "bg-emerald-50 text-emerald-800 border-emerald-300",
-  Failed: "bg-rose-50 text-rose-800 border-rose-300",
-  Blocked: "bg-amber-50 text-amber-800 border-amber-300",
-  Pending: "bg-slate-100 text-slate-700 border-slate-300",
-  "Not Yet Started": "bg-slate-100 text-slate-700 border-slate-300",
-};
+export const STATUS_PILL_STYLES = PILL_STATUS_STYLES;
 
 export const DEVICE_BADGE_STYLE =
   "inline-flex items-center gap-1 rounded-full bg-[#8B0000] px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-2xs whitespace-nowrap";

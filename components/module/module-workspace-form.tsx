@@ -473,7 +473,7 @@ export function ModuleWorkspaceForm({
  disabled={pending}
  className={cn(
 "h-10 rounded-lg px-8 text-sm font-bold text-white shadow-md transition-all duration-150 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50",
-"bg-emerald-600 hover:bg-emerald-500",
+"bg-blue-600 hover:bg-blue-700",
  )}
  >
  {pending ?"Processing..." : editingRow ?`Save ${shortTitle.replace(/s$/i, "")}` : (submitLabel ?? `Add ${shortTitle.replace(/s$/i, "")}`)}

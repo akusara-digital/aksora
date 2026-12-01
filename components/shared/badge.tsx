@@ -81,6 +81,25 @@ const toneMap = {
   "Software Architect": "text-violet-600",
 } as const;
 
+export const PILL_STATUS_STYLES: Record<string, string> = {
+  Passed: "bg-emerald-50 text-emerald-800 border-emerald-300",
+  Failed: "bg-rose-50 text-rose-800 border-rose-300",
+  Blocked: "bg-amber-50 text-amber-800 border-amber-300",
+  Pending: "bg-slate-100 text-slate-700 border-slate-300",
+  "Not Yet Started": "bg-slate-100 text-slate-700 border-slate-300",
+};
+
+export const PILL_PRIORITY_STYLES: Record<string, string> = {
+  Critical: "bg-rose-100 text-rose-800 border-rose-200",
+  High: "bg-orange-100 text-orange-800 border-orange-200",
+  Medium: "bg-blue-100 text-blue-800 border-blue-200",
+  Low: "bg-gray-100 text-gray-700 border-gray-200",
+  P0: "bg-rose-100 text-rose-800 border-rose-200",
+  P1: "bg-orange-100 text-orange-800 border-orange-200",
+  P2: "bg-blue-100 text-blue-800 border-blue-200",
+  P3: "bg-gray-100 text-gray-700 border-gray-200",
+};
+
 export function Badge({ value, displayValue, className }: { value: string; displayValue?: string; className?: string }) {
   const raw = String(value || "");
   const safeValue = (raw === "undefined" || raw === "UNDEFINED" || raw === "null") ? "" : raw;

@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Compass, X } from "@phosphor-icons/react";
+import { Compass } from "@phosphor-icons/react";
 import { toast } from "@/components/ui/toast";
+import { ModalShell } from "@/components/ui/modal-shell";
 import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
 import { CustomSelect } from "@/components/ui/custom-select";
 import type { ExploratorySessionItem } from "./exploratory-session-view";
@@ -63,30 +64,14 @@ export function ExploratoryCharterModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-in fade-in"
-      onClick={onClose}
+    <ModalShell
+      isOpen={isOpen}
+      onClose={onClose}
+      title="New Exploratory Charter (SBTM)"
+      icon={<Compass size={20} weight="bold" className="text-blue-600" />}
+      maxWidth="lg"
     >
-      <div
-        className="w-full max-w-lg rounded-2xl bg-white border border-slate-200 shadow-2xl p-6"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-          <div className="flex items-center gap-2">
-            <Compass size={20} weight="bold" className="text-blue-600" />
-            <h3 className="text-sm font-bold text-slate-900">New Exploratory Charter (SBTM)</h3>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close charter dialog"
-            className="text-slate-400 hover:text-slate-600"
-          >
-            <X size={18} weight="bold" aria-hidden="true" />
-          </button>
-        </div>
-
-        <form onSubmit={handleCreate} className="space-y-3.5 text-xs">
+      <form onSubmit={handleCreate} className="space-y-3.5 text-xs">
           <div>
             <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
               Charter Title <span className="text-rose-500">*</span>
@@ -179,7 +164,6 @@ export function ExploratoryCharterModal({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </ModalShell>
   );
 }

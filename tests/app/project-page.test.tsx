@@ -85,8 +85,8 @@ describe("project detail page", () => {
     }));
     expect(props.description).toContain("test plans");
     expect(props.crumbs).toEqual([
-      { label: "Dashboard", href: "/dashboard" },
-      { label: "Projects", href: "/projects" },
+      { label: "Test Management", href: "/test-cases" },
+      { label: "Test Plans", href: "/test-plans" },
       { label: "QA Hub" },
     ]);
   });

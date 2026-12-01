@@ -13,6 +13,7 @@ import {
 } from "@phosphor-icons/react";
 import { toast } from "@/components/ui/toast";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
+import { ModalShell } from "@/components/ui/modal-shell";
 import { InlineAlert } from "@/components/ui/inline-alert";
 
 export type WebhookItem = {
@@ -273,46 +274,42 @@ if (expected !== req.headers["x-aksora-signature"]) throw new Error("Invalid sig
         </pre>
       </div>
 
-      {isCreateOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md border border-slate-200 bg-white p-6 shadow-xl animate-in fade-in duration-150">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-              <h3 className="text-base font-bold text-slate-900">Add Webhook</h3>
-              <button onClick={() => setIsCreateOpen(false)} className="text-slate-400 hover:text-slate-600">
-                <X size={18} weight="bold" />
-              </button>
-            </div>
+      <ModalShell
+        isOpen={isCreateOpen}
+        onClose={() => setIsCreateOpen(false)}
+        title="Add Webhook"
+        maxWidth="md"
+      >
+        {createError && <InlineAlert variant="error" message={createError} className="mb-4" />}
 
-            {createError && <InlineAlert variant="error" message={createError} className="mb-4" />}
+        <form onSubmit={handleCreateSubmit} className="space-y-4">
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+              Endpoint URL
+            </label>
+            <input
+              type="url"
+              required
+              placeholder="https://example.com/webhooks"
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              className="w-full h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+            />
+            <p className="mt-1 text-[11px] text-slate-500">
+              Must be a public HTTPS endpoint able to receive a POST request with a JSON body.
+            </p>
+          </div>
 
-            <form onSubmit={handleCreateSubmit} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
-                  Endpoint URL
-                </label>
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+              Event Subscriptions
+            </label>
+            <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50/50 p-3">
+              <label className="flex items-center gap-2 text-xs font-semibold text-slate-900 cursor-pointer">
                 <input
-                  type="url"
-                  required
-                  placeholder="https://example.com/webhooks"
-                  value={url}
-                  onChange={(e) => setUrl(e.target.value)}
-                  className="w-full h-9 border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
-                />
-                <p className="mt-1 text-[11px] text-slate-500">
-                  Must be a public HTTPS endpoint able to receive a POST request with a JSON body.
-                </p>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                  Event Subscriptions
-                </label>
-                <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50/50 p-3">
-                  <label className="flex items-center gap-2 text-xs font-semibold text-slate-900 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={subscribeAll}
-                      onChange={(e) => {
+                  type="checkbox"
+                  checked={subscribeAll}
+                  onChange={(e) => {
                         setSubscribeAll(e.target.checked);
                         if (e.target.checked) setSelectedEvents([]);
                       }}
@@ -345,80 +342,77 @@ if (expected !== req.headers["x-aksora-signature"]) throw new Error("Invalid sig
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsCreateOpen(false)}
-                  className="h-9 border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={createLoading || !url.trim()}
-                  className="h-9 bg-blue-600 px-4 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-50"
-                >
-                  {createLoading ? "Creating..." : "Create Webhook"}
-                </button>
-              </div>
-            </form>
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setIsCreateOpen(false)}
+              className="h-9 rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={createLoading || !url.trim()}
+              className="h-9 rounded-lg bg-blue-600 px-4 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-50"
+            >
+              {createLoading ? "Creating..." : "Create Webhook"}
+            </button>
           </div>
-        </div>
-      )}
+        </form>
+      </ModalShell>
 
-      {createdSecret && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-lg border border-slate-200 bg-white p-6 shadow-2xl animate-in zoom-in-95 duration-150">
-            <div className="flex items-center gap-2 border-b border-slate-100 pb-3 mb-4">
-              <ShieldCheck size={22} className="text-emerald-600" weight="bold" />
-              <h3 className="text-base font-bold text-slate-900">Your Webhook Secret</h3>
+      <ModalShell
+        isOpen={Boolean(createdSecret)}
+        onClose={() => setCreatedSecret(null)}
+        title="Your Webhook Secret"
+        icon={<ShieldCheck size={22} className="text-emerald-600" weight="bold" />}
+        maxWidth="lg"
+      >
+        <div className="space-y-4">
+          <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
+            <div className="flex items-center gap-2 font-bold mb-1">
+              <Warning size={16} className="text-rose-600" weight="bold" />
+              Save this secret now!
             </div>
+            <p className="text-[11px] leading-relaxed">
+              This is the <strong>only time</strong> the signing secret will be displayed. Use it to verify incoming
+              webhook signatures.
+            </p>
+          </div>
 
-            <div className="space-y-4">
-              <div className="border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
-                <div className="flex items-center gap-2 font-bold mb-1">
-                  <Warning size={16} className="text-rose-600" weight="bold" />
-                  Save this secret now!
-                </div>
-                <p className="text-[11px] leading-relaxed">
-                  This is the <strong>only time</strong> the signing secret will be displayed. Use it to verify incoming
-                  webhook signatures.
-                </p>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
-                  Signing Secret
-                </label>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="text"
-                    readOnly
-                    value={createdSecret}
-                    className="flex-1 h-10 border border-slate-300 bg-slate-50 px-3 font-mono text-xs font-bold text-slate-900 outline-none select-all"
-                  />
-                  <button
-                    onClick={() => copySecret(createdSecret)}
-                    className="flex h-10 items-center gap-1.5 bg-blue-600 px-4 text-xs font-bold text-white hover:bg-blue-700 transition shrink-0"
-                  >
-                    {copiedSecret ? <Check size={15} weight="bold" /> : <Copy size={15} weight="bold" />}
-                    {copiedSecret ? "Copied!" : "Copy"}
-                  </button>
-                </div>
-              </div>
-
-              <div className="pt-2 flex justify-end">
-                <button
-                  onClick={() => setCreatedSecret(null)}
-                  className="h-9 bg-slate-900 px-5 text-xs font-bold text-white hover:bg-slate-800 transition"
-                >
-                  I have saved this secret
-                </button>
-              </div>
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
+              Signing Secret
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                readOnly
+                value={createdSecret || ""}
+                className="flex-1 h-10 rounded-lg border border-slate-300 bg-slate-50 px-3 font-mono text-xs font-bold text-slate-900 outline-none select-all"
+              />
+              <button
+                type="button"
+                onClick={() => createdSecret && copySecret(createdSecret)}
+                className="flex h-10 items-center gap-1.5 rounded-lg bg-blue-600 px-4 text-xs font-bold text-white hover:bg-blue-700 transition shrink-0"
+              >
+                {copiedSecret ? <Check size={15} weight="bold" /> : <Copy size={15} weight="bold" />}
+                {copiedSecret ? "Copied!" : "Copy"}
+              </button>
             </div>
           </div>
+
+          <div className="pt-2 flex justify-end">
+            <button
+              type="button"
+              onClick={() => setCreatedSecret(null)}
+              className="h-9 rounded-lg bg-slate-900 px-5 text-xs font-bold text-white hover:bg-slate-800 transition"
+            >
+              I have saved this secret
+            </button>
+          </div>
         </div>
-      )}
+      </ModalShell>
 
       <ConfirmModal
         isOpen={Boolean(deleteTarget)}

@@ -13,6 +13,7 @@ import {
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import type { TestCase } from "@/components/test-management/test-case-table";
+import { PILL_PRIORITY_STYLES } from "@/components/shared/badge";
 
 export interface TestCaseKanbanBoardProps {
   cases: TestCase[];
@@ -52,12 +53,7 @@ const KANBAN_COLUMNS = [
   },
 ];
 
-const PRIORITY_BADGES: Record<string, string> = {
-  Critical: "bg-rose-100 text-rose-800 border-rose-200",
-  High: "bg-orange-100 text-orange-800 border-orange-200",
-  Medium: "bg-blue-100 text-blue-800 border-blue-200",
-  Low: "bg-gray-100 text-gray-700 border-gray-200",
-};
+const PRIORITY_BADGES = PILL_PRIORITY_STYLES;
 
 export function TestCaseKanbanBoard({
   cases,

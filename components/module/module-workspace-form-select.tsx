@@ -2,12 +2,13 @@
 
 import { type Dispatch, type SetStateAction } from "react";
 import { createPortal } from "react-dom";
-import { CaretDown, Check } from "@phosphor-icons/react";
+import { CaretDown } from "@phosphor-icons/react";
 import { FormFieldError } from "@/components/shared/form-field-error";
 import { cn } from "@/lib/utils";
 import { usePortalDropdown } from "@/hooks/use-portal-dropdown";
 import type { FieldOption, FormField } from "@/components/module/module-workspace-form-field";
 import { ProjectDropdownContent } from "@/components/projects/project-dropdown-content";
+import { CustomSelect } from "@/components/ui/custom-select";
 
 const LEGACY_PRIORITY_TO_P: Record<string, string> = {
   critical: "P0",
@@ -106,6 +107,25 @@ export function ModuleWorkspaceFormSelect({
     );
   }
 
+  if (field.name !== "project") {
+    return (
+      <div className="space-y-0" data-custom-select>
+        <CustomSelect
+          name={field.name}
+          value={selectedValue}
+          onChange={(val) => setSelectValues((p) => ({ ...p, [field.name]: val }))}
+          options={options}
+          placeholder={placeholderText}
+          className={cn(
+            "min-h-10 rounded-lg border-gray-200 px-4 py-2.5 text-sm font-normal text-gray-800",
+            fieldError && "border-rose-400 focus:border-rose-400 focus:ring-rose-500/10",
+          )}
+        />
+        <FormFieldError message={fieldError} />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-0" data-custom-select>
       <div className="relative">
@@ -115,7 +135,7 @@ export function ModuleWorkspaceFormSelect({
           type="button"
           onClick={() => setOpenSelectField(isOpen ? null : field.name)}
           className={cn(
-            "flex min-h-10 w-full items-center justify-between gap-3 rounded-none border bg-white px-4 py-3 text-left text-sm text-gray-800 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-500/15",
+            "flex min-h-10 w-full items-center justify-between gap-3 rounded-lg border bg-white px-4 py-2.5 text-left text-sm text-gray-800 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-500/15",
             isOpen && "border-blue-500 ring-2 ring-blue-500/15",
             fieldError ? "border-rose-400 focus:border-rose-400 focus:ring-rose-500/10" : !isOpen && "border-gray-200",
           )}
@@ -138,12 +158,8 @@ export function ModuleWorkspaceFormSelect({
             <div
               ref={menuRef}
               style={portalStyle}
-              className={cn(
-                "rounded-md border border-slate-200 bg-white shadow-lg",
-                field.name === "project" ? "overflow-hidden" : "max-h-56 overflow-y-auto overscroll-contain py-1"
-              )}
+              className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg"
             >
-            {field.name === "project" ? (
               <ProjectDropdownContent
                 options={options.map((o) => ({ label: o.label, value: o.value }))}
                 selectedValue={selectedValue}
@@ -156,34 +172,6 @@ export function ModuleWorkspaceFormSelect({
                 emptyTitle="No projects found"
                 emptySubtitle="Create a project first."
               />
-            ) : options.length > 0 ? (
-              options.map((option) => {
-                const isSelected = selectedValue === option.value;
-                return (
-                  <button
-                    key={option.value}
-                    type="button"
-                    onClick={() => {
-                      setSelectValues((p) => ({ ...p, [field.name]: option.value }));
-                      setOpenSelectField(null);
-                    }}
-                    className={cn(
-                      "flex w-full items-center justify-between px-3 py-2 text-left text-xs font-medium transition cursor-pointer",
-                      isSelected
-                        ? "bg-blue-50 font-semibold text-blue-700"
-                        : "text-slate-700 hover:bg-slate-50 hover:text-slate-900",
-                    )}
-                  >
-                    <span className="truncate">{option.label}</span>
-                    {isSelected && <Check size={12} weight="bold" className="text-blue-600 shrink-0 ml-1.5" />}
-                  </button>
-                );
-              })
-            ) : (
-              <div className="p-3 text-center text-xs text-slate-500">
-                <p>No options available.</p>
-              </div>
-            )}
             </div>,
             document.body,
           )}
