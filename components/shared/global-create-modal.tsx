@@ -575,88 +575,88 @@ export function GlobalCreateModal({ open, onClose, user }: GlobalCreateModalProp
         }}
       />
       <div className="relative w-full max-w-xl sm:max-w-2xl bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden z-10 animate-in zoom-in-95 duration-150 my-auto">
-        {/* Header with Slider */}
-        <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 bg-slate-50/70 gap-2">
-          <div className="flex items-center gap-2 min-w-0 flex-1">
-            <h2 id="global-create-modal-title" className="text-sm font-bold text-slate-900 shrink-0">
-              New Item
-            </h2>
-
-            {/* Slider track with Left/Right CTA arrows */}
-            <div className="relative flex items-center min-w-0 flex-1 max-w-[calc(100%-8px)]">
-              {/* Left Arrow Button (hidden if at leftmost / canScrollLeft is false) */}
-              {canScrollLeft && (
-                <button
-                  type="button"
-                  onClick={scrollLeftAction}
-                  aria-label="Scroll left"
-                  className="absolute -left-1.5 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-white shadow-md border border-slate-200 text-slate-700 hover:text-blue-600 hover:bg-slate-50 transition cursor-pointer"
-                >
-                  <CaretLeft size={13} weight="bold" />
-                </button>
-              )}
-
-              {/* Scrollable Track */}
-              <div
-                ref={tabsContainerRef}
-                onScroll={updateScrollState}
-                className="flex items-center gap-1 overflow-x-auto scrollbar-none px-2 py-0.5 rounded-lg bg-slate-200/70 scroll-smooth min-w-0 w-full"
-                style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-              >
-                {CREATE_TYPE_OPTIONS.map((opt) => {
-                  const Icon = opt.icon;
-                  const isActive = type === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      data-active={isActive ? "true" : undefined}
-                      onClick={() => {
-                        setType(opt.id);
-                        setError(null);
-                        // Reset defaults per type
-                        if (opt.id === "test-cases") setCategory("Functional");
-                        else if (opt.id === "tasks") setCategory("Feature");
-                        else if (opt.id === "work-logs") setCategory("Feature Dev");
-                        if (opt.id === "work-logs") setStatusVal("done");
-                        else setStatusVal("active");
-                      }}
-                      className={cn(
-                        "flex shrink-0 items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition-all whitespace-nowrap cursor-pointer select-none",
-                        isActive
-                          ? opt.activeBg
-                          : "text-slate-600 hover:text-slate-900 hover:bg-slate-200/60"
-                      )}
-                    >
-                      <Icon size={14} weight="bold" />
-                      <span>{opt.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Right Arrow Button (hidden if at rightmost / canScrollRight is false) */}
-              {canScrollRight && (
-                <button
-                  type="button"
-                  onClick={scrollRightAction}
-                  aria-label="Scroll right"
-                  className="absolute -right-1.5 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-white shadow-md border border-slate-200 text-slate-700 hover:text-blue-600 hover:bg-slate-50 transition cursor-pointer"
-                >
-                  <CaretRight size={13} weight="bold" />
-                </button>
-              )}
-            </div>
-          </div>
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5 bg-slate-50/70">
+          <h2 id="global-create-modal-title" className="text-sm font-bold text-slate-900">
+            New Item
+          </h2>
 
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/50 transition shrink-0 ml-1"
+            className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/50 transition shrink-0"
             aria-label="Close dialog"
           >
             <X size={18} weight="bold" />
           </button>
+        </div>
+
+        {/* Item Type Selector Bar */}
+        <div className="border-b border-slate-200/80 bg-white px-5 py-3">
+          <div className="relative flex items-center min-w-0">
+            {/* Left Arrow Button (hidden if at leftmost / canScrollLeft is false) */}
+            {canScrollLeft && (
+              <button
+                type="button"
+                onClick={scrollLeftAction}
+                aria-label="Scroll left"
+                className="absolute -left-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-white shadow-md border border-slate-200 text-slate-700 hover:text-blue-600 hover:bg-slate-50 transition cursor-pointer"
+              >
+                <CaretLeft size={13} weight="bold" />
+              </button>
+            )}
+
+            {/* Scrollable Track */}
+            <div
+              ref={tabsContainerRef}
+              onScroll={updateScrollState}
+              className="flex items-center gap-1.5 overflow-x-auto scrollbar-none px-1.5 py-1 rounded-lg bg-slate-100 scroll-smooth min-w-0 w-full"
+              style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+            >
+              {CREATE_TYPE_OPTIONS.map((opt) => {
+                const Icon = opt.icon;
+                const isActive = type === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    data-active={isActive ? "true" : undefined}
+                    onClick={() => {
+                      setType(opt.id);
+                      setError(null);
+                      // Reset defaults per type
+                      if (opt.id === "test-cases") setCategory("Functional");
+                      else if (opt.id === "tasks") setCategory("Feature");
+                      else if (opt.id === "work-logs") setCategory("Feature Dev");
+                      if (opt.id === "work-logs") setStatusVal("done");
+                      else setStatusVal("active");
+                    }}
+                    className={cn(
+                      "flex shrink-0 items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all whitespace-nowrap cursor-pointer select-none",
+                      isActive
+                        ? opt.activeBg
+                        : "text-slate-600 hover:text-slate-900 hover:bg-slate-200/60"
+                    )}
+                  >
+                    <Icon size={14} weight="bold" />
+                    <span>{opt.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Right Arrow Button (hidden if at rightmost / canScrollRight is false) */}
+            {canScrollRight && (
+              <button
+                type="button"
+                onClick={scrollRightAction}
+                aria-label="Scroll right"
+                className="absolute -right-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-white shadow-md border border-slate-200 text-slate-700 hover:text-blue-600 hover:bg-slate-50 transition cursor-pointer"
+              >
+                <CaretRight size={13} weight="bold" />
+              </button>
+            )}
+          </div>
         </div>
 
         {error && (
