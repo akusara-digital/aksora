@@ -11,7 +11,7 @@ export interface MediaLightboxProps {
 }
 
 export function isImageMedia(url: string): boolean {
-  return /\.(png|jpe?g|gif|webp|svg|bmp)$/i.test(url.split("?")[0]);
+  return url.startsWith("data:image/") || /\.(png|jpe?g|gif|webp|svg|bmp)$/i.test(url.split("?")[0]);
 }
 
 export function isVideoMedia(url: string): boolean {
@@ -63,7 +63,12 @@ export function MediaLightbox({ url, name, onClose }: MediaLightboxProps) {
     }
   };
 
-  const displayName = name || url.split("/").pop() || "Media Preview";
+  const isDataUrl = url.startsWith("data:");
+  const displayName =
+    name ||
+    (isDataUrl
+      ? `evidence.${url.match(/^data:image\/([a-zA-Z0-9+.-]+)/)?.[1]?.replace(/[^a-z0-9]/gi, "") || "webp"}`
+      : url.split("/").pop() || "Media Preview");
 
   return (
     <div
@@ -119,10 +124,9 @@ export function MediaLightbox({ url, name, onClose }: MediaLightboxProps) {
 
             <a
               href={url}
-              target="_blank"
-              rel="noopener noreferrer"
+              {...(isDataUrl ? { download: displayName } : { target: "_blank", rel: "noopener noreferrer" })}
               className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition"
-              title="Open Original in New Tab"
+              title={isDataUrl ? "Download image" : "Open Original in New Tab"}
             >
               <ArrowSquareOut size={16} weight="bold" />
             </a>
