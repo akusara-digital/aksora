@@ -66,7 +66,7 @@ describe("TestCaseDetailPage", () => {
       />,
     );
 
-    expect(html).toContain("Test Cases");
+    expect(html).toContain("Cases &amp; Suites");
     expect(html).toContain("Checkout Suite");
     expect(html).toContain("Submit for Test Sessions");
     expect(html).toContain("data-testid=\"fullstack\"");
@@ -77,8 +77,8 @@ describe("TestCaseDetailPage", () => {
     };
     expect(props.crumbs?.map((crumb) => crumb.label)).toEqual([
       "Test Management",
-      "Test Cases",
-      "Test Case Detail",
+      "Cases & Suites",
+      "Checkout Suite",
     ]);
   });
 });

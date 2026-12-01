@@ -70,7 +70,7 @@ export function TestCaseDetailPage({
         const res = await fetch("/api/items/test-sessions", { method: "POST", body: fd });
         if (res.ok) {
           toast(t.submitSuccess, "success");
-          router.push("/test-sessions");
+          router.push("/test-execution");
         } else {
           toast(t.submitFailed, "error");
         }

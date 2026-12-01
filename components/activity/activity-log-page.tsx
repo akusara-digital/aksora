@@ -341,7 +341,7 @@ function getEntityModulePath(entityType: string): string {
     case "TestCase": return "/test-cases";
     case "TestSuite": return "/test-suites";
     case "TestPlan": return "/test-plans";
-    case "Session": return "/test-sessions";
+    case "Session": return "/test-execution";
     case "MeetingNote": return "/meeting-notes";
     case "Sprint": return "/sprints";
     case "Deployment": return "/deployments";
@@ -355,7 +355,11 @@ function getEntityHref(entry: ActivityEntry): string {
   if (!path) return "";
   const viewId = entry.publicToken || entry.entityId;
   if (!viewId) return "";
-  return `${path}?view=${viewId}`;
+  const ws =
+    typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("ws") : null;
+  const params = new URLSearchParams({ view: String(viewId) });
+  if (ws) params.set("ws", ws);
+  return `${path}?${params.toString()}`;
 }
 
 function extractActor(summary: string): string {
