@@ -65,7 +65,7 @@ function syncGroupHeights(groupName: string, activeEl?: HTMLTextAreaElement | nu
   // Apply synchronized height to all elements in the group
   for (const entry of connected) {
     entry.element.style.height = `${maxTargetHeight}px`;
-    entry.element.style.overflowY = entry.element.scrollHeight > entry.maxHeight ? "auto" : "hidden";
+    entry.element.style.overflowY = "auto";
   }
 }
 
@@ -118,10 +118,10 @@ export const AutoResizeTextarea = forwardRef<
       el.style.overflowY = "auto";
     } else if (scrollH <= minH) {
       el.style.height = `${minH}px`;
-      el.style.overflowY = "hidden";
+      el.style.overflowY = "auto";
     } else {
       el.style.height = `${scrollH}px`;
-      el.style.overflowY = "hidden";
+      el.style.overflowY = "auto";
     }
   };
 
