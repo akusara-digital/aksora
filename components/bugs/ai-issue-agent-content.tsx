@@ -217,7 +217,8 @@ const MAX_IMAGES = 10;
           };
 
           const detectedUrl = inputNotes.match(/https?:\/\/[^\s)]+/i)?.[0] || "";
-          const finalEvidence = images[0] || rawTicket.evidence || detectedUrl || "";
+          const finalEvidence =
+            images.length > 1 ? JSON.stringify(images) : images[0] || rawTicket.evidence || detectedUrl || "";
           return {
             ...rawTicket,
             evidence: finalEvidence,

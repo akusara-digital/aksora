@@ -47,6 +47,8 @@ function isImageSource(src: string): boolean {
 
 export function AttachmentsPanel({ value, dateAdded, addedBy, onPreview }: AttachmentsPanelProps) {
   const [view, setView] = useState<"list" | "grid">("list");
+  const [filterType, setFilterType] = useState<"all" | "images" | "links">("all");
+  const [query, setQuery] = useState("");
   const items = parseAttachments(value);
 
   if (items.length === 0) {
@@ -58,13 +60,49 @@ export function AttachmentsPanel({ value, dateAdded, addedBy, onPreview }: Attac
     );
   }
 
+  const filteredItems = items
+    .map((src, idx) => ({ src, idx, isImg: isImageSource(src), label: getAttachmentLabel(src, idx) }))
+    .filter((item) => {
+      if (filterType === "images" && !item.isImg) return false;
+      if (filterType === "links" && item.isImg) return false;
+      if (query.trim() && !item.label.toLowerCase().includes(query.trim().toLowerCase())) return false;
+      return true;
+    });
+
   const formattedDate = dateAdded ? formatDate(String(dateAdded)) : "—";
   const authorName = addedBy?.trim() || "Team";
   const authorInitial = authorName.charAt(0).toUpperCase();
 
   return (
     <div className="space-y-2.5">
-      <div className="flex items-center justify-end gap-1">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {items.length > 1 ? (
+          <div className="flex items-center gap-1.5">
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Filter attachments..."
+              className="h-7 w-40 border border-slate-200 bg-white px-2 text-[11px] text-slate-700 outline-none focus:border-blue-500"
+            />
+            <div className="inline-flex items-center rounded-md border border-slate-200 bg-slate-50 p-0.5">
+              {(["all", "images", "links"] as const).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setFilterType(t)}
+                  className={`rounded px-2 py-0.5 text-[11px] font-semibold capitalize transition cursor-pointer ${
+                    filterType === t ? "bg-white text-slate-900 shadow-2xs" : "text-slate-500 hover:text-slate-700"
+                  }`}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div />
+        )}
         <div className="inline-flex items-center rounded-md border border-slate-200 bg-slate-50 p-0.5">
           <button
             type="button"
@@ -100,9 +138,7 @@ export function AttachmentsPanel({ value, dateAdded, addedBy, onPreview }: Attac
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {items.map((src, idx) => {
-                const isImg = isImageSource(src);
-                const label = getAttachmentLabel(src, idx);
+              {filteredItems.map(({ src, idx, isImg, label }) => {
                 return (
                   <tr
                     key={`${idx}-${src.slice(0, 24)}`}
@@ -137,9 +173,7 @@ export function AttachmentsPanel({ value, dateAdded, addedBy, onPreview }: Attac
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-          {items.map((src, idx) => {
-            const isImg = isImageSource(src);
-            const label = getAttachmentLabel(src, idx);
+          {filteredItems.map(({ src, idx, isImg, label }) => {
             return (
               <button
                 key={`${idx}-${src.slice(0, 24)}`}

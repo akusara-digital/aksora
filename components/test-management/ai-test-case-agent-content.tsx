@@ -241,7 +241,7 @@ export function AiTestCaseAgentContent({
             actualResult: "",
             subModule: activeProject,
             deviceType: "Desktop Web",
-            evidence: images[0] || "",
+            evidence: images.length > 1 ? JSON.stringify(images) : images[0] || "",
             project: activeProject,
             testSuiteId: selectedSuiteId,
           };
