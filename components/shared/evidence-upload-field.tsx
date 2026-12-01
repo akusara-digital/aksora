@@ -108,7 +108,23 @@ export function EvidenceUploadField({
         const results = await Promise.all(
           accepted.map((file) => compressImageToWebp(file)),
         );
-        const nextImages = [...images, ...results.map((r) => r.dataUrl)].slice(0, MAX_IMAGES);
+        const uploadedUrls = await Promise.all(
+          results.map(async (r, i) => {
+            try {
+              const blob = await fetch(r.dataUrl).then((res) => res.blob());
+              const baseName = (accepted[i]?.name || "evidence").replace(/\.[^.]+$/, "");
+              const fd = new FormData();
+              fd.append("file", new File([blob], `${baseName}.webp`, { type: "image/webp" }));
+              const res = await fetch("/api/upload", { method: "POST", body: fd });
+              const json = (await res.json().catch(() => null)) as { url?: string } | null;
+              if (res.ok && json?.url) return json.url;
+            } catch {
+              // Fallback to compressed dataUrl when upload endpoint is unavailable
+            }
+            return r.dataUrl;
+          }),
+        );
+        const nextImages = [...images, ...uploadedUrls].slice(0, MAX_IMAGES);
         updateValue(serializeEvidenceItems(nextImages, links));
         const last = results[results.length - 1];
         toast(

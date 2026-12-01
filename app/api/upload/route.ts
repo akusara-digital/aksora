@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { put } from "@vercel/blob";
 import { writeFile, mkdir } from "fs/promises";
 import path from "path";
 import crypto from "crypto";
@@ -49,6 +50,18 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "File content does not match declared type." }, { status: 400 });
     }
 
+    const uniqueSuffix = crypto.randomBytes(8).toString("hex");
+    const filename = `${Date.now()}-${uniqueSuffix}.${ext}`;
+
+    // Prefer Vercel Blob when BLOB_READ_WRITE_TOKEN is configured (keeps Neon DB free of base64 bloat)
+    if (process.env.BLOB_READ_WRITE_TOKEN) {
+      const blob = await put(`uploads/${filename}`, buffer, {
+        access: "public",
+        contentType: file.type,
+      });
+      return NextResponse.json({ url: blob.url });
+    }
+
     // Vercel serverless filesystem is read-only/ephemeral; return inline data URL for small files
     if (process.env.VERCEL) {
       const INLINE_MAX_BYTES = 1.5 * 1024 * 1024;
@@ -62,8 +75,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ url: dataUrl });
     }
 
-    const uniqueSuffix = crypto.randomBytes(8).toString("hex");
-    const filename = `${Date.now()}-${uniqueSuffix}.${ext}`;
     const uploadsDir = path.join(process.cwd(), "public/uploads");
     await mkdir(uploadsDir, { recursive: true });
     await writeFile(path.join(uploadsDir, filename), buffer);
