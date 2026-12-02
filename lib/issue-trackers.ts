@@ -848,6 +848,8 @@ export interface TicketStatusResult {
   mappedStatus: string;
   title?: string;
   mappedPriority?: string;
+  issueType?: string;
+  labels?: string[];
   assigneeName?: string;
   assigneeEmail?: string;
   assigneeAccountId?: string;
@@ -892,7 +894,7 @@ export async function fetchTicketStatus(tracker: TrackerRow, issueKeyOrUrl: stri
     const cfg = parseConfig(tracker, "jira");
     const origin = await jiraOrigin(cfg.host);
 
-    const res = await fetch(`${origin}/rest/api/3/issue/${encodeURIComponent(key)}?fields=status,resolution,assignee,summary,priority`, {
+    const res = await fetch(`${origin}/rest/api/3/issue/${encodeURIComponent(key)}?fields=status,resolution,assignee,summary,priority,labels,issuetype`, {
       headers: {
         Authorization: `Basic ${Buffer.from(`${cfg.email}:${secret}`).toString("base64")}`,
         Accept: "application/json",
@@ -905,6 +907,8 @@ export async function fetchTicketStatus(tracker: TrackerRow, issueKeyOrUrl: stri
       fields?: {
         summary?: string;
         priority?: { name?: string };
+        issuetype?: { name?: string };
+        labels?: unknown[];
         status?: {
           name?: string;
           statusCategory?: { key?: string; name?: string };
@@ -929,6 +933,8 @@ export async function fetchTicketStatus(tracker: TrackerRow, issueKeyOrUrl: stri
       mappedStatus,
       title: json.fields?.summary?.trim() || undefined,
       mappedPriority: mapJiraPriorityToAksora(json.fields?.priority?.name),
+      issueType: json.fields?.issuetype?.name?.trim() || undefined,
+      labels: Array.isArray(json.fields?.labels) ? json.fields.labels.map((l) => String(l ?? "").trim()).filter(Boolean) : undefined,
       assigneeName: assignee?.displayName?.trim() || undefined,
       assigneeEmail: assignee?.emailAddress?.trim() || undefined,
       assigneeAccountId: assignee?.accountId?.trim() || undefined,

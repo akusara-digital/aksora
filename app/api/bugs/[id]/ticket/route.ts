@@ -4,8 +4,8 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { getAccessScope, logActivity } from "@/lib/data-helpers";
 import { normalizeRole } from "@/lib/roles";
-import { createTicket, getTracker, resolveJiraAssigneeToSuggestedDev, type TicketBug } from "@/lib/issue-trackers";
-import { resolveJiraAccountId } from "@/lib/issue-tracker-sync";
+import { createTicket, fetchTicketStatus, getTracker, jiraOrigin, parseConfig, resolveJiraAssigneeToSuggestedDev, secretOf, type TicketBug } from "@/lib/issue-trackers";
+import { findTrackerForTicket, resolveJiraAccountId } from "@/lib/issue-tracker-sync";
 
 export const dynamic = "force-dynamic";
 
@@ -90,5 +90,90 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ data: { ...ticket, externalTicket } });
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Failed to create ticket." }, { status: 502 });
+  }
+}
+
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const scope = getAccessScope(user);
+  const bugId = Number((await params).id);
+  if (!Number.isInteger(bugId)) return NextResponse.json({ error: "Bug not found." }, { status: 404 });
+
+  const bug = await db.get<{ id: number; company: string; workspaceId: number | null; externalTicket?: string }>(
+    `SELECT "id", "company", "workspaceId", "externalTicket" FROM "Bug" WHERE "id" = ? AND "deletedAt" IS NULL${scope.andWhere}`,
+    [bugId, ...scope.params],
+  );
+  if (!bug || !bug.externalTicket?.trim()) return NextResponse.json({ data: null });
+
+  const tracker = await findTrackerForTicket(bug.workspaceId, bug.company, bug.externalTicket);
+  if (!tracker || !tracker.enabled) return NextResponse.json({ data: null });
+
+  try {
+    const info = await fetchTicketStatus(tracker, bug.externalTicket);
+    return NextResponse.json({ data: info });
+  } catch {
+    return NextResponse.json({ data: null });
+  }
+}
+
+export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (normalizeRole(user.role) === "guest") return NextResponse.json({ error: "Guests have read-only access." }, { status: 403 });
+
+  const parsed = bodySchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: "Invalid request payload." }, { status: 400 });
+
+  const scope = getAccessScope(user);
+  const bugId = Number((await params).id);
+  if (!Number.isInteger(bugId)) return NextResponse.json({ error: "Bug not found." }, { status: 404 });
+
+  const bug = await db.get<{ id: number; company: string; workspaceId: number | null; externalTicket?: string }>(
+    `SELECT "id", "company", "workspaceId", "externalTicket" FROM "Bug" WHERE "id" = ? AND "deletedAt" IS NULL${scope.andWhere}`,
+    [bugId, ...scope.params],
+  );
+  if (!bug || !bug.externalTicket?.trim()) return NextResponse.json({ data: null });
+
+  const tracker = await findTrackerForTicket(bug.workspaceId, bug.company, bug.externalTicket);
+  if (!tracker || !tracker.enabled || tracker.kind !== "jira") return NextResponse.json({ data: null });
+
+  try {
+    const cfg = parseConfig(tracker, "jira");
+    const origin = await jiraOrigin(cfg.host);
+    const secret = secretOf(tracker);
+    const match = bug.externalTicket.match(/([A-Z0-9]+-\d+)/i);
+    const key = match ? match[1].toUpperCase() : bug.externalTicket.trim();
+
+    const labels: string[] = [];
+    if (parsed.data.environment) {
+      const cleanEnv = parsed.data.environment.replace(/^[^\w]+/, "").replace(/\s+/g, "-").trim();
+      if (cleanEnv) labels.push(cleanEnv);
+    }
+    if (parsed.data.scope && parsed.data.scope !== "None (Leave empty)") {
+      const cleanScope = parsed.data.scope.replace(/^[^\w]+/, "").replace(/\s+/g, "-").trim();
+      if (cleanScope) labels.push(cleanScope);
+    }
+
+    const fields: Record<string, unknown> = { labels };
+    if (parsed.data.issueType?.trim()) {
+      fields.issuetype = { name: parsed.data.issueType.trim() };
+    }
+
+    await fetch(`${origin}/rest/api/3/issue/${encodeURIComponent(key)}`, {
+      method: "PUT",
+      headers: {
+        Authorization: `Basic ${Buffer.from(`${cfg.email}:${secret}`).toString("base64")}`,
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      redirect: "error",
+      body: JSON.stringify({ fields }),
+    });
+
+    return NextResponse.json({ data: { key, labels, issueType: parsed.data.issueType } });
+  } catch {
+    return NextResponse.json({ data: null });
   }
 }

@@ -319,6 +319,13 @@ export function ModuleWorkspaceShell({
      }
    } else {
      clearAiSession("bug");
+     if (editingRow?.id && editingRow?.externalTicket && typeof options === "object" && options?.jiraConfig) {
+       void fetch(`/api/bugs/${editingRow.id}/ticket`, {
+         method: "PATCH",
+         headers: { "Content-Type": "application/json" },
+         body: JSON.stringify(options.jiraConfig),
+       }).catch(() => {});
+     }
      onSubmit(formData);
      setManualBugDraft(null);
    }

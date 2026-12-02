@@ -129,6 +129,22 @@ export function StreamlinedBugForm({
               setJiraWorkType((prev) => prev || String(ij.defaultIssueType || ij.data[0] || "Bug"));
             })
             .catch(() => {});
+          if (activeTracker.kind === "jira" && isEditing && initialData?.id && initialData?.externalTicket) {
+            fetch(`/api/bugs/${initialData.id}/ticket`)
+              .then((r) => (r.ok ? r.json() : null))
+              .then((tj) => {
+                if (!active || !tj?.data) return;
+                if (tj.data.issueType) setJiraWorkType(String(tj.data.issueType));
+                if (Array.isArray(tj.data.labels)) {
+                  const labels = tj.data.labels as string[];
+                  const envMatch = labels.find((l) => /^(dev|development|staging|stage|uat|prod|production|qa|local|sandbox)$/i.test(l));
+                  if (envMatch) setJiraEnv(envMatch);
+                  const scopeMatch = labels.find((l) => l.toLowerCase() !== (envMatch || "").toLowerCase());
+                  if (scopeMatch) setJiraScope(scopeMatch);
+                }
+              })
+              .catch(() => {});
+          }
         }
       })
       .catch(() => {
@@ -272,7 +288,17 @@ export function StreamlinedBugForm({
     if (relatedItems.trim()) payload.relatedItems = relatedItems.trim();
 
     clearFormDraft("bug_manual");
-    onSubmit(payload, { pushToJira: false });
+    onSubmit(payload, {
+      pushToJira: false,
+      jiraConfig: isEditing && initialData?.externalTicket
+        ? {
+            trackerId: jiraTracker?.id,
+            environment: jiraEnv,
+            scope: jiraScope,
+            issueType: jiraWorkType || undefined,
+          }
+        : undefined,
+    });
   };
 
   const handlePushToJiraClick = (e: React.MouseEvent) => {
