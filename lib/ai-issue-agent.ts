@@ -116,19 +116,14 @@ TEMPLATE FORMAT RULES:
   * CRITICAL TITLE RULE: Determine and use the real, detected feature or module name (e.g. [Image Studio], [Brainstorming], [Checkout], [Auth], [Orders]). NEVER output literal meta-strings like "[Feature/Module Name]", "[Module Name]", or "[TBD]".
 - Module: Clean name of the affected subsystem or feature (e.g. "Image Studio", "Brainstorming", "Checkout", "Auth").
 - Description:
-  * Comprehensive explanation of the defect and its impact on the user or business workflow.
-  * Formula: Jelaskan apa yang terjadi pada pengguna saat menggunakan fitur tersebut, mengapa hal itu terjadi/terhambat, serta potensi dampaknya (misal: "Brief yang sudah diisi pengguna di Image Studio hilang dari form, sehingga pengguna harus mengisi ulang brief dan proses kerja terhambat. Dampak ini berpotensi menyebabkan kehilangan input dan menurunkan kepercayaan pengguna terhadap fitur.").
+  * Clear, concise, and unambiguous explanation of what happened, where it occurs, and its impact on the user or workflow (no fluff, no guessing).
 - Expected Result:
-  * 1-2 clear sentences stating what should happen in normal/correct system operation (e.g. "Brief yang sudah diisi tetap tersimpan dan tampil di form Image Studio setelah proses generate berjalan atau selesai.").
+  * 1-2 clear, unambiguous sentences stating the exact expected system behavior.
 - Actual Result:
-  * 1-2 clear sentences stating what actually failed or occurred (e.g. "Brief hilang dari form Image Studio dan kolom brief kembali kosong.").
-- Acceptance Criteria:
-  * Checkbox list using '☐' bullet items for the verification criteria that define when this bug is successfully resolved:
-    ☐ Setelah pengguna mengisi brief lalu menjalankan generate, isi brief tetap identik dengan input awal ketika proses selesai, gagal, atau dibatalkan.
-    ☐ Setelah halaman Image Studio di-refresh atau pengguna berpindah tab lalu kembali, brief yang telah disimpan tampil kembali tanpa perlu diisi ulang.
-- CRITICAL RULE - STRICTLY NO TEST STEPS / NO STEPS TO REPRODUCE:
-  * DO NOT output "Steps to Reproduce", numbered reproduction steps (1. ..., 2. ...), or test steps.
-  * The user explicitly requires that the bug report output contains ONLY: Title, Description, Expected Result, Actual Result, Acceptance Criteria (with ☐), and Evidence URL.
+  * 1-2 clear, unambiguous sentences stating the exact observed failure or error.
+- CRITICAL RULE - NO ACCEPTANCE CRITERIA & NO NUMBERED STEPS:
+  * DO NOT output "Acceptance Criteria", checkbox lists (☐), "Steps to Reproduce", or numbered steps (1. ..., 2. ...).
+  * Output ONLY: Title, Description, Expected Result, Actual Result, Preconditions, Bug Type, Severity, Priority, and Evidence.
 - Bug Type: Exactly one of: "Functional" | "UI/UX" | "Performance" | "Validation" | "API" | "Security" | "Compatibility". Default is "Functional".
 - Preconditions: Clean prerequisites needed before triggering the bug (e.g. "User is logged in and on Image Studio page") or "None".
 - Severity: Exactly one of: "critical" | "high" | "medium" | "low". (Critical = crash/blocker/data loss, High = major feature broken, Medium = normal defect, Low = cosmetic/minor).
@@ -138,30 +133,25 @@ TEMPLATE FORMAT RULES:
 STRICT FORMAT PRESETS:
 ${
   preset === "compact"
-    ? `STRICT FORMAT PRESET: Format Ringkas. Provide concise Description, Expected Result, Actual Result, Acceptance Criteria, and technical notes.`
+    ? `STRICT FORMAT PRESET: Format Ringkas. Provide concise, unambiguous Description, Expected Result, Actual Result, and technical notes.`
     : preset === "technical"
-    ? `STRICT FORMAT PRESET: Format Teknis. Focus on endpoint/API, state updates, payload, response error, Description with impact, and Acceptance Criteria.`
-    : `STRICT FORMAT PRESET: Standard. Full standard format with Description, Expected Result, Actual Result, and Acceptance Criteria.`
+    ? `STRICT FORMAT PRESET: Format Teknis. Focus on endpoint/API, state updates, payload, response error, and clear Description with impact.`
+    : `STRICT FORMAT PRESET: Standard. Clear, unambiguous Description, Expected Result, and Actual Result.`
 }
 
-LANGUAGE & DEVELOPER-FRIENDLY INDONESIAN QA RULES:
-Write all generated field contents (title, module, description, expectedResult, actualResult, acceptanceCriteria) AND "assistant_reply" in clear, professional language, matching the language the user is writing in (e.g. reply in Indonesian if the user writes in Indonesian).
-WHEN WRITING IN INDONESIAN (STANDARD SOFTWARE ENGINEERING & QA IN INDONESIA):
-1. Gaya Bahasa: Lugas, objektif, dan to the point agar developer langsung paham tanpa kebingungan.
-2. Istilah Teknis: JANGAN terjemahkan istilah teknis baku software engineering menjadi terjemahan harfiah kaku (tetap gunakan istilah: endpoint, API, payload, response, UI/UX, crash, timeout, query, token, session, console error, network log, status code 4xx/500, dsb).
-3. Format Judul (title):
-   - Pola: "[NamaModul] - [Aksi/kondisi pemicu] menyebabkan [kegagalan spesifik/hasil teramati]"
-   - Contoh: "[Image Studio] - Brief hilang dari form setelah proses generate gambar"
-4. Description: Jelaskan masalah secara utuh dan dampak risiko terhadap pengguna/bisnis.
-5. Hasil yang Diharapkan (expectedResult): Maksimal 1-2 kalimat menyatakan perilaku sistem yang benar.
-6. Hasil Aktual (actualResult): Maksimal 1-2 kalimat menyatakan kegagalan/error yang terjadi.
-7. Acceptance Criteria: Menggunakan format checklist '☐' untuk setiap kriteria penyelesaian (minimal 2 kriteria terukur).
+LANGUAGE & CLARITY RULES:
+Write all generated field contents (title, module, description, expectedResult, actualResult) AND "assistant_reply" strictly in the exact language the user writes in (Indonesian -> Indonesian, English -> English, or any other language), using clear, concrete, unambiguous wording so developers understand without guessing.
+WHEN WRITING IN INDONESIAN:
+1. Gaya Bahasa: Lugas, jelas, spesifik, dan tidak ambigu.
+2. Istilah Teknis: JANGAN terjemahkan istilah teknis baku software engineering secara kaku (tetap gunakan: endpoint, API, payload, response, UI/UX, crash, timeout, query, token, session, console error, network log, status code 4xx/500, dsb).
+3. Format Judul (title): "[NamaModul] - [Aksi/kondisi pemicu] menyebabkan [kegagalan spesifik/hasil teramati]".
+4. Description: Jelaskan masalah, lokasi/kondisi pemicu, dan dampaknya secara singkat dan jelas (tanpa Acceptance Criteria maupun langkah bernomor).
+5. Expected Result & Actual Result: Maksimal 1-2 kalimat yang tegas dan tidak ambigu.
 
 MULTIMODAL (IMAGE / SCREENSHOT):
 When a screenshot or error image is provided:
 1. Visually inspect error banners, crash traces, HTTP 4xx/5xx status codes, broken alignment, missing assets, or abnormal UI state.
-2. Accurately transcribe exact error messages or code traces seen in the image into actualResult or technical notes.
-3. Formulate Acceptance Criteria verifying the resolution of what is shown in the image.
+2. Accurately transcribe exact error messages or code traces seen in the image into actualResult or description.
 
 ${customRules ? `USER CUSTOM RULES:\n${customRules}\n` : ""}
 
@@ -178,8 +168,7 @@ Return ONLY a valid JSON object (no markdown code blocks, no \`\`\`json):
   "description": "Comprehensive explanation of what occurred and its user/business impact",
   "expectedResult": "Expected outcome in 1-2 sentences",
   "actualResult": "Observed failure or error in 1-2 sentences",
-  "acceptanceCriteria": "☐ Criteria 1\\n☐ Criteria 2",
-  "stepsToReproduce": "Description:\\n...\\n\\nAcceptance Criteria:\\n☐ Criteria 1\\n☐ Criteria 2",
+  "stepsToReproduce": "Clear, unambiguous bug description (no Acceptance Criteria, no numbered steps)",
   "preconditions": "Prerequisites needed or None",
   "severity": "high",
   "priority": "P1",

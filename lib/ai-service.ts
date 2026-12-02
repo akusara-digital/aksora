@@ -27,7 +27,7 @@ export {
 const PROVIDER_TIMEOUT_MS = 45_000;
 
 export const LANGUAGE_MATCH_DIRECTIVE =
-  "LANGUAGE RULE (CRITICAL): Detect the language of the user's input/prompt (Indonesian, English, Japanese, Spanish, or any other language) and write ALL generated human-readable text fields, titles, descriptions, steps, summaries, and replies strictly in that exact same language. Keep JSON keys, enum values, code, and technical identifiers intact.";
+  "LANGUAGE & CLARITY RULE (CRITICAL): Detect the language of the user's input/prompt (Indonesian, English, Japanese, Spanish, or any other language) and write ALL generated human-readable text fields, titles, descriptions, steps, summaries, and replies strictly in that exact same language. Be clear, concrete, specific, and unambiguous — never use vague or generic phrasing. Keep JSON keys, enum values, code, and standard technical identifiers intact.";
 
 function normalizeProvider(provider: string): SupportedProvider {
   const p = (provider || "").toLowerCase().trim();
