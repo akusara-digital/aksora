@@ -545,6 +545,16 @@ export async function createTicket(tracker: TrackerRow, bug: TicketBug, opts: Cr
 
   if (tracker.kind === "github") {
     const cfg = parseConfig(tracker, "github");
+    const ghLabels = Array.from(
+      new Set(
+        [
+          opts.issueType ? opts.issueType.trim().toLowerCase() : "bug",
+          bug.severity ? bug.severity.toLowerCase() : "",
+          opts.environment ? opts.environment.replace(/^[^\w]+/, "").trim().toLowerCase() : "",
+          opts.scope && opts.scope !== "None (Leave empty)" ? opts.scope.replace(/^[^\w]+/, "").trim().toLowerCase() : "",
+        ].filter(Boolean),
+      ),
+    );
     const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/issues`, {
       method: "POST",
       headers: {
@@ -556,7 +566,7 @@ export async function createTicket(tracker: TrackerRow, bug: TicketBug, opts: Cr
       body: JSON.stringify({
         title: summary,
         body: bugPlainText(bug, opts.runUrl),
-        labels: ["bug", ...(bug.severity ? [bug.severity.toLowerCase()] : [])],
+        labels: ghLabels,
       }),
     });
     if (!res.ok) throw await readError(res, "GitHub");
@@ -814,6 +824,21 @@ export async function fetchJiraIssueTypes(tracker: TrackerRow): Promise<string[]
   } catch {
     return fallback;
   }
+}
+
+const DEFAULT_WORK_TYPES = ["Bug", "Improvement", "New Feature", "Task"];
+
+/** Fetch available work types for any enabled 3rd-party tracker (live for Jira, standard types for GitHub/Trello/Lark). */
+export async function fetchTrackerWorkTypes(tracker: TrackerRow): Promise<{ workTypes: string[]; defaultWorkType: string }> {
+  if (tracker.kind === "jira") {
+    const cfg = parseConfig(tracker, "jira");
+    const workTypes = await fetchJiraIssueTypes(tracker);
+    return { workTypes, defaultWorkType: cfg.issueType || workTypes[0] || "Bug" };
+  }
+  if (tracker.kind === "github") {
+    return { workTypes: ["Bug", "Enhancement", "Feature", "Task"], defaultWorkType: "Bug" };
+  }
+  return { workTypes: DEFAULT_WORK_TYPES, defaultWorkType: "Bug" };
 }
 
 export interface TicketStatusResult {

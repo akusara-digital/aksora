@@ -226,10 +226,10 @@ export function BugCollapsibleDetails({
             />
           </div>
 
-          {trackerConnected && trackerKind === "jira" && setWorkType && workTypeOptions.length > 0 && (
+          {trackerConnected && setWorkType && workTypeOptions.length > 0 && (
             <div>
               <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                Work Type (Jira)
+                Work Type ({trackerKind === "github" ? "GitHub" : trackerKind.charAt(0).toUpperCase() + trackerKind.slice(1)})
               </label>
               <CustomSelect
                 value={workType}

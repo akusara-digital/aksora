@@ -201,19 +201,20 @@ Respond ONLY with valid JSON in this exact structure with no extra markdown:
       if (user.activeWorkspaceId) {
         try {
           const { db } = await import("@/lib/db");
-          const { fetchJiraIssueTypes } = await import("@/lib/issue-trackers");
-          const [recentBugs, jiraTracker] = await Promise.all([
+          const { fetchTrackerWorkTypes } = await import("@/lib/issue-trackers");
+          const [recentBugs, activeTracker] = await Promise.all([
             db.query<{ module?: string; title?: string }>(
               `SELECT "module", "title" FROM "Bug" WHERE "workspaceId" = ? AND ("deletedAt" IS NULL OR "deletedAt" = '') ORDER BY "createdAt" DESC LIMIT 8`,
               [user.activeWorkspaceId]
             ),
             db.get<import("@/lib/issue-trackers").TrackerRow>(
-              `SELECT * FROM "IssueTracker" WHERE "workspaceId" = ? AND "kind" = 'jira' AND "enabled" = 1 AND "deletedAt" IS NULL ORDER BY "id" ASC LIMIT 1`,
+              `SELECT * FROM "IssueTracker" WHERE "workspaceId" = ? AND "enabled" = 1 AND "deletedAt" IS NULL ORDER BY CASE WHEN "kind" = 'jira' THEN 0 ELSE 1 END, "id" ASC LIMIT 1`,
               [user.activeWorkspaceId]
             ),
           ]);
-          if (jiraTracker?.enabled) {
-            availableWorkTypes = await fetchJiraIssueTypes(jiraTracker).catch(() => []);
+          if (activeTracker?.enabled) {
+            const wt = await fetchTrackerWorkTypes(activeTracker).catch(() => ({ workTypes: [] as string[] }));
+            availableWorkTypes = wt.workTypes;
           }
           if (recentBugs.length > 0) {
             const knownModules = Array.from(new Set(recentBugs.map((b: { module?: string }) => b.module).filter(Boolean)));

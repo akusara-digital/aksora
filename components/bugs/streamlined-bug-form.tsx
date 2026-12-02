@@ -121,16 +121,14 @@ export function StreamlinedBugForm({
               if (active && Array.isArray(lj?.data)) setJiraLabels(lj.data);
             })
             .catch(() => {});
-          if (activeTracker.kind === "jira") {
-            fetch(`/api/issue-trackers/jira/issue-types?trackerId=${activeTracker.id}`)
-              .then((r) => (r.ok ? r.json() : null))
-              .then((ij) => {
-                if (!active || !Array.isArray(ij?.data)) return;
-                setJiraIssueTypes(ij.data);
-                setJiraWorkType((prev) => prev || String(ij.defaultIssueType || ij.data[0] || "Bug"));
-              })
-              .catch(() => {});
-          }
+          fetch(`/api/issue-trackers/jira/issue-types?trackerId=${activeTracker.id}`)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((ij) => {
+              if (!active || !Array.isArray(ij?.data)) return;
+              setJiraIssueTypes(ij.data);
+              setJiraWorkType((prev) => prev || String(ij.defaultIssueType || ij.data[0] || "Bug"));
+            })
+            .catch(() => {});
         }
       })
       .catch(() => {

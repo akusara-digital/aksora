@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getAccessScope } from "@/lib/data-helpers";
 import { db } from "@/lib/db";
-import { fetchJiraIssueTypes, getTracker, parseConfig, type TrackerRow } from "@/lib/issue-trackers";
+import { fetchTrackerWorkTypes, getTracker, type TrackerRow } from "@/lib/issue-trackers";
 
 export const dynamic = "force-dynamic";
 
@@ -23,21 +23,20 @@ export async function GET(request: Request) {
 
   if (!tracker) {
     tracker = await db.get<TrackerRow>(
-      `SELECT * FROM "IssueTracker" WHERE "workspaceId" = ? AND "kind" = 'jira' AND "enabled" = 1 AND "deletedAt" IS NULL ORDER BY "id" ASC LIMIT 1`,
+      `SELECT * FROM "IssueTracker" WHERE "workspaceId" = ? AND "enabled" = 1 AND "deletedAt" IS NULL ORDER BY CASE WHEN "kind" = 'jira' THEN 0 ELSE 1 END, "id" ASC LIMIT 1`,
       [scope.workspaceId],
     );
   }
 
-  if (!tracker || !tracker.enabled || tracker.kind !== "jira") {
+  if (!tracker || !tracker.enabled) {
     return NextResponse.json({ data: [], connected: false });
   }
 
   try {
-    const cfg = parseConfig(tracker, "jira");
-    const issueTypes = await fetchJiraIssueTypes(tracker);
+    const { workTypes, defaultWorkType } = await fetchTrackerWorkTypes(tracker);
     return NextResponse.json({
-      data: issueTypes,
-      defaultIssueType: cfg.issueType || "Bug",
+      data: workTypes,
+      defaultIssueType: defaultWorkType,
       connected: true,
     });
   } catch {
