@@ -198,6 +198,7 @@ const MAX_IMAGES = 10;
           prompt: inputNotes.trim(),
           project: activeProject,
           preset,
+          forceTicket: true,
           imageBase64: images[0] || undefined,
           images: images.length > 0 ? images : undefined,
           mimeType: "image/webp",
