@@ -17,7 +17,7 @@ import { humanizeErrorMessage } from "@/lib/error-utils";
 import { compressImageToWebp } from "@/lib/image-compress";
 import { validateProjectSelection } from "@/lib/project-utils";
 import { ProjectRequiredBanner } from "@/components/projects/project-required-banner";
-import { AiDraftRestoredBanner } from "@/components/shared/ai-draft-restored-banner";
+
 import {
   saveAiSession,
   getAiSession,
@@ -256,16 +256,6 @@ const MAX_IMAGES = 10;
           hasProjects={Boolean(projectOptions && projectOptions.length > 0)}
           selectedProject={effectiveProject}
         />
-
-        {/* AI Draft Restored Banner */}
-        {restoredDraft && (
-          <AiDraftRestoredBanner
-            hasDraft={Boolean(restoredDraft)}
-            draftTitle={restoredDraft.title}
-            onReview={() => onSwitchToManual(restoredDraft)}
-            onDiscard={handleDiscardDraft}
-          />
-        )}
 
         {/* Central Input Card Container */}
         <div className="flex flex-col rounded-none border border-slate-200 bg-white p-3.5 sm:p-4 shadow-2xs transition-all hover:border-slate-300 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15">
