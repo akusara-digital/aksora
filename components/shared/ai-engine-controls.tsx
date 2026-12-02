@@ -13,7 +13,7 @@ import {
   setStoredProviderModels,
   set9RouterPublicConfig,
 } from "@/lib/ai-keys";
-import { AI_PROVIDER_LABELS, type SupportedProvider } from "@/lib/ai-types";
+import { AI_PROVIDER_LABELS, DEFAULT_AI_MODELS, type SupportedProvider } from "@/lib/ai-types";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { toast } from "@/components/ui/toast";
 
@@ -38,10 +38,42 @@ export function AiEngineControls({ onNavigateToSettings }: AiEngineControlsProps
     } else {
       list = getStoredProviderModels(active.provider);
     }
-    if (active.model && !list.includes(active.model)) {
-      list = [active.model, ...list];
+    const defaults = DEFAULT_AI_MODELS[active.provider as SupportedProvider] || [];
+    const merged = Array.from(
+      new Set([active.model, ...list, ...defaults].map((m) => String(m || "").trim()).filter(Boolean)),
+    );
+    setModels(merged);
+
+    if (list.length <= 1) {
+      let cancelled = false;
+      const creds = getActiveAiCredentials();
+      fetch("/api/ai/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          provider: creds.provider || active.provider,
+          api_key: creds.apiKey || "",
+          model: active.model || creds.model || "",
+          public_url: creds.publicUrl || "",
+        }),
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (cancelled || !data?.valid || !Array.isArray(data.models) || data.models.length === 0) return;
+          const fetched = data.models.map((m: unknown) => String(m || "").trim()).filter(Boolean);
+          setModels((prev) => Array.from(new Set([...fetched, ...prev])));
+          if (active.provider === "9router-public") {
+            const cfg = get9RouterPublicConfig();
+            set9RouterPublicConfig({ ...cfg, models: fetched });
+          } else {
+            setStoredProviderModels(active.provider, fetched);
+          }
+        })
+        .catch(() => {});
+      return () => {
+        cancelled = true;
+      };
     }
-    setModels(list);
   }, []);
 
   const modelOptions = useMemo(
