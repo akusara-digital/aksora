@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
+import { CaretDown } from "@phosphor-icons/react";
 import { Badge } from "@/components/shared/badge";
 import { cn } from "@/lib/utils";
 
@@ -79,10 +80,22 @@ export function InlineStatusEditor({ value, options, onUpdate, disabled }: Inlin
           if (!open) updatePosition();
           setOpen(!open);
         }}
-        className="cursor-pointer transition hover:opacity-80"
+        className={cn(
+          "group inline-flex items-center gap-1 rounded-md px-2 py-1 -mx-2 -my-1 cursor-pointer transition-colors",
+          "hover:bg-slate-100 hover:ring-1 hover:ring-slate-300/80 dark:hover:bg-slate-800 dark:hover:ring-slate-700",
+          open && "bg-slate-100 ring-1 ring-slate-300 dark:bg-slate-800 dark:ring-slate-600",
+        )}
         title="Click to change status"
       >
         <Badge value={value} />
+        <CaretDown
+          size={11}
+          weight="bold"
+          className={cn(
+            "text-slate-400 transition-all duration-150 opacity-0 group-hover:opacity-100 group-hover:text-slate-600 dark:group-hover:text-slate-300",
+            open && "opacity-100 rotate-180 text-slate-600 dark:text-slate-300",
+          )}
+        />
       </button>
       {open &&
         rect &&
