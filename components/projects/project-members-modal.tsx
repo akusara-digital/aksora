@@ -15,6 +15,7 @@ import { getInviteRoleOptions, getRoleLabel } from "@/lib/roles";
 import { toast } from "@/components/ui/toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CustomSelect } from "@/components/ui/custom-select";
+import { ConfirmModal } from "@/components/ui/confirm-modal";
 
 interface ProjectMember {
   id: number;
@@ -47,6 +48,7 @@ export function ProjectMembersModal({ project, isOpen, onClose }: ProjectMembers
   const [pendingInvites, setPendingInvites] = useState<PendingInvite[]>([]);
   const [loading, setLoading] = useState(true);
   const [canManage, setCanManage] = useState(false);
+  const [removeTarget, setRemoveTarget] = useState<{ userId: number; name: string } | null>(null);
 
   // Invite form state
   const [inviteRole, setInviteRole] = useState("qa");
@@ -172,8 +174,14 @@ export function ProjectMembersModal({ project, isOpen, onClose }: ProjectMembers
     }
   };
 
-  const handleRemoveMember = async (userId: number, name: string) => {
-    if (!confirm(`Are you sure you want to remove ${name} from ${project.name}?`)) return;
+  const handleRemoveMember = (userId: number, name: string) => {
+    setRemoveTarget({ userId, name });
+  };
+
+  const handleConfirmRemoveMember = async () => {
+    if (!removeTarget) return;
+    const { userId } = removeTarget;
+    setRemoveTarget(null);
     try {
       const res = await fetch(`/api/projects/${project.id}/members?userId=${userId}`, {
         method: "DELETE",
@@ -451,6 +459,20 @@ export function ProjectMembersModal({ project, isOpen, onClose }: ProjectMembers
           </button>
         </div>
       </div>
+
+      <ConfirmModal
+        isOpen={removeTarget !== null}
+        title="Remove Project Member"
+        message={
+          removeTarget
+            ? `Are you sure you want to remove ${removeTarget.name} from ${project.name}?`
+            : ""
+        }
+        type="danger"
+        confirmText="Remove"
+        onConfirm={handleConfirmRemoveMember}
+        onCancel={() => setRemoveTarget(null)}
+      />
     </div>
   );
 }

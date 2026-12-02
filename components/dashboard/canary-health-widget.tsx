@@ -7,6 +7,7 @@ import {
 import { cn } from "@/lib/utils";
 import { toast } from "@/components/ui/toast";
 import { CustomSelect } from "@/components/ui/custom-select";
+import { ConfirmModal } from "@/components/ui/confirm-modal";
 
 export type CanaryItem = {
   id: number;
@@ -29,6 +30,7 @@ export function CanaryHealthWidget() {
   const [pingingAll, setPingingAll] = useState(false);
   const [pingingId, setPingingId] = useState<number | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [deleteTargetId, setDeleteTargetId] = useState<number | null>(null);
 
   // Form state
   const [name, setName] = useState("");
@@ -119,8 +121,10 @@ export function CanaryHealthWidget() {
     }
   };
 
-  const handleDelete = async (id: number) => {
-    if (!confirm("Remove this canary monitor?")) return;
+  const handleConfirmDelete = async () => {
+    if (deleteTargetId === null) return;
+    const id = deleteTargetId;
+    setDeleteTargetId(null);
     try {
       const res = await fetch(`/api/canary/${id}`, { method: "DELETE" });
       if (res.ok) {
@@ -340,7 +344,7 @@ export function CanaryHealthWidget() {
 
                 <button
                   type="button"
-                  onClick={() => handleDelete(canary.id)}
+                  onClick={() => setDeleteTargetId(canary.id)}
                   title="Remove canary"
                   className="rounded p-1 text-slate-300 hover:text-rose-600 hover:bg-slate-100 transition"
                 >
@@ -351,6 +355,16 @@ export function CanaryHealthWidget() {
           ))}
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={deleteTargetId !== null}
+        title="Remove Canary Monitor"
+        message="Are you sure you want to remove this canary monitor?"
+        type="danger"
+        confirmText="Remove"
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeleteTargetId(null)}
+      />
     </div>
   );
 }
