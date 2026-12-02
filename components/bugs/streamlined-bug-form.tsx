@@ -7,8 +7,8 @@ import {
   CircleNotch,
   Tag,
   Plus,
-  PaperPlaneTilt,
 } from "@phosphor-icons/react";
+import { ProviderLogo } from "@/components/integrations/provider-logo";
 import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
 import { toast } from "@/components/ui/toast";
 import { CustomSelect } from "@/components/ui/custom-select";
@@ -561,20 +561,22 @@ export function StreamlinedBugForm({
           >
             Cancel
           </button>
-          {!isEditing && (
+          {!isEditing && jiraTracker && (
             <button
               type="button"
               onClick={handlePushToJiraClick}
               disabled={pending}
-              className="inline-flex items-center gap-1.5 rounded-md bg-[#4F46E5] hover:bg-[#4338CA] px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-700 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition cursor-pointer disabled:opacity-50"
               title="Save bug in Aksora and push directly to Jira"
             >
               {pending ? (
                 <CircleNotch size={13} className="animate-spin text-white" />
               ) : (
                 <>
-                  <PaperPlaneTilt size={13} weight="bold" />
-                  <span>Push Jira</span>
+                  <span className="inline-flex h-4 w-4 items-center justify-center rounded-xs bg-white">
+                    <ProviderLogo kind="jira" size={12} />
+                  </span>
+                  <span>Push to Jira</span>
                 </>
               )}
             </button>

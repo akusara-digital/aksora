@@ -22,9 +22,10 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { ModuleEmptyState } from "@/components/module/module-empty-state";
 import { ModulePagination } from "@/components/module/module-pagination";
 import { PAGE_SIZE } from "@/lib/pagination";
-import { CheckSquare, Square, MinusSquare, Trash, Ticket, ArrowsClockwise } from "@phosphor-icons/react";
+import { CheckSquare, Square, MinusSquare, Trash, ArrowsClockwise } from "@phosphor-icons/react";
 import { toast } from "@/components/ui/toast";
 import { PushToJiraModal } from "@/components/bugs/push-to-jira-modal";
+import { ProviderLogo } from "@/components/integrations/provider-logo";
 import { cn } from "@/lib/utils";
 import type { ModuleKey } from "@/lib/modules";
 import { SortableRow, type TableRow, type Column } from "@/components/module/module-workspace-table-row";
@@ -390,7 +391,9 @@ export function ModuleWorkspaceTable({
               onClick={() => setBulkJiraModalOpen(true)}
               className="inline-flex items-center gap-1.5 rounded-sm bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 text-xs font-semibold transition shadow-2xs cursor-pointer"
             >
-              <Ticket size={13} weight="bold" />
+              <span className="inline-flex h-4 w-4 items-center justify-center rounded-xs bg-white">
+                <ProviderLogo kind="jira" size={12} />
+              </span>
               <span>Push to Jira ({unpushedBugs.length})</span>
             </button>
           )}

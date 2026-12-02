@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { CircleNotch, GearSix, ArrowSquareOut, WarningCircle } from "@phosphor-icons/react";
 import { CustomSelect } from "@/components/ui/custom-select";
+import { ProviderLogo } from "@/components/integrations/provider-logo";
 
 export interface PushToJiraModalProps {
   isOpen: boolean;
@@ -319,9 +320,19 @@ export function PushToJiraModal({
                     <span>Pushing to Jira...</span>
                   </>
                 ) : !assignee ? (
-                  <span>Push without Assignee</span>
+                  <>
+                    <span className="inline-flex h-4 w-4 items-center justify-center rounded-xs bg-white">
+                      <ProviderLogo kind="jira" size={12} />
+                    </span>
+                    <span>Push without Assignee</span>
+                  </>
                 ) : (
-                  <span>Push to Jira</span>
+                  <>
+                    <span className="inline-flex h-4 w-4 items-center justify-center rounded-xs bg-white">
+                      <ProviderLogo kind="jira" size={12} />
+                    </span>
+                    <span>Push to Jira</span>
+                  </>
                 )}
               </button>
             </div>
