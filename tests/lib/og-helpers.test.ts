@@ -291,8 +291,8 @@ describe("generateMetadata", () => {
       });
       const openGraph = getOpenGraph(result);
 
-      expect(result.title).toBe("Bugs - Aksora");
-      expect(openGraph.title).toBe("Bugs - Aksora");
+      expect(result.title).toBe("Bugs");
+      expect(openGraph.title).toBe("Bugs | Aksora");
       expect(openGraph.description).toBe("View and manage bugs");
       expect(openGraph.type).toBe("website");
     });
@@ -304,7 +304,7 @@ describe("generateMetadata", () => {
       });
       const openGraph = getOpenGraph(result);
 
-      expect(result.title).toBe("Tasks - Aksora");
+      expect(result.title).toBe("Tasks");
       expect(openGraph.type).toBe("website");
     });
   });
@@ -317,8 +317,8 @@ describe("generateMetadata", () => {
       });
       const openGraph = getOpenGraph(result);
 
-      expect(result.title).toBe("Bugs - Aksora");
-      expect(openGraph.title).toBe("Bugs - Aksora");
+      expect(result.title).toBe("Bugs");
+      expect(openGraph.title).toBe("Bugs | Aksora");
       expect(openGraph.description).toBe("View and manage bugs");
       expect(openGraph.type).toBe("website");
       expect(openGraph.siteName).toBe("Aksora");
@@ -331,8 +331,8 @@ describe("generateMetadata", () => {
       });
       const openGraph = getOpenGraph(result);
 
-      expect(result.title).toBe("Test Plans - Aksora");
-      expect(openGraph.title).toBe("Test Plans - Aksora");
+      expect(result.title).toBe("Test Plans");
+      expect(openGraph.title).toBe("Test Plans | Aksora");
       expect(openGraph.description).toBe("View and manage test plans");
     });
 
@@ -351,7 +351,7 @@ describe("generateMetadata", () => {
       });
       const openGraph = getOpenGraph(result);
 
-      expect(result.title).toBe("Tasks - Aksora");
+      expect(result.title).toBe("Tasks");
       expect(openGraph.type).toBe("website");
     });
   });
