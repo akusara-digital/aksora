@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { encryptSecret, decryptSecret, decryptFieldSafe } from "@/lib/vault-crypto";
+import { encryptSecret, decryptSecret, decryptFieldSafe, isEncryptedValue, encryptFieldIfPlaintext } from "@/lib/vault-crypto";
 
 beforeAll(() => {
   process.env.VAULT_ENCRYPTION_KEY = "test-only-vault-key-do-not-use-in-prod";
@@ -47,5 +47,16 @@ describe("vault-crypto", () => {
   it("decryptFieldSafe falls back to legacy plaintext values", () => {
     expect(decryptFieldSafe("https://github.com")).toBe("https://github.com");
     expect(decryptFieldSafe("")).toBe("");
+  });
+
+  it("encryptFieldIfPlaintext encrypts plaintext once and leaves ciphertext unchanged", () => {
+    const first = encryptFieldIfPlaintext("GitHub Token");
+    expect(first.changed).toBe(true);
+    expect(isEncryptedValue(first.value)).toBe(true);
+    expect(decryptSecret(first.value)).toBe("GitHub Token");
+
+    const second = encryptFieldIfPlaintext(first.value);
+    expect(second.changed).toBe(false);
+    expect(second.value).toBe(first.value);
   });
 });

@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { randomUUID } from "crypto";
-import { encryptSecret, decryptSecret, decryptFieldSafe } from "@/lib/vault-crypto";
+import { encryptSecret, decryptSecret, decryptFieldSafe, encryptFieldIfPlaintext } from "@/lib/vault-crypto";
 
 export type VaultEntryMeta = {
   id: number;
@@ -14,6 +14,39 @@ export type VaultEntryMeta = {
   createdAt: string;
   updatedAt: string;
 };
+
+let vaultMigrationPromise: Promise<void> | null = null;
+
+export async function migrateLegacyVaultEntries(): Promise<number> {
+  const rows = await db.query<{
+    id: number;
+    title: string;
+    username: string;
+    url: string;
+    category: string;
+    notes: string;
+  }>(`SELECT "id", "title", "username", "url", "category", "notes" FROM "VaultEntry"`);
+
+  let migrated = 0;
+  for (const row of rows) {
+    const t = encryptFieldIfPlaintext(row.title ?? "");
+    const u = encryptFieldIfPlaintext(row.username ?? "");
+    const l = encryptFieldIfPlaintext(row.url ?? "");
+    const c = encryptFieldIfPlaintext(row.category ?? "");
+    const n = encryptFieldIfPlaintext(row.notes ?? "");
+
+    if (t.changed || u.changed || l.changed || c.changed || n.changed) {
+      await db.run(
+        `UPDATE "VaultEntry"
+         SET "title" = ?, "username" = ?, "url" = ?, "category" = ?, "notes" = ?
+         WHERE "id" = CAST(? AS INTEGER)`,
+        [t.value, u.value, l.value, c.value, n.value, Number(row.id)],
+      );
+      migrated++;
+    }
+  }
+  return migrated;
+}
 
 async function ensureVaultTable() {
   await db.query(`
@@ -32,6 +65,14 @@ async function ensureVaultTable() {
       "updatedAt" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
     )
   `);
+  if (!vaultMigrationPromise) {
+    vaultMigrationPromise = migrateLegacyVaultEntries()
+      .then(() => undefined)
+      .catch(() => {
+        vaultMigrationPromise = null;
+      });
+  }
+  await vaultMigrationPromise;
 }
 
 export async function listVaultEntriesForUser(userId: number, workspaceId?: number | null) {

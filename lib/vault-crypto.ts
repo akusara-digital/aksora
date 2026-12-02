@@ -61,3 +61,21 @@ export function decryptFieldSafe(stored: string): string {
     return stored;
   }
 }
+
+export function isEncryptedValue(stored: string): boolean {
+  if (!stored) return false;
+  try {
+    decryptSecret(stored);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function encryptFieldIfPlaintext(value: string): { changed: boolean; value: string } {
+  const normalized = value ?? "";
+  if (isEncryptedValue(normalized)) {
+    return { changed: false, value: normalized };
+  }
+  return { changed: true, value: encryptSecret(normalized) };
+}
