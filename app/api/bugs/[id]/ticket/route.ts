@@ -31,7 +31,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   const bug = await db.get<TicketBug & { company: string; workspaceId: number | null; suggestedDev?: string | null; externalTicket?: string }>(
     `SELECT "id", "company", "workspaceId", "publicToken", "title", "project", "module", "severity", "priority", "preconditions",
-            "stepsToReproduce", "expectedResult", "actualResult", "suggestedDev", "externalTicket"
+            "stepsToReproduce", "expectedResult", "actualResult", "evidence", "suggestedDev", "externalTicket"
      FROM "Bug" WHERE "id" = ? AND "deletedAt" IS NULL${scope.andWhere}`,
     [bugId, ...scope.params],
   );

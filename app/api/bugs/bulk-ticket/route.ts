@@ -28,7 +28,7 @@ export async function POST(request: Request) {
 
   const bugs = await db.query<TicketBug & { company: string; workspaceId: number | null; externalTicket?: string }>(
     `SELECT "id", "company", "workspaceId", "publicToken", "title", "project", "module", "severity", "priority", "preconditions",
-            "stepsToReproduce", "expectedResult", "actualResult", "externalTicket"
+            "stepsToReproduce", "expectedResult", "actualResult", "evidence", "externalTicket"
      FROM "Bug" WHERE "id" IN (${bugIds.map(() => "?").join(",")}) AND "deletedAt" IS NULL${scope.andWhere}`,
     [...bugIds, ...scope.params],
   );

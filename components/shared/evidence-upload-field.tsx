@@ -13,6 +13,7 @@ import {
 } from "@phosphor-icons/react";
 import { compressImageToWebp, formatFileSize, uploadCompressedDataUrl } from "@/lib/image-compress";
 import { toast } from "@/components/ui/toast";
+import { buildEvidenceFilename } from "@/lib/utils";
 import { openMediaPreview } from "@/components/shared/media-lightbox";
 import { ImageAnnotatorModal } from "@/components/shared/image-annotator-modal";
 import { cn } from "@/lib/utils";
@@ -117,7 +118,7 @@ export function EvidenceUploadField({
           accepted.map((file) => compressImageToWebp(file)),
         );
         const uploadedUrls = await Promise.all(
-          results.map((r, i) => uploadCompressedDataUrl(r.dataUrl, accepted[i]?.name || "evidence.webp")),
+          results.map((r, i) => uploadCompressedDataUrl(r.dataUrl, accepted[i]?.name || buildEvidenceFilename("webp", { index: i }))),
         );
         const nextImages = [...images, ...uploadedUrls].slice(0, MAX_IMAGES);
         updateValue(serializeEvidenceItems(nextImages, links));
@@ -221,7 +222,7 @@ export function EvidenceUploadField({
       setCompressing(true);
       try {
         const compressed = await compressImageToWebp(file);
-        const uploadedUrl = await uploadCompressedDataUrl(compressed.dataUrl, file.name || "evidence.webp");
+        const uploadedUrl = await uploadCompressedDataUrl(compressed.dataUrl, file.name || buildEvidenceFilename("webp"));
         const nextImages = [...images];
         nextImages[index] = uploadedUrl;
         updateValue(serializeEvidenceItems(nextImages, links));

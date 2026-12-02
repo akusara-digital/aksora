@@ -2,7 +2,7 @@
 
 import type { KeyboardEvent, ReactNode } from "react";
 import { useEffect, useRef } from "react";
-import { cn } from "@/lib/utils";
+import { cn, buildEvidenceFilename } from "@/lib/utils";
 import { compressImageToWebp, uploadCompressedDataUrl } from "@/lib/image-compress";
 import { isImageMedia, openMediaPreview } from "@/components/shared/media-lightbox";
 
@@ -251,7 +251,7 @@ export function EditTextCell({
          e.preventDefault();
          try {
            const res = await compressImageToWebp(blob);
-           const url = await uploadCompressedDataUrl(res.dataUrl, "evidence.webp");
+           const url = await uploadCompressedDataUrl(res.dataUrl, buildEvidenceFilename("webp"));
            onChange(url);
          } catch {
            // ignore error

@@ -190,3 +190,23 @@ export function addMinutesToTime(start: unknown, minutes: number): string | unde
   return `${String(h).padStart(2, "0")}:${String(mins).padStart(2, "0")}`;
 }
 
+export function buildEvidenceFilename(
+  ext = "webp",
+  options?: { title?: string; index?: number; now?: Date },
+): string {
+  const cleanExt = ext.replace(/[^a-z0-9]/gi, "").toLowerCase() || "webp";
+  const now = options?.now ?? new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const stamp = `${pad(now.getDate())}${pad(now.getMonth() + 1)}${now.getFullYear()}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+  const rawSlug = String(options?.title ?? "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 36)
+    .replace(/-+$/g, "");
+  const slug = rawSlug || "evidence";
+  const suffix = options?.index !== undefined && options.index > 0 ? `-${options.index + 1}` : "";
+  const rand = Math.random().toString(16).slice(2, 6).padEnd(4, "0");
+  return `aksora-${slug}-${stamp}-${rand}${suffix}.${cleanExt}`;
+}
+

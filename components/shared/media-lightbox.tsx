@@ -3,10 +3,12 @@
 import { useState, useEffect, useRef } from "react";
 import { X, MagnifyingGlassPlus, MagnifyingGlassMinus, Copy, Check, ArrowSquareOut, DownloadSimple, FileText, VideoCamera, Image as ImageIcon } from "@phosphor-icons/react";
 import { toast } from "@/components/ui/toast";
+import { buildEvidenceFilename } from "@/lib/utils";
 
 export interface MediaLightboxProps {
   url: string;
   name?: string;
+  title?: string;
   onClose: () => void;
 }
 
@@ -22,7 +24,7 @@ export function isTextOrLogMedia(url: string): boolean {
   return /\.(log|txt|json|yml|yaml|csv|tsv|md|xml)$/i.test(url.split("?")[0]);
 }
 
-export function MediaLightbox({ url, name, onClose }: MediaLightboxProps) {
+export function MediaLightbox({ url, name, title, onClose }: MediaLightboxProps) {
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
@@ -70,11 +72,9 @@ export function MediaLightbox({ url, name, onClose }: MediaLightboxProps) {
   };
 
   const isDataUrl = url.startsWith("data:");
-  const displayName =
-    name ||
-    (isDataUrl
-      ? `evidence.${url.match(/^data:image\/([a-zA-Z0-9+.-]+)/)?.[1]?.replace(/[^a-z0-9]/gi, "") || "webp"}`
-      : url.split("/").pop() || "Media Preview");
+  const dataExt = url.match(/^data:image\/([a-zA-Z0-9+.-]+)/)?.[1]?.replace(/[^a-z0-9]/gi, "") || "webp";
+  const [generatedName] = useState(() => buildEvidenceFilename(dataExt, { title }));
+  const displayName = name || (isDataUrl ? generatedName : url.split("/").pop() || "Media Preview");
 
   return (
     <div

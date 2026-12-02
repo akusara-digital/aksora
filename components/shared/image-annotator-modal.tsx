@@ -13,7 +13,7 @@ import {
 import { ModalShell } from "@/components/ui/modal-shell";
 import { uploadCompressedDataUrl } from "@/lib/image-compress";
 import { toast } from "@/components/ui/toast";
-import { cn } from "@/lib/utils";
+import { cn, buildEvidenceFilename } from "@/lib/utils";
 
 type Tool = "rect" | "arrow" | "pen" | "blur" | "text";
 
@@ -179,7 +179,7 @@ export function ImageAnnotatorModal({ src, onClose, onSave }: ImageAnnotatorModa
     setSaving(true);
     try {
       const dataUrl = canvas.toDataURL("image/webp", 0.9);
-      const uploaded = await uploadCompressedDataUrl(dataUrl, "annotated-evidence.webp");
+      const uploaded = await uploadCompressedDataUrl(dataUrl, buildEvidenceFilename("webp"));
       onSave(uploaded);
       onClose();
     } catch (err) {

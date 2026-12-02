@@ -20,8 +20,8 @@ export function isImageUrl(url: string): boolean {
 }
 
 /** Lightbox for image & media preview */
-export function ImageLightbox({ src, onClose }: { src: string; onClose: () => void }) {
-  return <MediaLightbox url={src} onClose={onClose} />;
+export function ImageLightbox({ src, title, onClose }: { src: string; title?: string; onClose: () => void }) {
+  return <MediaLightbox url={src} title={title} onClose={onClose} />;
 }
 
 export function ActivityTab({ module, itemId }: { module: string; itemId: string | number }) {

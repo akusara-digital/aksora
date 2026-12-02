@@ -120,7 +120,7 @@ export function ModuleDetailView({
     <div className="space-y-4">
       <Breadcrumb crumbs={crumbs} />
 
-      {lightboxSrc && <ImageLightbox src={lightboxSrc} onClose={() => setLightboxSrc(null)} />}
+      {lightboxSrc && <ImageLightbox src={lightboxSrc} title={title} onClose={() => setLightboxSrc(null)} />}
 
       <div className="flex items-start justify-between gap-3">
         <button

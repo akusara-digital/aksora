@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { decryptSecret } from "@/lib/vault-crypto";
 import { validateOutboundUrlAsync } from "@/lib/ssrf-guard";
 import { isManagementAdmin, normalizeRole } from "@/lib/roles";
+import { buildEvidenceFilename } from "@/lib/utils";
 
 export const TRACKER_KINDS = ["jira", "trello", "lark", "github"] as const;
 export type TrackerKind = (typeof TRACKER_KINDS)[number];
@@ -230,7 +231,11 @@ function secretOf(tracker: TrackerRow) {
   return decryptSecret(tracker.secretEncrypted);
 }
 
-function parseDataImage(evidence?: string): { buffer: Buffer; mimeType: string; filename: string } | null {
+function parseDataImage(
+  evidence?: string,
+  index = 0,
+  title?: string,
+): { buffer: Buffer; mimeType: string; filename: string } | null {
   if (!evidence || !evidence.startsWith("data:image/")) return null;
   const match = evidence.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
   if (!match) return null;
@@ -239,8 +244,68 @@ function parseDataImage(evidence?: string): { buffer: Buffer; mimeType: string; 
   return {
     buffer: Buffer.from(match[2], "base64"),
     mimeType,
-    filename: `evidence.${ext}`,
+    filename: buildEvidenceFilename(ext, { title, index }),
   };
+}
+
+function parseEvidenceTokens(evidence?: string): string[] {
+  const raw = String(evidence ?? "").trim();
+  if (!raw) return [];
+  if (raw.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed.map((v) => String(v ?? "").trim()).filter(Boolean).slice(0, 5);
+      }
+    } catch {
+      // Fall through to single/newline parsing
+    }
+  }
+  if (raw.startsWith("data:image/")) return [raw];
+  return raw
+    .split(/[\n,]+/)
+    .map((v) => v.trim())
+    .filter(Boolean)
+    .slice(0, 5);
+}
+
+async function resolveEvidenceImages(
+  evidence?: string,
+  title?: string,
+): Promise<Array<{ buffer: Buffer; mimeType: string; filename: string }>> {
+  const tokens = parseEvidenceTokens(evidence);
+  const results: Array<{ buffer: Buffer; mimeType: string; filename: string }> = [];
+
+  for (const [idx, token] of tokens.entries()) {
+    const inline = parseDataImage(token, idx, title);
+    if (inline) {
+      results.push(inline);
+      continue;
+    }
+    if (!/^https:\/\//i.test(token)) continue;
+    try {
+      const ssrfErr = await validateOutboundUrlAsync(token);
+      if (ssrfErr) continue;
+      const res = await fetch(token, { redirect: "error", signal: AbortSignal.timeout(10000) });
+      if (!res.ok) continue;
+      const contentType = res.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase() || "";
+      const urlPath = new URL(token).pathname;
+      const extMatch = urlPath.match(/\.(png|jpe?g|webp|gif)$/i);
+      const ext = extMatch ? extMatch[1].toLowerCase() : contentType.startsWith("image/") ? contentType.split("/")[1].replace(/[^a-z0-9]/gi, "") : "";
+      if (!contentType.startsWith("image/") && !extMatch) continue;
+      const buf = Buffer.from(await res.arrayBuffer());
+      if (buf.length === 0 || buf.length > 10 * 1024 * 1024) continue;
+      const mimeType = contentType.startsWith("image/") ? contentType : `image/${ext === "jpg" ? "jpeg" : ext || "webp"}`;
+      results.push({
+        buffer: buf,
+        mimeType,
+        filename: buildEvidenceFilename(ext || "webp", { title, index: idx }),
+      });
+    } catch {
+      // Skip unreachable evidence URL without failing ticket creation
+    }
+  }
+  return results;
 }
 
 async function attachEvidenceToJira(
@@ -248,23 +313,26 @@ async function attachEvidenceToJira(
   issueKey: string,
   authHeader: string,
   evidence?: string,
+  title?: string,
 ) {
-  const img = parseDataImage(evidence);
-  if (!img) return;
-  try {
-    const form = new FormData();
-    form.append("file", new Blob([new Uint8Array(img.buffer)], { type: img.mimeType }), img.filename);
-    await fetch(`${origin}/rest/api/3/issue/${encodeURIComponent(issueKey)}/attachments`, {
-      method: "POST",
-      headers: {
-        Authorization: authHeader,
-        "X-Atlassian-Token": "no-check",
-      },
-      redirect: "error",
-      body: form,
-    });
-  } catch {
-    // Best-effort: never fail ticket creation if attachment upload fails.
+  const images = await resolveEvidenceImages(evidence, title);
+  if (images.length === 0) return;
+  for (const img of images) {
+    try {
+      const form = new FormData();
+      form.append("file", new Blob([new Uint8Array(img.buffer)], { type: img.mimeType }), img.filename);
+      await fetch(`${origin}/rest/api/3/issue/${encodeURIComponent(issueKey)}/attachments`, {
+        method: "POST",
+        headers: {
+          Authorization: authHeader,
+          "X-Atlassian-Token": "no-check",
+        },
+        redirect: "error",
+        body: form,
+      });
+    } catch {
+      // Best-effort: never fail ticket creation if attachment upload fails.
+    }
   }
 }
 
@@ -274,7 +342,8 @@ async function attachEvidenceToTrello(
   token: string,
   evidence?: string,
 ) {
-  const img = parseDataImage(evidence);
+  const images = await resolveEvidenceImages(evidence);
+  const img = images[0];
   if (!img) return;
   try {
     const qs = new URLSearchParams({ key: apiKey, token });
@@ -295,7 +364,8 @@ async function uploadEvidenceToLarkDrive(
   baseToken: string,
   evidence?: string,
 ): Promise<string | null> {
-  const img = parseDataImage(evidence);
+  const images = await resolveEvidenceImages(evidence);
+  const img = images[0];
   if (!img) return null;
   try {
     const form = new FormData();
@@ -430,7 +500,7 @@ export async function createTicket(tracker: TrackerRow, bug: TicketBug, opts: Cr
     const json = (await res.json()) as { key: string };
     const authHeader = `Basic ${Buffer.from(`${cfg.email}:${secret}`).toString("base64")}`;
     await Promise.all([
-      attachEvidenceToJira(origin, json.key, authHeader, bug.evidence),
+      attachEvidenceToJira(origin, json.key, authHeader, bug.evidence, bug.title),
       rankJiraIssueToTop(origin, cfg.projectKey, authHeader, json.key),
     ]);
     return { key: json.key, url: `${origin}/browse/${json.key}` };
