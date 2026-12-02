@@ -9,15 +9,18 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/components/ui/modal-shell", () => ({
   ModalShell: ({
     title,
+    titleAccessory,
     description,
     children,
   }: {
     title: string;
+    titleAccessory?: React.ReactNode;
     description: string;
     children: React.ReactNode;
   }) => (
     <div data-testid="modal-shell">
       <h2>{title}</h2>
+      <div>{titleAccessory}</div>
       <p>{description}</p>
       <div>{children}</div>
     </div>
@@ -80,7 +83,7 @@ describe("CreatePlanFromCasesModal", () => {
 
     expect(html).toContain("Create Test Plan from Checklist");
     expect(html).toContain("Test Plan Name");
-    expect(html).toContain("Project Name");
+    expect(html).toContain("Web App");
     expect(html).toContain("Authentication");
     expect(html).toContain("Checkout");
     expect(html).toContain("Login Flow Test");

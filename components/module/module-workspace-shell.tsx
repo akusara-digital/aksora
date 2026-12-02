@@ -361,6 +361,50 @@ export function ModuleWorkspaceShell({
  fieldIcons={fieldIcons}
  onClose={onCloseView}
  onEdit={onEditView}
+ canAdd={canAdd}
+ onDuplicate={() => {
+   if (!viewingRow) return;
+   if (module === "bugs") {
+     const cloned: Record<string, unknown> = { ...viewingRow };
+     delete cloned.id;
+     delete cloned.uuid;
+     delete cloned.code;
+     if (typeof cloned.title === "string" && cloned.title.trim()) {
+       cloned.title = `${cloned.title} (Copy)`;
+     }
+     if (typeof cloned.project === "string" && cloned.project) {
+       setSelectedBugProject(cloned.project);
+       setSelectValues((prev) => ({ ...prev, project: String(cloned.project) }));
+     }
+     setManualBugDraft(cloned);
+     setBugCreateMode("manual");
+     onAdd();
+   } else {
+     onAdd();
+     const formSnapshot = { ...viewingRow };
+     requestAnimationFrame(() => {
+       const form = document.getElementById(`${module}-form`) as HTMLFormElement | null;
+       if (!form) return;
+       const nextSelects: Record<string, string> = {};
+       for (const f of config.fields) {
+         const rawVal = String(formSnapshot[f.name] ?? "");
+         const val = f.name === "title" && rawVal ? `${rawVal} (Copy)` : rawVal;
+         if (f.kind === "select") {
+           nextSelects[f.name] = val;
+         } else {
+           const input = form.elements.namedItem(f.name) as HTMLInputElement | HTMLTextAreaElement | null;
+           if (input) {
+             input.value = val;
+             input.dispatchEvent(new Event("input", { bubbles: true }));
+           }
+         }
+       }
+       if (Object.keys(nextSelects).length > 0) {
+         setSelectValues((prev) => ({ ...prev, ...nextSelects }));
+       }
+     });
+   }
+ }}
  canEdit={canEdit}
  canDelete={canDelete}
  onDelete={() => {

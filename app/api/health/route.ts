@@ -37,7 +37,13 @@ export async function GET() {
         latencyMs: latency,
         env: process.env.NODE_ENV || "development",
         uptimeSeconds: Math.floor(process.uptime()),
-        ...(isAdmin ? { memory: memorySummary, ...info } : {}),
+        ...(isAdmin
+          ? {
+              memory: memorySummary,
+              vaultKeyIsolated: Boolean(process.env.VAULT_ENCRYPTION_KEY?.trim()),
+              ...info,
+            }
+          : {}),
       },
       {
         status: 200,

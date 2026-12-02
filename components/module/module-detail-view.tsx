@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, PencilSimple, Trash, PaperPlaneTilt, Checks, X } from "@phosphor-icons/react";
+import { ArrowLeft, PencilSimple, Trash, PaperPlaneTilt, Checks, X, Copy } from "@phosphor-icons/react";
 import { toast } from "@/components/ui/toast";
 import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
 import { Breadcrumb } from "@/components/layout/breadcrumb";
@@ -40,6 +40,8 @@ type ModuleDetailViewProps = {
   fieldIcons: Record<string, ReactNode>;
   onClose: () => void;
   onEdit: () => void;
+  canAdd?: boolean;
+  onDuplicate?: () => void;
   canEdit: boolean;
   canDelete?: boolean;
   onDelete?: () => void;
@@ -54,6 +56,8 @@ export function ModuleDetailView({
   fieldIcons,
   onClose,
   onEdit: _onEdit,
+  canAdd,
+  onDuplicate,
   canEdit,
   canDelete,
   onDelete,
@@ -139,6 +143,16 @@ export function ModuleDetailView({
             >
               <Trash size={12} weight="bold" />
               Delete
+            </button>
+          )}
+          {canAdd && onDuplicate && (
+            <button
+              type="button"
+              onClick={onDuplicate}
+              className="inline-flex items-center gap-1.5 rounded-sm border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer shadow-2xs"
+            >
+              <Copy size={12} weight="bold" />
+              Duplicate
             </button>
           )}
           {canEdit && !isEditingInline && (
