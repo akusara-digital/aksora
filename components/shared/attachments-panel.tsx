@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { Image as ImageIcon, LinkSimple, SquaresFour, ArrowSquareOut, Eye } from "@phosphor-icons/react";
-import { formatDate } from "@/lib/utils";
+import { buildEvidenceFilename, formatDate } from "@/lib/utils";
 
 interface AttachmentsPanelProps {
   value: string;
+  title?: string;
   dateAdded?: string | number | null;
   addedBy?: string | null;
   onPreview: (src: string) => void;
@@ -27,17 +28,18 @@ function parseAttachments(raw: string): string[] {
   return [trimmed];
 }
 
-function getAttachmentLabel(src: string, index: number): string {
+function getAttachmentLabel(src: string, index: number, title?: string, dateAdded?: string | number | null): string {
   if (src.startsWith("data:image/")) {
     const ext = src.match(/^data:image\/([a-zA-Z0-9+.-]+)/)?.[1]?.replace(/[^a-z0-9]/gi, "") || "webp";
-    return `evidence-${index + 1}.${ext}`;
+    const parsedDate = dateAdded ? new Date(String(dateAdded)) : undefined;
+    const validDate = parsedDate && !Number.isNaN(parsedDate.getTime()) ? parsedDate : undefined;
+    return buildEvidenceFilename(ext, { title, index, now: validDate });
   }
   try {
     const url = new URL(src);
-    const full = `${url.hostname}${url.pathname === "/" ? "" : url.pathname}`;
-    return full.length > 52 ? `${full.slice(0, 49)}...` : full;
+    return `${url.hostname}${url.pathname === "/" ? "" : url.pathname}`;
   } catch {
-    return src.length > 48 ? `${src.slice(0, 45)}...` : src;
+    return src;
   }
 }
 
@@ -45,7 +47,7 @@ function isImageSource(src: string): boolean {
   return src.startsWith("data:image/") || /\.(png|jpe?g|gif|webp|svg|bmp)(\?.*)?$/i.test(src);
 }
 
-export function AttachmentsPanel({ value, dateAdded, addedBy, onPreview }: AttachmentsPanelProps) {
+export function AttachmentsPanel({ value, title, dateAdded, addedBy, onPreview }: AttachmentsPanelProps) {
   const [view, setView] = useState<"list" | "grid">("list");
   const [filterType, setFilterType] = useState<"all" | "images" | "links">("all");
   const [query, setQuery] = useState("");
@@ -78,7 +80,7 @@ export function AttachmentsPanel({ value, dateAdded, addedBy, onPreview }: Attac
   }
 
   const filteredItems = items
-    .map((src, idx) => ({ src, idx, isImg: isImageSource(src), label: getAttachmentLabel(src, idx) }))
+    .map((src, idx) => ({ src, idx, isImg: isImageSource(src), label: getAttachmentLabel(src, idx, title, dateAdded) }))
     .filter((item) => {
       if (filterType === "images" && !item.isImg) return false;
       if (filterType === "links" && item.isImg) return false;
@@ -144,12 +146,12 @@ export function AttachmentsPanel({ value, dateAdded, addedBy, onPreview }: Attac
 
       {view === "list" ? (
         <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-          <table className="w-full text-left text-xs">
+          <table className="w-full table-fixed text-left text-xs">
             <thead className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold text-slate-500">
               <tr>
                 <th className="px-3 py-2">Name</th>
-                <th className="px-3 py-2">Date added</th>
-                <th className="px-3 py-2">Added by</th>
+                <th className="w-28 px-3 py-2">Date added</th>
+                <th className="w-36 px-3 py-2">Added by</th>
                 <th className="w-10 px-2 py-2 text-right" />
               </tr>
             </thead>
@@ -161,7 +163,7 @@ export function AttachmentsPanel({ value, dateAdded, addedBy, onPreview }: Attac
                     onClick={() => (isImg ? onPreview(src) : window.open(src, "_blank", "noopener,noreferrer"))}
                     className="group cursor-pointer hover:bg-slate-50/80 transition"
                   >
-                    <td className="px-3 py-2.5">
+                    <td className="px-3 py-2.5" title={label}>
                       <div className="flex items-center gap-2.5 min-w-0">
                         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-slate-100 text-slate-500">
                           {isImg ? <ImageIcon size={14} weight="bold" /> : <LinkSimple size={14} weight="bold" />}
@@ -170,7 +172,7 @@ export function AttachmentsPanel({ value, dateAdded, addedBy, onPreview }: Attac
                       </div>
                     </td>
                     <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap">{formattedDate}</td>
-                    <td className="px-3 py-2.5 text-slate-700 font-medium whitespace-nowrap">
+                    <td className="px-3 py-2.5 text-slate-700 font-medium truncate" title={authorName}>
                       {authorName}
                     </td>
                     <td className="px-2 py-2.5 text-right text-slate-400 group-hover:text-blue-600">
