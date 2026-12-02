@@ -341,6 +341,15 @@ const MAX_IMAGES = 10;
               <span className="inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
                 Memory Active
               </span>
+              <button
+                type="button"
+                onClick={handleDiscardDraft}
+                disabled={loading || pending}
+                title="Clear saved AI memory and draft for this form"
+                className="inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-bold text-slate-500 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer disabled:opacity-40"
+              >
+                Clear memory
+              </button>
               <AiEngineControls onNavigateToSettings={() => onCancel?.()} />
             </div>
           </div>
