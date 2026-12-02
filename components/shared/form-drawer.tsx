@@ -64,7 +64,6 @@ export function FormDrawer({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6">
-      {/* Backdrop */}
       <div
         className="absolute inset-0 bg-black/30 animate-in fade-in duration-100"
         onClick={() => {
@@ -72,7 +71,6 @@ export function FormDrawer({
           onClose();
         }}
       />
-      {/* Modal panel */}
       <div
         ref={ref}
         className={cn(
@@ -81,7 +79,6 @@ export function FormDrawer({
           "animate-in fade-in duration-100",
         )}
       >
-        {/* Header */}
         {customHeader ? (
           customHeader
         ) : (

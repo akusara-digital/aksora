@@ -12,6 +12,12 @@ export const DURATION_PRESETS = [
   { label: "8h (480m)", minutes: 480 },
 ];
 
+export interface DurationExtraPreset {
+  label: string;
+  minutes: number;
+  onSelect?: () => void;
+}
+
 export interface DurationInputProps {
   name?: string;
   value?: number | string;
@@ -19,6 +25,7 @@ export interface DurationInputProps {
   disabled?: boolean;
   error?: boolean;
   showPresets?: boolean;
+  extraPreset?: DurationExtraPreset | null;
   className?: string;
 }
 
@@ -29,6 +36,7 @@ export function DurationInput({
   disabled,
   error,
   showPresets = true,
+  extraPreset,
   className,
 }: DurationInputProps) {
   const [prevValue, setPrevValue] = useState(value);
@@ -177,6 +185,25 @@ export function DurationInput({
                 </button>
               );
             })}
+            {extraPreset && extraPreset.minutes > 0 && (
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={() => {
+                  const wasSelected = extraPreset.minutes === currentTotal;
+                  handlePresetSelect(extraPreset.minutes);
+                  if (!wasSelected) extraPreset.onSelect?.();
+                }}
+                className={cn(
+                  "rounded-md border px-2.5 py-1 text-[11px] font-bold transition cursor-pointer disabled:opacity-50",
+                  extraPreset.minutes === currentTotal
+                    ? "border-blue-600 bg-blue-600 text-white"
+                    : "border-blue-200 bg-blue-50 text-blue-700 hover:border-blue-300 hover:bg-blue-100"
+                )}
+              >
+                {extraPreset.label}
+              </button>
+            )}
           </div>
         </div>
       )}

@@ -264,7 +264,6 @@ export async function getDashboardOverviewData(filterProject?: string): Promise<
       companyParams
     ), []),
   ]);
-  // Total Test Cases
   const rawTotalCases = Number(totalCasesRow?.count ?? 0);
   const totalCases = rawTotalCases;
 
@@ -299,21 +298,17 @@ export async function getDashboardOverviewData(filterProject?: string): Promise<
     notRun: { count: notRunCount, percent: breakdownSum > 0 ? Math.round((notRunCount / breakdownSum) * 100) : 0 },
   };
 
-  // Test Runs
   const rawSessionCount = Number(totalSessionsRow?.count ?? 0);
   const rawExecutionRunCount = Number(totalExecutionRunsRow?.count ?? 0);
   const totalTestRuns = rawSessionCount + rawExecutionRunCount;
 
-  // Open Bugs
   const rawOpenBugs = Number(totalBugsRow?.count ?? 0);
   const openBugsCount = rawOpenBugs;
   const criticalBugsCount = Number(critBugsRow?.count ?? 0);
 
-  // Active Tasks
   const rawActiveTasks = Number(totalTasksRow?.count ?? 0);
   const activeTasksCount = rawActiveTasks;
 
-  // KPIs
   const kpis = {
     testCases: {
       value: totalCases,
@@ -405,7 +400,6 @@ export async function getDashboardOverviewData(filterProject?: string): Promise<
     };
   });
 
-  // Real Test Runs
   const runCandidates = [...(recentSessionsRows || []), ...(recentExecutionRunsRows || [])];
   const todayTestRuns: OverviewTestRunItem[] = runCandidates.slice(0, 5).map((r, i) => {
     const passed = Number(r.passed ?? 0);
@@ -454,7 +448,6 @@ export async function getDashboardOverviewData(filterProject?: string): Promise<
     blockedCases: blockedCasesCount,
   };
 
-  // Real Project Overview
   let projectOverview: OverviewProjectItem[] = [];
   if (realProjectsRows && realProjectsRows.length > 0) {
     projectOverview = realProjectsRows.map((r) => {

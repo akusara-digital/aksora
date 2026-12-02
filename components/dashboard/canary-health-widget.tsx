@@ -32,7 +32,6 @@ export function CanaryHealthWidget() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [deleteTargetId, setDeleteTargetId] = useState<number | null>(null);
 
-  // Form state
   const [name, setName] = useState("");
   const [url, setUrl] = useState("");
   const [environment, setEnvironment] = useState("staging");
@@ -140,7 +139,6 @@ export function CanaryHealthWidget() {
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
-      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 mb-3">
         <div className="flex items-center gap-2">
           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-200">

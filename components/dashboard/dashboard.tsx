@@ -121,7 +121,6 @@ export function Dashboard(props: DashboardProps) {
     offset: 6,
   });
 
-  // Real database metrics with zero hardcoding
   const tcVal = props.metrics?.find((m) => m.label === "Test Cases")?.value;
   const bugsVal = props.metrics?.find((m) => m.label === "Bug Entries")?.value;
   const tasksVal = props.metrics?.find((m) => m.label === "Open Tasks")?.value;
@@ -142,12 +141,10 @@ export function Dashboard(props: DashboardProps) {
     },
   };
 
-  // Real Execution trend from database (filtered by 7D / 30D window)
   const rawTrend: ExecutionTrendPoint[] = props.overview?.executionTrend ?? [];
   const executionTrend: ExecutionTrendPoint[] =
     dateRangePreset === "7d" ? rawTrend.slice(-7) : rawTrend;
 
-  // Real Result breakdown from database
   const resultBreakdown: ResultBreakdownData = props.overview?.resultBreakdown ?? {
     total: kpis.testCases.value,
     passed: { count: 0, percent: 0 },
@@ -156,13 +153,10 @@ export function Dashboard(props: DashboardProps) {
     notRun: { count: 0, percent: 0 },
   };
 
-  // Real Recent Bugs from database
   const recentBugs: OverviewBugItem[] = props.overview?.recentBugs ?? [];
 
-  // Real Test Runs from database
   const todayTestRuns: OverviewTestRunItem[] = props.overview?.todayTestRuns ?? [];
 
-  // Real Project Overview from database
   const projectOverview: OverviewProjectItem[] = props.overview?.projectOverview ?? [];
 
   // Date labels matching Group 659 top header (Start Date & End Date)
@@ -281,7 +275,6 @@ export function Dashboard(props: DashboardProps) {
         </div>
       </div>
 
-      {/* Row 1: Hero Summary (Quality Health + 2x2 KPI Cards, or 4-col KPI row) */}
       {props.qualityHealthScore || props.resolutionRate ? (
         <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <div className="lg:col-span-4 flex flex-col justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
@@ -303,9 +296,6 @@ export function Dashboard(props: DashboardProps) {
         <DashboardKpiCards kpis={kpis} columns={4} />
       )}
 
-      {/* Row 2: Middle Row matching Group 659:
-          Left 8 cols: Reports (AreaChart with curved gradient line)
-          Right 4 cols: Analytics (Donut Chart with centered pass rate percentage & bottom legend) */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="lg:col-span-8">
           <TestExecutionTrendChart data={executionTrend} />
@@ -315,9 +305,6 @@ export function Dashboard(props: DashboardProps) {
         </div>
       </section>
 
-      {/* Row 3: Bottom Row matching Group 659:
-          Left 8 cols: Recent Activity & Runs Table (matching Recent Orders)
-          Right 4 cols: Top Projects & Health (matching Top selling Products) */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="lg:col-span-8">
           <RecentActivityTableCard runs={todayTestRuns} bugs={recentBugs} />
@@ -327,12 +314,10 @@ export function Dashboard(props: DashboardProps) {
         </div>
       </section>
 
-      {/* Row 4: Full-width Timesheet Tracker */}
       <section>
         <TimesheetWidget />
       </section>
 
-      {/* Standup Modal */}
       <DashboardStandupModal
         open={showStandup}
         text={generateStandupText()}

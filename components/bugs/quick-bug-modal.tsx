@@ -55,11 +55,9 @@ export function QuickBugModal({
   const [aiConfigured, setAiConfigured] = useState(false);
   const autoAnalyzedRef = useRef(false);
 
-  // Step 1: Unstructured input
   const [project, setProject] = useState(defaultProject);
   const [rawText, setRawText] = useState("");
 
-  // Step 2: Structured result
   const [title, setTitle] = useState(initialTitle);
   const [steps, setSteps] = useState(initialSteps);
   const [expected, setExpected] = useState(initialExpected);

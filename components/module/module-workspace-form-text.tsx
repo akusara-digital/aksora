@@ -59,6 +59,23 @@ function WorkLogDurationField({
     }
     return value;
   });
+  const [missingTodayMinutes, setMissingTodayMinutes] = useState<number>(0);
+
+  useEffect(() => {
+    if (module !== "work-logs" || editingRow) return;
+    let active = true;
+    fetch("/api/dashboard/timesheet-status")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (!active || !json?.data) return;
+        const todayMins = Number(json.data.todayMinutes ?? 0);
+        setMissingTodayMinutes(Math.max(0, 480 - todayMins));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [module, editingRow]);
 
   useEffect(() => {
     if (module !== "work-logs") return;
@@ -106,6 +123,24 @@ function WorkLogDurationField({
     }
   };
 
+  const fillGapPreset =
+    module === "work-logs" && !editingRow && missingTodayMinutes > 0
+      ? {
+          label: `Fill Gap (+${(missingTodayMinutes / 60).toFixed(1)}h)`,
+          minutes: missingTodayMinutes,
+          onSelect: () => {
+            const form = document.getElementById(`${module}-form`) as HTMLFormElement | null;
+            if (!form) return;
+            const dateInput = form.elements.namedItem("date") as HTMLInputElement | null;
+            if (dateInput && !dateInput.value) {
+              dateInput.value = new Date().toISOString().slice(0, 10);
+              dateInput.dispatchEvent(new Event("input", { bubbles: true }));
+              dateInput.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+          },
+        }
+      : null;
+
   return (
     <DurationInput
       name={name}
@@ -113,6 +148,7 @@ function WorkLogDurationField({
       onChange={handleChange}
       disabled={disabled}
       error={error}
+      extraPreset={fillGapPreset}
     />
   );
 }
