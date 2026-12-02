@@ -236,7 +236,6 @@ export function ModuleDetailView({
             </div>
 
             {(badgeFields.length > 0 ||
-              module === "bugs" ||
               module === "test-cases" ||
               module === "tasks" ||
               module === "test-sessions" ||
@@ -249,25 +248,13 @@ export function ModuleDetailView({
                 ))}
 
                 {badgeFields.length > 0 &&
-                  (module === "bugs" ||
-                    module === "test-cases" ||
+                  (module === "test-cases" ||
                     module === "tasks" ||
                     module === "test-sessions" ||
                     module === "work-logs") && (
                     <span className="mx-0.5 h-4 w-px bg-gray-200" aria-hidden="true" />
                   )}
 
-                {module === "bugs" && (
-                  <BugTicketButton
-                    bugId={row.id}
-                    externalTicket={row.externalTicket}
-                    defaultAssignee={String(row.suggestedDev || "")}
-                    defaultModule={String(row.module || "")}
-                    defaultProject={String(row.project || "")}
-                    devOptions={config.fields.find((f) => f.name === "suggestedDev")?.options || []}
-                    autoSync
-                  />
-                )}
                 {module === "test-cases" && (
                   <AiExportAutomationButton
                     caseName={String(row.caseName || row.title || "Test Case")}
@@ -318,6 +305,20 @@ export function ModuleDetailView({
           metadataFields={metadataFields}
           fieldIcons={fieldIcons}
           setLightboxSrc={setLightboxSrc}
+          footer={
+            module === "bugs" ? (
+              <BugTicketButton
+                bugId={row.id}
+                externalTicket={row.externalTicket}
+                defaultAssignee={String(row.suggestedDev || "")}
+                defaultModule={String(row.module || "")}
+                defaultProject={String(row.project || "")}
+                devOptions={config.fields.find((f) => f.name === "suggestedDev")?.options || []}
+                layout="sidebar"
+                autoSync
+              />
+            ) : undefined
+          }
         />
       </div>
 

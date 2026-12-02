@@ -22,6 +22,7 @@ export interface BugTicketButtonProps {
   defaultProject?: string;
   devOptions?: Array<{ label: string; value: string }>;
   size?: "sm" | "md";
+  layout?: "inline" | "sidebar";
   autoSync?: boolean;
   onTicketCreated?: (ticket: string) => void;
 }
@@ -34,6 +35,7 @@ export function BugTicketButton({
   defaultProject = "",
   devOptions = [],
   size: _size = "md",
+  layout = "inline",
   autoSync = false,
   onTicketCreated,
 }: BugTicketButtonProps) {
@@ -184,7 +186,77 @@ export function BugTicketButton({
 
   return (
     <>
-      {linked ? (
+      {layout === "sidebar" ? (
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-widest text-gray-500">
+              Jira Ticket
+            </span>
+            {linked && syncMissing && (
+              <span
+                className="inline-flex items-center rounded-sm border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700"
+                title="Ticket may have been deleted or moved in Jira"
+              >
+                Missing in Jira
+              </span>
+            )}
+            {linked && !syncMissing && jiraStatus && (
+              <span className="inline-flex items-center rounded-sm border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
+                {jiraStatus}
+              </span>
+            )}
+          </div>
+          {linked ? (
+            <div className="flex items-center gap-2">
+              {isUrl ? (
+                <a
+                  href={linked}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex flex-1 items-center justify-between gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 hover:text-emerald-900 shadow-2xs"
+                  title={`View ${displayKey} in Jira`}
+                >
+                  <span className="inline-flex items-center gap-1.5 truncate">
+                    <Check size={13} weight="bold" className="shrink-0 text-emerald-600" />
+                    <span className="truncate">Pushed ({displayKey})</span>
+                  </span>
+                  <ArrowSquareOut size={12} weight="bold" className="shrink-0 text-emerald-600/70" />
+                </a>
+              ) : (
+                <span
+                  className="inline-flex flex-1 items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 shadow-2xs"
+                  title={`Jira Ticket: ${displayKey}`}
+                >
+                  <Check size={13} weight="bold" className="shrink-0 text-emerald-600" />
+                  <span className="truncate">Pushed ({displayKey})</span>
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={handleSyncStatus}
+                disabled={syncing}
+                className="inline-flex shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition cursor-pointer shadow-2xs disabled:opacity-50"
+                title="Sync status from Jira"
+              >
+                <ArrowsClockwise size={12} weight="bold" className={cn("text-slate-500", syncing && "animate-spin text-blue-600")} />
+                <span>Sync</span>
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={handleOpenClick}
+              disabled={creating}
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 transition hover:bg-gray-50 hover:text-gray-900 cursor-pointer shadow-2xs"
+              title="Create Jira ticket"
+            >
+              <Ticket size={14} weight="bold" className="text-gray-500" />
+              <span>Create Jira ticket</span>
+            </button>
+          )}
+        </div>
+      ) : linked ? (
         <div className="flex flex-col items-start gap-1">
           {isUrl ? (
             <a

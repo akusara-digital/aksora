@@ -38,11 +38,13 @@ export function ModuleDetailViewSidebar({
   metadataFields,
   fieldIcons,
   setLightboxSrc,
+  footer,
 }: {
   row: TableRow;
   metadataFields: FieldConfig[];
   fieldIcons: Record<string, ReactNode>;
   setLightboxSrc: (src: string) => void;
+  footer?: ReactNode;
 }) {
   const createdBy = String(row.createdBy ?? row.assignee ?? "").trim();
   const createdAt = row.createdAt ? String(row.createdAt) : "";
@@ -75,6 +77,8 @@ export function ModuleDetailViewSidebar({
           {updatedAt && <SidebarRow label="Updated at">{formatDateTime(updatedAt)}</SidebarRow>}
         </div>
       )}
+
+      {footer && <div className="mt-4 border-t border-gray-200 pt-4">{footer}</div>}
     </aside>
   );
 }
