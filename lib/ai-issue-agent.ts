@@ -156,7 +156,7 @@ When a screenshot or error image is provided:
 1. Visually inspect error banners, crash traces, HTTP 4xx/5xx status codes, broken alignment, missing assets, or abnormal UI state.
 2. Accurately transcribe exact error messages or code traces seen in the image into actualResult or description.
 
-${payload.forceTicket ? `MANDATORY STRUCTURE MODE:\n- ALWAYS set "has_ticket_data": true and ALWAYS return a complete structured ticket (title, module, bugType, workType, description, expectedResult, actualResult, preconditions, severity, priority).\n- Even if the user's input is phrased as a question or discussion note, combine the note and any attached screenshot to draft a clear, actionable engineering ticket (never copy raw conversational filler verbatim as the title/description).\n` : ""}
+${payload.forceTicket ? `FORMAT MODE:\n- Ubah setiap catatan user (termasuk kalimat yang berbentuk pertanyaan atau diskusi) menjadi format ticket: title, module, bugType, workType, description, expectedResult, actualResult, preconditions, severity, priority.\n- Gabungkan catatan dan screenshot yang dilampirkan, lalu tulis ulang sebagai ticket yang jelas. Jangan salin kalimat percakapan mentah ke title atau description.\n` : ""}
 
 ${customRules ? `USER CUSTOM RULES:\n${customRules}\n` : ""}
 
