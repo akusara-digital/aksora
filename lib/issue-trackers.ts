@@ -700,6 +700,36 @@ export async function fetchJiraMembers(tracker: TrackerRow): Promise<JiraMember[
   return [];
 }
 
+/** Fetch existing labels from Jira Cloud (`GET /rest/api/3/label`). */
+export async function fetchJiraLabels(tracker: TrackerRow): Promise<string[]> {
+  if (tracker.kind !== "jira") return [];
+  const secret = secretOf(tracker);
+  const cfg = parseConfig(tracker, "jira");
+  const origin = await jiraOrigin(cfg.host);
+  const auth = `Basic ${Buffer.from(`${cfg.email}:${secret}`).toString("base64")}`;
+
+  try {
+    const res = await fetch(`${origin}/rest/api/3/label?maxResults=100`, {
+      headers: { Authorization: auth, Accept: "application/json" },
+      redirect: "error",
+    });
+    if (!res.ok) return [];
+    const json = (await res.json()) as { values?: unknown[] };
+    if (!Array.isArray(json.values)) return [];
+    const seen = new Set<string>();
+    const labels: string[] = [];
+    for (const raw of json.values) {
+      const val = String(raw ?? "").trim();
+      if (!val || seen.has(val.toLowerCase())) continue;
+      seen.add(val.toLowerCase());
+      labels.push(val);
+    }
+    return labels.sort((a, b) => a.localeCompare(b));
+  } catch {
+    return [];
+  }
+}
+
 export interface TicketStatusResult {
   key: string;
   statusName: string;

@@ -62,6 +62,7 @@ export function PushToJiraModal({
     BASE_SCOPE_OPTIONS.some((o) => o.value === defaultModule) ? defaultModule : "",
   );
   const [jiraMembers, setJiraMembers] = useState<Array<{ label: string; value: string }>>([]);
+  const [jiraLabels, setJiraLabels] = useState<string[]>([]);
   const [isJiraConnected, setIsJiraConnected] = useState<boolean | null>(() =>
     initialConnected !== undefined ? initialConnected : null,
   );
@@ -82,7 +83,8 @@ export function PushToJiraModal({
     }
     let active = true;
     setLoadingMembers(true);
-    fetch(`/api/issue-trackers/jira/members${trackerId ? `?trackerId=${trackerId}` : ""}`)
+    const qs = trackerId ? `?trackerId=${trackerId}` : "";
+    fetch(`/api/issue-trackers/jira/members${qs}`)
       .then((res) => res.json())
       .then((json) => {
         if (!active) return;
@@ -94,6 +96,12 @@ export function PushToJiraModal({
           if (json.data && Array.isArray(json.data) && json.data.length > 0) {
             setJiraMembers(json.data);
           }
+          fetch(`/api/issue-trackers/jira/labels${qs}`)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((lj) => {
+              if (active && Array.isArray(lj?.data)) setJiraLabels(lj.data);
+            })
+            .catch(() => {});
         }
       })
       .catch((err) => {
@@ -140,7 +148,20 @@ export function PushToJiraModal({
     });
   };
 
-  const scopeOptions = BASE_SCOPE_OPTIONS;
+  const envSeen = new Set(ENVIRONMENT_OPTIONS.map((o) => o.value.toLowerCase()));
+  const extraEnvLabels = jiraLabels
+    .filter((lbl) => !envSeen.has(lbl.toLowerCase()) && /^(dev|development|staging|stage|uat|prod|production|qa|local|sandbox)/i.test(lbl))
+    .map((lbl) => ({ label: `🏷️ ${lbl}`, value: lbl }));
+  const environmentOptions = [...ENVIRONMENT_OPTIONS, ...extraEnvLabels];
+
+  const usedInEnvOrBase = new Set([
+    ...environmentOptions.map((o) => o.value.toLowerCase()),
+    ...BASE_SCOPE_OPTIONS.map((o) => o.value.toLowerCase()).filter(Boolean),
+  ]);
+  const extraScopeLabels = jiraLabels
+    .filter((lbl) => !usedInEnvOrBase.has(lbl.toLowerCase()))
+    .map((lbl) => ({ label: `🏷️ ${lbl}`, value: lbl }));
+  const scopeOptions = [...BASE_SCOPE_OPTIONS, ...extraScopeLabels];
 
   const modal = (
     <div
@@ -264,7 +285,7 @@ export function PushToJiraModal({
                   value={environment}
                   onChange={setEnvironment}
                   disabled={submitting}
-                  options={ENVIRONMENT_OPTIONS}
+                  options={environmentOptions}
                   className="rounded-xl border-slate-200 px-3.5 py-2.5 text-xs font-medium text-slate-700"
                 />
               </div>
