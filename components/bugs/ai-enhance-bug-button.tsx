@@ -44,6 +44,7 @@ export function AiEnhanceBugButton({ className, onFormChange }: AiEnhanceBugButt
     const actualInput = form?.querySelector<HTMLTextAreaElement>('textarea[name="actualResult"]');
     const expectedInput = form?.querySelector<HTMLTextAreaElement>('textarea[name="expectedResult"]');
     const notesInput = form?.querySelector<HTMLTextAreaElement>('textarea[name="notes"], textarea[name="description"]');
+    const suggestedDevInput = form?.querySelector<HTMLInputElement>('input[name="suggestedDev"]');
 
     const title = titleInput?.value.trim() || "";
     const steps = stepsInput?.value.trim() || "";
@@ -101,6 +102,10 @@ export function AiEnhanceBugButton({ className, onFormChange }: AiEnhanceBugButt
           ? `${enhanced.actualResult}\n\n[Suspected Cause]: ${enhanced.suspectedCause}`
           : enhanced.actualResult;
         setNativeValue(actualInput, fullActual);
+      }
+
+      if (enhanced.suggestedDev && suggestedDevInput && !suggestedDevInput.value.trim()) {
+        setNativeValue(suggestedDevInput, String(enhanced.suggestedDev));
       }
 
       onFormChange?.();

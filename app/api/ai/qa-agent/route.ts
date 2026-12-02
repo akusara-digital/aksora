@@ -20,6 +20,50 @@ import { humanizeErrorMessage } from "@/lib/error-utils";
 
 export const dynamic = "force-dynamic";
 
+async function getBugWorkspaceContext(workspaceId?: number | null) {
+  let workspaceMemory = "";
+  let availableWorkTypes: string[] = [];
+  if (!workspaceId) return { workspaceMemory, availableWorkTypes };
+  try {
+    const { db } = await import("@/lib/db");
+    const { fetchTrackerLabels, fetchTrackerWorkTypes } = await import("@/lib/issue-trackers");
+    const [recentBugs, activeTracker] = await Promise.all([
+      db.query<{ module?: string; title?: string; suggestedDev?: string }>(
+        `SELECT "module", "title", "suggestedDev" FROM "Bug" WHERE "workspaceId" = ? AND ("deletedAt" IS NULL OR "deletedAt" = '') ORDER BY "createdAt" DESC LIMIT 8`,
+        [workspaceId]
+      ),
+      db.get<import("@/lib/issue-trackers").TrackerRow>(
+        `SELECT * FROM "IssueTracker" WHERE "workspaceId" = ? AND "enabled" = 1 AND "deletedAt" IS NULL ORDER BY CASE WHEN "kind" = 'jira' THEN 0 ELSE 1 END, "id" ASC LIMIT 1`,
+        [workspaceId]
+      ),
+    ]);
+    let availableLabels: string[] = [];
+    if (activeTracker?.enabled) {
+      const [wt, lb] = await Promise.all([
+        fetchTrackerWorkTypes(activeTracker).catch(() => ({ workTypes: [] as string[] })),
+        fetchTrackerLabels(activeTracker).catch(() => [] as string[]),
+      ]);
+      availableWorkTypes = wt.workTypes;
+      availableLabels = lb;
+    }
+    if (recentBugs.length > 0) {
+      const knownModules = Array.from(new Set(recentBugs.map((b) => b.module).filter(Boolean)));
+      const knownDevs = Array.from(new Set(recentBugs.map((b) => b.suggestedDev).filter(Boolean)));
+      const recentTitles = recentBugs.slice(0, 4).map((b) => b.title).filter(Boolean);
+      workspaceMemory = `WORKSPACE DEFECT CONTEXT & MODULE MEMORY:\n- Known Modules: ${knownModules.join(", ")}${knownDevs.length > 0 ? `\n- Known Devs: ${knownDevs.join(", ")}` : ""}\n- Recent Reported Bugs in workspace:\n  * ${recentTitles.join("\n  * ")}`;
+    }
+    if (availableWorkTypes.length > 0) {
+      workspaceMemory = `${workspaceMemory ? `${workspaceMemory}\n` : ""}AVAILABLE JIRA WORK TYPES: ${availableWorkTypes.join(", ")}. Choose the most accurate workType from this list for the ticket.`;
+    }
+    if (availableLabels.length > 0) {
+      workspaceMemory = `${workspaceMemory ? `${workspaceMemory}\n` : ""}AVAILABLE LABELS: ${availableLabels.join(", ")}. Pick the most accurate scope label as suggestedScope if one clearly matches, otherwise null.`;
+    }
+  } catch {
+    // keep AI call resilient if DB lookup fails
+  }
+  return { workspaceMemory, availableWorkTypes };
+}
+
 export async function POST(req: Request) {
   const user = await getCurrentUser();
   if (!user) {
@@ -149,13 +193,15 @@ Respond ONLY with valid JSON in this exact structure with no extra prose or mark
         return NextResponse.json({ error: "Bug description, title, or screenshot image is required" }, { status: 400 });
       }
 
+      const { workspaceMemory } = await getBugWorkspaceContext(user.activeWorkspaceId);
+
       const systemPrompt = `You are a Senior QA Specialist and Vision Triage Engineer.
 Transform rough, informal bug notes and/or attached error screenshot into a standardized, professional engineering bug report.
 If a screenshot is provided:
 - Visually inspect any error banners, crash traces, HTTP 4xx/5xx status codes, broken alignment, missing assets, or abnormal UI state.
 - Accurately transcribe exact error messages or code traces seen in the image.
 - Set steps to reproduce that lead to the screen depicted in the image.
-
+${workspaceMemory ? `\n${workspaceMemory}\n` : ""}
 Respond ONLY with valid JSON in this exact structure with no extra markdown:
 {
   "title": "Clear concise bug title (e.g., [Checkout] Payment dialog displays 500 Internal Server Error)",
@@ -163,7 +209,9 @@ Respond ONLY with valid JSON in this exact structure with no extra markdown:
   "expectedResult": "What should happen according to specs",
   "actualResult": "What actually failed or occurred",
   "suspectedCause": "Brief technical hypothesis (e.g., flexbox overflow or state update timing)",
-  "suggestedSeverity": "Major" // Critical | Major | Minor | Low
+  "suggestedSeverity": "Major", // Critical | Major | Minor | Low
+  "suggestedDev": "Matched developer name from history or null",
+  "suggestedScope": "Matched label from available labels or null"
 }`;
 
       const userPrompt = `${currentTitle ? `Title draft: ${currentTitle}\n\n` : ""}${rawText ? `Notes from QA:\n${rawText}\n\n` : ""}${imageBase64 ? "Attached screenshot of the error / visual defect." : ""}`;
@@ -196,47 +244,7 @@ Respond ONLY with valid JSON in this exact structure with no extra markdown:
 
     // 2b. Action: Autonomous Issue & Bug Agent (SnapTest style)
     if (body.action === "issue_agent") {
-      let workspaceMemory = "";
-      let availableWorkTypes: string[] = [];
-      let availableLabels: string[] = [];
-      if (user.activeWorkspaceId) {
-        try {
-          const { db } = await import("@/lib/db");
-          const { fetchTrackerLabels, fetchTrackerWorkTypes } = await import("@/lib/issue-trackers");
-          const [recentBugs, activeTracker] = await Promise.all([
-            db.query<{ module?: string; title?: string; suggestedDev?: string }>(
-              `SELECT "module", "title", "suggestedDev" FROM "Bug" WHERE "workspaceId" = ? AND ("deletedAt" IS NULL OR "deletedAt" = '') ORDER BY "createdAt" DESC LIMIT 8`,
-              [user.activeWorkspaceId]
-            ),
-            db.get<import("@/lib/issue-trackers").TrackerRow>(
-              `SELECT * FROM "IssueTracker" WHERE "workspaceId" = ? AND "enabled" = 1 AND "deletedAt" IS NULL ORDER BY CASE WHEN "kind" = 'jira' THEN 0 ELSE 1 END, "id" ASC LIMIT 1`,
-              [user.activeWorkspaceId]
-            ),
-          ]);
-          if (activeTracker?.enabled) {
-            const [wt, lb] = await Promise.all([
-              fetchTrackerWorkTypes(activeTracker).catch(() => ({ workTypes: [] as string[] })),
-              fetchTrackerLabels(activeTracker).catch(() => [] as string[]),
-            ]);
-            availableWorkTypes = wt.workTypes;
-            availableLabels = lb;
-          }
-          if (recentBugs.length > 0) {
-            const knownModules = Array.from(new Set(recentBugs.map((b: { module?: string }) => b.module).filter(Boolean)));
-            const knownDevs = Array.from(new Set(recentBugs.map((b: { suggestedDev?: string }) => b.suggestedDev).filter(Boolean)));
-            const recentTitles = recentBugs.slice(0, 4).map((b: { title?: string }) => b.title).filter(Boolean);
-            workspaceMemory = `WORKSPACE DEFECT CONTEXT & MODULE MEMORY:\n- Known Modules: ${knownModules.join(", ")}${knownDevs.length > 0 ? `\n- Known Devs: ${knownDevs.join(", ")}` : ""}\n- Recent Reported Bugs in workspace:\n  * ${recentTitles.join("\n  * ")}`;
-          }
-          if (availableWorkTypes.length > 0) {
-            workspaceMemory = `${workspaceMemory ? `${workspaceMemory}\n` : ""}AVAILABLE JIRA WORK TYPES: ${availableWorkTypes.join(", ")}. Choose the most accurate workType from this list for the ticket.`;
-          }
-          if (availableLabels.length > 0) {
-            workspaceMemory = `${workspaceMemory ? `${workspaceMemory}\n` : ""}AVAILABLE LABELS: ${availableLabels.join(", ")}. Pick the most accurate scope label as suggestedScope if one clearly matches, otherwise null.`;
-          }
-        } catch {
-          // keep AI call resilient if DB lookup fails
-        }
-      }
+      const { workspaceMemory, availableWorkTypes } = await getBugWorkspaceContext(user.activeWorkspaceId);
 
       const mergedPayload = {
         ...(body.payload || {}),

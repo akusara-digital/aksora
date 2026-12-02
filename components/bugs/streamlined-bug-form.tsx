@@ -173,6 +173,7 @@ export function StreamlinedBugForm({
         initialData.module ||
         initialData.preconditions ||
         initialData.suggestedDev ||
+        initialData.suggestedScope ||
         initialData.relatedItems
       ) {
         setShowOptional(true);
