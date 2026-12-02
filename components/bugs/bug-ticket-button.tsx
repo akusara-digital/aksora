@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowSquareOut, Ticket, Check, ArrowsClockwise } from "@phosphor-icons/react";
+import { ArrowSquareOut, Ticket, Check, ArrowsClockwise, CircleNotch } from "@phosphor-icons/react";
 import { toast } from "@/components/ui/toast";
 import { PushToJiraModal } from "./push-to-jira-modal";
 import { cn } from "@/lib/utils";
@@ -248,11 +248,20 @@ export function BugTicketButton({
               type="button"
               onClick={handleOpenClick}
               disabled={creating}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 transition hover:bg-gray-50 hover:text-gray-900 cursor-pointer shadow-2xs"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 transition hover:bg-gray-50 hover:text-gray-900 cursor-pointer shadow-2xs disabled:cursor-not-allowed disabled:opacity-60"
               title="Create Jira ticket"
             >
-              <Ticket size={14} weight="bold" className="text-gray-500" />
-              <span>Create Jira ticket</span>
+              {creating ? (
+                <>
+                  <CircleNotch size={14} weight="bold" className="animate-spin text-blue-600" />
+                  <span>Creating...</span>
+                </>
+              ) : (
+                <>
+                  <Ticket size={14} weight="bold" className="text-gray-500" />
+                  <span>Create Jira ticket</span>
+                </>
+              )}
             </button>
           )}
         </div>
@@ -307,11 +316,20 @@ export function BugTicketButton({
           type="button"
           onClick={handleOpenClick}
           disabled={creating}
-          className="inline-flex items-center gap-1.5 rounded-sm border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-600 transition hover:bg-gray-100 hover:text-gray-900 cursor-pointer shadow-2xs whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 rounded-sm border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-600 transition hover:bg-gray-100 hover:text-gray-900 cursor-pointer shadow-2xs whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-60"
           title="Create Jira ticket"
         >
-          <Ticket size={14} weight="bold" className="text-gray-500" />
-          <span>Create ticket</span>
+          {creating ? (
+            <>
+              <CircleNotch size={14} weight="bold" className="animate-spin text-blue-600" />
+              <span>Creating...</span>
+            </>
+          ) : (
+            <>
+              <Ticket size={14} weight="bold" className="text-gray-500" />
+              <span>Create ticket</span>
+            </>
+          )}
         </button>
       )}
 

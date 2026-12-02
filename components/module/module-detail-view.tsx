@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, PencilSimple, Trash, PaperPlaneTilt, Checks, X, Copy } from "@phosphor-icons/react";
+import { ArrowLeft, PencilSimple, Trash, PaperPlaneTilt, Checks, X, Copy, CircleNotch } from "@phosphor-icons/react";
 import { toast } from "@/components/ui/toast";
 import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
 import { Breadcrumb } from "@/components/layout/breadcrumb";
@@ -205,9 +205,13 @@ export function ModuleDetailView({
                     setSavingInline(false);
                   }
                 }}
-                className="inline-flex items-center gap-1.5 rounded-sm bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-700 cursor-pointer shadow-2xs disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-sm bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-700 cursor-pointer shadow-2xs disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <Checks size={12} weight="bold" />
+                {savingInline ? (
+                  <CircleNotch size={12} weight="bold" className="animate-spin" />
+                ) : (
+                  <Checks size={12} weight="bold" />
+                )}
                 {savingInline ? "Saving..." : "Save Changes"}
               </button>
             </>

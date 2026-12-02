@@ -9,7 +9,7 @@ import { validateProjectSelection } from "@/lib/project-utils";
 import { ProjectRequiredBanner } from "@/components/projects/project-required-banner";
 import { toast } from "@/components/ui/toast";
 import { AiEnhanceBugButton } from "@/components/bugs/ai-enhance-bug-button";
-import { CaretRight } from "@phosphor-icons/react";
+import { CaretRight, CircleNotch } from "@phosphor-icons/react";
 
 type Row = Record<string, unknown> & { id?: string | number };
 type DuplicateRow = { id: string | number; code: string; title: string; status: string };
@@ -481,16 +481,22 @@ export function ModuleWorkspaceForm({
  type="submit"
  disabled={pending}
  className={cn(
-"h-10 rounded-lg px-8 text-sm font-bold text-white shadow-md transition-all duration-150 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50",
+"inline-flex items-center justify-center gap-2 h-10 rounded-lg px-8 text-sm font-bold text-white shadow-md transition-all duration-150 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer",
 "bg-blue-600 hover:bg-blue-700",
  )}
  >
- {pending ?"Processing..." : editingRow ?`Save ${shortTitle.replace(/s$/i, "")}` : (submitLabel ?? `Add ${shortTitle.replace(/s$/i, "")}`)}
+ {pending ? (
+   <>
+     <CircleNotch size={15} weight="bold" className="animate-spin text-white" />
+     <span>{editingRow ? "Saving..." : "Processing..."}</span>
+   </>
+ ) : editingRow ? `Save ${shortTitle.replace(/s$/i, "")}` : (submitLabel ?? `Add ${shortTitle.replace(/s$/i, "")}`)}
  </button>
  <button
  type="button"
+ disabled={pending}
  onClick={onCancel}
- className="h-10 rounded-lg bg-white border border-gray-200 px-5 text-sm font-bold text-gray-700 transition-all duration-150 hover:bg-gray-50"
+ className="h-10 rounded-lg bg-white border border-gray-200 px-5 text-sm font-bold text-gray-700 transition-all duration-150 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
  >
  Cancel
  </button>

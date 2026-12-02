@@ -237,6 +237,8 @@ export function ModuleWorkspaceShell({
  const [bugCreateMode, setBugCreateMode] = useState<BugCreateMode>("ai");
  const [manualBugDraft, setManualBugDraft] = useState<Record<string, unknown> | null>(null);
  const [isBugAiBusy, setIsBugAiBusy] = useState(false);
+ const [directSubmitting, setDirectSubmitting] = useState(false);
+ const effectivePending = pending || directSubmitting;
  const [selectedBugProject, setSelectedBugProject] = useState<string>(
    () => selectValues.project || relatedOptions.project?.[0]?.value || "",
  );
@@ -272,6 +274,8 @@ export function ModuleWorkspaceShell({
    const isPushToJira = typeof options === "object" && options?.pushToJira;
 
    if (isPushToJira && !editingRow) {
+     if (directSubmitting) return;
+     setDirectSubmitting(true);
      try {
        const res = await fetch(`/api/items/${module}`, {
          method: "POST",
@@ -310,6 +314,8 @@ export function ModuleWorkspaceShell({
        router.refresh();
      } catch (err) {
        toast(err instanceof Error ? err.message : "Failed to create bug", "error");
+     } finally {
+       setDirectSubmitting(false);
      }
    } else {
      clearAiSession("bug");
@@ -545,7 +551,7 @@ export function ModuleWorkspaceShell({
       onCancelForm();
     }}
     onBusyChange={setIsBugAiBusy}
-    pending={pending}
+    pending={effectivePending}
     onDirectSubmit={handleDirectBugSubmit}
     onSwitchToManual={handleSwitchToManual}
   />
@@ -556,7 +562,7 @@ export function ModuleWorkspaceShell({
     selectedProject={selectedBugProject || selectValues.project || relatedOptions.project?.[0]?.value || ""}
     devOptions={relatedOptions.suggestedDev || relatedOptions.assignee || []}
     initialData={editingRow || manualBugDraft}
-    pending={pending}
+    pending={effectivePending}
     onCancel={() => {
       onCancelForm();
     }}
@@ -575,7 +581,7 @@ export function ModuleWorkspaceShell({
   setFieldErrors={setFieldErrors}
   canAdd={canAdd}
  canEdit={canEdit}
- pending={pending}
+ pending={effectivePending}
  isViewer={isViewer}
  relatedOptions={relatedOptions}
  selectValues={selectValues}
