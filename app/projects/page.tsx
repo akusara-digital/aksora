@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Projects - Aksora",
+  title: "Projects",
   description: "Manage projects, test plans, and engineering assets across your workspace.",
 };
 

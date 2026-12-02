@@ -1,9 +1,14 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { WeeklyReportClient } from "./weekly-report-client";
 import { getMonday, toDateStr, getSunday } from "./report-utils";
 import type { WeeklyReportData } from "./report-types";
 import { PageShell } from "@/components/layout/page-shell";
 import { TrendUp } from "@phosphor-icons/react/dist/ssr";
+
+export const metadata: Metadata = {
+  title: "Weekly Report",
+};
 
 async function getInitialReport(): Promise<WeeklyReportData | null> {
   try {

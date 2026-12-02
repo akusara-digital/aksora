@@ -54,7 +54,10 @@ export async function generateMetadata({
 
   const moduleKey = rawModule as ModuleKey;
   const config = moduleConfigs[moduleKey];
-  const moduleLabel = config?.shortTitle ?? moduleKey;
+  const MENU_LABEL_OVERRIDE: Partial<Record<ModuleKey, string>> = {
+    "work-logs": "Daily Work",
+  };
+  const moduleLabel = MENU_LABEL_OVERRIDE[moduleKey] ?? config?.shortTitle ?? moduleKey;
 
   const rawViewParam = Array.isArray(query.view) ? query.view[0] : query.view;
   const viewId = rawViewParam ? String(rawViewParam).trim() || null : null;
@@ -107,11 +110,11 @@ export async function generateMetadata({
     }
   }
 
-  // Default module-level metadata
+  // Default module-level metadata (app/layout.tsx template appends " | Aksora")
   return {
-    title: `${moduleLabel} - Aksora`,
+    title: moduleLabel,
     openGraph: {
-      title: `${moduleLabel} - Aksora`,
+      title: `${moduleLabel} | Aksora`,
       description: `View and manage ${moduleLabel.toLowerCase()}`,
       type: "website",
       siteName: "Aksora",

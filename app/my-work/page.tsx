@@ -1,4 +1,5 @@
 import { Briefcase } from "@phosphor-icons/react/dist/ssr";
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { PageShell } from "@/components/layout/page-shell";
 import { DashboardViewToggle } from "@/components/dashboard/dashboard-view-toggle";
@@ -7,6 +8,10 @@ import { getMyWorkItems, getTodayWorkLogStats } from "@/lib/my-work";
 import { MyWorkView } from "@/components/my-work/my-work-view";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "My Work",
+};
 
 export default async function MyWorkPage() {
   const user = await getCurrentUser();

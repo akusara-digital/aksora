@@ -1,8 +1,13 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { getCurrentUser } from "@/lib/auth";
 import { isManagementAdmin, normalizeRole } from "@/lib/roles";
 import { getSettingsGroups } from "@/lib/settings-nav";
 import { SettingsNav } from "@/components/settings/settings-nav";
+
+export const metadata: Metadata = {
+  title: "Settings",
+};
 
 export default async function SettingsLayout({
   children,

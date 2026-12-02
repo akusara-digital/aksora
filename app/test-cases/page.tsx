@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import {
   getAllTestCasesWithSuite,
   getAllTestSuitesWithPlan,
@@ -10,6 +11,10 @@ import { SuitesHeaderActions } from "@/components/test-management/suites-header-
 import { Checks } from "@phosphor-icons/react/dist/ssr";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Test Cases",
+};
 
 export default async function TestCasesPage({
   searchParams,

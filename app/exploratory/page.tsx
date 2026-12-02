@@ -7,7 +7,7 @@ import { ExploratorySessionView, ExploratorySessionItem } from "@/components/tes
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Exploratory Testing Charters (SBTM) | Aksora",
+  title: "Exploratory Testing",
   description: "Session-based exploratory test management with timeboxes and live bug reporting",
 };
 

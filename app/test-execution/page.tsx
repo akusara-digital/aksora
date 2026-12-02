@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth-core";
 import { PageShell } from "@/components/layout/page-shell";
@@ -6,6 +7,10 @@ import { ExecutionSuiteCards } from "./execution-suite-cards";
 import { SuitesHeaderActions } from "@/components/test-management/suites-header-actions";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Test Runs",
+};
 
 export default async function TestExecutionPage({
   searchParams,
