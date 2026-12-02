@@ -730,6 +730,58 @@ export async function fetchJiraLabels(tracker: TrackerRow): Promise<string[]> {
   }
 }
 
+/** Fetch labels from any supported 3rd-party tracker (Jira, GitHub, Trello; Lark returns empty). */
+export async function fetchTrackerLabels(tracker: TrackerRow): Promise<string[]> {
+  if (tracker.kind === "jira") return fetchJiraLabels(tracker);
+
+  const secret = secretOf(tracker);
+  const seen = new Set<string>();
+  const addUnique = (items: string[]) => {
+    const out: string[] = [];
+    for (const raw of items) {
+      const val = raw.trim();
+      if (!val || seen.has(val.toLowerCase())) continue;
+      seen.add(val.toLowerCase());
+      out.push(val);
+    }
+    return out.sort((a, b) => a.localeCompare(b));
+  };
+
+  try {
+    if (tracker.kind === "github") {
+      const cfg = parseConfig(tracker, "github");
+      const res = await fetch(
+        `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/labels?per_page=100`,
+        {
+          headers: {
+            Authorization: `Bearer ${secret}`,
+            Accept: "application/vnd.github+json",
+            "User-Agent": "Aksora-QA-Hub",
+          },
+        },
+      );
+      if (!res.ok) return [];
+      const json = (await res.json()) as Array<{ name?: string }>;
+      return Array.isArray(json) ? addUnique(json.map((l) => String(l.name || ""))) : [];
+    }
+
+    if (tracker.kind === "trello") {
+      const cfg = parseConfig(tracker, "trello");
+      const qs = new URLSearchParams({ key: cfg.apiKey, token: secret, limit: "100" });
+      const res = await fetch(`https://api.trello.com/1/boards/${encodeURIComponent(cfg.boardId)}/labels?${qs}`, {
+        redirect: "error",
+      });
+      if (!res.ok) return [];
+      const json = (await res.json()) as Array<{ name?: string }>;
+      return Array.isArray(json) ? addUnique(json.map((l) => String(l.name || ""))) : [];
+    }
+  } catch {
+    return [];
+  }
+
+  return [];
+}
+
 export interface TicketStatusResult {
   key: string;
   statusName: string;

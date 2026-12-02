@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getAccessScope } from "@/lib/data-helpers";
 import { db } from "@/lib/db";
-import { fetchJiraLabels, getTracker, type TrackerRow } from "@/lib/issue-trackers";
+import { fetchTrackerLabels, getTracker, type TrackerRow } from "@/lib/issue-trackers";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +23,7 @@ export async function GET(request: Request) {
 
   if (!tracker) {
     tracker = await db.get<TrackerRow>(
-      `SELECT * FROM "IssueTracker" WHERE "workspaceId" = ? AND "kind" = 'jira' AND "enabled" = 1 AND "deletedAt" IS NULL ORDER BY "id" ASC LIMIT 1`,
+      `SELECT * FROM "IssueTracker" WHERE "workspaceId" = ? AND "enabled" = 1 AND "deletedAt" IS NULL ORDER BY CASE WHEN "kind" = 'jira' THEN 0 ELSE 1 END, "id" ASC LIMIT 1`,
       [scope.workspaceId],
     );
   }
@@ -32,12 +32,12 @@ export async function GET(request: Request) {
     return NextResponse.json({
       data: [],
       connected: false,
-      error: "Jira integration is not configured or disabled in this workspace.",
+      error: "No enabled issue tracker found in this workspace.",
     });
   }
 
   try {
-    const labels = await fetchJiraLabels(tracker);
+    const labels = await fetchTrackerLabels(tracker);
     return NextResponse.json({
       data: labels,
       connected: true,

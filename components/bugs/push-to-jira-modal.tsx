@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { CircleNotch, GearSix, ArrowSquareOut, WarningCircle } from "@phosphor-icons/react";
 import { CustomSelect } from "@/components/ui/custom-select";
-import { ProviderLogo } from "@/components/integrations/provider-logo";
+import { ProviderLogo, type ProviderKind } from "@/components/integrations/provider-logo";
 
 export interface PushToJiraModalProps {
   isOpen: boolean;
@@ -19,6 +19,7 @@ export interface PushToJiraModalProps {
   submitting?: boolean;
   hideSaveWithoutPush?: boolean;
   trackerId?: number;
+  trackerKind?: string;
   initialConnected?: boolean;
   returnUrl?: string;
   onConfirmPush: (config: {
@@ -74,6 +75,7 @@ export function PushToJiraModal({
   submitting = false,
   hideSaveWithoutPush = false,
   trackerId,
+  trackerKind = "jira",
   initialConnected,
   returnUrl = "/bugs",
   onConfirmPush,
@@ -109,8 +111,22 @@ export function PushToJiraModal({
       return;
     }
     let active = true;
-    setLoadingMembers(true);
     const qs = trackerId ? `?trackerId=${trackerId}` : "";
+    if (trackerKind !== "jira") {
+      setIsJiraConnected(true);
+      setLoadingMembers(false);
+      fetch(`/api/issue-trackers/jira/labels${qs}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((lj) => {
+          if (active && Array.isArray(lj?.data)) setJiraLabels(lj.data);
+        })
+        .catch(() => {});
+      return () => {
+        active = false;
+      };
+    }
+
+    setLoadingMembers(true);
     fetch(`/api/issue-trackers/jira/members${qs}`)
       .then((res) => res.json())
       .then((json) => {
@@ -176,6 +192,9 @@ export function PushToJiraModal({
   };
 
   const { environmentOptions, scopeOptions } = buildJiraLabelOptions(jiraLabels);
+
+  const providerLabel = trackerKind === "github" ? "GitHub" : trackerKind.charAt(0).toUpperCase() + trackerKind.slice(1);
+  const providerIconKind = (trackerKind || "jira") as ProviderKind;
 
   const modal = (
     <div
@@ -255,7 +274,7 @@ export function PushToJiraModal({
               </div>
               <div className="min-w-0 flex-1">
                 <h2 id="push-jira-title" className="text-base font-bold text-slate-900 leading-tight">
-                  Push to Jira Confirmation
+                  Push to {providerLabel} Confirmation
                 </h2>
                 <p className="text-xs text-slate-500 mt-1 leading-relaxed">
                   Confirm assignee, environment, and scope label before uploading to Jira.
@@ -352,21 +371,21 @@ export function PushToJiraModal({
                 {submitting ? (
                   <>
                     <CircleNotch size={14} className="animate-spin text-white" />
-                    <span>Pushing to Jira...</span>
+                    <span>Pushing to {providerLabel}...</span>
                   </>
                 ) : !assignee ? (
                   <>
                     <span className="inline-flex h-4 w-4 items-center justify-center rounded-xs bg-white">
-                      <ProviderLogo kind="jira" size={12} />
+                      <ProviderLogo kind={providerIconKind} size={12} />
                     </span>
                     <span>Push without Assignee</span>
                   </>
                 ) : (
                   <>
                     <span className="inline-flex h-4 w-4 items-center justify-center rounded-xs bg-white">
-                      <ProviderLogo kind="jira" size={12} />
+                      <ProviderLogo kind={providerIconKind} size={12} />
                     </span>
-                    <span>Push to Jira</span>
+                    <span>Push to {providerLabel}</span>
                   </>
                 )}
               </button>

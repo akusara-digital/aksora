@@ -8,7 +8,7 @@ import {
   Tag,
   Plus,
 } from "@phosphor-icons/react";
-import { ProviderLogo } from "@/components/integrations/provider-logo";
+import { ProviderLogo, type ProviderKind } from "@/components/integrations/provider-logo";
 import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
 import { toast } from "@/components/ui/toast";
 import { CustomSelect } from "@/components/ui/custom-select";
@@ -110,10 +110,10 @@ export function StreamlinedBugForm({
       .then((json) => {
         if (!active) return;
         const trackers = (json.data as Array<{ id: number; name: string; kind: string; enabled: boolean }>) || [];
-        const jira = trackers.find((t) => t.kind === "jira" && t.enabled);
-        setJiraTracker(jira ? { id: jira.id, name: jira.name, kind: jira.kind } : null);
-        if (jira) {
-          fetch(`/api/issue-trackers/jira/labels?trackerId=${jira.id}`)
+        const activeTracker = trackers.find((t) => t.kind === "jira" && t.enabled) || trackers.find((t) => t.enabled);
+        setJiraTracker(activeTracker ? { id: activeTracker.id, name: activeTracker.name, kind: activeTracker.kind } : null);
+        if (activeTracker) {
+          fetch(`/api/issue-trackers/jira/labels?trackerId=${activeTracker.id}`)
             .then((r) => (r.ok ? r.json() : null))
             .then((lj) => {
               if (active && Array.isArray(lj?.data)) setJiraLabels(lj.data);
@@ -533,6 +533,7 @@ export function StreamlinedBugForm({
                 relatedItems={relatedItems}
                 setRelatedItems={setRelatedItems}
                 trackerConnected={Boolean(jiraTracker)}
+                trackerKind={jiraTracker?.kind}
                 environment={jiraEnv}
                 setEnvironment={setJiraEnv}
                 scopeLabel={jiraScope}
@@ -585,16 +586,16 @@ export function StreamlinedBugForm({
               onClick={handlePushToJiraClick}
               disabled={pending}
               className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-700 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition cursor-pointer disabled:opacity-50"
-              title="Save bug in Aksora and push directly to Jira"
+              title={`Save bug in Aksora and push directly to ${jiraTracker.kind === "github" ? "GitHub" : jiraTracker.kind.charAt(0).toUpperCase() + jiraTracker.kind.slice(1)}`}
             >
               {pending ? (
                 <CircleNotch size={13} className="animate-spin text-white" />
               ) : (
                 <>
                   <span className="inline-flex h-4 w-4 items-center justify-center rounded-xs bg-white">
-                    <ProviderLogo kind="jira" size={12} />
+                    <ProviderLogo kind={(jiraTracker.kind as ProviderKind) || "jira"} size={12} />
                   </span>
-                  <span>Push to Jira</span>
+                  <span>Push to {jiraTracker.kind === "github" ? "GitHub" : jiraTracker.kind.charAt(0).toUpperCase() + jiraTracker.kind.slice(1)}</span>
                 </>
               )}
             </button>
@@ -629,6 +630,7 @@ export function StreamlinedBugForm({
         defaultScope={jiraScope}
         submitting={pending}
         trackerId={jiraTracker?.id}
+        trackerKind={jiraTracker?.kind}
         hideSaveWithoutPush={true}
         onConfirmPush={handleConfirmPush}
         onSaveWithoutPush={handleSaveWithoutPush}

@@ -20,6 +20,7 @@ interface BugCollapsibleDetailsProps {
   relatedItems: string;
   setRelatedItems: (val: string) => void;
   trackerConnected?: boolean;
+  trackerKind?: string;
   environment?: string;
   setEnvironment?: (val: string) => void;
   scopeLabel?: string;
@@ -41,6 +42,7 @@ export function BugCollapsibleDetails({
   relatedItems,
   setRelatedItems,
   trackerConnected = false,
+  trackerKind = "jira",
   environment = "Development",
   setEnvironment,
   scopeLabel = "",
@@ -221,7 +223,7 @@ export function BugCollapsibleDetails({
           {trackerConnected && setEnvironment && environmentOptions.length > 0 && (
             <div>
               <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                Environment Label (Jira)
+                Environment Label ({trackerKind === "github" ? "GitHub" : trackerKind.charAt(0).toUpperCase() + trackerKind.slice(1)})
               </label>
               <CustomSelect
                 value={environment}
@@ -235,7 +237,7 @@ export function BugCollapsibleDetails({
           {trackerConnected && setScopeLabel && scopeOptions.length > 0 && (
             <div>
               <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                Scope / Domain Label (Jira)
+                Scope / Domain Label ({trackerKind === "github" ? "GitHub" : trackerKind.charAt(0).toUpperCase() + trackerKind.slice(1)})
               </label>
               <CustomSelect
                 value={scopeLabel}
