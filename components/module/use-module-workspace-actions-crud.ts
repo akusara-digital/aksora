@@ -219,44 +219,12 @@ export function createCrudActions(args: CrudArgs) {
     router.refresh();
   }
 
-  function clearPendingDeleteTimer() {
-    if (undoTimerRef.current) {
-      clearTimeout(undoTimerRef.current);
-      undoTimerRef.current = null;
-    }
-  }
-
-  function cancelPendingDelete() {
-    clearPendingDeleteTimer();
-    setPendingDeleteId(null);
-    toast("Delete cancelled.", "success");
-  }
-
-  function requestDelete(id: string | number) {
-    if (undoTimerRef.current !== null && pendingDeleteId !== null && pendingDeleteId !== id) {
-      clearPendingDeleteTimer();
-      void onDelete(pendingDeleteId);
-    } else {
-      clearPendingDeleteTimer();
-    }
-    setPendingDeleteId(id);
-    toast("Item deleted. Undo available for", "info", {
-      duration: 4000,
-      countdown: true,
-      actionLabel: "Undo",
-      onAction: cancelPendingDelete,
-    });
-    undoTimerRef.current = setTimeout(() => {
-      undoTimerRef.current = null;
-      setPendingDeleteId(null);
-      void onDelete(id);
-    }, 4000);
-  }
-
   function performSingleDelete() {
     if (deleteId === null) return;
-    requestDelete(deleteId);
+    const idToDelete = deleteId;
     setDeleteId(null);
+    setPendingDeleteId(null);
+    void onDelete(idToDelete);
   }
 
   async function onUpdateStatus(id: number | string, status: string, sortOrder?: number) {
