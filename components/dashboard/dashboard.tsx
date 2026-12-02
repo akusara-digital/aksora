@@ -23,7 +23,6 @@ import {
   RecentActivityTableCard,
   TopProjectsCard,
 } from "@/components/dashboard/dashboard-bottom-row";
-import { CanaryHealthWidget } from "@/components/dashboard/canary-health-widget";
 import { TimesheetWidget } from "@/components/dashboard/timesheet-widget";
 import { ResolutionRateMetric } from "@/components/dashboard/dashboard-stat-cards";
 import { DashboardViewToggle } from "@/components/dashboard/dashboard-view-toggle";
@@ -328,14 +327,9 @@ export function Dashboard(props: DashboardProps) {
         </div>
       </section>
 
-      {/* Row 4: Utility Modules (Timesheet tracker + Canary health) */}
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-4">
-          <TimesheetWidget />
-        </div>
-        <div className="lg:col-span-8">
-          <CanaryHealthWidget />
-        </div>
+      {/* Row 4: Full-width Timesheet Tracker */}
+      <section>
+        <TimesheetWidget />
       </section>
 
       {/* Standup Modal */}
