@@ -84,16 +84,8 @@ export function StreamlinedBugForm({
   // Jira Integration state
   const [jiraTracker, setJiraTracker] = useState<{ id: number; name: string; kind: string } | null>(null);
 
-  // Optional collapsible details
-  const [showOptional, setShowOptional] = useState(() => {
-    return Boolean(
-      initialData?.suggestedDev ||
-      initialData?.module ||
-      initialData?.preconditions ||
-      initialData?.evidence ||
-      initialData?.relatedItems,
-    );
-  });
+  // Optional collapsible details (auto-hidden by default in both New and Edit)
+  const [showOptional, setShowOptional] = useState(false);
   const [suggestedDev, setSuggestedDev] = useState(() => String(initialData?.suggestedDev || ""));
   const [moduleName, setModuleName] = useState(() => String(initialData?.module || ""));
   const [preconditions, setPreconditions] = useState(() => String(initialData?.preconditions || ""));

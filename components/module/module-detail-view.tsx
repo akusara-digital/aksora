@@ -55,7 +55,7 @@ export function ModuleDetailView({
   config,
   fieldIcons,
   onClose,
-  onEdit: _onEdit,
+  onEdit,
   canAdd,
   onDuplicate,
   canEdit,
@@ -158,14 +158,7 @@ export function ModuleDetailView({
           {canEdit && !isEditingInline && (
             <button
               type="button"
-              onClick={() => {
-                const initial: Record<string, string> = {};
-                for (const f of config.fields) {
-                  initial[f.name] = String(row[f.name] ?? "");
-                }
-                setDraft(initial);
-                setIsEditingInline(true);
-              }}
+              onClick={() => onEdit()}
               className="inline-flex items-center gap-1.5 rounded-sm border border-sky-200 bg-white px-3 py-1.5 text-xs font-semibold text-sky-700 transition hover:bg-sky-50 cursor-pointer shadow-2xs"
             >
               <PencilSimple size={12} weight="bold" />
