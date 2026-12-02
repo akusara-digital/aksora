@@ -14,6 +14,7 @@ import {
   TrendUp,
 } from "@phosphor-icons/react";
 import { ModalShell } from "@/components/ui/modal-shell";
+import { ModalProjectSelector } from "@/components/projects/modal-project-selector";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
@@ -129,6 +130,13 @@ export function WorkLogFillGapModal({
       isOpen={isOpen}
       onClose={onClose}
       title="Complete Daily Work Hours"
+      titleAccessory={
+        <ModalProjectSelector
+          project={project}
+          onProjectChange={setProject}
+          projectOptions={projectList.map((p) => ({ value: p, label: p }))}
+        />
+      }
       description={`Add an automatic gap-fill entry for ${date} to meet your daily timesheet target.`}
       maxWidth="md"
       icon={
@@ -262,35 +270,18 @@ export function WorkLogFillGapModal({
           </div>
         </div>
 
-        {/* Project & Category 2-Column Row */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          {/* Project Selection */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
-              <Briefcase size={13} weight="bold" />
-              <span>Project</span>
-            </label>
-            <CustomSelect
-              value={project}
-              onChange={setProject}
-              options={projectList.map((p) => ({ value: p, label: p }))}
-              className="h-9 rounded-xl border-slate-200 px-3 text-xs font-semibold text-slate-800"
-            />
-          </div>
-
-          {/* Category Selection */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
-              <Tag size={13} weight="bold" />
-              <span>Work Category</span>
-            </label>
-            <CustomSelect
-              value={category}
-              onChange={setCategory}
-              options={WORK_CATEGORIES}
-              className="h-9 rounded-xl border-slate-200 px-3 text-xs font-semibold text-slate-800"
-            />
-          </div>
+        {/* Category Selection */}
+        <div className="space-y-1.5">
+          <label className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
+            <Tag size={13} weight="bold" />
+            <span>Work Category</span>
+          </label>
+          <CustomSelect
+            value={category}
+            onChange={setCategory}
+            options={WORK_CATEGORIES}
+            className="h-9 rounded-xl border-slate-200 px-3 text-xs font-semibold text-slate-800"
+          />
         </div>
 
         {/* Description / Task Details */}

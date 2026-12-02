@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Compass } from "@phosphor-icons/react";
 import { toast } from "@/components/ui/toast";
 import { ModalShell } from "@/components/ui/modal-shell";
+import { ModalProjectSelector } from "@/components/projects/modal-project-selector";
 import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
 import { CustomSelect } from "@/components/ui/custom-select";
 import type { ExploratorySessionItem } from "./exploratory-session-view";
@@ -22,9 +23,29 @@ export function ExploratoryCharterModal({
   const [newTitle, setNewTitle] = useState("");
   const [newCharter, setNewCharter] = useState("");
   const [newProject, setNewProject] = useState("");
+  const [projectOptions, setProjectOptions] = useState<Array<{ label: string; value: string }>>([]);
   const [newEnvironment, setNewEnvironment] = useState("staging");
   const [newDuration, setNewDuration] = useState(45);
   const [creating, setCreating] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    fetch("/api/projects")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        const items = Array.isArray(json) ? json : json?.data;
+        if (!Array.isArray(items)) return;
+        const opts = items
+          .map((p: { name?: string; key?: string }) => ({
+            value: String(p.name || "").trim(),
+            label: p.key ? `[${p.key}] ${p.name}` : String(p.name || "").trim(),
+          }))
+          .filter((o: { value: string }) => Boolean(o.value));
+        setProjectOptions(opts);
+        if (!newProject && opts.length > 0) setNewProject(opts[0].value);
+      })
+      .catch(() => {});
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -68,6 +89,13 @@ export function ExploratoryCharterModal({
       isOpen={isOpen}
       onClose={onClose}
       title="New Exploratory Charter (SBTM)"
+      titleAccessory={
+        <ModalProjectSelector
+          project={newProject}
+          onProjectChange={setNewProject}
+          projectOptions={projectOptions}
+        />
+      }
       icon={<Compass size={20} weight="bold" className="text-blue-600" />}
       maxWidth="lg"
     >
@@ -100,19 +128,7 @@ export function ExploratoryCharterModal({
             />
           </div>
 
-          <div className="grid grid-cols-3 gap-2">
-            <div>
-              <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-                Project
-              </label>
-              <input
-                type="text"
-                placeholder="Project name"
-                value={newProject}
-                onChange={(e) => setNewProject(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
-              />
-            </div>
+          <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
                 Environment
