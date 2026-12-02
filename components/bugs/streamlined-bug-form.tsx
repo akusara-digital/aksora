@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 import { validateProjectSelection } from "@/lib/project-utils";
 import { ProjectRequiredBanner } from "@/components/projects/project-required-banner";
 import { BugCollapsibleDetails } from "./bug-collapsible-details";
-import { PushToJiraModal, buildJiraLabelOptions } from "./push-to-jira-modal";
+import { buildJiraLabelOptions } from "./push-to-jira-modal";
 import { saveFormDraft, getFormDraft, clearFormDraft } from "@/lib/form-draft-cache";
 
 export interface BugSubmitOptions {
@@ -24,6 +24,7 @@ export interface BugSubmitOptions {
   jiraConfig?: {
     trackerId?: number;
     assignee?: string;
+    assigneeName?: string;
     environment?: string;
     scope?: string;
   };
@@ -81,8 +82,6 @@ export function StreamlinedBugForm({
 
   // Jira Integration state
   const [jiraTracker, setJiraTracker] = useState<{ id: number; name: string; kind: string } | null>(null);
-  const [showJiraModal, setShowJiraModal] = useState(false);
-  const [pendingPayload, setPendingPayload] = useState<Record<string, unknown> | null>(null);
 
   // Optional collapsible details
   const [showOptional, setShowOptional] = useState(() => {
@@ -295,31 +294,16 @@ export function StreamlinedBugForm({
     if (relatedItems.trim()) payload.relatedItems = relatedItems.trim();
 
     clearFormDraft("bug_manual");
-    setPendingPayload(payload);
-    setShowJiraModal(true);
-  };
-
-  const handleConfirmPush = (jiraConfig: { assignee: string; assigneeName?: string; environment: string; scope: string }) => {
-    if (!pendingPayload) return;
-    const finalPayload = { ...pendingPayload };
-    const devName = jiraConfig.assigneeName || jiraConfig.assignee;
-    if (devName && !finalPayload.suggestedDev) {
-      finalPayload.suggestedDev = devName;
-    }
-    setShowJiraModal(false);
-    onSubmit(finalPayload, {
+    onSubmit(payload, {
       pushToJira: true,
       jiraConfig: {
         trackerId: jiraTracker?.id,
-        ...jiraConfig,
+        assignee: suggestedDev.trim(),
+        assigneeName: suggestedDev.trim(),
+        environment: jiraEnv,
+        scope: jiraScope,
       },
     });
-  };
-
-  const handleSaveWithoutPush = () => {
-    if (!pendingPayload) return;
-    setShowJiraModal(false);
-    onSubmit(pendingPayload, { pushToJira: false });
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -618,23 +602,6 @@ export function StreamlinedBugForm({
           </button>
         </div>
       </div>
-
-      <PushToJiraModal
-        isOpen={showJiraModal}
-        onClose={() => setShowJiraModal(false)}
-        devOptions={devOptions}
-        defaultAssignee={suggestedDev}
-        defaultModule={moduleName}
-        defaultProject={selectedProject || project}
-        defaultEnvironment={jiraEnv}
-        defaultScope={jiraScope}
-        submitting={pending}
-        trackerId={jiraTracker?.id}
-        trackerKind={jiraTracker?.kind}
-        hideSaveWithoutPush={true}
-        onConfirmPush={handleConfirmPush}
-        onSaveWithoutPush={handleSaveWithoutPush}
-      />
     </form>
   );
 }

@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getAccessScope, logActivity } from "@/lib/data-helpers";
 import { normalizeRole } from "@/lib/roles";
 import { createTicket, getTracker, resolveJiraAssigneeToSuggestedDev, type TicketBug } from "@/lib/issue-trackers";
+import { resolveJiraAccountId } from "@/lib/issue-tracker-sync";
 
 export const dynamic = "force-dynamic";
 
@@ -50,11 +51,18 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!tracker || !tracker.enabled) return NextResponse.json({ error: "No enabled issue tracker found in this workspace." }, { status: 404 });
 
   try {
+    let resolvedAssignee = parsed.data.assignee?.trim() || "";
+    if (tracker.kind === "jira" && resolvedAssignee && resolvedAssignee !== "Leave Unassigned") {
+      if (resolvedAssignee.length < 16 && !resolvedAssignee.includes(":")) {
+        resolvedAssignee = (await resolveJiraAccountId(tracker, resolvedAssignee, bug.workspaceId)) || resolvedAssignee;
+      }
+    }
+
     const ticket = await createTicket(tracker, bug, {
       runUrl: parsed.data.runUrl,
       environment: parsed.data.environment,
       scope: parsed.data.scope,
-      assignee: parsed.data.assignee,
+      assignee: resolvedAssignee || undefined,
       assigneeName: parsed.data.assigneeName,
     });
     const externalTicket = ticket.url || ticket.key;

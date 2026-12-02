@@ -46,7 +46,7 @@ export async function findTrackerForTicket(
   return trackers.find((t) => t.kind === "jira") || trackers[0];
 }
 
-async function resolveJiraAccountId(tracker: TrackerRow, suggestedDev: string, workspaceId?: number | null): Promise<string | undefined> {
+export async function resolveJiraAccountId(tracker: TrackerRow, suggestedDev: string, workspaceId?: number | null): Promise<string | undefined> {
   const target = suggestedDev.trim();
   if (!target) return undefined;
   if (target.length >= 16 && target.includes(":")) return target;
