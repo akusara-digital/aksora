@@ -301,7 +301,7 @@ export function ModuleWorkspaceShell({
            toast(`Bug created in Aksora, but failed to push to Jira: ${ticketErr instanceof Error ? ticketErr.message : "Network error"}`, "warning");
          }
        } else {
-         toast("Bug created successfully in Aksora!", "success");
+         toast("Bug created in Aksora, but missing bug ID to push to Jira.", "warning");
        }
 
        clearAiSession("bug");

@@ -12,6 +12,7 @@ import {
   logActivity,
   makePublicToken,
   runInsert,
+  runInsertReturningId,
   syncSprintFromTestPlan,
 } from "@/lib/data-helpers";
 import { invalidateDashboardCache } from "@/lib/data/data-dashboard-stats";
@@ -223,10 +224,14 @@ export async function createModuleRecord(module: ModuleKey, data: ModuleData) {
       const projectId = await resolveProjectId(data, workspaceId, company);
       const lastDevRes = await db.get<{ suggestedDev?: string }>('SELECT "suggestedDev" FROM "Bug" WHERE "module" = ? AND "company" = ? ORDER BY "id" DESC LIMIT 1', [data.module, company]);
       const suggestedDev = textOrEmpty(data.suggestedDev) || lastDevRes?.suggestedDev || "";
-      const res = await runInsert(
+      const bugId = await runInsertReturningId(
         `INSERT INTO "Bug" ("company", "workspaceId", "projectId", "publicToken", "project", "module", "bugType", "title", "preconditions", "stepsToReproduce", "expectedResult", "actualResult", "severity", "priority", "status", "evidence", "relatedItems", "suggestedDev", "uuid")
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [company, workspaceId, projectId, publicToken, data.project, data.module ?? "", data.bugType, data.title, data.preconditions ?? "", data.stepsToReproduce, data.expectedResult, data.actualResult, data.severity, data.priority, data.status, data.evidence ?? "", data.relatedItems ?? "", suggestedDev, randomUUID()],
+        {
+          query: `SELECT "id" FROM "Bug" WHERE "company" = ? AND "publicToken" = ? ORDER BY "id" DESC LIMIT 1`,
+          params: [company, publicToken],
+        },
       );
       await logActivity(company, "Bug", String(data.title), "Created", `New bug recorded: ${data.title}`, actor, publicToken, workspaceId);
       void broadcastCriticalBug({
@@ -239,11 +244,10 @@ export async function createModuleRecord(module: ModuleKey, data: ModuleData) {
         publicToken,
       });
       invalidateDashboardCache(company);
-      const created = await db.get<{ id?: number | string }>(`SELECT "id" FROM "Bug" WHERE "company" = ? AND "publicToken" = ? ORDER BY "id" DESC LIMIT 1`, [company, publicToken]);
-      if (created?.id !== undefined) {
-        await syncSearchIndex("bugs", company, Number(created.id), data, workspaceId);
+      if (bugId !== undefined) {
+        await syncSearchIndex("bugs", company, bugId, data, workspaceId);
       }
-      return res;
+      return { changes: 1, id: bugId, publicToken };
     }
     case "tasks": {
       const publicToken = makePublicToken();
