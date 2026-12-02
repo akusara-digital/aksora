@@ -159,9 +159,6 @@ export function ModuleWorkspaceCell({ module, row, column, value: rawValue, onIn
           defaultModule={String(row.module || "")}
           defaultProject={String(row.project || "")}
           size="sm"
-          onTicketCreated={(newTicket) => {
-            onInlineUpdate?.(row.id, "externalTicket", newTicket);
-          }}
         />
       ) : column.key === "externalTicket" ? (
         (() => {
