@@ -87,24 +87,23 @@ export function getModuleWorkspaceCrumbs(module: ModuleKey, title: string) {
   ];
 }
 
-/** 3-level breadcrumb for the detail view: Module > Project > Code/Title (falls back to 2-level when the row has no project). */
+/** 3-level breadcrumb for the detail view: Section > Module (e.g. Bug Tracker) > Code/Title. */
 export function getDetailViewCrumbs(module: ModuleKey, title: string, row: Record<string, unknown>) {
-  const [rootCrumb] = getModuleWorkspaceCrumbs(module, title);
-  const project = String(row.project ?? row.projectName ?? "").trim();
+  const [rootCrumb, leafCrumb] = getModuleWorkspaceCrumbs(module, title);
   const code = String(row.code ?? "").trim();
   const rawItemTitle = String(row.title ?? row.caseName ?? row.name ?? "").trim();
   const itemTitle = rawItemTitle.length > 45 ? `${rawItemTitle.slice(0, 42).trimEnd()}…` : rawItemTitle;
-  const baseHref = "href" in rootCrumb ? rootCrumb.href : undefined;
+  const rootHref = "href" in rootCrumb ? rootCrumb.href : undefined;
+  const moduleHref =
+    module === "bugs" || module === "tasks" || module === "work-logs"
+      ? rootHref
+      : `/${module}`;
 
-  const crumbs: { label: string; href?: string }[] = [rootCrumb];
-  if (project) {
-    crumbs.push({
-      label: project,
-      href: baseHref ? `${baseHref}?project=${encodeURIComponent(project)}` : undefined,
-    });
-  }
-  crumbs.push({ label: code || itemTitle || "Detail" });
-  return crumbs;
+  return [
+    rootCrumb,
+    { label: leafCrumb.label, href: moduleHref },
+    { label: code || itemTitle || "Detail" },
+  ];
 }
 
 export function getModuleWorkspaceIcon(module: ModuleKey) {

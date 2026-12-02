@@ -113,7 +113,7 @@ describe("TopBreadcrumbs", () => {
     ]);
   });
 
-  it("derives item title instead of module title in getDetailViewCrumbs when code is missing", () => {
+  it("derives Section > Module > Item flow in getDetailViewCrumbs", () => {
     expect(
       getDetailViewCrumbs("bugs", "Bugs", {
         project: "VanApp",
@@ -121,7 +121,7 @@ describe("TopBreadcrumbs", () => {
       })
     ).toEqual([
       { label: "Bugs", href: "/bugs" },
-      { label: "VanApp", href: "/bugs?project=VanApp" },
+      { label: "Bug Tracker", href: "/bugs" },
       { label: "[Notifications] - Pengguna belum dapat men…" },
     ]);
 
@@ -133,8 +133,18 @@ describe("TopBreadcrumbs", () => {
       })
     ).toEqual([
       { label: "Bugs", href: "/bugs" },
-      { label: "VanApp", href: "/bugs?project=VanApp" },
+      { label: "Bug Tracker", href: "/bugs" },
       { label: "BUG-172" },
+    ]);
+
+    expect(
+      getDetailViewCrumbs("tasks", "Tasks", {
+        title: "Implement auth",
+      })
+    ).toEqual([
+      { label: "Tasks", href: "/tasks" },
+      { label: "Tasks Board", href: "/tasks" },
+      { label: "Implement auth" },
     ]);
   });
 });
