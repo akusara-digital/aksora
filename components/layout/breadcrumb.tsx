@@ -184,7 +184,7 @@ export function TopBreadcrumbs() {
           <span key={i} className="flex items-center gap-1.5">
             {i > 0 && <span className="text-slate-300" aria-hidden>/</span>}
             {href ? (
-              <Link href={href} className="text-slate-500 transition hover:text-sky-700">
+              <Link href={href} className="text-slate-500 transition hover:text-sky-700 hover:underline underline-offset-4">
                 {crumb.label}
               </Link>
             ) : (
@@ -200,13 +200,14 @@ export function TopBreadcrumbs() {
 export function Breadcrumb({ crumbs, className }: { crumbs: Crumb[]; className?: string }) {
   const { setCrumbs, isInsideProvider } = useBreadcrumbContext();
   const searchParams = useSearchParams();
+  const crumbsKey = JSON.stringify(crumbs);
 
   useEffect(() => {
     if (isInsideProvider) {
-      setCrumbs(crumbs);
+      setCrumbs(JSON.parse(crumbsKey) as Crumb[]);
       return () => setCrumbs(null);
     }
-  }, [crumbs, setCrumbs, isInsideProvider]);
+  }, [crumbsKey, setCrumbs, isInsideProvider]);
 
   // When inside BreadcrumbProvider, TopBreadcrumbs renders at the very top!
   if (isInsideProvider) {
@@ -224,7 +225,7 @@ export function Breadcrumb({ crumbs, className }: { crumbs: Crumb[]; className?:
           <span key={i} className="flex items-center gap-1.5">
             {i > 0 && <span className="text-slate-300" aria-hidden>/</span>}
             {href ? (
-              <Link href={href} className="text-slate-500 transition hover:text-sky-700">
+              <Link href={href} className="text-slate-500 transition hover:text-sky-700 hover:underline underline-offset-4">
                 {crumb.label}
               </Link>
             ) : (

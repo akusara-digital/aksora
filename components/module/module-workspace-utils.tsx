@@ -66,7 +66,7 @@ export function getModuleWorkspaceCrumbs(module: ModuleKey, title: string) {
   } else if (module === "test-plans" || module === "test-suites") {
     rootCrumb = { label: "Test Management", href: "/test-cases" };
   } else if (module === "test-sessions") {
-    rootCrumb = { label: "Test Management", href: "/test-execution" };
+    rootCrumb = { label: "Test Management", href: "/test-cases" };
     leafLabel = "Test Runs";
   } else if (module === "meeting-notes") {
     rootCrumb = { label: "Daily Work", href: "/work-logs" };
@@ -97,7 +97,9 @@ export function getDetailViewCrumbs(module: ModuleKey, title: string, row: Recor
   const moduleHref =
     module === "bugs" || module === "tasks" || module === "work-logs"
       ? rootHref
-      : `/${module}`;
+      : module === "test-sessions"
+        ? "/test-execution"
+        : `/${module}`;
 
   return [
     rootCrumb,
