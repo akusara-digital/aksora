@@ -6,6 +6,7 @@ import { toast } from"@/components/ui/toast";
 import { getInviteRoleOptions, getRoleLabel } from"@/lib/roles";
 import { cn } from"@/lib/utils";
 import { CustomSelect } from "@/components/ui/custom-select";
+import { ConfirmModal } from "@/components/ui/confirm-modal";
 
 type Invite = {
  token: string;
@@ -35,6 +36,7 @@ export function InviteManager({ embedded = false, compact = false }: { embedded?
  const [loading, setLoading] = useState(false);
  const [showInviteForm, setShowInviteForm] = useState(!embedded);
  const [limitModal, setLimitModal] = useState<{ current: number; max: number; plan: string } | null>(null);
+ const [revokeToken, setRevokeToken] = useState<string | null>(null);
  const [workspaces, setWorkspaces] = useState<WorkspaceOption[]>([]);
  const [workspaceId, setWorkspaceId] = useState<string>("");
  const [projects, setProjects] = useState<{ id: number; name: string }[]>([]);
@@ -265,7 +267,7 @@ export function InviteManager({ embedded = false, compact = false }: { embedded?
  </div>
  <div className="flex flex-wrap gap-2 md:justify-end">
  <button onClick={() => void copyInviteLink(invite.token)} className=" border border-gray-200 px-3 py-2 text-xs font-bold text-gray-600">Copy</button>
- <button onClick={() => void revoke(invite.token)} className="inline-flex items-center gap-2  bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700">
+ <button onClick={() => setRevokeToken(invite.token)} className="inline-flex items-center gap-2  bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700">
  <Trash size={14} weight="bold" />
  Revoke
  </button>
@@ -275,6 +277,20 @@ export function InviteManager({ embedded = false, compact = false }: { embedded?
  </div>
  </div>
  )}
+
+ <ConfirmModal
+ isOpen={revokeToken !== null}
+ title="Revoke Invite"
+ message="Are you sure you want to revoke this workspace invite link?"
+ type="danger"
+ confirmText="Revoke"
+ onConfirm={() => {
+   const target = revokeToken;
+   setRevokeToken(null);
+   if (target) void revoke(target);
+ }}
+ onCancel={() => setRevokeToken(null)}
+ />
  </>
  );
 

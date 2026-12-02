@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import { toast } from "@/components/ui/toast";
+import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { TestCaseBulkBar } from "@/components/test-management/test-case-bulk-bar";
 import { TestCaseDrawer } from "@/components/test-management/test-case-drawer";
 import { SortableTestCaseRow } from "@/components/test-management/test-case-table-row";
@@ -122,6 +123,7 @@ export function TestCaseTable({
   const [activeIndex, setActiveIndex] = useState(-1);
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [drawerCase, setDrawerCase] = useState<TestCase | null>(null);
+  const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
 
   useEffect(() => {
     setLocalCases(displayCases);
@@ -380,7 +382,7 @@ export function TestCaseTable({
         selectedCount={selectedIds.size}
         onBulkStatus={handleBulkStatus}
         onBulkPriority={handleBulkPriority}
-        onBulkDelete={handleBulkDelete}
+        onBulkDelete={async () => setConfirmBulkDelete(true)}
         onClearSelection={() => setSelectedIds(new Set())}
         onCreateTestPlan={
           onCreateTestPlan
@@ -397,6 +399,19 @@ export function TestCaseTable({
         testCase={drawerCase}
         onClose={() => setDrawerCase(null)}
         onCaseUpdated={handleCaseUpdated}
+      />
+
+      <ConfirmModal
+        isOpen={confirmBulkDelete}
+        title="Delete Test Cases"
+        message={`Are you sure you want to delete ${selectedIds.size} selected test case(s)? This action cannot be undone.`}
+        type="danger"
+        confirmText="Delete"
+        onConfirm={() => {
+          setConfirmBulkDelete(false);
+          void handleBulkDelete();
+        }}
+        onCancel={() => setConfirmBulkDelete(false)}
       />
     </>
   );

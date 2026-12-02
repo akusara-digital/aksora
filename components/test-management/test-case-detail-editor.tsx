@@ -26,6 +26,7 @@ import {
 import { useLocalDraft, readLocalDraft } from "@/components/test-management/use-local-draft";
 import { CaseDetailsDrawer } from "@/components/test-management/case-details-drawer";
 import { AutomationScriptEditor } from "@/components/ai-runner/automation-script-editor";
+import { ConfirmModal } from "@/components/ui/confirm-modal";
 
 export type { TestCaseRow } from "@/components/test-management/test-case-detail-helpers";
 export { TestCaseGridRow } from "@/components/test-management/test-case-editor-row";
@@ -65,6 +66,7 @@ export function TestCaseDetailEditor({
 
   // Drag-and-drop state
   const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [deleteTargetId, setDeleteTargetId] = useState<number | string | null>(null);
   const [dropIndex, setDropIndex] = useState<number | null>(null);
   const [dropPosition, setDropPosition] = useState<"above" | "below">("below");
   const dragIndexRef = useRef<number | null>(null);
@@ -525,7 +527,7 @@ export function TestCaseDetailEditor({
                   onChange={(field, value) => setEdit(field, value)}
                   onSave={saveEdit}
                   onEdit={() => startEdit(row, "caseName")}
-                  onDelete={() => row.id && deleteCase(row.id)}
+                  onDelete={() => row.id && setDeleteTargetId(row.id)}
                   onDetails={row.id ? () => setDetailsCase(row) : undefined}
                   onReportBug={
                     isFailedStatus(row.status)
@@ -583,6 +585,20 @@ export function TestCaseDetailEditor({
           <AutomationScriptEditor testCaseId={Number(detailsCase.id)} />
         </CaseDetailsDrawer>
       )}
+
+      <ConfirmModal
+        isOpen={deleteTargetId !== null}
+        title="Delete Test Case"
+        message="Are you sure you want to delete this test case? This action cannot be undone."
+        type="danger"
+        confirmText="Delete"
+        onConfirm={() => {
+          const targetId = deleteTargetId;
+          setDeleteTargetId(null);
+          if (targetId !== null) void deleteCase(targetId);
+        }}
+        onCancel={() => setDeleteTargetId(null)}
+      />
     </div>
   );
 }
