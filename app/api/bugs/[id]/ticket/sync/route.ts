@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { getAccessScope, logActivity } from "@/lib/data-helpers";
 import { normalizeRole } from "@/lib/roles";
-import { fetchTicketStatus, type TrackerRow } from "@/lib/issue-trackers";
+import { fetchTicketStatus, resolveJiraAssigneeToSuggestedDev, type TrackerRow } from "@/lib/issue-trackers";
 
 export const dynamic = "force-dynamic";
 
@@ -23,9 +23,10 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     publicToken: string;
     title: string;
     status: string;
+    suggestedDev?: string | null;
     externalTicket?: string;
   }>(
-    `SELECT "id", "company", "workspaceId", "publicToken", "title", "status", "externalTicket"
+    `SELECT "id", "company", "workspaceId", "publicToken", "title", "status", "suggestedDev", "externalTicket"
      FROM "Bug" WHERE "id" = ? AND "deletedAt" IS NULL${scope.andWhere}`,
     [bugId, ...scope.params],
   );
@@ -46,18 +47,32 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     const result = await fetchTicketStatus(tracker, bug.externalTicket);
     const prevStatus = bug.status;
     const newStatus = result.mappedStatus;
+    const prevDev = (bug.suggestedDev || "").trim();
+    const resolvedDev = await resolveJiraAssigneeToSuggestedDev(
+      bug.workspaceId,
+      bug.company,
+      result.assigneeName,
+      result.assigneeEmail,
+    );
+    const newSuggestedDev = resolvedDev || prevDev;
 
-    if (prevStatus !== newStatus) {
+    const statusChanged = prevStatus !== newStatus;
+    const devChanged = Boolean(resolvedDev) && resolvedDev !== prevDev;
+
+    if (statusChanged || devChanged) {
       await db.run(
-        `UPDATE "Bug" SET "status" = ?, "updatedAt" = CURRENT_TIMESTAMP WHERE "id" = ?`,
-        [newStatus, bug.id],
+        `UPDATE "Bug" SET "status" = ?, "suggestedDev" = ?, "updatedAt" = CURRENT_TIMESTAMP WHERE "id" = ?`,
+        [newStatus, newSuggestedDev, bug.id],
       );
+      const changes: string[] = [];
+      if (statusChanged) changes.push(`status "${prevStatus}" -> "${newStatus}" (Jira: "${result.statusName}")`);
+      if (devChanged) changes.push(`suggested dev "${prevDev || "-"}" -> "${newSuggestedDev}"`);
       await logActivity(
         bug.company,
         "Bug",
         String(bug.id),
-        "Ticket status synced",
-        `Synced Jira status "${result.statusName}" (changed status from "${prevStatus}" to "${newStatus}")`,
+        "Ticket synced",
+        `Synced Jira ${result.key}: ${changes.join(", ")}`,
         user.name,
         bug.publicToken,
         bug.workspaceId,
@@ -70,7 +85,10 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
         statusName: result.statusName,
         previousStatus: prevStatus,
         newStatus,
-        changed: prevStatus !== newStatus,
+        suggestedDev: newSuggestedDev,
+        statusChanged,
+        devChanged,
+        changed: statusChanged || devChanged,
       },
     });
   } catch (error) {

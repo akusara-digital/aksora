@@ -635,6 +635,9 @@ export interface TicketStatusResult {
   statusName: string;
   categoryKey?: string;
   mappedStatus: string;
+  assigneeName?: string;
+  assigneeEmail?: string;
+  assigneeAccountId?: string;
 }
 
 export function mapJiraStatusToBugStatus(jiraStatusName: string, statusCategoryKey?: string): string {
@@ -666,7 +669,7 @@ export async function fetchTicketStatus(tracker: TrackerRow, issueKeyOrUrl: stri
     const cfg = parseConfig(tracker, "jira");
     const origin = await jiraOrigin(cfg.host);
 
-    const res = await fetch(`${origin}/rest/api/3/issue/${encodeURIComponent(key)}?fields=status,resolution`, {
+    const res = await fetch(`${origin}/rest/api/3/issue/${encodeURIComponent(key)}?fields=status,resolution,assignee`, {
       headers: {
         Authorization: `Basic ${Buffer.from(`${cfg.email}:${secret}`).toString("base64")}`,
         Accept: "application/json",
@@ -681,18 +684,27 @@ export async function fetchTicketStatus(tracker: TrackerRow, issueKeyOrUrl: stri
           name?: string;
           statusCategory?: { key?: string; name?: string };
         };
+        assignee?: {
+          accountId?: string;
+          displayName?: string;
+          emailAddress?: string;
+        } | null;
       };
     };
 
     const statusName = json.fields?.status?.name || "Unknown";
     const categoryKey = json.fields?.status?.statusCategory?.key;
     const mappedStatus = mapJiraStatusToBugStatus(statusName, categoryKey);
+    const assignee = json.fields?.assignee;
 
     return {
       key: json.key || key,
       statusName,
       categoryKey,
       mappedStatus,
+      assigneeName: assignee?.displayName?.trim() || undefined,
+      assigneeEmail: assignee?.emailAddress?.trim() || undefined,
+      assigneeAccountId: assignee?.accountId?.trim() || undefined,
     };
   }
 
@@ -722,4 +734,47 @@ export async function fetchTicketStatus(tracker: TrackerRow, issueKeyOrUrl: stri
 /** Trackers are workspace-owned; only admins/superadmins and PMs may change them. */
 export function canManageTrackers(role: string | null | undefined, company: string | null | undefined) {
   return isManagementAdmin(role, company) || normalizeRole(role) === "pm";
+}
+
+/** Match a Jira assignee (by email or display name) to an Aksora workspace member name, falling back to Jira display name. */
+export async function resolveJiraAssigneeToSuggestedDev(
+  workspaceId: number | null | undefined,
+  company: string,
+  assigneeName?: string,
+  assigneeEmail?: string,
+): Promise<string> {
+  let cleanName = (assigneeName || "").trim();
+  let cleanEmail = (assigneeEmail || "").trim();
+  const parenEmailMatch = cleanName.match(/^(.+?)\s*\(([^()\s]+@[^()\s]+)\)$/);
+  if (parenEmailMatch) {
+    cleanName = parenEmailMatch[1].trim();
+    if (!cleanEmail) cleanEmail = parenEmailMatch[2].trim();
+  }
+  if (!cleanName && !cleanEmail) return "";
+
+  const member = workspaceId
+    ? await db.get<{ name: string }>(
+        `SELECT u."name" FROM "User" u
+         LEFT JOIN "WorkspaceMembership" wm ON wm."userId" = u."id" AND wm."workspaceId" = ?
+         WHERE u."deletedAt" IS NULL
+           AND (wm."workspaceId" = ? OR u."workspaceId" = ? OR u."activeWorkspaceId" = ?)
+           AND (
+             (? != '' AND LOWER(u."email") = LOWER(?))
+             OR (? != '' AND LOWER(u."name") = LOWER(?))
+           )
+         LIMIT 1`,
+        [workspaceId, workspaceId, workspaceId, workspaceId, cleanEmail, cleanEmail, cleanName, cleanName],
+      )
+    : await db.get<{ name: string }>(
+        `SELECT "name" FROM "User"
+         WHERE "deletedAt" IS NULL AND "company" = ?
+           AND (
+             (? != '' AND LOWER("email") = LOWER(?))
+             OR (? != '' AND LOWER("name") = LOWER(?))
+           )
+         LIMIT 1`,
+        [company, cleanEmail, cleanEmail, cleanName, cleanName],
+      );
+
+  return member?.name?.trim() || cleanName || cleanEmail;
 }

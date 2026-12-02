@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { getAccessScope, logActivity } from "@/lib/data-helpers";
 import { normalizeRole } from "@/lib/roles";
-import { createTicket, getTracker, type TicketBug } from "@/lib/issue-trackers";
+import { createTicket, getTracker, resolveJiraAssigneeToSuggestedDev, type TicketBug } from "@/lib/issue-trackers";
 
 export const dynamic = "force-dynamic";
 
@@ -29,9 +29,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const bugId = Number((await params).id);
   if (!Number.isInteger(bugId)) return NextResponse.json({ error: "Bug not found." }, { status: 404 });
 
-  const bug = await db.get<TicketBug & { company: string; workspaceId: number | null; externalTicket?: string }>(
+  const bug = await db.get<TicketBug & { company: string; workspaceId: number | null; suggestedDev?: string | null; externalTicket?: string }>(
     `SELECT "id", "company", "workspaceId", "publicToken", "title", "project", "module", "severity", "priority", "preconditions",
-            "stepsToReproduce", "expectedResult", "actualResult", "externalTicket"
+            "stepsToReproduce", "expectedResult", "actualResult", "suggestedDev", "externalTicket"
      FROM "Bug" WHERE "id" = ? AND "deletedAt" IS NULL${scope.andWhere}`,
     [bugId, ...scope.params],
   );
@@ -58,7 +58,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       assigneeName: parsed.data.assigneeName,
     });
     const externalTicket = ticket.url || ticket.key;
-    await db.run(`UPDATE "Bug" SET "externalTicket" = ?, "updatedAt" = CURRENT_TIMESTAMP WHERE "id" = ?`, [externalTicket, bug.id]);
+    const rawAssignee = parsed.data.assigneeName || parsed.data.assignee;
+    const resolvedDev = rawAssignee
+      ? await resolveJiraAssigneeToSuggestedDev(bug.workspaceId, bug.company, rawAssignee)
+      : "";
+    const nextSuggestedDev = resolvedDev || (bug.suggestedDev || "").trim();
+    await db.run(
+      `UPDATE "Bug" SET "externalTicket" = ?, "suggestedDev" = ?, "updatedAt" = CURRENT_TIMESTAMP WHERE "id" = ?`,
+      [externalTicket, nextSuggestedDev, bug.id],
+    );
     await logActivity(
       bug.company,
       "Bug",

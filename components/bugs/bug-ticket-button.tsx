@@ -72,7 +72,15 @@ export function BugTicketButton({
         setJiraStatus(String(json.data.statusName));
       }
       if (json.data?.changed) {
-        toast(`Jira status: "${json.data.statusName}". Bug status updated to "${json.data.newStatus}".`, "success");
+        const parts: string[] = [];
+        if (json.data.statusChanged !== false && json.data.newStatus) {
+          parts.push(`status -> "${json.data.newStatus}"`);
+        }
+        if (json.data.devChanged && json.data.suggestedDev) {
+          parts.push(`dev -> "${json.data.suggestedDev}"`);
+        }
+        const summary = parts.length > 0 ? parts.join(", ") : `Bug status updated to "${json.data.newStatus}"`;
+        toast(`Jira synced (${json.data.statusName}): ${summary}.`, "success");
         router.refresh();
       } else if (!silent) {
         toast(`Jira status: "${json.data?.statusName || "up to date"}". Already in sync.`, "info");
@@ -128,7 +136,7 @@ export function BugTicketButton({
     setOpen(true);
   };
 
-  const handleConfirmPush = async (config: { assignee: string; environment: string; scope: string }) => {
+  const handleConfirmPush = async (config: { assignee: string; assigneeName?: string; environment: string; scope: string }) => {
     const list = await loadTrackers();
     const jira = list.find((t) => t.kind === "jira") || list[0];
     if (!jira) {
@@ -144,6 +152,7 @@ export function BugTicketButton({
         body: JSON.stringify({
           trackerId: jira.id,
           assignee: config.assignee,
+          assigneeName: config.assigneeName,
           environment: config.environment,
           scope: config.scope,
         }),
