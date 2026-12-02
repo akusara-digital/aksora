@@ -103,6 +103,7 @@ type Props = {
  assigneeOptions?: Array<{ label: string; value: string }>;
  pendingDeleteId: string | number | null;
  deleteOpen: boolean;
+ deleteExternalTicket?: string | null;
  reopenOpen: boolean;
  reopenReason: string;
  viewingRow: Row | null;
@@ -196,6 +197,7 @@ export function ModuleWorkspaceShell({
  assigneeOptions,
  pendingDeleteId,
  deleteOpen,
+ deleteExternalTicket,
  reopenOpen,
  reopenReason,
  viewingRow,
@@ -579,6 +581,7 @@ export function ModuleWorkspaceShell({
 
  <ModuleWorkspaceModals
  deleteOpen={deleteOpen}
+ deleteExternalTicket={deleteExternalTicket}
  onDeleteConfirm={onDeleteConfirm}
  onDeleteCancel={onDeleteCancel}
  reopenOpen={reopenOpen}

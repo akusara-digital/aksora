@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowSquareOut, Ticket, Check, ArrowsClockwise } from "@phosphor-icons/react";
 import { toast } from "@/components/ui/toast";
@@ -22,6 +22,7 @@ export interface BugTicketButtonProps {
   defaultProject?: string;
   devOptions?: Array<{ label: string; value: string }>;
   size?: "sm" | "md";
+  autoSync?: boolean;
   onTicketCreated?: (ticket: string) => void;
 }
 
@@ -33,6 +34,7 @@ export function BugTicketButton({
   defaultProject = "",
   devOptions = [],
   size = "md",
+  autoSync = false,
   onTicketCreated,
 }: BugTicketButtonProps) {
   const router = useRouter();
@@ -42,30 +44,61 @@ export function BugTicketButton({
   const [trackers, setTrackers] = useState<TrackerOption[] | null>(null);
   const [creating, setCreating] = useState(false);
   const [syncing, setSyncing] = useState(false);
+  const [jiraStatus, setJiraStatus] = useState<string | null>(null);
+  const [syncMissing, setSyncMissing] = useState(false);
+  const autoSyncedKeyRef = useRef<string>("");
 
   useEffect(() => {
     setLinked(String(externalTicket ?? "").trim());
+    setJiraStatus(null);
+    setSyncMissing(false);
   }, [externalTicket]);
 
-  const handleSyncStatus = async (e: React.MouseEvent) => {
-    e.stopPropagation();
-    e.preventDefault();
+  const syncStatus = useCallback(async (silent: boolean) => {
     setSyncing(true);
     try {
       const res = await fetch(`/api/bugs/${bugId}/ticket/sync`, { method: "POST" });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(json.error || "Failed to sync status.");
+      if (!res.ok) {
+        const msg = String(json.error || "Failed to sync status.");
+        if (/404|not found|does not exist/i.test(msg)) {
+          setSyncMissing(true);
+        }
+        if (!silent) throw new Error(msg);
+        return;
+      }
+      setSyncMissing(false);
+      if (json.data?.statusName) {
+        setJiraStatus(String(json.data.statusName));
+      }
       if (json.data?.changed) {
         toast(`Jira status: "${json.data.statusName}". Bug status updated to "${json.data.newStatus}".`, "success");
-      } else {
+        router.refresh();
+      } else if (!silent) {
         toast(`Jira status: "${json.data?.statusName || "up to date"}". Already in sync.`, "info");
+        router.refresh();
       }
-      router.refresh();
     } catch (err) {
-      toast(err instanceof Error ? err.message : "Failed to sync status.", "error");
+      if (!silent) {
+        toast(err instanceof Error ? err.message : "Failed to sync status.", "error");
+      }
     } finally {
       setSyncing(false);
     }
+  }, [bugId, router]);
+
+  useEffect(() => {
+    if (!autoSync || !linked) return;
+    const key = `${bugId}:${linked}`;
+    if (autoSyncedKeyRef.current === key) return;
+    autoSyncedKeyRef.current = key;
+    void syncStatus(true);
+  }, [autoSync, bugId, linked, syncStatus]);
+
+  const handleSyncStatus = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    await syncStatus(false);
   };
 
   const loadTrackers = async (): Promise<TrackerOption[]> => {
@@ -169,8 +202,16 @@ export function BugTicketButton({
             title="Sync status from Jira"
           >
             <ArrowsClockwise size={12} weight="bold" className={cn("text-slate-500", syncing && "animate-spin text-blue-600")} />
-            <span>Sync</span>
+            <span>{jiraStatus ? `Sync · ${jiraStatus}` : "Sync"}</span>
           </button>
+          {syncMissing && (
+            <span
+              className="inline-flex items-center rounded-sm border border-amber-200 bg-amber-50 px-1.5 py-1 text-[10px] font-semibold text-amber-700 whitespace-nowrap"
+              title="Ticket may have been deleted or moved in Jira"
+            >
+              Missing in Jira
+            </span>
+          )}
         </div>
       ) : (
         <button

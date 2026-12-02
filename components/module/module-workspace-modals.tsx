@@ -6,6 +6,7 @@ import { AutoResizeTextarea } from"@/components/ui/auto-resize-textarea";
 
 type ModuleWorkspaceModalsProps = {
  deleteOpen: boolean;
+ deleteExternalTicket?: string | null;
  onDeleteConfirm: () => void;
  onDeleteCancel: () => void;
  reopenOpen: boolean;
@@ -19,6 +20,7 @@ type ModuleWorkspaceModalsProps = {
 
 export function ModuleWorkspaceModals({
  deleteOpen,
+ deleteExternalTicket,
  onDeleteConfirm,
  onDeleteCancel,
  reopenOpen,
@@ -29,12 +31,19 @@ export function ModuleWorkspaceModals({
  canDelete: _canDelete,
  onDelete: _onDelete,
 }: ModuleWorkspaceModalsProps) {
+ const linkedKey = deleteExternalTicket
+   ? deleteExternalTicket.match(/([A-Z0-9]+-\d+)/i)?.[1]?.toUpperCase() || deleteExternalTicket
+   : "";
+ const deleteMessage = linkedKey
+   ? `Are you sure you want to delete this item? This action cannot be undone. Note: Linked Jira ticket (${linkedKey}) will remain in Jira and will not be deleted.`
+   : "Are you sure you want to delete this item? This action cannot be undone.";
+
  return (
  <>
  <ConfirmModal
  isOpen={deleteOpen}
  title="Delete Item"
- message="Are you sure you want to delete this item? This action cannot be undone."
+ message={deleteMessage}
  type="danger"
  confirmText="Delete"
  onConfirm={onDeleteConfirm}

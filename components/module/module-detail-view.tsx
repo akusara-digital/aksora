@@ -251,6 +251,7 @@ export function ModuleDetailView({
                     defaultModule={String(row.module || "")}
                     defaultProject={String(row.project || "")}
                     devOptions={config.fields.find((f) => f.name === "suggestedDev")?.options || []}
+                    autoSync
                   />
                 )}
                 {module === "test-cases" && (

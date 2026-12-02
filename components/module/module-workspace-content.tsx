@@ -653,6 +653,11 @@ export function ModuleWorkspace({
         assigneeOptions={assigneeOptions}
         pendingDeleteId={pendingDeleteId}
         deleteOpen={deleteId !== null}
+        deleteExternalTicket={
+          deleteId !== null && module === "bugs"
+            ? String(localRows.find((r) => String(r.id) === String(deleteId))?.externalTicket ?? "").trim() || null
+            : null
+        }
         reopenOpen={reopenId !== null}
         reopenReason={reopenReason}
         viewingRow={viewingRow}
