@@ -15,7 +15,7 @@ export interface ValidationResult {
   extraKeys: string[];
 }
 
-// ponytail: flat dot-notation key comparison instead of deep tree walking — dictionaries are nested objects with string leaf values
+// ponytail: flat dot-notation key comparison instead of deep tree walking - dictionaries are nested objects with string leaf values
 function getFlattenedKeys(obj: unknown, prefix = ""): Record<string, string> {
   if (!obj || typeof obj !== "object" || Array.isArray(obj)) {
     return prefix ? { [prefix]: typeof obj === "string" ? obj : String(obj) } : {};

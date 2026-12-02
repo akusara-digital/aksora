@@ -5,7 +5,7 @@ import { verifySharedSecret } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
-// ponytail: polls Resend's domain list rather than storing the domain id — one
+// ponytail: polls Resend's domain list rather than storing the domain id - one
 // account, few domains, cheap enough to just re-fetch and filter every run.
 export async function GET(request: NextRequest) {
   const secret = process.env.CRON_SECRET?.trim();
@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
     await createAdminNotification({
       type: "email_domain_pending",
       title: "Resend domain not verified",
-      message: `${pending.map((d) => `${d.name} (${d.status})`).join(", ")} — add the DNS records shown in Resend to Cloudflare.`,
+      message: `${pending.map((d) => `${d.name} (${d.status})`).join(", ")} - add the DNS records shown in Resend to Cloudflare.`,
       meta: { domains: pending },
     });
   }

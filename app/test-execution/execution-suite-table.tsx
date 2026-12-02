@@ -131,7 +131,7 @@ export function ExecutionSuiteTable({
                         <span className="font-bold text-gray-700 text-xs">{passRate}%</span>
                       </div>
                     ) : (
-                      <span className="text-gray-400 text-xs">—</span>
+                      <span className="text-gray-400 text-xs">-</span>
                     )}
                   </td>
 

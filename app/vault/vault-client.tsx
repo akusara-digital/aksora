@@ -34,7 +34,7 @@ const CATEGORY_COLORS: Record<string, string> = {
 
 const REVEAL_TIMEOUT_MS = 10000;
 
-// shortcut: fixed length/charset, no configurable options in v1 — upgrade if users ask for custom generator rules.
+// shortcut: fixed length/charset, no configurable options in v1 - upgrade if users ask for custom generator rules.
 function generatePassword(length = 20): string {
   const charset = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*()-_=+";
   const bytes = crypto.getRandomValues(new Uint32Array(length));
@@ -428,7 +428,7 @@ export function VaultClient() {
                   {/* Username */}
                   <td className="px-4 py-3 text-slate-600">
                     <div className="flex items-center gap-1.5 whitespace-nowrap">
-                      <span className="max-w-[120px] sm:max-w-[200px] truncate" title={entry.username}>{entry.username || "—"}</span>
+                      <span className="max-w-[120px] sm:max-w-[200px] truncate" title={entry.username}>{entry.username || "-"}</span>
                       {entry.username && (
                         <button
                           onClick={() => { navigator.clipboard.writeText(entry.username); toast("Username copied", "success"); }}

@@ -37,11 +37,11 @@ export function readLocalDraft(suiteId: string): TestCaseRow | null {
     }
     return parsed as unknown as TestCaseRow;
   } catch {
-    // Corrupted data — remove it
+    // Corrupted data - remove it
     try {
       localStorage.removeItem(getStorageKey(suiteId));
     } catch {
-      // quota or security error — ignore
+      // quota or security error - ignore
     }
     return null;
   }
@@ -61,7 +61,7 @@ export function useLocalDraft(suiteId: string) {
         try {
           localStorage.setItem(getStorageKey(suiteId), JSON.stringify(row));
         } catch {
-          // Quota exceeded or security error — silently ignore
+          // Quota exceeded or security error - silently ignore
         }
       }, DEBOUNCE_MS);
     },

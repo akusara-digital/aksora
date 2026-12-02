@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "workspaceId must be a valid positive integer." }, { status: 400 });
     }
     // An API key must only be scoped to a workspace the caller actually belongs
-    // to — otherwise a user could mint a key granting access to another
+    // to - otherwise a user could mint a key granting access to another
     // workspace's data just by guessing/incrementing its integer id.
     const memberships = await getWorkspaceMembershipsForUser(user.id);
     const isMember = memberships.some((m) => Number(m.workspaceId) === parsedWsId);

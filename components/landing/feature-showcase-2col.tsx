@@ -68,7 +68,7 @@ export function FeatureShowcase2Col() {
           {/* Card 2: Interactive Execution Matrix */}
           <div className="rounded-2xl border border-blue-300 bg-blue-50/40 p-5 shadow-md relative z-10 transition-all hover:border-blue-400 sm:-mr-4 dark:border-blue-500/30 dark:bg-blue-950/20">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-blue-900 dark:text-blue-300">Live Run #45 — Execution Matrix</span>
+              <span className="text-xs font-bold text-blue-900 dark:text-blue-300">Live Run #45 - Execution Matrix</span>
               <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">0.038s avg latency</span>
             </div>
             <div className="mt-3 space-y-2">

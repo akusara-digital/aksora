@@ -62,7 +62,7 @@ export function ProgramManagerBanner() {
             <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-md dark:border-slate-800 dark:bg-slate-950">
               <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-950 dark:text-white">Program Manager — Squad Velocity</h3>
+                  <h3 className="text-sm font-bold text-slate-950 dark:text-white">Program Manager - Squad Velocity</h3>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Sprint 42 Release Window • In Progress</p>
                 </div>
                 <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700 border border-emerald-200">

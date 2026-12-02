@@ -311,7 +311,7 @@ export default function TestGapPage() {
                           <span className="font-medium text-gray-900 line-clamp-1">{item.title}</span>
                         </td>
                         <td className="px-4 py-2.5 text-gray-600">{item.project}</td>
-                        <td className="px-4 py-2.5 text-gray-600">{item.feature || item.module || "—"}</td>
+                        <td className="px-4 py-2.5 text-gray-600">{item.feature || item.module || "-"}</td>
                         <td className="px-4 py-2.5 text-center">
                           <Badge value={item.priority} />
                         </td>

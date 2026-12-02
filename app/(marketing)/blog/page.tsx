@@ -4,7 +4,7 @@ import { ArrowRight, CalendarBlank, Clock, User } from "@phosphor-icons/react/di
 import { BlogArticleGraphic } from "@/components/landing/blog-article-graphic";
 
 export const metadata: Metadata = {
-  title: "Blog — Insights on QA Strategy, Testing & Quality Engineering",
+  title: "Blog - Insights on QA Strategy, Testing & Quality Engineering",
   description:
     "Expert insights on test management, QA strategy, automation, and quality engineering best practices from the Aksora team.",
   alternates: { canonical: "/blog" },
@@ -15,7 +15,7 @@ export const revalidate = 3600;
 const posts = [
   {
     slug: "why-spreadsheets-fail-qa-teams",
-    title: "Why Spreadsheets Fail QA Teams at Scale — And What to Do About It",
+    title: "Why Spreadsheets Fail QA Teams at Scale - And What to Do About It",
     excerpt: "Spreadsheets served QA teams well in the early days. But as teams grow beyond 5 people and test suites exceed 200 cases, the cracks become fractures. We analyze the five failure modes and present a structured migration path.",
     date: "May 15, 2026",
     readTime: "7 min read",
@@ -25,7 +25,7 @@ const posts = [
   {
     slug: "test-case-writing-guide",
     title: "The Anatomy of a High-Quality Test Case: A Practical Framework",
-    excerpt: "A well-written test case is the foundation of reliable QA. We break down the structure — preconditions, steps, expected results — and share the framework our team uses to maintain a living test library.",
+    excerpt: "A well-written test case is the foundation of reliable QA. We break down the structure - preconditions, steps, expected results - and share the framework our team uses to maintain a living test library.",
     date: "May 10, 2026",
     readTime: "5 min read",
     category: "Best Practices",
@@ -34,7 +34,7 @@ const posts = [
   {
     slug: "qa-metrics-that-matter",
     title: "QA Metrics That Drive Decisions: A Data-Driven Approach to Quality",
-    excerpt: "Not all metrics are actionable. We identify the five metrics that correlate with actual quality outcomes — and three vanity metrics that waste your team's attention.",
+    excerpt: "Not all metrics are actionable. We identify the five metrics that correlate with actual quality outcomes - and three vanity metrics that waste your team's attention.",
     date: "May 5, 2026",
     readTime: "6 min read",
     category: "Metrics & Analytics",
@@ -43,7 +43,7 @@ const posts = [
   {
     slug: "sprint-testing-workflow",
     title: "Integrating QA Into Sprint Cycles Without Slowing Down Delivery",
-    excerpt: "The tension between speed and quality is a false dichotomy. Here's how high-performing teams embed QA into every sprint phase — from planning to retrospective — without becoming a bottleneck.",
+    excerpt: "The tension between speed and quality is a false dichotomy. Here's how high-performing teams embed QA into every sprint phase - from planning to retrospective - without becoming a bottleneck.",
     date: "April 28, 2026",
     readTime: "8 min read",
     category: "Workflow",

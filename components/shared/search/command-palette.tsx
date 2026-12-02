@@ -96,7 +96,7 @@ export function CommandPalette() {
     return () => cancelAnimationFrame(frame);
   }, []);
 
-  // Listen for Ctrl+K — override existing global search
+  // Listen for Ctrl+K - override existing global search
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {

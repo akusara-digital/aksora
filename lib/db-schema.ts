@@ -1,4 +1,4 @@
-// Barrel re-export — split into focused files under lib/db/
+// Barrel re-export - split into focused files under lib/db/
 export { databaseUrl, tables } from "@/lib/db/db-schema-tables";
 export { indexSql } from "@/lib/db/db-schema-indexes";
 

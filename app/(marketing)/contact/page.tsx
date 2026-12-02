@@ -10,7 +10,7 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 
 export const metadata: Metadata = {
-  title: "Contact — Talk to Our Team",
+  title: "Contact - Talk to Our Team",
   description:
     "Get in touch with the Aksora team for sales inquiries, technical support, partnerships, or general questions.",
   alternates: { canonical: "/contact" },
@@ -31,7 +31,7 @@ export default function ContactPage() {
             Let&apos;s talk about your QA needs
           </h1>
           <p className="mt-4 text-sm sm:text-base text-blue-100 max-w-xl mx-auto leading-relaxed">
-            Whether you&apos;re evaluating Aksora for your team, need technical support, or want to explore a partnership — we&apos;re here to help.
+            Whether you&apos;re evaluating Aksora for your team, need technical support, or want to explore a partnership - we&apos;re here to help.
           </p>
         </div>
       </section>
@@ -142,7 +142,7 @@ export default function ContactPage() {
               <div className="border border-gray-200 bg-white p-6">
                 <h3 className="text-[13px] font-bold text-gray-900 mb-3">Quick Start</h3>
                 <p className="text-[12px] text-gray-500 leading-relaxed mb-4">
-                  Want to try Aksora right now? Create a free workspace in under 2 minutes — no sales call required.
+                  Want to try Aksora right now? Create a free workspace in under 2 minutes - no sales call required.
                 </p>
                 <Link href="/login" className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-blue-600 hover:text-blue-700">
                   Start Free

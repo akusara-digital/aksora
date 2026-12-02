@@ -289,7 +289,7 @@ export async function getAssigneeOptions() {
       const baseLabel = role ? `${name} (${getRoleLabel(role)})` : name;
       deduped.set(key, {
         value: name,
-        label: isSelf ? `${baseLabel} — You` : baseLabel,
+        label: isSelf ? `${baseLabel} - You` : baseLabel,
         role,
         isSelf,
       });

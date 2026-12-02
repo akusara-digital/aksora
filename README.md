@@ -1,4 +1,4 @@
-# Aksora — One Team. One Flow.
+# Aksora - One Team. One Flow.
 
 Aksora is the all-in-one engineering workspace designed to unify software quality, execution, and project workflows. It brings test planning, manual & exploratory test execution, bug tracking, sprint management, standup notes, and auto-generated weekly quality reports into a single, cohesive interface.
 
@@ -15,7 +15,7 @@ Built by [Akusara Digital](https://akusaradigital.com).
 
 ## What is Aksora?
 
-Traditional software teams waste hours context-switching between fragmented tools—spreadsheets for test cases, disparate issue trackers for bugs, standalone Kanban boards for development tasks, and separate documents for meeting syncs.
+Traditional software teams waste hours context-switching between fragmented tools-spreadsheets for test cases, disparate issue trackers for bugs, standalone Kanban boards for development tasks, and separate documents for meeting syncs.
 
 **Aksora solves this by providing one integrated system of record for engineering and QA:**
 

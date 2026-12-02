@@ -731,7 +731,7 @@ export function QuickCreateSuiteModal({
                         { value: "", label: "No plan linked" },
                         ...(availablePlans.length > 0 ? availablePlans : plans).map((plan) => ({
                           value: String(plan.id),
-                          label: plan.project ? `${plan.project} — ${plan.title}` : plan.title,
+                          label: plan.project ? `${plan.project} - ${plan.title}` : plan.title,
                         })),
                       ]}
                       className="h-9 rounded-md border-slate-200 px-2.5 text-xs font-semibold text-slate-800"

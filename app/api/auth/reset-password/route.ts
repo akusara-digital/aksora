@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
     // Key by IP alone, not by any part of the guessed token: we don't know
     // the target user until the token is looked up below, and including
     // the token (even a prefix) in the key means every brute-force guess
-    // lands in its own fresh bucket — making the rate limit a no-op against
+    // lands in its own fresh bucket - making the rate limit a no-op against
     // the exact attack it exists to stop (guessing the reset token).
     const ip = getClientIp(request);
     const key = rateLimitKey(ip, "reset-password");

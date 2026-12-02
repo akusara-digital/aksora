@@ -174,7 +174,7 @@ const dict = {
   },
   login: {
     loginToContinue: "Log in to continue",
-    loginTagline: "The workspace for engineering teams: test planning, execution, bug tracking, and tasks — all in one app.",
+    loginTagline: "The workspace for engineering teams: test planning, execution, bug tracking, and tasks - all in one app.",
     continueWithGoogle: "Continue with Google",
     connecting: "Connecting...",
     termsAgreement: "By continuing, you agree to our",

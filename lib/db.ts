@@ -258,7 +258,7 @@ export type ListenClient = {
 // Dedicated connection for LISTEN/NOTIFY, entirely separate from the shared
 // query pool. Two reasons this can't just be `pool.connect()`:
 //  1. Our pool points at Neon's "-pooler" host (PgBouncer, transaction mode),
-//     which does not reliably keep a LISTEN bound to one server connection —
+//     which does not reliably keep a LISTEN bound to one server connection -
 //     notifications can silently go missing.
 //  2. Checking a client out of the shared pool (max 5 on Neon) to hold it open
 //     for a long-lived SSE stream starves the app's own queries of pool slots.
@@ -330,7 +330,7 @@ export const db = {
 
   async run(queryStr: string, params: unknown[] = []): Promise<void> {
     await ensureSchema();
-    // All tables use SERIAL PRIMARY KEY — let Postgres assign "id". The explicit-id
+    // All tables use SERIAL PRIMARY KEY - let Postgres assign "id". The explicit-id
     // machinery (SELECT MAX + retry) is gone: it cost an extra round-trip per write
     // and raced under concurrency. Callers needing the new id use db.get(... RETURNING).
     await runRaw(queryStr, params);
@@ -383,7 +383,7 @@ export async function getDbHealthInfo() {
       ? null
       : { total: p.totalCount, idle: p.idleCount ?? 0, waiting: p.waitingCount ?? 0, max: p.max ?? 0 };
 
-  // Approximate row counts per table — one round-trip via the Postgres catalog
+  // Approximate row counts per table - one round-trip via the Postgres catalog
   // (n_live_tup is an estimate; plenty for spotting free-tier growth).
   let tableCounts: Record<string, number> = {};
   try {

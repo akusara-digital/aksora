@@ -52,7 +52,7 @@ export async function GET() {
       ? Math.round(((paidCompanies?.total || 0) / (totalCompanies?.total || 1)) * 100)
       : 0;
 
-    // Expiring soon (next 30 days) — potential churn risk
+    // Expiring soon (next 30 days) - potential churn risk
     const expiringRow = await db.get<{ count: number }>(
       `SELECT COUNT(*) as "count" FROM "Company"
       WHERE "status" = 'active' AND "planExpiry" IS NOT NULL

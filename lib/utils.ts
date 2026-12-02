@@ -6,7 +6,7 @@ export function cn(...inputs: ClassValue[]) {
 
 /**
  * Returns true only for http:// and https:// URLs. Use before rendering any
- * user-supplied URL (attachment link, vault entry URL, etc.) in an href —
+ * user-supplied URL (attachment link, vault entry URL, etc.) in an href -
  * otherwise a "javascript:" or "data:" scheme can execute script on click.
  */
 export function isSafeHref(url: string): boolean {

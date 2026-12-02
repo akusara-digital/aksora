@@ -250,7 +250,7 @@ export default function SprintBurndownPage() {
                       <td className="px-4 py-2.5">
                         <Badge value={task.status} />
                       </td>
-                      <td className="px-4 py-2.5 text-slate-500">{task.assignee || "—"}</td>
+                      <td className="px-4 py-2.5 text-slate-500">{task.assignee || "-"}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -219,7 +219,7 @@ export async function POST(request: NextRequest) {
         }
       }
 
-      // An account with MFA enabled must still complete TOTP verification —
+      // An account with MFA enabled must still complete TOTP verification -
       // Google sign-in proves the Google account, not possession of the
       // user's second factor. Hand back a tempToken for /api/auth/verify-mfa
       // instead of issuing a full session, same as the password login flow.

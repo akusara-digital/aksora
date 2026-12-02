@@ -2,7 +2,7 @@ import { moduleConfigs, moduleOrder } from "@/lib/modules";
 import type { Field } from "@/lib/modules-core";
 
 // Auto-generates an OpenAPI 3.0 document for /api/public/v1/{module} straight
-// from moduleConfigs — this is the single source of truth for module fields,
+// from moduleConfigs - this is the single source of truth for module fields,
 // so the spec can never drift out of sync with the actual API like a
 // hand-written doc page can.
 
@@ -120,7 +120,7 @@ export function generateOpenApiSpec(baseUrl: string) {
     openapi: "3.0.3",
     info: {
       title: "Aksora REST API",
-      description: "Auto-generated from the live module registry — always in sync with what the API actually accepts.",
+      description: "Auto-generated from the live module registry - always in sync with what the API actually accepts.",
       version: "1.0.0",
     },
     servers: [{ url: baseUrl }],

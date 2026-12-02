@@ -1,6 +1,6 @@
 {
   "name": "aksora",
-  "version": "0.14.16",
+  "version": "0.15.0",
   "private": true,
   "scripts": {
     "dev": "node scripts/dev.mjs",

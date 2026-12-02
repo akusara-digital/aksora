@@ -4,7 +4,7 @@ import { renderEmailTemplate } from "@/lib/email";
 describe("Email multi-language support (lib/email.ts)", () => {
   it("renders welcome email in English (default) and Indonesian", () => {
     const en = renderEmailTemplate("welcome", { workspaceName: "Acme Corp", name: "Alex" }, "en");
-    expect(en.subject).toBe("Welcome to Aksora — One Team. One Flow.");
+    expect(en.subject).toBe("Welcome to Aksora - One Team. One Flow.");
     expect(en.html).toContain("Welcome to Aksora!");
     expect(en.html).toContain("Hi Alex,");
     expect(en.html).toContain("Sign in to Workspace");
@@ -12,7 +12,7 @@ describe("Email multi-language support (lib/email.ts)", () => {
     expect(en.text).toContain("Welcome to Aksora");
 
     const id = renderEmailTemplate("welcome", { workspaceName: "Acme Corp", name: "Alex" }, "id");
-    expect(id.subject).toBe("Selamat Datang di Aksora — One Team. One Flow.");
+    expect(id.subject).toBe("Selamat Datang di Aksora - One Team. One Flow.");
     expect(id.html).toContain("Selamat Datang di Aksora!");
     expect(id.html).toContain("Halo Alex,");
     expect(id.html).toContain("Masuk ke Workspace");
@@ -84,19 +84,19 @@ describe("Email multi-language support (lib/email.ts)", () => {
 
   it("renders daily standup email in both locales", () => {
     const en = renderEmailTemplate("daily-standup", { date: "2026-08-20", taskCount: 3, blockerCount: 1 }, "en");
-    expect(en.subject).toBe("[Aksora] Daily Standup Summary — 2026-08-20");
+    expect(en.subject).toBe("[Aksora] Daily Standup Summary - 2026-08-20");
     expect(en.html).toContain("Daily Standup Summary");
     expect(en.html).toContain("1 blocker");
 
     const id = renderEmailTemplate("daily-standup", { date: "2026-08-20", taskCount: 3, blockerCount: 1 }, "id");
-    expect(id.subject).toBe("[Aksora] Ringkasan Standup Harian — 2026-08-20");
+    expect(id.subject).toBe("[Aksora] Ringkasan Standup Harian - 2026-08-20");
     expect(id.html).toContain("Ringkasan Standup Harian");
     expect(id.html).toContain("1 kendala");
   });
 
   it("falls back cleanly to en when locale is undefined or invalid", () => {
     const res = renderEmailTemplate("welcome", { workspaceName: "Acme" });
-    expect(res.subject).toBe("Welcome to Aksora — One Team. One Flow.");
+    expect(res.subject).toBe("Welcome to Aksora - One Team. One Flow.");
     expect(res.html).toContain('lang="en"');
   });
 });

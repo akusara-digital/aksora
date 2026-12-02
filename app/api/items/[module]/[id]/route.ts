@@ -11,7 +11,7 @@ function isValidModule(value: string): value is ModuleKey {
 }
 
 // Sensitive columns that must never leave this endpoint for the "users" module,
-// regardless of caller role — password hash, TOTP secret, and live OTP code.
+// regardless of caller role - password hash, TOTP secret, and live OTP code.
 const USER_SENSITIVE_FIELDS = ["password", "mfaSecret", "otpCode", "otpExpiresAt", "otpAttempts"];
 
 function stripSensitiveFields(module: string, item: Record<string, unknown>) {
@@ -78,7 +78,7 @@ export async function GET(
     }
 
     // Fetch item by ID or publicToken, scoped workspace-first (falls back to
-    // company only when the caller has no workspaceId) — same precedence as
+    // company only when the caller has no workspaceId) - same precedence as
     // every other scoped query in the app.
     const scopedFilter = scope.getScopedAndClause();
     let item: Record<string, unknown> | undefined;

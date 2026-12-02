@@ -43,7 +43,7 @@ export function authEnabled() {
 
 // Shared constant-time check for cron/webhook/admin-tool routes gated by a
 // single shared-secret env var compared against an incoming header or body
-// field (CRON_SECRET, RESET_SECRET, etc.) — a plain `!==` here leaks timing
+// field (CRON_SECRET, RESET_SECRET, etc.) - a plain `!==` here leaks timing
 // information that lets an attacker recover the secret byte-by-byte.
 export function verifySharedSecret(provided: unknown, expected: string | null | undefined): boolean {
   const expectedTrimmed = (expected ?? "").trim();

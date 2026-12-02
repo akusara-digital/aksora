@@ -8,7 +8,7 @@ vi.mock("@/components/ui/toast", () => ({
   toast: vi.fn(),
 }));
 
-// Mock @phosphor-icons/react — stubs for every icon the detail view tree imports.
+// Mock @phosphor-icons/react - stubs for every icon the detail view tree imports.
 vi.mock("@phosphor-icons/react", () => {
   function IconStub({ name, ...props }: { name: string } & Record<string, unknown>) {
     return <svg data-testid={`icon-${name.toLowerCase()}`} {...props} />;

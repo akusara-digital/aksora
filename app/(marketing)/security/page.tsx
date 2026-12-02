@@ -15,7 +15,7 @@ import {
 import { SecurityArchitectureGraphic } from "@/components/landing/security-architecture-graphic";
 
 export const metadata: Metadata = {
-  title: "Security — Enterprise-Grade Protection for Your QA Data",
+  title: "Security - Enterprise-Grade Protection for Your QA Data",
   description:
     "Learn about Aksora's security architecture including encryption, access controls, data isolation, audit logging, and infrastructure security.",
   alternates: { canonical: "/security" },
@@ -38,7 +38,7 @@ export default function SecurityPage() {
                 Your QA data deserves enterprise-grade security
               </h1>
               <p className="mt-5 text-sm sm:text-base text-blue-100 leading-relaxed max-w-xl">
-                Test plans, bug reports, and quality metrics are sensitive intellectual property. We protect them with the same rigor that enterprise organizations expect — encryption, isolation, access controls, and full auditability.
+                Test plans, bug reports, and quality metrics are sensitive intellectual property. We protect them with the same rigor that enterprise organizations expect - encryption, isolation, access controls, and full auditability.
               </p>
             </div>
 

@@ -1,4 +1,4 @@
-// Barrel re-export — split into focused files under lib/data/
+// Barrel re-export - split into focused files under lib/data/
 export {
   makePublicToken,
   normalizeTestCaseRow,

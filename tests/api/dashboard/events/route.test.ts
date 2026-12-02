@@ -160,7 +160,7 @@ describe("GET /api/dashboard/events", () => {
   it("sends missed notifications when since param is provided", async () => {
     mocks.getCurrentUser.mockResolvedValueOnce({ id: 1, name: "Alice", role: "qa", company: "acme" });
 
-    // getNotificationsSince issues a single combined query — mock exactly one call.
+    // getNotificationsSince issues a single combined query - mock exactly one call.
     mocks.dbQuery.mockResolvedValueOnce([
       {
         id: 1,
@@ -202,7 +202,7 @@ describe("GET /api/dashboard/events", () => {
     mocks.getCurrentUser.mockResolvedValueOnce({ id: 1, name: "Alice", role: "qa", company: "acme" });
 
     // getNotificationsSince issues a single combined query (LIMIT 50), so mock
-    // exactly one call — queuing a second unconsumed value here would leak
+    // exactly one call - queuing a second unconsumed value here would leak
     // into whichever test makes the next real db.query() call.
     const manyRows = Array.from({ length: 50 }, (_, i) => ({
       id: i + 1,

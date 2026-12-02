@@ -35,7 +35,7 @@ import {
 } from "./feature-mocks";
 
 export const metadata: Metadata = {
-  title: "Features — Complete Quality & Workflow Platform",
+  title: "Features - Complete Quality & Workflow Platform",
   description:
     "Test plans, test cases, execution sessions, bug tracking, sprint management, dashboards, and automated reports. All in one integrated workspace.",
   alternates: { canonical: "/features" },
@@ -56,7 +56,7 @@ export default function FeaturesPage() {
             A complete quality management platform for modern teams
           </h1>
           <p className="mt-5 text-sm sm:text-base text-blue-100 max-w-2xl mx-auto leading-relaxed">
-            Six integrated modules covering the full QA lifecycle — from test planning through execution, bug tracking, and automated reporting. No plugins, no add-ons, no fragmentation.
+            Six integrated modules covering the full QA lifecycle - from test planning through execution, bug tracking, and automated reporting. No plugins, no add-ons, no fragmentation.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-xs text-blue-200">
             <span className="flex items-center gap-2"><Lightning size={14} weight="bold" className="text-[#a3e635]" /> Setup in 2 minutes</span>
@@ -91,9 +91,9 @@ export default function FeaturesPage() {
             <FeatureRow number="01" icon={<ClipboardText size={24} weight="bold" />} color="text-blue-600" bg="bg-blue-50" title="Test Plans & Suites" desc="Organize your testing strategy with structured test plans linked to sprints and releases. Group test cases into logical suites, track coverage across features, and ensure nothing falls through the cracks." bullets={["Link plans to sprints and releases", "Hierarchical suite organization", "Coverage tracking per feature/module", "Clone plans for regression cycles"]} mockUI={<MockTestPlan />} />
             <FeatureRow number="02" icon={<Checks size={24} weight="bold" />} color="text-emerald-600" bg="bg-emerald-50" title="Test Case Library" desc="Build a reusable library of test cases with structured preconditions, step-by-step instructions, and expected results. Import from Excel, maintain version history, and share across plans." bullets={["Preconditions, steps, expected results", "Excel import/export", "Reusable across multiple plans", "Categorize by module and type"]} mockUI={<MockTestCase />} reverse />
             <FeatureRow number="03" icon={<PlayCircle size={24} weight="bold" />} color="text-amber-600" bg="bg-amber-50" title="Test Execution Sessions" desc="Execute test cases in structured sessions. Record pass/fail/blocked verdicts in real-time, attach evidence, and see pass rates update instantly as your team works through the suite." bullets={["Real-time pass rate tracking", "Attach screenshots and evidence", "Block tracking with reasons", "Session history and comparison"]} mockUI={<MockExecution />} />
-            <FeatureRow number="04" icon={<Bug size={24} weight="bold" />} color="text-rose-600" bg="bg-rose-50" title="Bug Tracking" desc="Log bugs with full context — severity, priority, steps to reproduce, expected vs actual results, and evidence. Track the complete lifecycle from discovery through verification and closure." bullets={["Severity and priority classification", "Full lifecycle management", "Link bugs to test cases", "Evidence attachments and screenshots"]} mockUI={<MockBugTracker />} reverse />
+            <FeatureRow number="04" icon={<Bug size={24} weight="bold" />} color="text-rose-600" bg="bg-rose-50" title="Bug Tracking" desc="Log bugs with full context - severity, priority, steps to reproduce, expected vs actual results, and evidence. Track the complete lifecycle from discovery through verification and closure." bullets={["Severity and priority classification", "Full lifecycle management", "Link bugs to test cases", "Evidence attachments and screenshots"]} mockUI={<MockBugTracker />} reverse />
             <FeatureRow number="05" icon={<Kanban size={24} weight="bold" />} color="text-violet-600" bg="bg-violet-50" title="Tasks & Sprint Management" desc="Plan sprints, manage tasks with Kanban boards, and keep development and QA perfectly synchronized. Status workflows ensure everyone knows what's in progress, blocked, or done." bullets={["Kanban board view", "Sprint planning and tracking", "Custom status workflows", "Dev and QA task alignment"]} mockUI={<MockKanban />} />
-            <FeatureRow number="06" icon={<ChartBar size={24} weight="bold" />} color="text-indigo-600" bg="bg-indigo-50" title="Dashboard & Automated Reports" desc="Get instant visibility into quality health with auto-generated dashboards. Quality scores, burndown charts, trend analysis, and weekly digests — all computed automatically from your data." bullets={["Quality health score", "Burndown and trend charts", "Automated weekly digest", "Custom date range analysis"]} mockUI={<MockDashboard />} reverse />
+            <FeatureRow number="06" icon={<ChartBar size={24} weight="bold" />} color="text-indigo-600" bg="bg-indigo-50" title="Dashboard & Automated Reports" desc="Get instant visibility into quality health with auto-generated dashboards. Quality scores, burndown charts, trend analysis, and weekly digests - all computed automatically from your data." bullets={["Quality health score", "Burndown and trend charts", "Automated weekly digest", "Custom date range analysis"]} mockUI={<MockDashboard />} reverse />
           </div>
         </div>
       </section>
@@ -184,7 +184,7 @@ export default function FeaturesPage() {
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link href="/login" className="rounded-full bg-[#a3e635] px-7 py-3 text-xs font-bold text-slate-950 shadow-md transition hover:bg-[#bef264]">
-              Start Free — Takes 2 Minutes
+              Start Free - Takes 2 Minutes
             </Link>
           </div>
         </div>

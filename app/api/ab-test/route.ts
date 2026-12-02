@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 const VARIANTS = new Set(["A", "B"]);
 const EVENT_TYPES = new Set(["view", "cta_click"]);
 
-// Anonymous, pre-signup event — no auth, memory-only rate limit by IP.
+// Anonymous, pre-signup event - no auth, memory-only rate limit by IP.
 export async function POST(request: NextRequest) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   const { limited } = checkMemoryRateLimit(`ab-test:${ip}`, 30, 60 * 1000);

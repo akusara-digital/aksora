@@ -255,7 +255,7 @@ export function AuditLogTab() {
                     <td className="px-4 py-2.5 font-medium text-gray-800">{log.actor}</td>
                     <td className="px-4 py-2.5 text-gray-700">{actionLabels[log.action] || log.action}</td>
                     <td className="px-4 py-2.5 text-gray-600">{log.target}</td>
-                    <td className="px-4 py-2.5 text-gray-500 max-w-48 truncate">{log.detail || "—"}</td>
+                    <td className="px-4 py-2.5 text-gray-500 max-w-48 truncate">{log.detail || "-"}</td>
                   </tr>
                 ))}
                 {filteredLogs.length === 0 && (<tr><td colSpan={5} className="px-4 py-6 text-center text-xs text-gray-400">No matching logs found.</td></tr>)}
@@ -337,7 +337,7 @@ export function AbuseTab() {
                 <td className="px-4 py-2.5 font-mono text-gray-800">{r.key}</td>
                 <td className="px-4 py-2.5 font-bold text-gray-700">{r.attempts}</td>
                 <td className="px-4 py-2.5 text-gray-500 whitespace-nowrap">{formatDateTime(r.firstAttempt)}</td>
-                <td className="px-4 py-2.5 text-gray-500 whitespace-nowrap">{r.lockedUntil ? formatDateTime(r.lockedUntil) : "—"}</td>
+                <td className="px-4 py-2.5 text-gray-500 whitespace-nowrap">{r.lockedUntil ? formatDateTime(r.lockedUntil) : "-"}</td>
               </tr>
             ))}
             {rows.length === 0 && (<tr><td colSpan={4} className="px-4 py-6 text-center text-xs text-gray-400">No abuse signals recorded.</td></tr>)}
@@ -384,7 +384,7 @@ export function EmailLogTab() {
               <tr key={r.id} className="border-b border-gray-50 hover:bg-gray-50">
                 <td className="px-4 py-2.5 font-medium text-gray-800">{r.email}</td>
                 <td className="px-4 py-2.5"><span className={`px-1.5 py-0.5 text-[10px] font-bold ${typeColors[r.type] || "bg-gray-50 text-gray-600"}`}>{r.type}</span></td>
-                <td className="px-4 py-2.5 text-gray-600">{r.subject || "—"}</td>
+                <td className="px-4 py-2.5 text-gray-600">{r.subject || "-"}</td>
                 <td className="px-4 py-2.5 text-gray-400">{formatDateTime(r.createdAt)}</td>
               </tr>
             ))}

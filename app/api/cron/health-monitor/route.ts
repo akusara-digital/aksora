@@ -7,7 +7,7 @@ import { verifySharedSecret } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-// Free-tier thresholds — Neon pool is 10 connections, generous latency bound
+// Free-tier thresholds - Neon pool is 10 connections, generous latency bound
 // absorbs cold starts. Alert when the pool is exhausted or the DB is slow/down.
 const POOL_WAIT_THRESHOLD = 1; // waitingCount > 0 → all pool slots busy
 const POOL_USE_THRESHOLD = 0.9; // totalCount / max
@@ -50,7 +50,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ ok: true, status, latencyMs });
   }
 
-  // Breach — email the ops address if configured.
+  // Breach - email the ops address if configured.
   let emailed = false;
   let emailDeliveryFailed = false;
   let emailFailureReason = "";
@@ -59,7 +59,7 @@ export async function GET(request: NextRequest) {
     if (to.length > 0) {
       const res = await sendEmail({
         to,
-        subject: `[Aksora] Health alert: ${status} — ${checks.length} issue(s)`,
+        subject: `[Aksora] Health alert: ${status} - ${checks.length} issue(s)`,
         html: `<p>Health monitor detected the following on ${new Date().toISOString()}:</p><ul>${checks.map((c) => `<li>${c}</li>`).join("")}</ul>`,
         text: `Health alert: ${checks.join("; ")}`,
       });

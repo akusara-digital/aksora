@@ -39,7 +39,7 @@ while ((match = tableRegex.exec(schemaText)) !== null) {
 
 const url = env.DATABASE_URL || env.POSTGRES_URL;
 if (!url) {
-  console.log(JSON.stringify({ ok: true, skipped: true, reason: "No DATABASE_URL — skipping DB health check" }));
+  console.log(JSON.stringify({ ok: true, skipped: true, reason: "No DATABASE_URL - skipping DB health check" }));
   process.exit(0);
 }
 const client = new Client({ connectionString: url });

@@ -182,7 +182,7 @@ export function LoginContent() {
             {/* Subtitle */}
             <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 mt-2.5 max-w-sm sm:max-w-md leading-relaxed">
               {t.loginTagline ||
-                "The workspace for engineering teams: test planning, execution, bug tracking, and tasks — all in one app."}
+                "The workspace for engineering teams: test planning, execution, bug tracking, and tasks - all in one app."}
             </p>
 
             {/* Google Single Sign-On Button */}

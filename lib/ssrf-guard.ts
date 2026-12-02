@@ -34,7 +34,7 @@ function isPrivateIPv6(ip: string): boolean {
   if (lower.startsWith("2001:db8:") || lower.startsWith("100::")) return true; // documentation & discard
   if (lower.startsWith("ff00:") || lower.startsWith("ff")) return true; // multicast
   if (lower === "::" || lower.startsWith("::ffff:")) {
-    // IPv4-mapped IPv6 — check both dot-decimal and hex notation
+    // IPv4-mapped IPv6 - check both dot-decimal and hex notation
     const mapped = lower.replace("::ffff:", "");
     if (isIP(mapped) === 4) return isPrivateIPv4(mapped);
     const parts = mapped.split(":");
@@ -86,7 +86,7 @@ function checkHostnameSyntax(rawUrl: string): { error: string | null; hostname?:
 /**
  * Synchronous syntax-only check: protocol, blocked hostnames, and literal IP
  * addresses in the URL. Does NOT resolve DNS, so a public hostname that
- * currently resolves to a private IP (DNS rebinding) is not caught here —
+ * currently resolves to a private IP (DNS rebinding) is not caught here -
  * use validateOutboundUrlAsync at actual fetch time for that protection.
  * Safe to use for immediate form/API input validation.
  */

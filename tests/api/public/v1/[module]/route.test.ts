@@ -53,7 +53,7 @@ beforeEach(() => {
   mocks.deleteModuleRecords.mockResolvedValue(undefined);
 });
 
-describe("public v1 module route — scope enforcement", () => {
+describe("public v1 module route - scope enforcement", () => {
   it("allows a read-only key to GET", async () => {
     mocks.authenticateApiRequest.mockResolvedValue({
       id: 1, name: "A", email: "a@x.com", role: "qa", company: "acme", allowedModules: ["*"], scope: "read",

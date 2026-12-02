@@ -79,7 +79,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Failed to create run" }, { status: 500 });
   }
 
-  // Create initial CaseVerdict rows for all cases in the suite — one multi-row
+  // Create initial CaseVerdict rows for all cases in the suite - one multi-row
   // INSERT instead of one query per case (was N+1, ~2 round-trips per case).
   const cases = await db.query<{ id: number }>(
     `SELECT "id" FROM "TestCase"

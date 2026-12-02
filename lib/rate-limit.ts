@@ -8,7 +8,7 @@ import type { NextRequest } from "next/server";
 
 // This app deploys on Vercel (see vercel.json). Vercel's edge sets
 // `x-real-ip` to the actual connecting client and APPENDS the real IP as
-// the LAST entry of `x-forwarded-for` — every entry before that is
+// the LAST entry of `x-forwarded-for` - every entry before that is
 // client-supplied and spoofable by anyone who sets their own
 // X-Forwarded-For header. Taking the FIRST entry (as a naive proxy-chain
 // read would) lets an attacker put a fresh fake IP on every request and

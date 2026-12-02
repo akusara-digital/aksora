@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import fs from "fs";
 import path from "path";
 
-export const alt = "Aksora — One Team. One Flow.";
+export const alt = "Aksora - One Team. One Flow.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

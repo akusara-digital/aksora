@@ -35,7 +35,7 @@ export function parseInsertStatement(queryStr: string) {
     if (openParens > 1) return null;
   }
 
-  // Skip inserts that already carry an explicit "id" column — those are
+  // Skip inserts that already carry an explicit "id" column - those are
   // deliberate (imports/backfills) and must be executed as-is.
   if (/^\s*INSERT(?:\s+OR\s+\w+)?\s+INTO\s+"([^"]+)"\s*\(([\s\S]*?)\)\s*VALUES\s*\(([\s\S]*?)\)([\s\S]*)$/i.test(queryStr)) {
     const colMatch = queryStr.match(/^\s*INSERT(?:\s+OR\s+\w+)?\s+INTO\s+"([^"]+)"\s*\(([\s\S]*?)\)\s*VALUES/i);

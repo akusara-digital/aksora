@@ -28,7 +28,7 @@ const nextConfig: NextConfig = {
       ],
     },
     {
-      // Static assets — aggressive caching
+      // Static assets - aggressive caching
       source: "/:path*.(svg|png|jpg|jpeg|webp|ico|woff2|woff|ttf)",
       headers: [
         { key: "Cache-Control", value: "public, max-age=31536000, immutable" },

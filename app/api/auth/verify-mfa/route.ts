@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 // A TOTP code is only 6 digits (1,000,000 possibilities), so this endpoint
 // needs a much tighter lockout than the generic 5-attempts-per-15-minutes
-// used by login/register — otherwise it's brute-forceable within the
+// used by login/register - otherwise it's brute-forceable within the
 // tempToken's 5-minute validity window.
 const MFA_RATE_LIMIT = { maxAttempts: 5, windowMs: 5 * 60 * 1000, lockoutMs: 15 * 60 * 1000 };
 

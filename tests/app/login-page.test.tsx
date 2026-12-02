@@ -34,7 +34,7 @@ vi.mock("@/hooks/use-translation", () => ({
       },
       login: {
         loginToContinue: "Log in to continue",
-        loginTagline: "The workspace for engineering teams: test planning, execution, bug tracking, and tasks — all in one app.",
+        loginTagline: "The workspace for engineering teams: test planning, execution, bug tracking, and tasks - all in one app.",
         continueWithGoogle: "Continue with Google",
         termsAgreement: "By continuing, you agree to our",
         termsLink: "Terms of Service",
@@ -122,7 +122,7 @@ describe("login page", () => {
     const html = renderToStaticMarkup(<LoginContent />);
 
     expect(html).toContain("Log in to continue");
-    expect(html).toContain("The workspace for engineering teams: test planning, execution, bug tracking, and tasks — all in one app.");
+    expect(html).toContain("The workspace for engineering teams: test planning, execution, bug tracking, and tasks - all in one app.");
     expect(html).toContain("Continue with Google");
     expect(html).toContain("Terms of Service");
     expect(html).toContain("Privacy Policy");

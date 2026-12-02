@@ -338,7 +338,7 @@ export function AppWrapper({ children }: AppWrapperProps) {
           </main>
           <footer className="border-t border-[var(--border-color)] bg-gray-50/50 px-4 py-3 text-center">
             <p className="text-[11px] font-medium text-gray-400">
-              © 2026 — Aksora by{" "}
+              © 2026 - Aksora by{" "}
               <a
                 href="https://akusaradigital.com"
                 className="text-gray-500 hover:text-blue-600"

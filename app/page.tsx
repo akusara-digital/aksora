@@ -15,7 +15,7 @@ import { ScrollToTop } from "@/components/layout/scroll-to-top";
 import { getLocale, getDictionary } from "@/lib/i18n";
 
 export const metadata: Metadata = {
-  title: "Aksora — One Team. One Flow. All-in-One QA & Engineering Workspace",
+  title: "Aksora - One Team. One Flow. All-in-One QA & Engineering Workspace",
   description:
     "Manage test planning, execution runs, defect triage, sprint workflows, and standup automation in one high-velocity platform.",
   alternates: { canonical: "/" },

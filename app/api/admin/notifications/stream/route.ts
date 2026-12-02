@@ -93,14 +93,14 @@ export async function GET(request: Request) {
         }
       };
 
-      // React to NOTIFY instead of polling — checkForNew() re-queries by id so
+      // React to NOTIFY instead of polling - checkForNew() re-queries by id so
       // we never miss a row even if multiple NOTIFYs land before we catch up.
       try {
         const stop = await listenChannel(ADMIN_NOTIFY_CHANNEL, () => {
           void checkForNew();
         });
         if (closed) {
-          // Client disconnected while we were still connecting — release now.
+          // Client disconnected while we were still connecting - release now.
           void stop();
         } else {
           unlisten = stop;

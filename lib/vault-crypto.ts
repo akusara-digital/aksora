@@ -4,8 +4,8 @@ import { createCipheriv, createDecipheriv, randomBytes, scryptSync } from "crypt
 // this env var is ever lost or rotated without first decrypting and
 // re-encrypting every existing VaultEntry row, all previously stored
 // passwords become PERMANENTLY UNDECRYPTABLE. There is no key-rotation or
-// recovery mechanism here — treat VAULT_ENCRYPTION_KEY like a master password.
-const VAULT_KEY_SALT = "aksora-vault-v1"; // fixed: one key from one secret, not per-record salting — per-record uniqueness comes from the random IV below, not the salt.
+// recovery mechanism here - treat VAULT_ENCRYPTION_KEY like a master password.
+const VAULT_KEY_SALT = "aksora-vault-v1"; // fixed: one key from one secret, not per-record salting - per-record uniqueness comes from the random IV below, not the salt.
 const KEY_LENGTH = 32; // AES-256
 const IV_LENGTH = 12; // GCM-recommended IV length
 

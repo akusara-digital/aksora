@@ -4,7 +4,7 @@ export function MockTestPlan() {
   return (
     <div className="border border-gray-200 bg-white shadow-sm overflow-hidden">
       <div className="border-b border-gray-100 bg-gray-50 px-4 py-2.5 flex items-center justify-between">
-        <span className="text-[11px] font-bold text-gray-700">Sprint 24 — Regression Plan</span>
+        <span className="text-[11px] font-bold text-gray-700">Sprint 24 - Regression Plan</span>
         <span className="text-[9px] bg-blue-100 text-blue-700 px-1.5 py-0.5 font-bold">IN PROGRESS</span>
       </div>
       <div className="p-4 space-y-2.5">
@@ -136,7 +136,7 @@ export function MockKanban() {
   return (
     <div className="border border-gray-200 bg-white shadow-sm overflow-hidden">
       <div className="border-b border-gray-100 bg-gray-50 px-4 py-2.5">
-        <span className="text-[11px] font-bold text-gray-700">Sprint 24 — Kanban Board</span>
+        <span className="text-[11px] font-bold text-gray-700">Sprint 24 - Kanban Board</span>
       </div>
       <div className="p-3 grid grid-cols-3 gap-2">
         <div>
@@ -178,7 +178,7 @@ export function MockDashboard() {
   return (
     <div className="border border-gray-200 bg-white shadow-sm overflow-hidden">
       <div className="border-b border-gray-100 bg-gray-50 px-4 py-2.5">
-        <span className="text-[11px] font-bold text-gray-700">Quality Dashboard — This Week</span>
+        <span className="text-[11px] font-bold text-gray-700">Quality Dashboard - This Week</span>
       </div>
       <div className="p-4 space-y-3">
         <div className="grid grid-cols-3 gap-2">

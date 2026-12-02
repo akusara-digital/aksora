@@ -468,7 +468,7 @@ export function ModuleWorkspaceShell({
   editingRow
     ? "Update existing data."
     : module === "bugs" && bugCreateMode === "ai"
-    ? "Describe the issue or paste a screenshot — AI structures the rest."
+    ? "Describe the issue or paste a screenshot - AI structures the rest."
     : module === "bugs"
     ? "Fill in core defect details quickly."
     : module === "tasks"

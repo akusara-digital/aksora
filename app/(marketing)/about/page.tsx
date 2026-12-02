@@ -14,7 +14,7 @@ import {
 import { QaWorkflowGraphic } from "@/components/landing/qa-workflow-graphic";
 
 export const metadata: Metadata = {
-  title: "About — Aksora: One Team. One Flow.",
+  title: "About - Aksora: One Team. One Flow.",
   description:
     "Aksora is the workspace for engineering teams: plan tests, run sessions, track bugs, manage sprints, and auto-generate reports. Built by Akusara Digital.",
   alternates: { canonical: "/about" },
@@ -36,7 +36,7 @@ export default function AboutPage() {
               One workspace for your whole team to plan, ship, and improve together.
             </h1>
             <p className="mt-5 text-sm sm:text-base text-blue-100 leading-relaxed max-w-2xl">
-              Aksora brings test planning, execution, bug tracking, sprints, and reporting into a single flow — so every engineering team knows what was tested, what broke, and what ships next.
+              Aksora brings test planning, execution, bug tracking, sprints, and reporting into a single flow - so every engineering team knows what was tested, what broke, and what ships next.
             </p>
           </div>
         </div>
@@ -67,7 +67,7 @@ export default function AboutPage() {
               </div>
               <h2 className="text-xl font-bold text-gray-900 mb-4">A world where quality is visible, measurable, and continuously improving.</h2>
               <p className="text-[13px] text-gray-600 leading-relaxed">
-                We envision a future where every engineering team — from 3-person startups to 300-person organizations — has real-time visibility into their quality health. Where decisions are data-driven, not gut-driven. Where QA is a strategic advantage, not an afterthought.
+                We envision a future where every engineering team - from 3-person startups to 300-person organizations - has real-time visibility into their quality health. Where decisions are data-driven, not gut-driven. Where QA is a strategic advantage, not an afterthought.
               </p>
             </div>
           </div>
@@ -94,7 +94,7 @@ export default function AboutPage() {
                   The gap was clear: there was no tool that combined professional-grade QA capabilities with the simplicity and speed that modern teams expect. So we built one.
                 </p>
                 <p>
-                  Today, Aksora serves as a complete quality and workflow platform — covering the full lifecycle from test planning through execution, bug tracking, sprint management, and automated reporting — while maintaining the setup simplicity of a consumer product.
+                  Today, Aksora serves as a complete quality and workflow platform - covering the full lifecycle from test planning through execution, bug tracking, sprint management, and automated reporting - while maintaining the setup simplicity of a consumer product.
                 </p>
               </div>
             </div>
@@ -127,7 +127,7 @@ export default function AboutPage() {
               color="text-emerald-600"
               bg="bg-emerald-50"
               title="Security by Default"
-              desc="Data isolation, role-based access, encrypted sessions, and audit logging are not premium features — they're baseline expectations we deliver to every user."
+              desc="Data isolation, role-based access, encrypted sessions, and audit logging are not premium features - they're baseline expectations we deliver to every user."
             />
             <ValueCard
               icon={<UsersThree size={20} weight="bold" />}
@@ -176,7 +176,7 @@ export default function AboutPage() {
                   Our team combines deep experience in software quality assurance, full-stack development, and product design. We understand the QA workflow because we live it every day.
                 </p>
                 <p>
-                  We&apos;re a small, focused team that moves fast and ships often. We believe the best products come from teams that use their own tools — and we use Aksora to manage our own quality processes.
+                  We&apos;re a small, focused team that moves fast and ships often. We believe the best products come from teams that use their own tools - and we use Aksora to manage our own quality processes.
                 </p>
               </div>
             </div>
@@ -199,7 +199,7 @@ export default function AboutPage() {
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link href="/login" className="rounded-full bg-[#a3e635] px-7 py-3 text-xs font-bold text-slate-950 shadow-md transition hover:bg-[#bef264]">
-              Start Free — No Card Required
+              Start Free - No Card Required
             </Link>
             <Link href="/contact" className="rounded-full border border-white/20 bg-white/10 px-6 py-3 text-xs font-semibold text-white hover:bg-white/20 transition">
               Contact Sales

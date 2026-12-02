@@ -69,7 +69,7 @@ export function HeroMockup() {
           <div className="h-3 w-3 rounded-full bg-amber-400" />
           <div className="h-3 w-3 rounded-full bg-emerald-400" />
           <span className="ml-3 hidden text-[11px] font-semibold text-slate-600 dark:text-slate-400 sm:inline">
-            Aksora — Engineering &amp; QA Workspace
+            Aksora - Engineering &amp; QA Workspace
           </span>
         </div>
         <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-1 text-[11px] text-slate-600 shadow-xs dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
@@ -143,7 +143,7 @@ export function HeroMockup() {
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-bold text-slate-950 dark:text-white">Sprint 42 — Core Platform Run</h3>
+                  <h3 className="text-sm font-bold text-slate-950 dark:text-white">Sprint 42 - Core Platform Run</h3>
                   <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-300">
                     RUNNING
                   </span>

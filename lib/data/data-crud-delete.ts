@@ -48,7 +48,7 @@ export async function deleteModuleRecord(module: ModuleKey, id: string | number)
     await deleteAssigneeForUser(Number(id));
   }
 
-  // Cascade: soft-delete linked Sprint when a TestPlan is deleted — only when
+  // Cascade: soft-delete linked Sprint when a TestPlan is deleted - only when
   // no OTHER active plan in the company still references that sprint name.
   if (module === "test-plans") {
     const plan = await db.get<{ sprint?: string }>(
@@ -108,7 +108,7 @@ export async function deleteModuleRecords(module: ModuleKey, ids: (string | numb
 
   const placeholderList = ids.map(() => "?").join(", ");
 
-  // Cascade: soft-delete linked Sprints when TestPlans are bulk-deleted — only
+  // Cascade: soft-delete linked Sprints when TestPlans are bulk-deleted - only
   // when no OTHER active plan in the company still references that sprint name.
   if (module === "test-plans") {
     const plans = await db.query<{ sprint?: string }>(

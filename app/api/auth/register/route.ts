@@ -184,7 +184,7 @@ export async function POST(request: NextRequest) {
   }
 
   // Public signups need OTP verification to prove there's a real inbox behind the address.
-  // Skipped entirely if email sending isn't configured — otherwise dev/local signups would lock themselves out.
+  // Skipped entirely if email sending isn't configured - otherwise dev/local signups would lock themselves out.
   if (createdUser && emailEnabled()) {
     await issueOtp(createdUser.id, email, name || undefined);
     await clearRateLimit(limitKey);

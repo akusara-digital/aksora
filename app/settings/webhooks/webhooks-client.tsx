@@ -264,7 +264,7 @@ export function WebhooksClient() {
         <h3 className="text-sm font-bold text-slate-900">Verifying the signature</h3>
         <p className="text-xs leading-relaxed text-slate-600">
           Every request includes an <code className="bg-slate-100 px-1 py-0.5 font-mono text-[11px] text-slate-800">X-Aksora-Signature</code> header
-          — an HMAC-SHA256 hex digest of the raw request body, signed with your webhook secret. Recompute it on your end
+          - an HMAC-SHA256 hex digest of the raw request body, signed with your webhook secret. Recompute it on your end
           and compare to reject forged requests.
         </p>
         <pre className="overflow-x-auto bg-slate-900 p-3.5 text-[11px] font-mono text-slate-100 leading-relaxed">

@@ -235,11 +235,11 @@ export async function GET(request: Request) {
             const parsed = JSON.parse(payload || "{}");
             if (parsed.company === company) void checkNotifications();
           } catch {
-            // Malformed payload — ignore
+            // Malformed payload - ignore
           }
         });
         if (closed) {
-          // Client disconnected while we were still connecting — release now.
+          // Client disconnected while we were still connecting - release now.
           void stop();
         } else {
           unlisten = stop;

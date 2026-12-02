@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — How We Handle Your Data",
+  title: "Privacy Policy - How We Handle Your Data",
   description: "Learn how Aksora collects, uses, stores, and protects your personal and workspace information.",
   alternates: { canonical: "/privacy" },
 };
@@ -38,7 +38,7 @@ export default function PrivacyPage() {
               <h4>Usage Data</h4>
               <p>We collect anonymized usage data including pages visited, features used, and session duration. This data helps us understand how teams use the platform and prioritize improvements.</p>
               <h4>Content Data</h4>
-              <p>All content you create within Aksora — test cases, bug reports, sprint data, meeting notes — is stored securely and belongs to your organization.</p>
+              <p>All content you create within Aksora - test cases, bug reports, sprint data, meeting notes - is stored securely and belongs to your organization.</p>
             </PolicySection>
 
             <PolicySection title="2. How We Use Your Information">

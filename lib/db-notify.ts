@@ -5,11 +5,11 @@ export const ADMIN_NOTIFY_CHANNEL = "aksora_admin_notification";
 
 // Postgres LISTEN/NOTIFY helpers so SSE routes can react to events instead of
 // polling the DB on a timer. Payloads must stay well under Postgres's 8000-byte
-// NOTIFY limit — keep them to ids/small identifiers, not full row data.
+// NOTIFY limit - keep them to ids/small identifiers, not full row data.
 
 export async function notifyChannel(channel: string, payload: unknown): Promise<void> {
   try {
-    // db.query (not db.run) — this is a read-only SELECT, and callers like
+    // db.query (not db.run) - this is a read-only SELECT, and callers like
     // logActivity() assert exact db.run() call counts for their own writes.
     await db.query(`SELECT pg_notify(?, ?)`, [channel, JSON.stringify(payload ?? {}).slice(0, 7000)]);
   } catch (e) {
@@ -19,7 +19,7 @@ export async function notifyChannel(channel: string, payload: unknown): Promise<
 
 /**
  * Opens a dedicated connection and LISTENs on `channel`. Returns a cleanup
- * function that UNLISTENs and releases the connection — callers MUST invoke it
+ * function that UNLISTENs and releases the connection - callers MUST invoke it
  * (e.g. on SSE `cancel()`/abort) or the connection leaks from the pool.
  */
 export async function listenChannel(
@@ -49,7 +49,7 @@ export async function listenChannel(
       client.removeListener("notification", listener);
       await client.query(`UNLISTEN "${channel}"`);
     } catch {
-      // best effort — connection may already be dead
+      // best effort - connection may already be dead
     } finally {
       client.release();
     }

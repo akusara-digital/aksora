@@ -32,7 +32,7 @@ function emailFooter(locale: EmailLocale = "en") {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:32px;border-top:1px solid #e2e8f0;padding-top:20px;">
     <tr>
       <td style="font-size:12px;color:#94a3b8;line-height:1.6;text-align:center;">
-        <p style="margin:0 0 4px;font-weight:600;color:#64748b;">Aksora — One Team. One Flow.</p>
+        <p style="margin:0 0 4px;font-weight:600;color:#64748b;">Aksora - One Team. One Flow.</p>
         <p style="margin:0 0 8px;color:#94a3b8;">Built by <a href="https://akusaradigital.com" style="color:#64748b;text-decoration:none;">Akusara Digital</a></p>
         <p style="margin:0;">
           <a href="${APP_URL}/settings/notifications" style="color:#2563eb;text-decoration:underline;font-size:11px;">${prefsText}</a>
@@ -174,16 +174,16 @@ export function renderEmailTemplate(
         : safeName ? `Hi ${safeName},` : "Hello,";
 
       const subject = isId
-        ? "Selamat Datang di Aksora — One Team. One Flow."
-        : "Welcome to Aksora — One Team. One Flow.";
+        ? "Selamat Datang di Aksora - One Team. One Flow."
+        : "Welcome to Aksora - One Team. One Flow.";
 
       const title = isId ? "Selamat Datang di Aksora!" : "Welcome to Aksora!";
       const readyText = isId
         ? `Workspace Anda <strong style="color:#0f172a;">${safeWorkspaceName}</strong> telah siap digunakan.`
         : `Your workspace <strong style="color:#0f172a;">${safeWorkspaceName}</strong> is fully set up and ready to go.`;
       const descText = isId
-        ? "Rencanakan test case, lacak defect, jalankan sprint, dan koordinasikan standup harian — semua dalam satu alur terpadu."
-        : "Plan test cases, track defects, run sprints, and coordinate daily standups — all in one unified flow.";
+        ? "Rencanakan test case, lacak defect, jalankan sprint, dan koordinasikan standup harian - semua dalam satu alur terpadu."
+        : "Plan test cases, track defects, run sprints, and coordinate daily standups - all in one unified flow.";
       const btnText = isId ? "Masuk ke Workspace" : "Sign in to Workspace";
       const preheader = isId
         ? `Selamat datang di workspace baru Anda ${workspaceName} di Aksora.`
@@ -267,14 +267,14 @@ export function renderEmailTemplate(
         ? "Tombol tidak berfungsi? Salin dan tempel tautan ini ke browser Anda:"
         : "Button not working? Copy and paste this link into your browser:";
       const disclaimer = isId
-        ? "Tautan reset ini berlaku selama <strong>1 jam</strong>. Jika Anda tidak meminta reset kata sandi, Anda dapat mengabaikan email ini — akun Anda tetap aman."
-        : "This reset link is valid for <strong>1 hour</strong>. If you did not request a password reset, you can safely disregard this email — your account remains secure.";
+        ? "Tautan reset ini berlaku selama <strong>1 jam</strong>. Jika Anda tidak meminta reset kata sandi, Anda dapat mengabaikan email ini - akun Anda tetap aman."
+        : "This reset link is valid for <strong>1 hour</strong>. If you did not request a password reset, you can safely disregard this email - your account remains secure.";
       const preheader = isId
         ? "Petunjuk untuk mengatur ulang kata sandi akun Aksora Anda."
         : "Instructions to reset your Aksora account password.";
       const text = isId
-        ? `Halo ${name || "sana"},\n\nKami menerima permintaan untuk mengatur ulang kata sandi akun Aksora Anda.\n\nKlik tautan di bawah ini untuk mengatur kata sandi baru (berlaku selama 1 jam):\n${resetUrl}\n\nJika Anda tidak memintanya, Anda dapat mengabaikan email ini.\n\n— Tim Aksora`
-        : `Hi ${name || "there"},\n\nWe received a request to reset your password for your Aksora account.\n\nClick the link below to set a new password (valid for 1 hour):\n${resetUrl}\n\nIf you didn't request this, you can safely ignore this email.\n\n— The Aksora Team`;
+        ? `Halo ${name || "sana"},\n\nKami menerima permintaan untuk mengatur ulang kata sandi akun Aksora Anda.\n\nKlik tautan di bawah ini untuk mengatur kata sandi baru (berlaku selama 1 jam):\n${resetUrl}\n\nJika Anda tidak memintanya, Anda dapat mengabaikan email ini.\n\n- Tim Aksora`
+        : `Hi ${name || "there"},\n\nWe received a request to reset your password for your Aksora account.\n\nClick the link below to set a new password (valid for 1 hour):\n${resetUrl}\n\nIf you didn't request this, you can safely ignore this email.\n\n- The Aksora Team`;
 
       return {
         subject,
@@ -315,8 +315,8 @@ export function renderEmailTemplate(
         : `If you did not make this change, please contact our support team immediately at <a href="mailto:${REPLY_TO}" style="color:#dc2626;text-decoration:underline;">${REPLY_TO}</a>.`;
       const preheader = isId ? "Kata sandi Aksora Anda berhasil diubah." : "Your Aksora password was successfully changed.";
       const text = isId
-        ? `Halo ${name || "sana"},\n\nKata sandi akun Aksora Anda telah berhasil diperbarui.\n\nJika Anda tidak melakukan perubahan ini, segera hubungi tim dukungan di ${REPLY_TO}.\n\n— Tim Aksora`
-        : `Hi ${name || "there"},\n\nYour Aksora account password was successfully updated.\n\nIf you did not perform this change, please contact support immediately at ${REPLY_TO}.\n\n— The Aksora Team`;
+        ? `Halo ${name || "sana"},\n\nKata sandi akun Aksora Anda telah berhasil diperbarui.\n\nJika Anda tidak melakukan perubahan ini, segera hubungi tim dukungan di ${REPLY_TO}.\n\n- Tim Aksora`
+        : `Hi ${name || "there"},\n\nYour Aksora account password was successfully updated.\n\nIf you did not perform this change, please contact support immediately at ${REPLY_TO}.\n\n- The Aksora Team`;
 
       return {
         subject,
@@ -455,8 +455,8 @@ export function renderEmailTemplate(
         : name ? `Hi ${name},` : "Hello,";
 
       const subject = isId
-        ? `[Aksora] Ringkasan Standup Harian — ${date}`
-        : `[Aksora] Daily Standup Summary — ${date}`;
+        ? `[Aksora] Ringkasan Standup Harian - ${date}`
+        : `[Aksora] Daily Standup Summary - ${date}`;
       const title = isId ? "Ringkasan Standup Harian" : "Daily Standup Summary";
       const body = isId
         ? `Berikut ringkasan standup Anda untuk <strong>${date}</strong>. Anda memiliki <strong>${taskCount}</strong> tugas aktif${

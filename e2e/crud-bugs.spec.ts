@@ -47,7 +47,7 @@ test.describe("Bug CRUD", () => {
       const bugTitle = `[E2E] Bug ${Date.now()}`;
       await titleInput.fill(bugTitle);
 
-      // Submit the form (scoped to the form drawer — a "Create"-labelled
+      // Submit the form (scoped to the form drawer - a "Create"-labelled
       // button can also exist in the page's empty state behind the modal)
       const submitBtn = page.locator("#module-form-section").getByRole("button", { name: /save|add/i }).first();
       if (await submitBtn.isVisible()) {

@@ -127,7 +127,7 @@ export async function POST(request: NextRequest) {
       await createAdminNotification({
         type: "new_ticket",
         title: `New ticket: ${subject}`,
-        message: `From ${company} (${user.name || user.email}) — ${priority} priority`,
+        message: `From ${company} (${user.name || user.email}) - ${priority} priority`,
         companyName: company,
         meta: { category, priority },
       });

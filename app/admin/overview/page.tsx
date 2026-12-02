@@ -79,7 +79,7 @@ export default function AdminOverviewPage() {
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <div className="flex h-8 w-8 items-center justify-center bg-blue-600 text-white"><ShieldCheck size={18} weight="bold" /></div>
-            <div><h1 className="text-sm font-bold text-gray-900">Super Admin Panel</h1><p className="text-[10px] text-gray-500">Aksora — Platform Management</p></div>
+            <div><h1 className="text-sm font-bold text-gray-900">Super Admin Panel</h1><p className="text-[10px] text-gray-500">Aksora - Platform Management</p></div>
           </div>
           <div className="flex items-center gap-3">
             <ExportButton />
@@ -118,7 +118,7 @@ export default function AdminOverviewPage() {
       </main>
 
       <footer className="border-t border-gray-200 bg-white px-4 py-3 text-center">
-        <p className="text-[11px] font-medium text-gray-400">© 2026 — Aksora by <a href="https://akusaradigital.com" className="text-gray-500 hover:text-gray-300" target="_blank" rel="noopener noreferrer">Akusara Digital</a></p>
+        <p className="text-[11px] font-medium text-gray-400">© 2026 - Aksora by <a href="https://akusaradigital.com" className="text-gray-500 hover:text-gray-300" target="_blank" rel="noopener noreferrer">Akusara Digital</a></p>
       </footer>
       <ScrollToTop />
     </div>

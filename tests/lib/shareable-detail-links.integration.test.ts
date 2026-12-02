@@ -284,7 +284,7 @@ describe("Shareable Detail Links - Integration", () => {
     it("calls onNotFound (not onAccessDenied) when resolve-view rejects a cross-company item", async () => {
       setTestUrl("/bugs", "?view=50");
 
-      // resolve-view filters by company, so a cross-company row simply 404s —
+      // resolve-view filters by company, so a cross-company row simply 404s -
       // existence of the row is not leaked.
       const fetchMock = vi.fn().mockResolvedValue({
         ok: false,

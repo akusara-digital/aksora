@@ -1,5 +1,5 @@
 /**
- * Aksora REST API client — a single dependency-free file.
+ * Aksora REST API client - a single dependency-free file.
  *
  * Usage: copy this file into your project (no npm install needed) and:
  *
@@ -21,7 +21,7 @@
  */
 
 export type AksoraClientOptions = {
-  /** e.g. "https://your-domain.com" — no trailing slash. */
+  /** e.g. "https://your-domain.com" - no trailing slash. */
   baseUrl: string;
   /** Personal API key, e.g. "aksora_xxxxx". */
   apiKey: string;
@@ -62,22 +62,22 @@ export class AksoraClient {
     return payload as T;
   }
 
-  /** GET /api/public/v1/{module} — list all records. */
+  /** GET /api/public/v1/{module} - list all records. */
   list<T = unknown>(module: string): Promise<{ data: T[] }> {
     return this.request("GET", `/api/public/v1/${module}`);
   }
 
-  /** POST /api/public/v1/{module} — create a record. */
+  /** POST /api/public/v1/{module} - create a record. */
   create(module: string, data: Record<string, unknown>): Promise<{ message: string }> {
     return this.request("POST", `/api/public/v1/${module}`, { data });
   }
 
-  /** PATCH /api/public/v1/{module} — update a record by id. */
+  /** PATCH /api/public/v1/{module} - update a record by id. */
   update(module: string, id: string | number, data: Record<string, unknown>): Promise<{ message: string }> {
     return this.request("PATCH", `/api/public/v1/${module}`, { id, data });
   }
 
-  /** DELETE /api/public/v1/{module}?id=... — delete a record by id. */
+  /** DELETE /api/public/v1/{module}?id=... - delete a record by id. */
   remove(module: string, id: string | number): Promise<{ message: string }> {
     return this.request("DELETE", `/api/public/v1/${module}?id=${encodeURIComponent(String(id))}`);
   }

@@ -20,9 +20,9 @@ type SprintRow = {
  * POST /api/sprints/[id]/lifecycle
  * body: { action: "start" | "complete"; rolloverToSprintId?: number }
  *
- * start   — enforce one active sprint per workspace, set status='active', fill startDate if unset.
- * complete — set status='completed', rollover uncompleted tasks/bugs to rolloverToSprintId or backlog.
- * velocity — GET via query ?action=velocity, returns completed/total counts for a sprint.
+ * start   - enforce one active sprint per workspace, set status='active', fill startDate if unset.
+ * complete - set status='completed', rollover uncompleted tasks/bugs to rolloverToSprintId or backlog.
+ * velocity - GET via query ?action=velocity, returns completed/total counts for a sprint.
  */
 export async function POST(
   request: NextRequest,

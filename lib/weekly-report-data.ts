@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { codeFromId } from "@/lib/utils";
 
-// System-context weekly report builder (no getCurrentUser) — used by the cron
+// System-context weekly report builder (no getCurrentUser) - used by the cron
 // route to generate per-company digests. Mirrors the queries in
 // app/api/weekly-report/route.ts but scoped to an explicit company.
 
@@ -163,7 +163,7 @@ export function renderDigestHtml(digest: WeeklyDigest): string {
 
   return `
   <div style="font-family:Arial,Helvetica,sans-serif;max-width:640px;margin:0 auto;color:#1a1a1a">
-    <h2 style="margin-bottom:4px">Aksora — Weekly Report</h2>
+    <h2 style="margin-bottom:4px">Aksora - Weekly Report</h2>
     <p style="color:#666;margin-top:0">${period.from} → ${period.to} · ${digest.company}</p>
     <table style="width:100%;border-collapse:collapse;margin:16px 0">
       <tr>

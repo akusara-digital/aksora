@@ -159,11 +159,11 @@ export async function GET(request: Request) {
               void checkForAssignments();
             }
           } catch {
-            // Malformed payload — ignore
+            // Malformed payload - ignore
           }
         });
         if (closed) {
-          // Client disconnected while we were still connecting — release now.
+          // Client disconnected while we were still connecting - release now.
           void stop();
         } else {
           unlisten = stop;

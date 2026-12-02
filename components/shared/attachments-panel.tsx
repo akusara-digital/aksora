@@ -86,8 +86,8 @@ export function AttachmentsPanel({ value, dateAdded, addedBy, onPreview }: Attac
       return true;
     });
 
-  const formattedDate = dateAdded ? formatDate(String(dateAdded)) : "—";
-  const authorName = addedBy?.trim() || sessionUserName || "—";
+  const formattedDate = dateAdded ? formatDate(String(dateAdded)) : "-";
+  const authorName = addedBy?.trim() || sessionUserName || "-";
 
   return (
     <div className="space-y-2.5">

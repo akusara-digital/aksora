@@ -28,7 +28,7 @@ beforeEach(() => {
 
 describe("weekly report page", () => {
   it("renders the skeleton fallback and fetches the report server-side", () => {
-    // The report is fetched inside ReportContent, which suspends — static markup
+    // The report is fetched inside ReportContent, which suspends - static markup
     // resolves to the ReportSkeleton fallback while the server fetch runs.
     const loadingMarkup = renderToStaticMarkup(<WeeklyReportPage />);
 

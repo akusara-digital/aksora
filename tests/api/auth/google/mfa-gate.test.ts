@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { NextRequest } from "next/server";
 
 // GOOGLE_CLIENT_ID is read into a module-level const at import time, so it
-// must be set before the route module is evaluated — set it directly on
+// must be set before the route module is evaluated - set it directly on
 // process.env ahead of the dynamic import below, rather than vi.stubEnv
 // (which runs too late relative to ESM import hoisting).
 process.env.GOOGLE_CLIENT_ID = "test-client-id";
@@ -109,7 +109,7 @@ beforeEach(() => {
   mockGoogleTokeninfo();
 });
 
-describe("auth google route — MFA gate", () => {
+describe("auth google route - MFA gate", () => {
   it("requires MFA verification for an existing user with mfaEnabled, instead of issuing a session", async () => {
     mocks.dbGet.mockResolvedValue({ ...EXISTING_USER, mfaEnabled: 1 });
 

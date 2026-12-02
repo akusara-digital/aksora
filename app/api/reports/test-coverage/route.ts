@@ -45,7 +45,7 @@ function generateCoverageAlerts(
         level: "warning",
         project: proj.project,
         message: `Warning: Pass rate below ${WARNING_THRESHOLD}%`,
-        detail: `${proj.project} has ${proj.passRate}% pass rate — consider reviewing failing tests`,
+        detail: `${proj.project} has ${proj.passRate}% pass rate - consider reviewing failing tests`,
         metric: "passRate",
         value: proj.passRate,
       });

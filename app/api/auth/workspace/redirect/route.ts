@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createSessionToken, getCurrentUser, sessionCookieName, sessionCookieOptions, SESSION_DURATION } from "@/lib/auth";
 import { getWorkspaceMembershipsForUser } from "@/lib/workspace-memberships";
 
-// Only ever redirect to a same-origin relative path — "to" is attacker-
+// Only ever redirect to a same-origin relative path - "to" is attacker-
 // controlled query input, and an absolute URL (https://evil.example) would
 // otherwise override the base passed to new URL(to, request.url) entirely
 // (WHATWG URL parsing ignores the base when the first argument is absolute).

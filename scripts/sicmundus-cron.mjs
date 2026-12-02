@@ -98,7 +98,7 @@ async function main() {
   appendLog(`=== Sicmundus Cron started | ${todayIso} ===`);
 
   if (!isWeekday(now)) {
-    appendLog("Today is a weekend — skipping.");
+    appendLog("Today is a weekend - skipping.");
     return;
   }
 
@@ -120,7 +120,7 @@ async function main() {
   try {
     const output = runFillAgent(todayIso);
     appendLog(`Agent output:\n${output}`);
-    appendLog(`Done — logged ${remaining}m to reach 8h.`);
+    appendLog(`Done - logged ${remaining}m to reach 8h.`);
   } catch (err) {
     appendLog(`ERROR running fill agent: ${err.message}`);
     process.exit(1);

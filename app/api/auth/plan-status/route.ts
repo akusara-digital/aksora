@@ -12,7 +12,7 @@ export async function GET() {
 
   const company = String(user.company || "").trim();
   if (!company) {
-    // Superadmin or no company — no plan restrictions
+    // Superadmin or no company - no plan restrictions
     return NextResponse.json({ status: null });
   }
 

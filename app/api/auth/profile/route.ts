@@ -5,7 +5,7 @@ import { syncAssigneeFromUser, propagateNameChange } from "@/lib/user-assignee-s
 import { INVITE_ROLES, normalizeRole } from "@/lib/roles";
 
 // Only non-privileged workspace roles can be self-assigned. Admin/superadmin
-// must be granted by an existing admin (via /api/users/[id] or invites) —
+// must be granted by an existing admin (via /api/users/[id] or invites) -
 // a normal user must never be able to promote themselves.
 const SELF_ASSIGNABLE_ROLES = new Set<string>(INVITE_ROLES);
 

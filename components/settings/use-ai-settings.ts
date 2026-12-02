@@ -79,7 +79,7 @@ export function useAISettings() {
           for (const p of CONFIGURABLE_PROVIDERS) {
             const savedKey = p === "9router-public" ? public9r.key : savedKeys[p] || "";
             const hasKey = p === "9router-public" ? Boolean(public9r.url) : Boolean(savedKey);
-            // Only use cached/catalog models when the provider has a key — no hardcoded defaults for keyless providers
+            // Only use cached/catalog models when the provider has a key - no hardcoded defaults for keyless providers
             const modelsList =
               storedCachedModels[p]?.length
                 ? storedCachedModels[p]

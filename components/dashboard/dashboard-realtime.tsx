@@ -83,7 +83,7 @@ export function DashboardRealtime() {
   }, []);
 
   const handleDataUpdate = useCallback(() => {
-    // shortcut: numbers are not live-refreshed here — DashboardHome seeds its
+    // shortcut: numbers are not live-refreshed here - DashboardHome seeds its
     // client state via useState(initialData), which doesn't re-sync when a new
     // server-rendered initialData prop arrives. A real fix needs state-ownership
     // work (risk of flicker against the project-filter fetch) that's out of

@@ -176,7 +176,7 @@ const dict: Dictionary = {
   },
   login: {
     loginToContinue: "Masuk untuk melanjutkan",
-    loginTagline: "Workspace untuk tim engineering: test planning, eksekusi, bug tracking, dan tugas — semua dalam satu aplikasi.",
+    loginTagline: "Workspace untuk tim engineering: test planning, eksekusi, bug tracking, dan tugas - semua dalam satu aplikasi.",
     continueWithGoogle: "Lanjutkan dengan Google",
     connecting: "Menghubungkan...",
     termsAgreement: "Dengan melanjutkan, Anda menyetujui",

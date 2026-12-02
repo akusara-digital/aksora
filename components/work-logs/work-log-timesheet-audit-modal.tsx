@@ -56,7 +56,7 @@ interface WorkLogTimesheetAuditModalProps {
   onClose: () => void;
 }
 
-// A single, neutral accent color per status — avoids the previous mix of
+// A single, neutral accent color per status - avoids the previous mix of
 // four saturated background colors competing for attention across the grid.
 const STATUS_DOT: Record<AuditDay["status"], string> = {
   compliant: "bg-emerald-500",
@@ -194,7 +194,7 @@ export function WorkLogTimesheetAuditModal({ isOpen, onClose }: WorkLogTimesheet
             </button>
           </div>
 
-          {/* Month Summary — plain label/value row, no colored KPI cards */}
+          {/* Month Summary - plain label/value row, no colored KPI cards */}
           {summary && (
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
               <span className="text-gray-600">
@@ -279,7 +279,7 @@ export function WorkLogTimesheetAuditModal({ isOpen, onClose }: WorkLogTimesheet
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-sm font-bold text-gray-900">
-                        {selectedDay.date} — {selectedDay.dayName}
+                        {selectedDay.date} - {selectedDay.dayName}
                         {selectedDay.holidayName && (
                           <span className="ml-1.5 text-xs font-medium text-gray-400">({selectedDay.holidayName})</span>
                         )}

@@ -46,7 +46,7 @@ export function useAssignmentNotifications(enabled = true) {
           const data = JSON.parse(event.data) as AssignmentEvent;
           toast(data.message, "info");
         } catch {
-          // malformed event — ignore
+          // malformed event - ignore
         }
       });
 
