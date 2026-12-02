@@ -9,6 +9,7 @@ import {
   logActivity,
 } from "@/lib/data-helpers";
 import { invalidateDashboardCache } from "@/lib/data/data-dashboard-stats";
+import { syncBugChangesToTracker } from "@/lib/issue-tracker-sync";
 import { getModuleRows } from "@/lib/data-module-read";
 
 async function selectAll(sqlStr: string, params: Array<string | number | null | undefined> = []): Promise<Array<Record<string, string | number | null>>> {
@@ -185,6 +186,9 @@ export async function updateModuleStatus(module: ModuleKey, id: string | number,
   const updatedRow = await db.get<Record<string, unknown>>(`SELECT * FROM "${table}" WHERE "id" = CAST(? AS INTEGER)${andWhere}`, [id, ...qParams]);
   if (updatedRow) {
     await syncSearchIndex(module, company, String(id), updatedRow);
+    if (module === "bugs" && updatedRow.externalTicket) {
+      await syncBugChangesToTracker(updatedRow, { statusOnly: true });
+    }
   }
   invalidateDashboardCache(company);
   return res;

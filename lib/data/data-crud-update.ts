@@ -13,6 +13,7 @@ import {
 import { invalidateDashboardCache } from "@/lib/data/data-dashboard-stats";
 import { evaluateAutomationRules } from "@/lib/automation-engine";
 import { broadcastCriticalBug } from "@/lib/chat-broadcast";
+import { syncBugChangesToTracker } from "@/lib/issue-tracker-sync";
 import { calculateDurationFromTime, addMinutesToTime, normalizeTimeString } from "@/lib/utils";
 
 type ModuleData = Record<string, unknown>;
@@ -90,6 +91,9 @@ export async function updateModuleRecord(module: ModuleKey, id: string | number,
       if (updatedRow) {
         await syncSearchIndex("bugs", company, String(id), updatedRow);
         await evaluateAutomationRules("bugs", id, company, updatedRow, scope.workspaceId ?? currentUser?.activeWorkspaceId);
+        if (updatedRow.externalTicket) {
+          await syncBugChangesToTracker(updatedRow);
+        }
       }
       return res;
     }

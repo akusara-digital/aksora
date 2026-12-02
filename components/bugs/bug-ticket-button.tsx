@@ -73,14 +73,20 @@ export function BugTicketButton({
       }
       if (json.data?.changed) {
         const parts: string[] = [];
-        if (json.data.statusChanged !== false && json.data.newStatus) {
+        if (json.data.statusChanged && json.data.newStatus) {
           parts.push(`status -> "${json.data.newStatus}"`);
         }
         if (json.data.devChanged && json.data.suggestedDev) {
           parts.push(`dev -> "${json.data.suggestedDev}"`);
         }
-        const summary = parts.length > 0 ? parts.join(", ") : `Bug status updated to "${json.data.newStatus}"`;
-        toast(`Jira synced (${json.data.statusName}): ${summary}.`, "success");
+        if (json.data.priorityChanged && json.data.priority) {
+          parts.push(`priority -> "${json.data.priority}"`);
+        }
+        if (json.data.titleChanged) {
+          parts.push("title updated");
+        }
+        const summary = parts.length > 0 ? parts.join(", ") : `Bug updated from ${json.data.trackerKind || "tracker"}`;
+        toast(`Synced (${json.data.statusName}): ${summary}.`, "success");
         router.refresh();
       } else if (!silent) {
         toast(`Jira status: "${json.data?.statusName || "up to date"}". Already in sync.`, "info");

@@ -3,7 +3,8 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { getAccessScope, logActivity } from "@/lib/data-helpers";
 import { normalizeRole } from "@/lib/roles";
-import { fetchTicketStatus, resolveJiraAssigneeToSuggestedDev, type TrackerRow } from "@/lib/issue-trackers";
+import { fetchTicketStatus, resolveJiraAssigneeToSuggestedDev } from "@/lib/issue-trackers";
+import { findTrackerForTicket } from "@/lib/issue-tracker-sync";
 
 export const dynamic = "force-dynamic";
 
@@ -23,24 +24,22 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     publicToken: string;
     title: string;
     status: string;
+    priority?: string | null;
     suggestedDev?: string | null;
     externalTicket?: string;
   }>(
-    `SELECT "id", "company", "workspaceId", "publicToken", "title", "status", "suggestedDev", "externalTicket"
+    `SELECT "id", "company", "workspaceId", "publicToken", "title", "status", "priority", "suggestedDev", "externalTicket"
      FROM "Bug" WHERE "id" = ? AND "deletedAt" IS NULL${scope.andWhere}`,
     [bugId, ...scope.params],
   );
   if (!bug) return NextResponse.json({ error: "Bug not found." }, { status: 404 });
   if (!bug.externalTicket || !bug.externalTicket.trim()) {
-    return NextResponse.json({ error: "Bug has no linked Jira ticket." }, { status: 400 });
+    return NextResponse.json({ error: "Bug has no linked external ticket." }, { status: 400 });
   }
 
-  const tracker = await db.get<TrackerRow>(
-    `SELECT * FROM "IssueTracker" WHERE "workspaceId" = ? AND "kind" = 'jira' AND "enabled" = 1 AND "deletedAt" IS NULL ORDER BY "id" ASC LIMIT 1`,
-    [bug.workspaceId ?? -1],
-  );
+  const tracker = await findTrackerForTicket(bug.workspaceId, bug.company, bug.externalTicket);
   if (!tracker || !tracker.enabled) {
-    return NextResponse.json({ error: "No enabled Jira tracker found in this workspace." }, { status: 404 });
+    return NextResponse.json({ error: "No enabled issue tracker found in this workspace." }, { status: 404 });
   }
 
   try {
@@ -55,24 +54,32 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
       result.assigneeEmail,
     );
     const newSuggestedDev = resolvedDev || prevDev;
+    const prevTitle = (bug.title || "").trim();
+    const newTitle = result.title?.trim() || prevTitle;
+    const prevPriority = (bug.priority || "").trim();
+    const newPriority = result.mappedPriority || prevPriority;
 
     const statusChanged = prevStatus !== newStatus;
     const devChanged = Boolean(resolvedDev) && resolvedDev !== prevDev;
+    const titleChanged = Boolean(result.title) && newTitle !== prevTitle;
+    const priorityChanged = Boolean(result.mappedPriority) && newPriority !== prevPriority;
 
-    if (statusChanged || devChanged) {
+    if (statusChanged || devChanged || titleChanged || priorityChanged) {
       await db.run(
-        `UPDATE "Bug" SET "status" = ?, "suggestedDev" = ?, "updatedAt" = CURRENT_TIMESTAMP WHERE "id" = ?`,
-        [newStatus, newSuggestedDev, bug.id],
+        `UPDATE "Bug" SET "status" = ?, "suggestedDev" = ?, "title" = ?, "priority" = ?, "updatedAt" = CURRENT_TIMESTAMP WHERE "id" = ?`,
+        [newStatus, newSuggestedDev, newTitle, newPriority, bug.id],
       );
       const changes: string[] = [];
-      if (statusChanged) changes.push(`status "${prevStatus}" -> "${newStatus}" (Jira: "${result.statusName}")`);
+      if (statusChanged) changes.push(`status "${prevStatus}" -> "${newStatus}" (${tracker.kind}: "${result.statusName}")`);
       if (devChanged) changes.push(`suggested dev "${prevDev || "-"}" -> "${newSuggestedDev}"`);
+      if (titleChanged) changes.push(`title updated`);
+      if (priorityChanged) changes.push(`priority "${prevPriority || "-"}" -> "${newPriority}"`);
       await logActivity(
         bug.company,
         "Bug",
         String(bug.id),
         "Ticket synced",
-        `Synced Jira ${result.key}: ${changes.join(", ")}`,
+        `Synced ${tracker.kind} ${result.key}: ${changes.join(", ")}`,
         user.name,
         bug.publicToken,
         bug.workspaceId,
@@ -82,13 +89,18 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     return NextResponse.json({
       data: {
         key: result.key,
+        trackerKind: tracker.kind,
         statusName: result.statusName,
         previousStatus: prevStatus,
         newStatus,
         suggestedDev: newSuggestedDev,
+        title: newTitle,
+        priority: newPriority,
         statusChanged,
         devChanged,
-        changed: statusChanged || devChanged,
+        titleChanged,
+        priorityChanged,
+        changed: statusChanged || devChanged || titleChanged || priorityChanged,
       },
     });
   } catch (error) {

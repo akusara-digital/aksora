@@ -130,7 +130,7 @@ export type CreateTicketOptions = {
   labels?: string[];
 };
 
-function mapJiraPriority(priority?: string | null, severity?: string | null): string {
+export function mapJiraPriority(priority?: string | null, severity?: string | null): string {
   const p = String(priority || "").trim().toUpperCase();
   if (p === "P0") return "Highest";
   if (p === "P1") return "High";
@@ -174,7 +174,7 @@ function adfParagraph(text: string, link?: string, strong = false) {
 }
 
 /** Jira Cloud requires Atlassian Document Format for v3 descriptions. */
-function bugAdf(bug: TicketBug, runUrl?: string) {
+export function bugAdf(bug: TicketBug, runUrl?: string) {
   const content: unknown[] = [];
   const descLines = String(bug.stepsToReproduce || "")
     .split("\n")
@@ -195,7 +195,7 @@ function bugAdf(bug: TicketBug, runUrl?: string) {
   return { type: "doc", version: 1, content };
 }
 
-async function jiraOrigin(host: string) {
+export async function jiraOrigin(host: string) {
   const raw = /^https?:\/\//i.test(host) ? host : `https://${host}`;
   const url = new URL(raw);
   if (url.protocol !== "https:") throw new Error("Jira host must use HTTPS.");
@@ -204,12 +204,12 @@ async function jiraOrigin(host: string) {
   return url.origin;
 }
 
-async function readError(res: Response, label: string) {
+export async function readError(res: Response, label: string) {
   const text = await res.text().catch(() => "");
   return new Error(`${label} returned HTTP ${res.status}${text ? `: ${text.slice(0, 300)}` : ""}`);
 }
 
-async function larkTenantToken(appId: string, appSecret: string) {
+export async function larkTenantToken(appId: string, appSecret: string) {
   const res = await fetch("https://open.larksuite.com/open-apis/auth/v3/tenant_access_token/internal", {
     method: "POST",
     headers: { "Content-Type": "application/json; charset=utf-8" },
@@ -222,11 +222,11 @@ async function larkTenantToken(appId: string, appSecret: string) {
   return json.tenant_access_token;
 }
 
-function parseConfig<K extends TrackerKind>(tracker: TrackerRow, kind: K) {
+export function parseConfig<K extends TrackerKind>(tracker: TrackerRow, kind: K) {
   return trackerConfigSchemas[kind].parse(JSON.parse(tracker.config || "{}")) as z.infer<(typeof trackerConfigSchemas)[K]>;
 }
 
-function secretOf(tracker: TrackerRow) {
+export function secretOf(tracker: TrackerRow) {
   if (!tracker.secretEncrypted) throw new Error("This tracker has no API token saved.");
   return decryptSecret(tracker.secretEncrypted);
 }
@@ -705,9 +705,21 @@ export interface TicketStatusResult {
   statusName: string;
   categoryKey?: string;
   mappedStatus: string;
+  title?: string;
+  mappedPriority?: string;
   assigneeName?: string;
   assigneeEmail?: string;
   assigneeAccountId?: string;
+}
+
+export function mapJiraPriorityToAksora(name?: string | null): string | undefined {
+  const norm = String(name || "").trim().toLowerCase();
+  if (!norm) return undefined;
+  if (norm === "highest" || norm === "critical" || norm === "blocker") return "P0";
+  if (norm === "high") return "P1";
+  if (norm === "medium" || norm === "normal") return "P2";
+  if (norm === "low" || norm === "lowest" || norm === "minor" || norm === "trivial") return "P3";
+  return undefined;
 }
 
 export function mapJiraStatusToBugStatus(jiraStatusName: string, statusCategoryKey?: string): string {
@@ -739,7 +751,7 @@ export async function fetchTicketStatus(tracker: TrackerRow, issueKeyOrUrl: stri
     const cfg = parseConfig(tracker, "jira");
     const origin = await jiraOrigin(cfg.host);
 
-    const res = await fetch(`${origin}/rest/api/3/issue/${encodeURIComponent(key)}?fields=status,resolution,assignee`, {
+    const res = await fetch(`${origin}/rest/api/3/issue/${encodeURIComponent(key)}?fields=status,resolution,assignee,summary,priority`, {
       headers: {
         Authorization: `Basic ${Buffer.from(`${cfg.email}:${secret}`).toString("base64")}`,
         Accept: "application/json",
@@ -750,6 +762,8 @@ export async function fetchTicketStatus(tracker: TrackerRow, issueKeyOrUrl: stri
     const json = (await res.json()) as {
       key: string;
       fields?: {
+        summary?: string;
+        priority?: { name?: string };
         status?: {
           name?: string;
           statusCategory?: { key?: string; name?: string };
@@ -772,6 +786,8 @@ export async function fetchTicketStatus(tracker: TrackerRow, issueKeyOrUrl: stri
       statusName,
       categoryKey,
       mappedStatus,
+      title: json.fields?.summary?.trim() || undefined,
+      mappedPriority: mapJiraPriorityToAksora(json.fields?.priority?.name),
       assigneeName: assignee?.displayName?.trim() || undefined,
       assigneeEmail: assignee?.emailAddress?.trim() || undefined,
       assigneeAccountId: assignee?.accountId?.trim() || undefined,
@@ -780,7 +796,7 @@ export async function fetchTicketStatus(tracker: TrackerRow, issueKeyOrUrl: stri
 
   if (tracker.kind === "github") {
     const cfg = parseConfig(tracker, "github");
-    const issueNum = key.replace(/^[^\d]+/, "");
+    const issueNum = issueKeyOrUrl.match(/\/issues\/(\d+)/)?.[1] || key.replace(/^[^\d]+/, "");
     const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/issues/${encodeURIComponent(issueNum)}`, {
       headers: {
         Authorization: `Bearer ${secret}`,
@@ -789,12 +805,63 @@ export async function fetchTicketStatus(tracker: TrackerRow, issueKeyOrUrl: stri
       },
     });
     if (!res.ok) throw await readError(res, "GitHub");
-    const json = (await res.json()) as { state?: string };
+    const json = (await res.json()) as {
+      state?: string;
+      title?: string;
+      assignee?: { name?: string; login?: string } | null;
+    };
     const statusName = json.state === "closed" ? "Closed" : "Open";
     return {
-      key,
+      key: `#${issueNum}`,
       statusName,
       mappedStatus: json.state === "closed" ? "closed" : "open",
+      title: json.title?.trim() || undefined,
+      assigneeName: (json.assignee?.name || json.assignee?.login)?.trim() || undefined,
+    };
+  }
+
+  if (tracker.kind === "trello") {
+    const cfg = parseConfig(tracker, "trello");
+    const cardMatch = issueKeyOrUrl.match(/trello\.com\/c\/([a-zA-Z0-9]+)/i);
+    const cardId = cardMatch ? cardMatch[1] : issueKeyOrUrl.trim();
+    const qs = new URLSearchParams({ key: cfg.apiKey, token: secret, fields: "name,closed" });
+    const res = await fetch(`https://api.trello.com/1/cards/${encodeURIComponent(cardId)}?${qs}`, {
+      redirect: "error",
+    });
+    if (!res.ok) throw await readError(res, "Trello");
+    const json = (await res.json()) as { name?: string; closed?: boolean };
+    const statusName = json.closed ? "Closed" : "Open";
+    return {
+      key: cardId,
+      statusName,
+      mappedStatus: json.closed ? "closed" : "open",
+      title: json.name?.trim() || undefined,
+    };
+  }
+
+  if (tracker.kind === "lark") {
+    const cfg = parseConfig(tracker, "lark");
+    const recMatch = issueKeyOrUrl.match(/\b(rec[a-zA-Z0-9]+)\b/);
+    const recordId = recMatch ? recMatch[1] : issueKeyOrUrl.trim();
+    const token = await larkTenantToken(cfg.appId, secret);
+    const res = await fetch(
+      `https://open.larksuite.com/open-apis/bitable/v1/apps/${encodeURIComponent(cfg.baseToken)}/tables/${encodeURIComponent(cfg.tableId)}/records/${encodeURIComponent(recordId)}`,
+      { headers: { Authorization: `Bearer ${token}` } },
+    );
+    if (!res.ok) throw await readError(res, "Lark");
+    const json = (await res.json()) as {
+      data?: { record?: { fields?: Record<string, unknown> } };
+    };
+    const fields = json.data?.record?.fields || {};
+    const statusRaw = String(fields.Status ?? fields.status ?? "Open").trim() || "Open";
+    const titleRaw = String(fields.Title ?? fields.title ?? fields.Name ?? "").trim();
+    const priorityRaw = String(fields.Priority ?? fields.priority ?? "").trim();
+    return {
+      key: recordId,
+      statusName: statusRaw,
+      mappedStatus: mapJiraStatusToBugStatus(statusRaw),
+      title: titleRaw || undefined,
+      mappedPriority: mapJiraPriorityToAksora(priorityRaw),
     };
   }
 
