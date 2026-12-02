@@ -8,7 +8,7 @@ import { ModuleWorkspaceTable } from"@/components/module/module-workspace-table"
 import { ModuleWorkspaceForm } from"@/components/module/module-workspace-form";
 import type { FormField } from"@/components/module/module-workspace-form-field";
 import { ModuleMobileCards } from"@/components/module/module-mobile-cards";
-import { useState, type Dispatch, type ReactNode, type SetStateAction } from"react";
+import { useEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { getModuleWorkspaceIcon } from"@/components/module/module-workspace-utils";
 import type { Column, TableRow } from"@/components/module/module-workspace-table-row";
 import type { ModuleKey } from"@/lib/modules";
@@ -242,6 +242,13 @@ export function ModuleWorkspaceShell({
  const [selectedBugProject, setSelectedBugProject] = useState<string>(
    () => selectValues.project || relatedOptions.project?.[0]?.value || "",
  );
+
+ useEffect(() => {
+   if (!showForm) {
+     setBugCreateMode("ai");
+     setManualBugDraft(null);
+   }
+ }, [showForm]);
 
  const handleSwitchToManual = (draft: IssueAgentTicketDraft) => {
    setManualBugDraft({
