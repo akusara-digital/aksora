@@ -127,6 +127,7 @@ export type CreateTicketOptions = {
   scope?: string;
   assignee?: string;
   assigneeName?: string;
+  issueType?: string;
   labels?: string[];
 };
 
@@ -450,7 +451,7 @@ export async function createTicket(tracker: TrackerRow, bug: TicketBug, opts: Cr
 
     const fields: Record<string, unknown> = {
       project: { key: cfg.projectKey },
-      issuetype: { name: cfg.issueType },
+      issuetype: { name: opts.issueType?.trim() || cfg.issueType },
       summary,
       priority: { name: mapJiraPriority(bug.priority, bug.severity) },
       description: bugAdf(bug, opts.runUrl),
@@ -780,6 +781,39 @@ export async function fetchTrackerLabels(tracker: TrackerRow): Promise<string[]>
   }
 
   return [];
+}
+
+/** Fetch available non-subtask work types (issue types) for the configured Jira project. */
+export async function fetchJiraIssueTypes(tracker: TrackerRow): Promise<string[]> {
+  if (tracker.kind !== "jira") return [];
+  const secret = secretOf(tracker);
+  const cfg = parseConfig(tracker, "jira");
+  const fallback = cfg.issueType ? [cfg.issueType] : ["Bug"];
+  try {
+    const origin = await jiraOrigin(cfg.host);
+    const auth = `Basic ${Buffer.from(`${cfg.email}:${secret}`).toString("base64")}`;
+    const res = await fetch(`${origin}/rest/api/3/project/${encodeURIComponent(cfg.projectKey)}`, {
+      headers: { Authorization: auth, Accept: "application/json" },
+      redirect: "error",
+    });
+    if (!res.ok) return fallback;
+    const json = (await res.json()) as {
+      issueTypes?: Array<{ name?: string; subtask?: boolean }>;
+    };
+    if (!Array.isArray(json.issueTypes)) return fallback;
+    const seen = new Set<string>();
+    const types: string[] = [];
+    for (const it of json.issueTypes) {
+      if (it.subtask) continue;
+      const name = String(it.name || "").trim();
+      if (!name || seen.has(name.toLowerCase())) continue;
+      seen.add(name.toLowerCase());
+      types.push(name);
+    }
+    return types.length > 0 ? types : fallback;
+  } catch {
+    return fallback;
+  }
 }
 
 export interface TicketStatusResult {

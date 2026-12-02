@@ -16,6 +16,7 @@ const bodySchema = z.object({
   scope: z.string().optional(),
   assignee: z.string().optional(),
   assigneeName: z.string().optional(),
+  issueType: z.string().optional(),
 });
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -64,6 +65,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       scope: parsed.data.scope,
       assignee: resolvedAssignee || undefined,
       assigneeName: parsed.data.assigneeName,
+      issueType: parsed.data.issueType,
     });
     const externalTicket = ticket.url || ticket.key;
     const rawAssignee = parsed.data.assigneeName || parsed.data.assignee;

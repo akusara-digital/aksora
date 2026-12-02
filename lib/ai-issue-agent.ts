@@ -12,6 +12,7 @@ export interface IssueAgentTicketDraft {
   project?: string;
   module?: string;
   bugType?: string;
+  workType?: string;
   title?: string;
   preconditions?: string;
   description?: string;
@@ -34,6 +35,7 @@ export interface IssueAgentPayload {
   imageBase64?: string;
   mimeType?: string;
   customRules?: string;
+  availableWorkTypes?: string[];
 }
 
 export interface IssueAgentResult {
@@ -164,6 +166,7 @@ Return ONLY a valid JSON object (no markdown code blocks, no \`\`\`json):
   "project": "${project}",
   "module": "Detected module name (e.g. Image Studio)",
   "bugType": "Functional",
+  "workType": "${(payload.availableWorkTypes && payload.availableWorkTypes[0]) || "Bug"}",
   "title": "[ModuleName] - Clear concise bug title",
   "description": "Comprehensive explanation of what occurred and its user/business impact",
   "expectedResult": "Expected outcome in 1-2 sentences",
@@ -255,10 +258,18 @@ Return ONLY a valid JSON object (no markdown code blocks, no \`\`\`json):
     rawSteps = rawDesc;
   }
 
+  const allowedWorkTypes = payload.availableWorkTypes && payload.availableWorkTypes.length > 0
+    ? payload.availableWorkTypes
+    : ["Bug", "Improvement", "New Feature", "Task"];
+  const rawWorkType = String(parsed.workType || "").trim();
+  const matchedWorkType =
+    allowedWorkTypes.find((w) => w.toLowerCase() === rawWorkType.toLowerCase()) || allowedWorkTypes[0];
+
   const ticket: IssueAgentTicketDraft = {
     project: String(parsed.project || project || "General").trim(),
     module: String(parsed.module || "").trim(),
     bugType: matchedBugType,
+    workType: matchedWorkType,
     title: String(parsed.title || "").trim(),
     preconditions: String(parsed.preconditions || "None").trim(),
     description: rawDesc || undefined,

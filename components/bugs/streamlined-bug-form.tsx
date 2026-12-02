@@ -27,6 +27,7 @@ export interface BugSubmitOptions {
     assigneeName?: string;
     environment?: string;
     scope?: string;
+    issueType?: string;
   };
 }
 
@@ -101,6 +102,8 @@ export function StreamlinedBugForm({
   const [jiraLabels, setJiraLabels] = useState<string[]>([]);
   const [jiraEnv, setJiraEnv] = useState("Development");
   const [jiraScope, setJiraScope] = useState("");
+  const [jiraIssueTypes, setJiraIssueTypes] = useState<string[]>([]);
+  const [jiraWorkType, setJiraWorkType] = useState(() => String(initialData?.workType || ""));
 
   useEffect(() => {
     let active = true;
@@ -118,6 +121,16 @@ export function StreamlinedBugForm({
               if (active && Array.isArray(lj?.data)) setJiraLabels(lj.data);
             })
             .catch(() => {});
+          if (activeTracker.kind === "jira") {
+            fetch(`/api/issue-trackers/jira/issue-types?trackerId=${activeTracker.id}`)
+              .then((r) => (r.ok ? r.json() : null))
+              .then((ij) => {
+                if (!active || !Array.isArray(ij?.data)) return;
+                setJiraIssueTypes(ij.data);
+                setJiraWorkType((prev) => prev || String(ij.defaultIssueType || ij.data[0] || "Bug"));
+              })
+              .catch(() => {});
+          }
         }
       })
       .catch(() => {
@@ -136,6 +149,7 @@ export function StreamlinedBugForm({
       if (initialData.severity) setSeverity(String(initialData.severity).toLowerCase());
       if (initialData.priority) setPriority(String(initialData.priority).toUpperCase());
       if (initialData.bugType) setBugType(String(initialData.bugType));
+      if (initialData.workType) setJiraWorkType(String(initialData.workType));
       if (initialData.stepsToReproduce !== undefined) setStepsToReproduce(String(initialData.stepsToReproduce || ""));
       if (initialData.expectedResult !== undefined) setExpectedResult(String(initialData.expectedResult || ""));
       if (initialData.actualResult !== undefined) setActualResult(String(initialData.actualResult || ""));
@@ -302,6 +316,7 @@ export function StreamlinedBugForm({
         assigneeName: suggestedDev.trim(),
         environment: jiraEnv,
         scope: jiraScope,
+        issueType: jiraWorkType || undefined,
       },
     });
   };
@@ -522,8 +537,11 @@ export function StreamlinedBugForm({
                 setEnvironment={setJiraEnv}
                 scopeLabel={jiraScope}
                 setScopeLabel={setJiraScope}
+                workType={jiraWorkType}
+                setWorkType={setJiraWorkType}
                 environmentOptions={buildJiraLabelOptions(jiraLabels).environmentOptions}
                 scopeOptions={buildJiraLabelOptions(jiraLabels).scopeOptions}
+                workTypeOptions={jiraIssueTypes.map((wt) => ({ label: wt, value: wt }))}
               />
             </div>
           )}

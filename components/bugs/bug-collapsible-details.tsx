@@ -25,8 +25,11 @@ interface BugCollapsibleDetailsProps {
   setEnvironment?: (val: string) => void;
   scopeLabel?: string;
   setScopeLabel?: (val: string) => void;
+  workType?: string;
+  setWorkType?: (val: string) => void;
   environmentOptions?: Array<{ label: string; value: string }>;
   scopeOptions?: Array<{ label: string; value: string }>;
+  workTypeOptions?: Array<{ label: string; value: string }>;
 }
 
 export function BugCollapsibleDetails({
@@ -47,8 +50,11 @@ export function BugCollapsibleDetails({
   setEnvironment,
   scopeLabel = "",
   setScopeLabel,
+  workType = "",
+  setWorkType,
   environmentOptions = [],
   scopeOptions = [],
+  workTypeOptions = [],
 }: BugCollapsibleDetailsProps) {
   const [jiraDevs, setJiraDevs] = useState<Array<{ label: string; value: string; source: "Jira" }>>([]);
   const [devOpen, setDevOpen] = useState(false);
@@ -219,6 +225,20 @@ export function BugCollapsibleDetails({
               className="w-full rounded-none border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-blue-500"
             />
           </div>
+
+          {trackerConnected && trackerKind === "jira" && setWorkType && workTypeOptions.length > 0 && (
+            <div>
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                Work Type (Jira)
+              </label>
+              <CustomSelect
+                value={workType}
+                onChange={setWorkType}
+                options={workTypeOptions}
+                className="h-8 rounded-none border-slate-200 bg-white py-1 text-xs"
+              />
+            </div>
+          )}
 
           {trackerConnected && setEnvironment && environmentOptions.length > 0 && (
             <div>
