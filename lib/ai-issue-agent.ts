@@ -24,6 +24,8 @@ export interface IssueAgentTicketDraft {
   priority?: string;
   evidence?: string;
   suspectedCause?: string;
+  suggestedDev?: string;
+  suggestedScope?: string;
 }
 
 export interface IssueAgentPayload {
@@ -177,7 +179,9 @@ Return ONLY a valid JSON object (no markdown code blocks, no \`\`\`json):
   "severity": "high",
   "priority": "P1",
   "evidence": "URL or null",
-  "suspectedCause": "Brief hypothesis or null"
+  "suspectedCause": "Brief hypothesis or null",
+  "suggestedDev": "Matched developer name from history or null",
+  "suggestedScope": "Matched label from available labels or null"
 }`;
 
   let latestImageBase64: string | undefined = undefined;
@@ -266,6 +270,9 @@ Return ONLY a valid JSON object (no markdown code blocks, no \`\`\`json):
   const matchedWorkType =
     allowedWorkTypes.find((w) => w.toLowerCase() === rawWorkType.toLowerCase()) || allowedWorkTypes[0];
 
+  const rawSuggestedDev = String(parsed.suggestedDev || "").trim();
+  const rawSuggestedScope = String(parsed.suggestedScope || "").trim();
+
   const ticket: IssueAgentTicketDraft = {
     project: String(parsed.project || project || "General").trim(),
     module: String(parsed.module || "").trim(),
@@ -282,6 +289,8 @@ Return ONLY a valid JSON object (no markdown code blocks, no \`\`\`json):
     priority: normalizedPriority,
     evidence: String(parsed.evidence || extractedUrl || (latestImageBase64 ? "Attached screenshot" : "")).trim(),
     suspectedCause: parsed.suspectedCause ? String(parsed.suspectedCause).trim() : undefined,
+    suggestedDev: rawSuggestedDev && rawSuggestedDev.toLowerCase() !== "null" ? rawSuggestedDev : undefined,
+    suggestedScope: rawSuggestedScope && rawSuggestedScope.toLowerCase() !== "null" ? rawSuggestedScope : undefined,
   };
 
   return {

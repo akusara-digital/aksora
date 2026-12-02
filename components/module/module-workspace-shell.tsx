@@ -256,6 +256,7 @@ export function ModuleWorkspaceShell({
      project: draft.project,
      module: draft.module,
      bugType: draft.bugType,
+     workType: draft.workType,
      preconditions: draft.preconditions,
      stepsToReproduce: draft.stepsToReproduce,
      expectedResult: draft.expectedResult,
@@ -263,6 +264,8 @@ export function ModuleWorkspaceShell({
      severity: draft.severity,
      priority: draft.priority,
      evidence: draft.evidence,
+     suggestedDev: draft.suggestedDev,
+     suggestedScope: draft.suggestedScope,
    });
    setBugCreateMode("manual");
  };

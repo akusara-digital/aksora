@@ -28,6 +28,8 @@ export interface BugSubmitOptions {
     environment?: string;
     scope?: string;
     issueType?: string;
+    evidence?: string;
+    title?: string;
   };
 }
 
@@ -93,7 +95,7 @@ export function StreamlinedBugForm({
   const [relatedItems, setRelatedItems] = useState(() => String(initialData?.relatedItems || ""));
   const [jiraLabels, setJiraLabels] = useState<string[]>([]);
   const [jiraEnv, setJiraEnv] = useState("Development");
-  const [jiraScope, setJiraScope] = useState("");
+  const [jiraScope, setJiraScope] = useState(() => String(initialData?.suggestedScope || ""));
   const [jiraIssueTypes, setJiraIssueTypes] = useState<string[]>([]);
   const [jiraWorkType, setJiraWorkType] = useState(() => String(initialData?.workType || ""));
 
@@ -156,6 +158,7 @@ export function StreamlinedBugForm({
       if (initialData.priority) setPriority(String(initialData.priority).toUpperCase());
       if (initialData.bugType) setBugType(String(initialData.bugType));
       if (initialData.workType) setJiraWorkType(String(initialData.workType));
+      if (initialData.suggestedScope) setJiraScope(String(initialData.suggestedScope));
       if (initialData.stepsToReproduce !== undefined) setStepsToReproduce(String(initialData.stepsToReproduce || ""));
       if (initialData.expectedResult !== undefined) setExpectedResult(String(initialData.expectedResult || ""));
       if (initialData.actualResult !== undefined) setActualResult(String(initialData.actualResult || ""));
@@ -288,6 +291,8 @@ export function StreamlinedBugForm({
             environment: jiraEnv,
             scope: jiraScope,
             issueType: jiraWorkType || undefined,
+            evidence: evidence.trim(),
+            title: title.trim(),
           }
         : undefined,
     });

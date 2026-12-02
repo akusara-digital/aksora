@@ -309,16 +309,39 @@ async function resolveEvidenceImages(
   return results;
 }
 
-async function attachEvidenceToJira(
+export async function attachEvidenceToJira(
   origin: string,
   issueKey: string,
   authHeader: string,
   evidence?: string,
   title?: string,
+  options?: { skipExistingByCount?: boolean },
 ) {
   const images = await resolveEvidenceImages(evidence, title);
   if (images.length === 0) return;
-  for (const img of images) {
+
+  let startIndex = 0;
+  if (options?.skipExistingByCount) {
+    try {
+      const checkRes = await fetch(
+        `${origin}/rest/api/3/issue/${encodeURIComponent(issueKey)}?fields=attachment`,
+        {
+          headers: { Authorization: authHeader, Accept: "application/json" },
+          redirect: "error",
+        },
+      );
+      if (checkRes.ok) {
+        const checkJson = (await checkRes.json()) as { fields?: { attachment?: unknown[] } };
+        const existingCount = Array.isArray(checkJson.fields?.attachment) ? checkJson.fields.attachment.length : 0;
+        if (existingCount >= images.length) return;
+        startIndex = existingCount;
+      }
+    } catch {
+      // Proceed best-effort
+    }
+  }
+
+  for (const img of images.slice(startIndex)) {
     try {
       const form = new FormData();
       form.append("file", new Blob([new Uint8Array(img.buffer)], { type: img.mimeType }), img.filename);

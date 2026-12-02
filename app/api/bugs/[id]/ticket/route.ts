@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { getAccessScope, logActivity } from "@/lib/data-helpers";
 import { normalizeRole } from "@/lib/roles";
-import { createTicket, fetchTicketStatus, getTracker, jiraOrigin, parseConfig, resolveJiraAssigneeToSuggestedDev, secretOf, type TicketBug } from "@/lib/issue-trackers";
+import { attachEvidenceToJira, createTicket, fetchTicketStatus, getTracker, jiraOrigin, parseConfig, resolveJiraAssigneeToSuggestedDev, secretOf, type TicketBug } from "@/lib/issue-trackers";
 import { findTrackerForTicket, resolveJiraAccountId } from "@/lib/issue-tracker-sync";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +17,8 @@ const bodySchema = z.object({
   assignee: z.string().optional(),
   assigneeName: z.string().optional(),
   issueType: z.string().optional(),
+  evidence: z.string().optional(),
+  title: z.string().optional(),
 });
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -101,8 +103,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const bugId = Number((await params).id);
   if (!Number.isInteger(bugId)) return NextResponse.json({ error: "Bug not found." }, { status: 404 });
 
-  const bug = await db.get<{ id: number; company: string; workspaceId: number | null; externalTicket?: string }>(
-    `SELECT "id", "company", "workspaceId", "externalTicket" FROM "Bug" WHERE "id" = ? AND "deletedAt" IS NULL${scope.andWhere}`,
+  const bug = await db.get<{ id: number; company: string; workspaceId: number | null; title: string; externalTicket?: string }>(
+    `SELECT "id", "company", "workspaceId", "title", "externalTicket" FROM "Bug" WHERE "id" = ? AND "deletedAt" IS NULL${scope.andWhere}`,
     [bugId, ...scope.params],
   );
   if (!bug || !bug.externalTicket?.trim()) return NextResponse.json({ data: null });
@@ -130,8 +132,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const bugId = Number((await params).id);
   if (!Number.isInteger(bugId)) return NextResponse.json({ error: "Bug not found." }, { status: 404 });
 
-  const bug = await db.get<{ id: number; company: string; workspaceId: number | null; externalTicket?: string }>(
-    `SELECT "id", "company", "workspaceId", "externalTicket" FROM "Bug" WHERE "id" = ? AND "deletedAt" IS NULL${scope.andWhere}`,
+  const bug = await db.get<{ id: number; company: string; workspaceId: number | null; title: string; externalTicket?: string }>(
+    `SELECT "id", "company", "workspaceId", "title", "externalTicket" FROM "Bug" WHERE "id" = ? AND "deletedAt" IS NULL${scope.andWhere}`,
     [bugId, ...scope.params],
   );
   if (!bug || !bug.externalTicket?.trim()) return NextResponse.json({ data: null });
@@ -161,16 +163,28 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       fields.issuetype = { name: parsed.data.issueType.trim() };
     }
 
+    const authHeader = `Basic ${Buffer.from(`${cfg.email}:${secret}`).toString("base64")}`;
     await fetch(`${origin}/rest/api/3/issue/${encodeURIComponent(key)}`, {
       method: "PUT",
       headers: {
-        Authorization: `Basic ${Buffer.from(`${cfg.email}:${secret}`).toString("base64")}`,
+        Authorization: authHeader,
         Accept: "application/json",
         "Content-Type": "application/json",
       },
       redirect: "error",
       body: JSON.stringify({ fields }),
     });
+
+    if (parsed.data.evidence?.trim()) {
+      await attachEvidenceToJira(
+        origin,
+        key,
+        authHeader,
+        parsed.data.evidence,
+        parsed.data.title || bug.title,
+        { skipExistingByCount: true },
+      );
+    }
 
     return NextResponse.json({ data: { key, labels, issueType: parsed.data.issueType } });
   } catch {

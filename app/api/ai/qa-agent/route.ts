@@ -198,13 +198,14 @@ Respond ONLY with valid JSON in this exact structure with no extra markdown:
     if (body.action === "issue_agent") {
       let workspaceMemory = "";
       let availableWorkTypes: string[] = [];
+      let availableLabels: string[] = [];
       if (user.activeWorkspaceId) {
         try {
           const { db } = await import("@/lib/db");
-          const { fetchTrackerWorkTypes } = await import("@/lib/issue-trackers");
+          const { fetchTrackerLabels, fetchTrackerWorkTypes } = await import("@/lib/issue-trackers");
           const [recentBugs, activeTracker] = await Promise.all([
-            db.query<{ module?: string; title?: string }>(
-              `SELECT "module", "title" FROM "Bug" WHERE "workspaceId" = ? AND ("deletedAt" IS NULL OR "deletedAt" = '') ORDER BY "createdAt" DESC LIMIT 8`,
+            db.query<{ module?: string; title?: string; suggestedDev?: string }>(
+              `SELECT "module", "title", "suggestedDev" FROM "Bug" WHERE "workspaceId" = ? AND ("deletedAt" IS NULL OR "deletedAt" = '') ORDER BY "createdAt" DESC LIMIT 8`,
               [user.activeWorkspaceId]
             ),
             db.get<import("@/lib/issue-trackers").TrackerRow>(
@@ -213,16 +214,24 @@ Respond ONLY with valid JSON in this exact structure with no extra markdown:
             ),
           ]);
           if (activeTracker?.enabled) {
-            const wt = await fetchTrackerWorkTypes(activeTracker).catch(() => ({ workTypes: [] as string[] }));
+            const [wt, lb] = await Promise.all([
+              fetchTrackerWorkTypes(activeTracker).catch(() => ({ workTypes: [] as string[] })),
+              fetchTrackerLabels(activeTracker).catch(() => [] as string[]),
+            ]);
             availableWorkTypes = wt.workTypes;
+            availableLabels = lb;
           }
           if (recentBugs.length > 0) {
             const knownModules = Array.from(new Set(recentBugs.map((b: { module?: string }) => b.module).filter(Boolean)));
+            const knownDevs = Array.from(new Set(recentBugs.map((b: { suggestedDev?: string }) => b.suggestedDev).filter(Boolean)));
             const recentTitles = recentBugs.slice(0, 4).map((b: { title?: string }) => b.title).filter(Boolean);
-            workspaceMemory = `WORKSPACE DEFECT CONTEXT & MODULE MEMORY:\n- Known Modules: ${knownModules.join(", ")}\n- Recent Reported Bugs in workspace:\n  * ${recentTitles.join("\n  * ")}`;
+            workspaceMemory = `WORKSPACE DEFECT CONTEXT & MODULE MEMORY:\n- Known Modules: ${knownModules.join(", ")}${knownDevs.length > 0 ? `\n- Known Devs: ${knownDevs.join(", ")}` : ""}\n- Recent Reported Bugs in workspace:\n  * ${recentTitles.join("\n  * ")}`;
           }
           if (availableWorkTypes.length > 0) {
             workspaceMemory = `${workspaceMemory ? `${workspaceMemory}\n` : ""}AVAILABLE JIRA WORK TYPES: ${availableWorkTypes.join(", ")}. Choose the most accurate workType from this list for the ticket.`;
+          }
+          if (availableLabels.length > 0) {
+            workspaceMemory = `${workspaceMemory ? `${workspaceMemory}\n` : ""}AVAILABLE LABELS: ${availableLabels.join(", ")}. Pick the most accurate scope label as suggestedScope if one clearly matches, otherwise null.`;
           }
         } catch {
           // keep AI call resilient if DB lookup fails
