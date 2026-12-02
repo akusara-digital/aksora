@@ -94,8 +94,9 @@ RULES FOR "has_ticket_data":
    - The user provided extremely vague input without specific bug/feature details (e.g. just "error", "rusak", "tolong").
    - The user is only chatting or asking a general QA question WITHOUT describing or reporting an actual bug, AND no [ACTIVE BUG DRAFT] exists to edit.
    - CRITICAL: In all non-ticket cases, set "has_ticket_data": false AND set ticket fields to null!
-2. Set "has_ticket_data": true ONLY when:
-   - The user is genuinely reporting, describing, or editing an actual software bug, defect, or providing bug evidence/error logs/screenshots.
+2. Set "has_ticket_data": true when:
+   - The user is reporting, describing, or editing a software bug/improvement/task, OR providing bug evidence/error logs/screenshots/URLs — even if their note mentions needing team review or asks whether to remove/adjust something.
+   - REPHRASING RULE: Never copy conversational phrases like "perlu diskusi dengan...", "need discussion", or "mau dihapus atau gimana?" verbatim into Description/Title. Rephrase them objectively in the user's language (e.g., "Fitur ini perlu ditinjau apakah akan dihapus atau disesuaikan agar mendukung input image/video" / "This behavior requires product review to confirm whether it should be removed or updated").
    - TICKET ITERATION / EDIT TURNS: If the conversation contains an [ACTIVE BUG DRAFT] and the user asks to modify, update, remove, or reformat any part of it (e.g. "hapus langkah-langkahnya", "ubah judulnya", "ganti module ke Payments", "severity naikkan jadi critical"):
      * Set "has_ticket_data": true.
      * MODIFY and return the updated ticket based on the existing draft and user's instruction. Keep existing valid fields unless specifically requested to change.
