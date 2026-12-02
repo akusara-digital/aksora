@@ -14,6 +14,8 @@ export interface PushToJiraModalProps {
   defaultAssignee?: string;
   defaultModule?: string;
   defaultProject?: string;
+  defaultEnvironment?: string;
+  defaultScope?: string;
   submitting?: boolean;
   hideSaveWithoutPush?: boolean;
   trackerId?: number;
@@ -28,18 +30,37 @@ export interface PushToJiraModalProps {
   onSaveWithoutPush?: () => void;
 }
 
-const ENVIRONMENT_OPTIONS = [
+export const ENVIRONMENT_OPTIONS = [
   { label: "🏷️ Development", value: "Development" },
   { label: "🏷️ UAT", value: "UAT" },
   { label: "🏷️ Production", value: "Production" },
 ];
 
-const BASE_SCOPE_OPTIONS = [
+export const BASE_SCOPE_OPTIONS = [
   { label: "None (Leave empty)", value: "" },
   { label: "🖥️ Frontend", value: "Frontend" },
   { label: "⚙️ Backend", value: "Backend" },
   { label: "🤖 AI", value: "AI" },
 ];
+
+export function buildJiraLabelOptions(jiraLabels: string[]) {
+  const envSeen = new Set(ENVIRONMENT_OPTIONS.map((o) => o.value.toLowerCase()));
+  const extraEnvLabels = jiraLabels
+    .filter((lbl) => !envSeen.has(lbl.toLowerCase()) && /^(dev|development|staging|stage|uat|prod|production|qa|local|sandbox)/i.test(lbl))
+    .map((lbl) => ({ label: `🏷️ ${lbl}`, value: lbl }));
+  const environmentOptions = [...ENVIRONMENT_OPTIONS, ...extraEnvLabels];
+
+  const usedInEnvOrBase = new Set([
+    ...environmentOptions.map((o) => o.value.toLowerCase()),
+    ...BASE_SCOPE_OPTIONS.map((o) => o.value.toLowerCase()).filter(Boolean),
+  ]);
+  const extraScopeLabels = jiraLabels
+    .filter((lbl) => !usedInEnvOrBase.has(lbl.toLowerCase()))
+    .map((lbl) => ({ label: `🏷️ ${lbl}`, value: lbl }));
+  const scopeOptions = [...BASE_SCOPE_OPTIONS, ...extraScopeLabels];
+
+  return { environmentOptions, scopeOptions };
+}
 
 export function PushToJiraModal({
   isOpen,
@@ -48,6 +69,8 @@ export function PushToJiraModal({
   defaultAssignee = "",
   defaultModule = "",
   defaultProject: _defaultProject = "",
+  defaultEnvironment,
+  defaultScope,
   submitting = false,
   hideSaveWithoutPush = false,
   trackerId,
@@ -57,9 +80,11 @@ export function PushToJiraModal({
   onSaveWithoutPush,
 }: PushToJiraModalProps) {
   const [assignee, setAssignee] = useState(() => defaultAssignee || "");
-  const [environment, setEnvironment] = useState("Development");
+  const [environment, setEnvironment] = useState(defaultEnvironment || "Development");
   const [scope, setScope] = useState(() =>
-    BASE_SCOPE_OPTIONS.some((o) => o.value === defaultModule) ? defaultModule : "",
+    defaultScope !== undefined
+      ? defaultScope
+      : (BASE_SCOPE_OPTIONS.some((o) => o.value === defaultModule) ? defaultModule : ""),
   );
   const [jiraMembers, setJiraMembers] = useState<Array<{ label: string; value: string }>>([]);
   const [jiraLabels, setJiraLabels] = useState<string[]>([]);
@@ -76,6 +101,8 @@ export function PushToJiraModal({
       setIsJiraConnected(initialConnected !== undefined ? initialConnected : null);
       return;
     }
+    if (defaultEnvironment !== undefined) setEnvironment(defaultEnvironment || "Development");
+    if (defaultScope !== undefined) setScope(defaultScope);
     if (initialConnected === false) {
       setIsJiraConnected(false);
       setLoadingMembers(false);
@@ -148,20 +175,7 @@ export function PushToJiraModal({
     });
   };
 
-  const envSeen = new Set(ENVIRONMENT_OPTIONS.map((o) => o.value.toLowerCase()));
-  const extraEnvLabels = jiraLabels
-    .filter((lbl) => !envSeen.has(lbl.toLowerCase()) && /^(dev|development|staging|stage|uat|prod|production|qa|local|sandbox)/i.test(lbl))
-    .map((lbl) => ({ label: `🏷️ ${lbl}`, value: lbl }));
-  const environmentOptions = [...ENVIRONMENT_OPTIONS, ...extraEnvLabels];
-
-  const usedInEnvOrBase = new Set([
-    ...environmentOptions.map((o) => o.value.toLowerCase()),
-    ...BASE_SCOPE_OPTIONS.map((o) => o.value.toLowerCase()).filter(Boolean),
-  ]);
-  const extraScopeLabels = jiraLabels
-    .filter((lbl) => !usedInEnvOrBase.has(lbl.toLowerCase()))
-    .map((lbl) => ({ label: `🏷️ ${lbl}`, value: lbl }));
-  const scopeOptions = [...BASE_SCOPE_OPTIONS, ...extraScopeLabels];
+  const { environmentOptions, scopeOptions } = buildJiraLabelOptions(jiraLabels);
 
   const modal = (
     <div

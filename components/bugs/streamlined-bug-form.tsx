@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 import { validateProjectSelection } from "@/lib/project-utils";
 import { ProjectRequiredBanner } from "@/components/projects/project-required-banner";
 import { BugCollapsibleDetails } from "./bug-collapsible-details";
-import { PushToJiraModal } from "./push-to-jira-modal";
+import { PushToJiraModal, buildJiraLabelOptions } from "./push-to-jira-modal";
 import { saveFormDraft, getFormDraft, clearFormDraft } from "@/lib/form-draft-cache";
 
 export interface BugSubmitOptions {
@@ -99,6 +99,9 @@ export function StreamlinedBugForm({
   const [preconditions, setPreconditions] = useState(() => String(initialData?.preconditions || ""));
   const [evidence, setEvidence] = useState(() => String(initialData?.evidence || ""));
   const [relatedItems, setRelatedItems] = useState(() => String(initialData?.relatedItems || ""));
+  const [jiraLabels, setJiraLabels] = useState<string[]>([]);
+  const [jiraEnv, setJiraEnv] = useState("Development");
+  const [jiraScope, setJiraScope] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -109,6 +112,14 @@ export function StreamlinedBugForm({
         const trackers = (json.data as Array<{ id: number; name: string; kind: string; enabled: boolean }>) || [];
         const jira = trackers.find((t) => t.kind === "jira" && t.enabled);
         setJiraTracker(jira ? { id: jira.id, name: jira.name, kind: jira.kind } : null);
+        if (jira) {
+          fetch(`/api/issue-trackers/jira/labels?trackerId=${jira.id}`)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((lj) => {
+              if (active && Array.isArray(lj?.data)) setJiraLabels(lj.data);
+            })
+            .catch(() => {});
+        }
       })
       .catch(() => {
         if (active) setJiraTracker(null);
@@ -521,6 +532,13 @@ export function StreamlinedBugForm({
                 setPreconditions={setPreconditions}
                 relatedItems={relatedItems}
                 setRelatedItems={setRelatedItems}
+                trackerConnected={Boolean(jiraTracker)}
+                environment={jiraEnv}
+                setEnvironment={setJiraEnv}
+                scopeLabel={jiraScope}
+                setScopeLabel={setJiraScope}
+                environmentOptions={buildJiraLabelOptions(jiraLabels).environmentOptions}
+                scopeOptions={buildJiraLabelOptions(jiraLabels).scopeOptions}
               />
             </div>
           )}
@@ -607,6 +625,8 @@ export function StreamlinedBugForm({
         defaultAssignee={suggestedDev}
         defaultModule={moduleName}
         defaultProject={selectedProject || project}
+        defaultEnvironment={jiraEnv}
+        defaultScope={jiraScope}
         submitting={pending}
         trackerId={jiraTracker?.id}
         hideSaveWithoutPush={true}

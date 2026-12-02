@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import { X, User } from "@phosphor-icons/react";
 import { EvidenceUploadField } from "@/components/shared/evidence-upload-field";
 import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { cn } from "@/lib/utils";
 
 interface BugCollapsibleDetailsProps {
@@ -18,6 +19,13 @@ interface BugCollapsibleDetailsProps {
   setPreconditions: (val: string) => void;
   relatedItems: string;
   setRelatedItems: (val: string) => void;
+  trackerConnected?: boolean;
+  environment?: string;
+  setEnvironment?: (val: string) => void;
+  scopeLabel?: string;
+  setScopeLabel?: (val: string) => void;
+  environmentOptions?: Array<{ label: string; value: string }>;
+  scopeOptions?: Array<{ label: string; value: string }>;
 }
 
 export function BugCollapsibleDetails({
@@ -32,6 +40,13 @@ export function BugCollapsibleDetails({
   setPreconditions,
   relatedItems,
   setRelatedItems,
+  trackerConnected = false,
+  environment = "Development",
+  setEnvironment,
+  scopeLabel = "",
+  setScopeLabel,
+  environmentOptions = [],
+  scopeOptions = [],
 }: BugCollapsibleDetailsProps) {
   const [jiraDevs, setJiraDevs] = useState<Array<{ label: string; value: string; source: "Jira" }>>([]);
   const [devOpen, setDevOpen] = useState(false);
@@ -188,18 +203,48 @@ export function BugCollapsibleDetails({
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-          <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-            Preconditions
-          </label>
-          <AutoResizeTextarea
-            rows={1}
-            minHeight={32}
-            value={preconditions}
-            onChange={(e) => setPreconditions(e.target.value)}
-            placeholder="e.g. User logged in with standard account"
-            className="w-full rounded-none border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-blue-500"
-          />
+        <div className="space-y-3">
+          <div>
+            <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+              Preconditions
+            </label>
+            <AutoResizeTextarea
+              rows={1}
+              minHeight={32}
+              value={preconditions}
+              onChange={(e) => setPreconditions(e.target.value)}
+              placeholder="e.g. User logged in with standard account"
+              className="w-full rounded-none border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-blue-500"
+            />
+          </div>
+
+          {trackerConnected && setEnvironment && environmentOptions.length > 0 && (
+            <div>
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                Environment Label (Jira)
+              </label>
+              <CustomSelect
+                value={environment}
+                onChange={setEnvironment}
+                options={environmentOptions}
+                className="h-8 rounded-none border-slate-200 bg-white py-1 text-xs"
+              />
+            </div>
+          )}
+
+          {trackerConnected && setScopeLabel && scopeOptions.length > 0 && (
+            <div>
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                Scope / Domain Label (Jira)
+              </label>
+              <CustomSelect
+                value={scopeLabel}
+                onChange={setScopeLabel}
+                options={scopeOptions}
+                className="h-8 rounded-none border-slate-200 bg-white py-1 text-xs"
+              />
+            </div>
+          )}
         </div>
 
         <div>
