@@ -265,10 +265,7 @@ export function formatProviderErrorResponse(
     const parsed = JSON.parse(cleanBody);
     if (parsed && typeof parsed === "object") {
       const msg =
-        (parsed as any).error?.message ||
-        (parsed as any).error ||
-        (parsed as any).message ||
-        (parsed as any).detail;
+        ((parsed as { error?: { message?: unknown } | unknown; message?: unknown; detail?: unknown }).error && typeof (parsed as { error?: { message?: unknown } }).error === "object" ? ((parsed as { error?: { message?: unknown } }).error as { message?: unknown }).message : (parsed as { error?: unknown }).error) || (parsed as { message?: unknown }).message || (parsed as { detail?: unknown }).detail;
       if (typeof msg === "string" && msg.trim()) {
         return humanizeErrorMessage(
           msg.trim(),

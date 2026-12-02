@@ -7,9 +7,7 @@ import { Badge } from "@/components/shared/badge";
 import { CustomSelect } from "@/components/ui/custom-select";
 import {
   ChartPieSlice,
-  CheckCircle,
   XCircle,
-  Clock,
   WarningCircle,
   Funnel,
   Bell,
@@ -34,20 +32,6 @@ import { QualityViewSwitcher } from "@/components/reports/report-view-switcher";
 import { cn } from "@/lib/utils";
 import type { CoverageData } from "./data";
 
-function StatCard({ icon, label, value, sub, color }: { icon: React.ReactNode; label: string; value: string | number; sub?: string; color: string }) {
-  return (
-    <div className="flex items-center gap-3 border border-gray-200 bg-white px-4 py-3">
-      <div className={cn("flex h-9 w-9 shrink-0 items-center justify-center border", color)}>
-        {icon}
-      </div>
-      <div className="min-w-0">
-        <p className="text-xs text-gray-500">{label}</p>
-        <p className="text-lg font-bold text-gray-900">{value}</p>
-        {sub && <p className="text-[11px] text-gray-400">{sub}</p>}
-      </div>
-    </div>
-  );
-}
 
 function CoverageBar({ passed, failed, blocked, pending, total }: { passed: number; failed: number; blocked: number; pending: number; total: number }) {
   if (total === 0) return <div className="h-2 w-full bg-gray-100 rounded-full" />;

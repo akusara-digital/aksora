@@ -90,9 +90,9 @@ describe("ai-session-cache", () => {
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({ ok: true, data: mockData }),
-    } as any);
+    } as unknown as Response);
 
-    let completedResult: any = null;
+    let completedResult: unknown = null;
     const promise = runAiBackgroundProcess({
       domain: "bug",
       action: "enhance_bug",
@@ -118,7 +118,7 @@ describe("ai-session-cache", () => {
       ok: false,
       status: 500,
       json: async () => ({ error: "Provider quota exceeded" }),
-    } as any);
+    } as unknown as Response);
 
     let errorCaught: Error | null = null;
     await expect(

@@ -10,7 +10,6 @@ import {
   Copy,
   Check,
   Warning,
-  X,
   Code,
   ShieldCheck,
   Clock,
@@ -57,6 +56,7 @@ type WorkspaceOption = {
 export function ApiKeysClient() {
   const [keys, setKeys] = useState<ApiKeyItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [nowMs] = useState(() => Date.now());
   const [error, setError] = useState<string | null>(null);
 
   // Workspaces state
@@ -122,6 +122,7 @@ export function ApiKeysClient() {
   useEffect(() => {
     fetchKeys();
     fetchWorkspaces();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleToggleModule = (moduleKey: string) => {
@@ -339,7 +340,7 @@ export function ApiKeysClient() {
               <tbody className="divide-y divide-slate-100 text-slate-700">
                 {keys.map((key) => {
                   const isRevoked = Boolean(key.revokedAt);
-                  const isExpired = Boolean(key.expiresAt && new Date(key.expiresAt).getTime() <= Date.now());
+                  const isExpired = Boolean(key.expiresAt && new Date(key.expiresAt).getTime() <= nowMs);
                   const wsMatch = workspaces.find((w) => w.id === key.workspaceId);
                   const wsLabel = wsMatch ? wsMatch.name : key.workspaceId ? `WS #${key.workspaceId}` : "Default";
                   const rawModules = String(key.allowedModules ?? "*").trim();

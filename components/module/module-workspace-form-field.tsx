@@ -64,7 +64,7 @@ export function ModuleWorkspaceFormField({
  module,
  field,
  editingRow,
- fieldIcons,
+ fieldIcons: _fieldIcons,
  fieldError,
  relatedOptions,
  selectValues,

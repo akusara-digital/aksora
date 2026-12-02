@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Sparkle, CircleNotch, Faders, Check } from "@phosphor-icons/react";
+import { Sparkle, CircleNotch, Faders } from "@phosphor-icons/react";
 import { toast } from "@/components/ui/toast";
 import { isAiConfigured, getActiveAiCredentials } from "@/lib/ai-keys";
 

@@ -4,8 +4,6 @@
  * Designed for task formatting, QA generation, and intelligent assistant workflows.
  */
 
-import fs from "node:fs";
-import path from "node:path";
 import {
   SUPPORTED_PROVIDERS,
   DEFAULT_AI_MODELS,

@@ -12,7 +12,6 @@ import { compressImageToWebp, uploadCompressedDataUrl } from "@/lib/image-compre
 import { cn } from "@/lib/utils";
 import {
   saveAiSession,
-  getAiSession,
   clearAiSession,
 } from "@/lib/ai-session-cache";
 import {
@@ -210,6 +209,7 @@ export function QuickBugModal({
         handleAnalyze(initialRaw);
       }
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, initialTitle, initialSteps, initialExpected, initialActual, initialEvidence, defaultProject, initialPreconditions, initialRelatedItems, autoAnalyze]);
 
   useEffect(() => {

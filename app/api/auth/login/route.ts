@@ -19,7 +19,6 @@ export async function POST(request: NextRequest) {
     const email = body?.email?.trim() || "";
     const password = body?.password || "";
     const turnstileToken = body?.turnstileToken?.trim() || "";
-    const rememberMe = Boolean(body?.rememberMe);
 
     // Input validation
     if (!email || !password) {

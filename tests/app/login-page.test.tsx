@@ -113,7 +113,7 @@ vi.mock("@/hooks/use-translation", () => ({
   }),
 }));
 
-import LoginPage, { LoginContent } from "@/app/login/page";
+import  { LoginContent } from "@/app/login/page";
 
 describe("login page", () => {
   it("renders the Google-only sign-in page without manual username/password inputs", () => {

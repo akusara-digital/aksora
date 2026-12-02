@@ -9,7 +9,6 @@ import {
   X,
   Sparkle,
   Plus,
-  Calendar,
   CaretDown,
   CaretUp,
   FolderSimple,
@@ -82,8 +81,22 @@ export function QuickTestPlanModal({
 
   // Project selector dropdown states
   const [loadedProjects, setLoadedProjects] = useState<Array<{ label: string; value: string }>>([]);
-  const headerDropdown = usePortalDropdown({ width: 256, estHeight: 280 });
-  const formDropdown = usePortalDropdown({ matchTriggerWidth: true, estHeight: 280 });
+  const {
+    triggerRef: headerTriggerRef,
+    menuRef: headerMenuRef,
+    ready: headerReady,
+    portalStyle: headerPortalStyle,
+    toggle: toggleHeaderDropdown,
+    close: closeHeaderDropdown,
+  } = usePortalDropdown({ width: 256, estHeight: 280 });
+  const {
+    triggerRef: formTriggerRef,
+    menuRef: formMenuRef,
+    ready: formReady,
+    portalStyle: formPortalStyle,
+    toggle: toggleFormDropdown,
+    close: closeFormDropdown,
+  } = usePortalDropdown({ matchTriggerWidth: true, estHeight: 280 });
 
   // Fetch full project list from /api/projects so options are always up-to-date with /projects
   useEffect(() => {
@@ -197,6 +210,7 @@ export function QuickTestPlanModal({
         if (manualDraft.scope || manualDraft.notes) setShowCollapsible(true);
       }
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, initialData, defaultProject, projectOptions]);
 
   // Auto-save manual test plan draft
@@ -367,9 +381,9 @@ export function QuickTestPlanModal({
             {/* Header Project Selector Popover */}
             <div className="relative inline-block text-left min-w-0">
               <button
-                ref={headerDropdown.triggerRef}
+                ref={headerTriggerRef}
                 type="button"
-                onClick={headerDropdown.toggle}
+                onClick={toggleHeaderDropdown}
                 className={cn(
                   "flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition cursor-pointer shadow-2xs max-w-full",
                   hasNoProjects
@@ -389,11 +403,11 @@ export function QuickTestPlanModal({
                 <CaretDown size={12} weight="bold" className={hasNoProjects ? "text-amber-500 shrink-0" : "text-slate-400 shrink-0"} />
               </button>
 
-              {headerDropdown.ready &&
+              {headerReady &&
                 createPortal(
                   <div
-                    ref={headerDropdown.menuRef}
-                    style={headerDropdown.portalStyle}
+                    ref={headerMenuRef}
+                    style={headerPortalStyle}
                     className="w-64 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg animate-in fade-in zoom-in-95 duration-100"
                   >
                     <ProjectDropdownContent
@@ -401,9 +415,9 @@ export function QuickTestPlanModal({
                       selectedValue={project}
                       onSelect={(val) => {
                         setProject(val);
-                        headerDropdown.close();
+                        closeHeaderDropdown();
                       }}
-                      onClose={headerDropdown.close}
+                      onClose={closeHeaderDropdown}
                       title="Select Project"
                       emptyTitle="No projects found"
                       emptySubtitle="Please create a project first on the Projects page."
@@ -552,9 +566,9 @@ export function QuickTestPlanModal({
                   </label>
                   <div className="relative">
                     <button
-                      ref={formDropdown.triggerRef}
+                      ref={formTriggerRef}
                       type="button"
-                      onClick={formDropdown.toggle}
+                      onClick={toggleFormDropdown}
                       className={cn(
                         "flex h-9 w-full items-center justify-between rounded-md border bg-white px-3 text-left text-xs transition cursor-pointer outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500",
                         project ? "text-gray-900 font-semibold" : "text-gray-400 font-normal",
@@ -570,11 +584,11 @@ export function QuickTestPlanModal({
 
                     <input type="hidden" name="project" value={project} required />
 
-                    {formDropdown.ready &&
+                    {formReady &&
                       createPortal(
                         <div
-                          ref={formDropdown.menuRef}
-                          style={formDropdown.portalStyle}
+                          ref={formMenuRef}
+                          style={formPortalStyle}
                           className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg animate-in fade-in zoom-in-95 duration-100"
                         >
                           <ProjectDropdownContent
@@ -582,9 +596,9 @@ export function QuickTestPlanModal({
                             selectedValue={project}
                             onSelect={(val) => {
                               setProject(val);
-                              formDropdown.close();
+                              closeFormDropdown();
                             }}
-                            onClose={formDropdown.close}
+                            onClose={closeFormDropdown}
                             title="Select Project"
                             emptyTitle="No projects found"
                             emptySubtitle="Please create a project first on the Projects page."

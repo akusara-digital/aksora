@@ -1,14 +1,13 @@
 "use client";
 
-import { Suspense, useState, useEffect } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Lock, Eye, EyeSlash, ArrowRight, CheckCircle, Warning } from "@phosphor-icons/react";
 import { InlineAlert } from "@/components/ui/inline-alert";
 
 function ResetPasswordForm() {
   const searchParams = useSearchParams();
-  const router = useRouter();
   const token = searchParams.get("token") || "";
 
   const [password, setPassword] = useState("");

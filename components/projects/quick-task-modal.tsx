@@ -38,7 +38,6 @@ const STATUS_OPTIONS = [
   { label: "Completed", value: "completed" },
 ];
 
-const PRIORITY_OPTIONS = ["P0", "P1", "P2", "P3"];
 
 export function QuickTaskModal({
   isOpen,

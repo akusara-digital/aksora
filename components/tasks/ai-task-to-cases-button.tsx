@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Sparkle, Check, Trash, Plus, CircleNotch, FolderPlus } from "@phosphor-icons/react";
+import { Sparkle, Check, Trash, CircleNotch } from "@phosphor-icons/react";
 import { ModalShell } from "@/components/ui/modal-shell";
 import { toast } from "@/components/ui/toast";
 import { CustomSelect } from "@/components/ui/custom-select";

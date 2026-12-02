@@ -7,7 +7,6 @@ import {
   Bug,
   MagnifyingGlass,
   ArrowRight,
-  Clock,
   Plus,
   CheckCircle,
   X,
@@ -47,7 +46,7 @@ function getStatusBadge(status: string) {
   return "bg-slate-100 text-slate-700 border-slate-200";
 }
 
-export function MyWorkView({ items, todayMinutes, userName }: MyWorkViewProps) {
+export function MyWorkView({ items, todayMinutes, userName: _userName }: MyWorkViewProps) {
   const [activeTab, setActiveTab] = useState<"all" | "tasks" | "bugs">("all");
   const [searchQuery, setSearchQuery] = useState("");
 

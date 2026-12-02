@@ -34,7 +34,7 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { isAdmin, params, andWhere, getScopedAndClause } = getAccessScope(user);
+  const { params, andWhere, getScopedAndClause } = getAccessScope(user);
   const companyFilter = andWhere;
   const tcCompanyFilter = getScopedAndClause("tc");
 

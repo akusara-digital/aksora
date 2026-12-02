@@ -306,7 +306,6 @@ export function ProjectsClient() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((project) => {
             const isArchived = project.status === "archived";
-            const totalAssoc = (project.planCount || 0) + (project.bugCount || 0) + (project.taskCount || 0);
 
             return (
               <div

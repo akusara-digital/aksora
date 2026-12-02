@@ -7,7 +7,6 @@ import {
   Lightning,
   Checks,
   ChartLineUp,
-  MagnifyingGlass,
   X,
   Funnel,
   Table as TableIcon,

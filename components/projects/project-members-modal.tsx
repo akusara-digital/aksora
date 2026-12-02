@@ -97,6 +97,7 @@ export function ProjectMembersModal({ project, isOpen, onClose }: ProjectMembers
       setGeneratedLink("");
       setCopied(false);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, project]);
 
   if (!isOpen || !project) return null;

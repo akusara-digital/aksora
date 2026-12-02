@@ -191,7 +191,7 @@ export function MediaLightbox({ url, name, onClose }: MediaLightboxProps) {
                 dragStartRef.current = null;
               }}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+              { }
               <img
                 src={url}
                 alt={displayName}

@@ -14,9 +14,7 @@ import {
   ArrowRight,
   Play,
   ArrowSquareOut,
-  DotsThreeVertical,
   PencilSimple,
-  Trash,
 } from "@phosphor-icons/react";
 import { cn, formatDate } from "@/lib/utils";
 
@@ -94,7 +92,7 @@ export function TestPlanKanbanBoard({
   plans,
   onSelectPlan,
   onEditPlan,
-  onDeletePlan,
+  onDeletePlan: _onDeletePlan,
   onAddPlan,
   onStatusChange,
   onRunPlan,

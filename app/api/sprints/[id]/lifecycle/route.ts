@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { getAccessScope, logActivity, deriveSprintStatus } from "@/lib/data-helpers";
+import { getAccessScope, logActivity } from "@/lib/data-helpers";
 import { invalidateDashboardCache } from "@/lib/data/data-dashboard-stats";
 
 export const dynamic = "force-dynamic";

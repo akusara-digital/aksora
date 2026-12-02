@@ -46,7 +46,7 @@ export function PushToJiraModal({
   devOptions = [],
   defaultAssignee = "",
   defaultModule = "",
-  defaultProject = "",
+  defaultProject: _defaultProject = "",
   submitting = false,
   hideSaveWithoutPush = false,
   trackerId,
@@ -107,6 +107,7 @@ export function PushToJiraModal({
     return () => {
       active = false;
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, trackerId]);
 
   useEffect(() => {

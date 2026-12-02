@@ -9,7 +9,7 @@ import { validateProjectSelection } from "@/lib/project-utils";
 import { ProjectRequiredBanner } from "@/components/projects/project-required-banner";
 import { toast } from "@/components/ui/toast";
 import { AiEnhanceBugButton } from "@/components/bugs/ai-enhance-bug-button";
-import { CaretRight, CheckCircle } from "@phosphor-icons/react";
+import { CaretRight } from "@phosphor-icons/react";
 
 type Row = Record<string, unknown> & { id?: string | number };
 type DuplicateRow = { id: string | number; code: string; title: string; status: string };

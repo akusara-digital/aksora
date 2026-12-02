@@ -58,7 +58,7 @@ export default function OgImage() {
                 justifyContent: "center",
               }}
             >
-              <img src={logoDataUri} width={48} height={48} />
+              <img src={logoDataUri} alt="Aksora" width={48} height={48} />
             </div>
             <span style={{ color: "#0f172a", fontSize: "28px", fontWeight: 700 }}>
               Aksora

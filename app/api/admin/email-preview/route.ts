@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
 
     const body = (await request.json().catch(() => null)) as {
       type?: "welcome" | "otp" | "reset-password" | "reset-success" | "invite-accepted" | "assigned" | "sprint-deadline" | "daily-standup";
-      params?: Record<string, any>;
+      params?: Record<string, unknown>;
       locale?: "en" | "id";
     } | null;
 
@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
       subject: rendered.subject,
       html: rendered.html,
     });
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message || "Failed to render email template" }, { status: 500 });
+  } catch (err: unknown) {
+    return NextResponse.json({ error: (err instanceof Error ? err.message : "") || "Failed to render email template" }, { status: 500 });
   }
 }

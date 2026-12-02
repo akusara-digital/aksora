@@ -106,16 +106,11 @@ function getInitials(name: string): string {
 export async function getDashboardOverviewData(filterProject?: string): Promise<OverviewDashboardData> {
   const user = await getCurrentUser();
   const scope = getAccessScope(user);
-  const { company, isAdmin, workspaceId } = scope;
   const normalizedProject = String(filterProject ?? "").trim();
 
   const companyWhere = scope.where;
   const companyAndWhere = scope.andWhere;
   const companyParams = scope.params;
-
-  const projectWhere = normalizedProject
-    ? (isAdmin ? ` WHERE "project" = ?` : `${scope.where} AND "project" = ?`)
-    : companyWhere;
   const projectAndWhere = normalizedProject
     ? `${scope.andWhere} AND "project" = ?`
     : companyAndWhere;
@@ -127,7 +122,7 @@ export async function getDashboardOverviewData(filterProject?: string): Promise<
   const [
     totalCasesRow,
     casesByStatusRows,
-    recentCasesRows,
+    _recentCasesRows,
     totalBugsRow,
     critBugsRow,
     recentBugsRows,

@@ -70,7 +70,7 @@ vi.mock("@/hooks/use-translation", () => ({
 }));
 
 import { Sidebar } from "@/components/layout/sidebar";
-import { filterFooterItems, filterGroups, getFooterItems, getGroups } from "@/components/layout/sidebar-nav";
+import {  filterGroups, getFooterItems, getGroups } from "@/components/layout/sidebar-nav";
 
 describe("Sidebar", () => {
   it("marks test runs active for execution detail routes", () => {

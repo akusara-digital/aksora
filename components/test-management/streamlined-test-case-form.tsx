@@ -68,7 +68,7 @@ export function StreamlinedTestCaseForm({
   selectedProject = "",
   suiteOptions = [],
   selectedSuiteId = "",
-  onSuiteChange,
+  onSuiteChange: _onSuiteChange,
   devOptions = [],
   initialData = null,
   suggestedTcId = "TC-001",

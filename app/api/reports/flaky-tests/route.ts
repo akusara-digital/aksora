@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { isAdmin, params, getScopedAndClause } = getAccessScope(user);
+  const { params, getScopedAndClause } = getAccessScope(user);
   const threshold = Number(request.nextUrl.searchParams.get("threshold") ?? 20);
   const minRuns = Number(request.nextUrl.searchParams.get("minRuns") ?? 3);
 

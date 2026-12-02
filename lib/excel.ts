@@ -224,7 +224,7 @@ function border() {
 export type GenericSheetConfig = {
   sheetName: string;
   columns: { header: string; key: string; width?: number }[];
-  rows: Record<string, any>[];
+  rows: Record<string, unknown>[];
 };
 
 export async function buildGenericWorkbook(

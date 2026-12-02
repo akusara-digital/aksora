@@ -108,7 +108,9 @@ export function GoogleSignInButton({
   const t = dict.login;
   const buttonHostRef = useRef<HTMLDivElement | null>(null);
   const turnstileTokenRef = useRef(turnstileToken || "");
-  turnstileTokenRef.current = turnstileToken || "";
+  useEffect(() => {
+    turnstileTokenRef.current = turnstileToken || "";
+  }, [turnstileToken]);
   const [pending, setPending] = useState(false);
   const [gisRendered, setGisRendered] = useState(false);
   const [localError, setLocalError] = useState("");

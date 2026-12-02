@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { isPlatformSuperAdmin } from "@/lib/auth-core";
 import { getAccessScope } from "@/lib/data-helpers";
 import {
   getActivityResults,

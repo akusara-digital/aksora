@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
   listProjectMembers: vi.fn(),
   notFound: vi.fn(),
   redirect: vi.fn(),
-  pageShell: vi.fn(({ title, crumbs, children }: { title: string; crumbs: unknown; children: React.ReactNode }) => (
+  pageShell: vi.fn(({ title, crumbs: _crumbs, children }: { title: string; crumbs: unknown; children: React.ReactNode }) => (
     <div data-testid="page-shell" data-title={title}>
       {children}
     </div>

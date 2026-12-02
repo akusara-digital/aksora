@@ -67,8 +67,10 @@ export function TurnstileWidget({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const onTokenRef = useRef(onToken);
   const onExpireRef = useRef(onExpire);
-  onTokenRef.current = onToken;
-  onExpireRef.current = onExpire;
+  useEffect(() => {
+    onTokenRef.current = onToken;
+    onExpireRef.current = onExpire;
+  }, [onToken, onExpire]);
 
   useEffect(() => {
     if (!siteKey) return;

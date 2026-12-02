@@ -54,7 +54,7 @@ export async function GET(req: Request) {
 
   const holidays = await getIndonesianHolidays(year);
 
-  const { company, andWhere, params } = getAccessScope(user);
+  const { andWhere, params } = getAccessScope(user);
 
   // Fetch all logs for the specified month
   const startDate = `${monthStr}-01`;

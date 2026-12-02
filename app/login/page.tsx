@@ -160,13 +160,13 @@ export function LoginContent() {
           <>
             {/* Centered Large Aksora Logo */}
             <Link href="/" className="inline-block transition-transform hover:scale-105" title="Aksora">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+              { }
               <img
                 src="/logo.svg"
                 alt="Aksora"
                 className="w-20 h-20 sm:w-24 sm:h-24 object-contain dark:hidden"
               />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+              { }
               <img
                 src="/logo-white.svg"
                 alt="Aksora"

@@ -50,7 +50,6 @@ export function ExecutionSuiteTable({
 
               const totalCases = run?.totalCases || suite.caseCount || 0;
               const passed = run?.passed || 0;
-              const failed = run?.failed || 0;
               const passRate = totalCases > 0 ? Math.round((passed / totalCases) * 100) : null;
 
               return (

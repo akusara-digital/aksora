@@ -11,7 +11,6 @@ import {
   Users,
   Timer,
   Note,
-  ArrowRight,
   Globe,
   Database,
   Lock,

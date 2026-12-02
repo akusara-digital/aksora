@@ -10,8 +10,6 @@ import { CustomSelect } from "@/components/ui/custom-select";
 type Suite = { id: number; title: string };
 type CaseRow = { id: number; tcId: string; caseName: string };
 
-const selectClass =
-  "h-9 w-full border border-slate-300 bg-white px-3 text-xs text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20";
 
 export function CopyCasesButton({ suiteId }: { suiteId: string }) {
   const [open, setOpen] = useState(false);

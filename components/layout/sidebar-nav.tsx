@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useRef, useEffect } from "react";
 import {
   Briefcase,
@@ -14,7 +14,6 @@ import {
   Gear,
   ClockCountdown,
   ChartLineUp,
-  FileText,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
@@ -167,7 +166,6 @@ export function SidebarNavItem({
   showTooltip: (e: React.MouseEvent<HTMLElement>, label: string) => void;
   hideTooltip: () => void;
 }) {
-  const router = useRouter();
   const Icon = item.icon;
   const linkRef = useRef<HTMLAnchorElement | null>(null);
 

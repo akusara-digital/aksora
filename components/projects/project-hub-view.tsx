@@ -3,7 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  FolderSimple,
+  
   Plus,
   Bug,
   Kanban,

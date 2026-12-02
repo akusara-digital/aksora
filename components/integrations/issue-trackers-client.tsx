@@ -93,6 +93,7 @@ export function IssueTrackersClient({ canManage }: { canManage: boolean }) {
     if (selectedKind === "sicmundus") return;
     setConfig(currentTracker?.config ?? (selectedKind === "jira" ? { issueType: "Bug" } : {}));
     setSecret("");
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedKind, currentTracker?.id]);
 
   const handleSave = async (e: React.FormEvent) => {

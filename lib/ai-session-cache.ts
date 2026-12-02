@@ -1,6 +1,5 @@
 "use client";
 
-import { toast } from "@/components/ui/toast";
 
 export type AiSessionDomain =
   | "bug"
@@ -10,7 +9,7 @@ export type AiSessionDomain =
   | "standup"
   | "release_notes";
 
-export interface AiSessionState<TDraft = any> {
+export interface AiSessionState<TDraft = Record<string, unknown>> {
   domain: AiSessionDomain;
   project?: string;
   inputPrompt?: string;
@@ -27,7 +26,7 @@ function getStorageKey(domain: AiSessionDomain): string {
   return `${STORAGE_PREFIX}${domain}`;
 }
 
-export function saveAiSession<T = any>(
+export function saveAiSession<T = Record<string, unknown>>(
   domain: AiSessionDomain,
   updates: Partial<AiSessionState<T>>,
 ): AiSessionState<T> {
@@ -71,7 +70,7 @@ export function saveAiSession<T = any>(
   }
 }
 
-export function getAiSession<T = any>(domain: AiSessionDomain): AiSessionState<T> | null {
+export function getAiSession<T = Record<string, unknown>>(domain: AiSessionDomain): AiSessionState<T> | null {
   if (typeof window === "undefined") return null;
 
   try {
@@ -118,7 +117,7 @@ export function hasAiDraft(domain: AiSessionDomain): boolean {
 }
 
 // In-memory promise registry so in-flight background requests survive component unmounts
-const inFlightRequests = new Map<AiSessionDomain, Promise<any>>();
+const inFlightRequests = new Map<AiSessionDomain, Promise<unknown>>();
 
 export function isAiDomainProcessing(domain: AiSessionDomain): boolean {
   if (inFlightRequests.has(domain)) return true;
@@ -126,7 +125,7 @@ export function isAiDomainProcessing(domain: AiSessionDomain): boolean {
   return session?.status === "processing";
 }
 
-export async function runAiBackgroundProcess<TResult = any>({
+export async function runAiBackgroundProcess<TResult = Record<string, unknown>>({
   domain,
   action,
   payload,
@@ -139,7 +138,7 @@ export async function runAiBackgroundProcess<TResult = any>({
   action: string;
   payload: Record<string, unknown>;
   aiCredentials?: Record<string, unknown>;
-  transformResponse?: (data: any) => TResult;
+  transformResponse?: (data: Record<string, unknown>) => TResult;
   onCompleted?: (result: TResult) => void;
   onError?: (err: Error) => void;
 }): Promise<TResult> {
@@ -188,7 +187,7 @@ export async function runAiBackgroundProcess<TResult = any>({
       }
 
       return transformed;
-    } catch (err: any) {
+    } catch (err: unknown) {
       const errorObj = err instanceof Error ? err : new Error(String(err));
       // Reset status to idle so user can retry, keeping input text
       saveAiSession(domain, {

@@ -7,11 +7,11 @@ describe("i18n export-import helper", () => {
     expect(enExport.locale).toBe("en");
     expect(enExport.version).toBe("1.0");
     expect(typeof enExport.dictionary).toBe("object");
-    expect((enExport.dictionary as any).common?.backToHome).toBe("Back to Home");
+    expect((enExport.dictionary as Record<string, Record<string, string>>).common?.backToHome).toBe("Back to Home");
 
     const idExport = exportDictionary("id");
     expect(idExport.locale).toBe("id");
-    expect((idExport.dictionary as any).common?.backToHome).toBe("Kembali ke Beranda");
+    expect((idExport.dictionary as Record<string, Record<string, string>>).common?.backToHome).toBe("Kembali ke Beranda");
   });
 
   it("validates identical dictionary successfully", () => {

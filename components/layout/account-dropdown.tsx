@@ -48,8 +48,6 @@ export function AccountDropdown({
     width: 288,
     estHeight: 340,
   });
-
-  const companyName = String(user?.company || "").trim();
   const wsParam = user?.workspaceUuid ? `?ws=${encodeURIComponent(user.workspaceUuid)}` : "";
 
   return (

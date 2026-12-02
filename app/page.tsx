@@ -12,7 +12,6 @@ import { FeatureShowcase2Col } from "@/components/landing/feature-showcase-2col"
 import { ProgramManagerBanner } from "@/components/landing/program-manager-banner";
 import { CallToActionBanner } from "@/components/landing/call-to-action-banner";
 import { ScrollToTop } from "@/components/layout/scroll-to-top";
-import { getLocale, getDictionary } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   title: "Aksora - One Team. One Flow. All-in-One QA & Engineering Workspace",
@@ -27,9 +26,6 @@ export default async function LandingPage() {
     const isPlatformSuperAdmin = user.role === "superadmin" && !String(user.company || "").trim();
     redirect(isPlatformSuperAdmin ? "/admin/overview" : "/dashboard");
   }
-
-  const dict = getDictionary(await getLocale());
-  const t = dict.landing;
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip bg-white dark:bg-slate-950 text-slate-950 dark:text-white transition-colors antialiased">

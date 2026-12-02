@@ -1,10 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { Plus, MagnifyingGlass, Table, Kanban } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { ModuleFilterBar, type FilterValue } from "@/components/module/module-filter-bar";
-import { QuickBugButton } from "@/components/bugs/quick-bug-button";
 import { TestSessionsToolsMenu } from "@/components/test-sessions/test-sessions-tools-menu";
 import { WorkLogAiActions } from "@/components/work-logs/work-log-ai-actions";
 import { ModuleMoreActionsMenu } from "@/components/module/module-more-actions-menu";
@@ -52,7 +50,7 @@ export function ModuleWorkspaceHeader({
   title,
   shortTitle,
   description,
-  icon,
+  icon: _icon,
   canAdd,
   topContent,
   showForm,

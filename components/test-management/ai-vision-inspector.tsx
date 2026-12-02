@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Sparkle, UploadSimple, CheckCircle, XCircle, WarningCircle, Eye, DeviceMobile, DeviceTablet, Desktop } from "@phosphor-icons/react";
+import { Sparkle, UploadSimple, CheckCircle, XCircle, WarningCircle, DeviceMobile, DeviceTablet, Desktop } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { toast } from "@/components/ui/toast";
 import type { VisionTestResult } from "@/lib/ai-vision-test";

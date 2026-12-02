@@ -51,7 +51,7 @@ export function CompanyLogoField() {
   return (
     <div className="flex flex-col gap-4 border border-slate-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center">
       <div className="flex h-16 w-32 shrink-0 items-center justify-center border border-dashed border-slate-200 bg-slate-50">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
+        { }
         {logoUrl ? <img src={logoUrl} alt="Company logo" className="max-h-14 max-w-28 object-contain" /> : <ImageIcon size={22} weight="bold" className="text-slate-300" />}
       </div>
       <div className="flex-1">

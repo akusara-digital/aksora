@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Trash, WarningCircle, X } from "@phosphor-icons/react";
 import { toast } from "@/components/ui/toast";
 
@@ -9,6 +10,7 @@ interface WorkspaceDangerZoneProps {
 }
 
 export function WorkspaceDangerZone({ companyName }: WorkspaceDangerZoneProps) {
+  const router = useRouter();
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [confirmCompanyName, setConfirmCompanyName] = useState("");
   const [deleteLoading, setDeleteLoading] = useState(false);
@@ -30,7 +32,8 @@ export function WorkspaceDangerZone({ companyName }: WorkspaceDangerZoneProps) {
       if (!res.ok) throw new Error(json.error || "Failed to delete workspace data");
       toast("Workspace data deleted successfully", "success");
       setDeleteModalOpen(false);
-      window.location.href = "/login";
+      router.push("/login");
+      router.refresh();
     } catch (err) {
       toast(err instanceof Error ? err.message : "Failed to delete workspace", "error");
     } finally {

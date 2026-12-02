@@ -72,6 +72,7 @@ export function AiGenerateCasesModal({
       if (draft.story && !story) setStory(draft.story);
       if (draft.featureName && !featureName) setFeatureName(draft.featureName);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
   useEffect(() => {
@@ -408,7 +409,7 @@ export function AiGenerateCasesModal({
                 title="Preview attached screenshot"
                 className="relative h-14 w-20 shrink-0 overflow-hidden rounded border border-slate-200 bg-slate-900 cursor-pointer hover:ring-2 hover:ring-sky-400 transition"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
+                { }
                 <img src={imageBase64} alt="Attached screenshot" className="h-full w-full object-cover" />
               </button>
               <div className="min-w-0 flex-1">

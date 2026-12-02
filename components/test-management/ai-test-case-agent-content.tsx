@@ -216,7 +216,7 @@ export function AiTestCaseAgentContent({
         },
         aiCredentials: credentials,
         transformResponse: (data) => {
-          const rawCases = data?.testCases;
+          const rawCases = data?.testCases as Array<Record<string, unknown>> | undefined;
           const primaryCase = Array.isArray(rawCases) && rawCases.length > 0 ? rawCases[0] : null;
 
           const normalizedType: "Positive" | "Negative" =
@@ -235,12 +235,12 @@ export function AiTestCaseAgentContent({
               : "Medium";
 
           return {
-            caseName: primaryCase?.caseName || inputNotes.trim().slice(0, 90),
+            caseName: String(primaryCase?.caseName || "").trim() || inputNotes.trim().slice(0, 90),
             typeCase: normalizedType,
             priority: normalizedPriority,
-            preCondition: primaryCase?.preCondition || "Browser on landing page in standard session",
-            testStep: primaryCase?.testStep || inputNotes.trim(),
-            expectedResult: primaryCase?.expectedResult || "System behaves as expected according to specifications",
+            preCondition: String(primaryCase?.preCondition || "").trim() || "Browser on landing page in standard session",
+            testStep: String(primaryCase?.testStep || "").trim() || inputNotes.trim(),
+            expectedResult: String(primaryCase?.expectedResult || "").trim() || "System behaves as expected according to specifications",
             actualResult: "",
             subModule: activeProject,
             deviceType: "Desktop Web",

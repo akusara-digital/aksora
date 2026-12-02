@@ -74,7 +74,7 @@ export default function EmailTemplatesPage() {
   const [testEmail, setTestEmail] = useState("");
   const [sendingTest, setSendingTest] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [params, setParams] = useState<Record<string, any>>({
+  const [params] = useState<Record<string, unknown>>({
     workspaceName: "Acme QA Team",
     name: "Alex Morgan",
     code: "849204",
@@ -97,12 +97,8 @@ export default function EmailTemplatesPage() {
   const [renderedHtml, setRenderedHtml] = useState<string>("");
   const [renderedSubject, setRenderedSubject] = useState<string>("");
 
-  const updateParam = (key: string, value: any) => {
-    setParams((prev) => ({ ...prev, [key]: value }));
-  };
-
   // Fetch rendered template from API
-  const loadPreview = async (templateId: string, customParams: Record<string, any>, currentLocale: "en" | "id" = locale) => {
+  const loadPreview = async (templateId: string, customParams: Record<string, unknown>, currentLocale: "en" | "id" = locale) => {
     try {
       const res = await fetch("/api/admin/email-preview", {
         method: "POST",
@@ -163,8 +159,8 @@ export default function EmailTemplatesPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to dispatch test email");
       toast(`Test email sent to ${testEmail}!`, "success");
-    } catch (err: any) {
-      toast(err.message || "Failed to send email. Check API key settings.", "error");
+    } catch (err: unknown) {
+      toast((err instanceof Error ? err.message : "") || "Failed to send email. Check API key settings.", "error");
     } finally {
       setSendingTest(false);
     }

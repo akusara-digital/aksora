@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Sidebar } from "./sidebar";
@@ -55,7 +55,7 @@ export function AppWrapper({ children }: AppWrapperProps) {
   // Real-time assignment notifications via SSE (only when logged in)
   useAssignmentNotifications(!isStandalone && !!user);
 
-  const refreshUser = async () => {
+  const refreshUser = useCallback(async () => {
     try {
       const response = await fetch("/api/auth/me");
       const data = (await response.json()) as { user?: AppUser | null };
@@ -70,7 +70,7 @@ export function AppWrapper({ children }: AppWrapperProps) {
     } finally {
       setAuthLoading(false);
     }
-  };
+  }, [pathname, router]);
 
   const switchingRef = useRef<string | null>(null);
   const unauthorizedToastRef = useRef<string | null>(null);
@@ -121,7 +121,7 @@ export function AppWrapper({ children }: AppWrapperProps) {
     } else {
       unauthorizedToastRef.current = null;
     }
-  }, [user?.workspaceUuid, user?.memberships, searchParams, pathname, isStandalone, router]);
+  }, [user?.workspaceUuid, user?.memberships, searchParams, pathname, isStandalone, router, refreshUser]);
 
   useEffect(() => {
     const saved = window.localStorage.getItem("qa-sidebar-collapsed");
@@ -154,7 +154,7 @@ export function AppWrapper({ children }: AppWrapperProps) {
         .catch(() => {});
     }, 5000);
     return () => clearTimeout(t);
-  }, [isStandalone, pathname, user]);
+  }, [isStandalone, pathname, user, refreshUser]);
 
   useEffect(() => {
     const handler = () => {
@@ -162,7 +162,7 @@ export function AppWrapper({ children }: AppWrapperProps) {
     };
     window.addEventListener("qa:profile-updated", handler);
     return () => window.removeEventListener("qa:profile-updated", handler);
-  }, []);
+  }, [refreshUser]);
 
   useEffect(() => {
     setMobileOpen(false);

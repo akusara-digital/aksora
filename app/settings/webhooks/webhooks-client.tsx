@@ -8,7 +8,6 @@ import {
   Copy,
   Check,
   Warning,
-  X,
   ShieldCheck,
 } from "@phosphor-icons/react";
 import { toast } from "@/components/ui/toast";

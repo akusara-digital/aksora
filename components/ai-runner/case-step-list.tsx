@@ -61,7 +61,7 @@ export function CaseStepList({
                 <li key={s.index} className="flex gap-3 border border-slate-200 bg-white p-2">
                   {s.screenshot ? (
                     <button type="button" onClick={() => openMediaPreview(s.screenshot!, `Step ${s.index + 1} screenshot`)} className="shrink-0 cursor-pointer" aria-label={`Enlarge screenshot of step ${s.index + 1}`}>
-                      {/* eslint-disable-next-line @next/next/no-img-element -- data URL from the runner */}
+                      { }
                       <img src={s.screenshot} alt="" className="h-16 w-28 border border-slate-200 object-cover object-top" />
                     </button>
                   ) : <div className="h-16 w-28 shrink-0 border border-dashed border-slate-200" />}

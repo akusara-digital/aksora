@@ -49,7 +49,7 @@ export function toast(message: unknown, type: ToastType = "success", options?: T
       : message instanceof Error
       ? message.message
       : typeof message === "object" && message !== null
-      ? (message as any).error || (message as any).message || JSON.stringify(message)
+      ? String((message as { error?: unknown; message?: unknown }).error || (message as { error?: unknown; message?: unknown }).message || JSON.stringify(message))
       : String(message ?? "");
 
   const sanitized =

@@ -165,7 +165,6 @@ export function ProfileForm({ user }: { user: UserProfile }) {
       <div className="flex flex-col sm:flex-row sm:items-center gap-5 p-4 rounded-xl border border-slate-200/80 bg-slate-50/60">
         <div className="relative h-16 w-16 shrink-0 rounded-full border-2 border-white shadow-sm overflow-hidden bg-slate-200 flex items-center justify-center">
           {avatar ? (
-            // eslint-disable-next-line @next/next/no-img-element
             <img src={avatar} alt={user.name || "User Avatar"} className="h-full w-full object-cover" />
           ) : (
             <div className="flex h-full w-full items-center justify-center bg-blue-600 text-white font-black text-lg">

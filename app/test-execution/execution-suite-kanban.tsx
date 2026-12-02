@@ -7,9 +7,6 @@ import {
   ArrowRight,
   User,
   Checks,
-  CheckCircle,
-  Clock,
-  Sparkle,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import type { SuiteWithRun } from "./execution-suite-cards";
@@ -90,7 +87,6 @@ export function ExecutionSuiteKanban({
 
                 const totalCases = run?.totalCases || suite.caseCount || 0;
                 const passed = run?.passed || 0;
-                const failed = run?.failed || 0;
                 const passRate = totalCases > 0 ? Math.round((passed / totalCases) * 100) : null;
 
                 return (

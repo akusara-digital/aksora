@@ -2,8 +2,7 @@
 
 import { useState, useEffect } from "react";
 import {
-  Compass, Play, Pause, CheckCircle, Plus, Bug, Timer, Globe, NotePencil,
-  Clock, X, Check
+  Compass, Plus, Bug, Timer, Check
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { toast } from "@/components/ui/toast";

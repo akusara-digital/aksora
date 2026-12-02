@@ -177,7 +177,7 @@ export async function getTestCoverageData(): Promise<CoverageData | null> {
   const user = await getCurrentUser();
   if (!user) return null;
 
-  const { isAdmin, params, andWhere, getScopedAndClause, getScopedWhereClause } = getAccessScope(user);
+  const { params, andWhere, getScopedAndClause, getScopedWhereClause } = getAccessScope(user);
 
   try {
     const tcFilter = getScopedAndClause("tc");

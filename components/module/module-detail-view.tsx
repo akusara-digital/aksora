@@ -53,7 +53,7 @@ export function ModuleDetailView({
   config,
   fieldIcons,
   onClose,
-  onEdit,
+  onEdit: _onEdit,
   canEdit,
   canDelete,
   onDelete,

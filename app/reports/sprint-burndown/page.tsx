@@ -5,10 +5,7 @@ import { PageShell } from "@/components/layout/page-shell";
 import { CustomSelect } from "@/components/ui/custom-select";
 import {
   ChartLineUp,
-  CheckCircle,
-  Clock,
   Kanban,
-  ArrowRight,
 } from "@phosphor-icons/react";
 import {
   LineChart,
@@ -22,8 +19,6 @@ import {
 import { ResponsiveContainer } from "@/components/shared/responsive-container";
 import { Badge } from "@/components/shared/badge";
 import { DeliveryViewSwitcher } from "@/components/reports/report-view-switcher";
-import { cn } from "@/lib/utils";
-import Link from "next/link";
 
 interface Sprint {
   id: number;
@@ -90,6 +85,7 @@ export default function SprintBurndownPage() {
 
   useEffect(() => {
     fetchBurndown(selectedSprintId);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedSprintId]);
 
   return (

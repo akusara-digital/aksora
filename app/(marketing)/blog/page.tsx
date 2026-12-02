@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CalendarBlank, Clock, User } from "@phosphor-icons/react/dist/ssr";
+import {  CalendarBlank, Clock, User } from "@phosphor-icons/react/dist/ssr";
 import { BlogArticleGraphic } from "@/components/landing/blog-article-graphic";
 
 export const metadata: Metadata = {

@@ -168,7 +168,7 @@ export function ProfileTwoFactor({ initialMfaEnabled = false }: { initialMfaEnab
               </p>
 
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col items-center justify-center">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
+                { }
                 <img
                   src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(mfaSetupData.uri)}`}
                   alt="2FA QR Code"

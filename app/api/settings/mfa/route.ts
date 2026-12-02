@@ -1,12 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { isManagementAdmin } from "@/lib/roles";
 import { db } from "@/lib/db";
 import { generateTotpSecret, generateTotpUri, verifyTotpCode } from "@/lib/totp";
 
 export const dynamic = "force-dynamic";
 
-export async function POST(request: NextRequest) {
+export async function POST(_request: NextRequest) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 

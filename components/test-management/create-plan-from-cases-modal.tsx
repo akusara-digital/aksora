@@ -14,7 +14,6 @@ import { ModalShell } from "@/components/ui/modal-shell";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { validateProjectSelection } from "@/lib/project-utils";
-import { ProjectRequiredBanner } from "@/components/projects/project-required-banner";
 import type { TestCase } from "@/components/test-management/test-case-table";
 
 interface CreatePlanFromCasesModalProps {

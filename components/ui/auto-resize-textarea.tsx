@@ -157,12 +157,14 @@ export const AutoResizeTextarea = forwardRef<
     } else {
       syncHeight();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [syncGroup, props.value, props.defaultValue, rows, minHeight, maxHeight]);
 
   useEffect(() => {
     const handleResize = () => syncHeight();
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [minHeight, maxHeight, rows]);
 
   const minH = calculateMinHeight();

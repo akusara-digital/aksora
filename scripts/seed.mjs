@@ -52,7 +52,7 @@ function token() {
 }
 
 // Clear all tables
-async function clearAll() {
+async function _clearAll() {
   const tables = [
     "SearchToken", "ActivityLog", "CaseVerdict", "ExecutionRun",
     "TestCase", "TestSuite", "TestPlan", "TestSession",

@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   Bug,
-  CalendarBlank,
   Checks,
   ChartLineUp,
   ChartPieSlice,

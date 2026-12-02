@@ -20,7 +20,7 @@ export function AppLoader({
   const content = (
     <div className="flex flex-col items-center justify-center gap-3 text-center select-none">
       <div className="relative flex items-center justify-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
+        { }
         <img
           src="/icon-light.png"
           alt="Aksora"
@@ -28,7 +28,7 @@ export function AppLoader({
           height={iconPx}
           className="animate-pulse object-contain dark:hidden shrink-0 select-none"
         />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
+        { }
         <img
           src="/icon-dark.png"
           alt="Aksora"

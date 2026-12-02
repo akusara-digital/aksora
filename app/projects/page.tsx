@@ -1,7 +1,5 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { PageShell } from "@/components/layout/page-shell";
-import { FolderSimple } from "@phosphor-icons/react/dist/ssr";
 import { ProjectsClient } from "./projects-client";
 import { Skeleton } from "@/components/ui/skeleton";
 

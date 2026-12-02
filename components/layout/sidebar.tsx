@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { CaretLeft, CaretRight, ArrowSquareOut } from "@phosphor-icons/react";
 import { BugSnapIcon } from "@/components/shared/bugsnap-icon";
@@ -81,8 +81,6 @@ export function Sidebar({
   userRole?: string;
 }) {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const ws = searchParams?.get("ws") || "";
   const { dict: t } = useTranslation();
   const [tooltip, setTooltip] = useState<TooltipState>(null);
   const role = normalizeRole(userRole);

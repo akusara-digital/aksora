@@ -19,7 +19,6 @@ import { useWorkspaceRowHandlers, useColumnVisibility } from "@/components/modul
 import type { TableRow } from "@/components/module/module-workspace-table-row";
 import { saveFormDraft } from "@/lib/form-draft-cache";
 
-type Row = TableRow;
 
 
 export type ModuleWorkspaceProps = {
@@ -444,6 +443,7 @@ export function ModuleWorkspace({
     }
 
     return result;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [localRows, activeFilters, module, searchParams]);
   const preferredColumnOrder = useMemo(() => getPreferredColumnOrder(module), [module]);
   const defaultVisibleColumns = useMemo(

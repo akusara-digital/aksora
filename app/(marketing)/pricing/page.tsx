@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CheckCircle } from "@phosphor-icons/react/dist/ssr";
+import {  CheckCircle } from "@phosphor-icons/react/dist/ssr";
 import { PricingSection } from "@/components/landing/pricing-toggle";
 
 export const metadata: Metadata = {

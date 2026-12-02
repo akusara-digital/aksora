@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   X,
@@ -20,7 +19,6 @@ import {
   User,
   Flag,
   Tag,
-  Flame,
   Key,
 } from "@phosphor-icons/react";
 import { toast } from "@/components/ui/toast";
@@ -164,7 +162,6 @@ const PRIORITIES = [
 
 const TASK_CATEGORIES = ["Feature", "Enhancement", "Bug Fix", "Tech Debt", "Support"] as const;
 
-const TEST_CASE_TYPES = ["Functional", "Smoke", "Regression", "E2E", "API", "Security", "Performance"] as const;
 
 const WORK_LOG_CATEGORIES = [
   "Feature Dev",
@@ -175,12 +172,6 @@ const WORK_LOG_CATEGORIES = [
   "Support",
 ] as const;
 
-const SEVERITIES = [
-  { value: "low", label: "Low" },
-  { value: "medium", label: "Medium" },
-  { value: "high", label: "High" },
-  { value: "critical", label: "Critical" },
-] as const;
 
 function generateProjectKey(projectName: string): string {
   const words = projectName
@@ -389,21 +380,6 @@ export function GlobalCreateModal({ open, onClose, user }: GlobalCreateModalProp
           : p.value === "P2"
           ? "bg-blue-500"
           : "bg-slate-400",
-    }));
-  }, []);
-
-  const severityOptions = useMemo(() => {
-    return SEVERITIES.map((s) => ({
-      value: s.value,
-      label: s.label,
-      dot:
-        s.value === "critical"
-          ? "bg-rose-600"
-          : s.value === "high"
-          ? "bg-orange-500"
-          : s.value === "medium"
-          ? "bg-amber-500"
-          : "bg-emerald-500",
     }));
   }, []);
 
@@ -663,6 +639,7 @@ export function GlobalCreateModal({ open, onClose, user }: GlobalCreateModalProp
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, type, project, customProject, title, description, priority, severity, category, assignee, submitting]);
 
   if (!open) return null;

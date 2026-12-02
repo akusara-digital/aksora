@@ -33,7 +33,7 @@ export function BugTicketButton({
   defaultModule = "",
   defaultProject = "",
   devOptions = [],
-  size = "md",
+  size: _size = "md",
   autoSync = false,
   onTicketCreated,
 }: BugTicketButtonProps) {

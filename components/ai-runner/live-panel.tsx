@@ -24,7 +24,7 @@ export function LivePanel({ frame, runnerStatus, onClose }: { frame: LiveFrame |
             <p className="text-xs font-semibold text-slate-800" aria-live="polite">{frame.stepLabel}</p>
             <p className="truncate font-mono text-[11px] text-slate-500" title={frame.url}>{frame.url}</p>
             {frame.screenshot ? (
-              // eslint-disable-next-line @next/next/no-img-element -- data URL from the runner
+               
               <img src={frame.screenshot} alt={`Browser after: ${frame.stepLabel}`} className="w-full border border-slate-200" />
             ) : <p className="text-xs text-slate-500">No screenshot for this step.</p>}
             <p className="text-[11px] text-slate-400">Captured {new Date(frame.at).toLocaleTimeString()}</p>

@@ -21,7 +21,7 @@ import { validateProjectSelection } from "@/lib/project-utils";
 import { ProjectRequiredBanner } from "@/components/projects/project-required-banner";
 import { AiDraftRestoredBanner } from "@/components/shared/ai-draft-restored-banner";
 import {
-  saveAiSession,
+  
   getAiSession,
   clearAiSession,
 } from "@/lib/ai-session-cache";
@@ -436,6 +436,7 @@ export function QuickCreateSuiteModal({
       }
       if (manualDraft.selectedProject && !selectedProject) setSelectedProject(manualDraft.selectedProject);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
   // Auto-save manual draft
@@ -474,6 +475,7 @@ export function QuickCreateSuiteModal({
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, saving, isAiProcessing, mode]);
 
   if (!isOpen) return null;

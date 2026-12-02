@@ -196,7 +196,7 @@ export function TrackerFormModal({
   onSaved: () => void;
 }) {
   const [kind, setKind] = useState<TrackerKind>(initial?.kind ?? defaultKind);
-  const [name, setName] = useState(initial?.name ?? "");
+  const [name] = useState(initial?.name ?? "");
   const [config, setConfig] = useState<Record<string, string>>(initial?.config ?? { issueType: "Bug" });
   const [secret, setSecret] = useState("");
   const [saving, setSaving] = useState(false);

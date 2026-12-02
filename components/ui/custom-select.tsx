@@ -170,6 +170,7 @@ export function CustomSelect({
       window.removeEventListener("scroll", handleScrollOrResize, true);
       window.removeEventListener("resize", handleScrollOrResize);
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, filteredOptions.length, showSearch]);
 
   // Focus search input on open

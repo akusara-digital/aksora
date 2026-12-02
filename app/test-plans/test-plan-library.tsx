@@ -9,7 +9,6 @@ import {
   X,
   Table,
   Kanban,
-  ClipboardText,
 } from "@phosphor-icons/react";
 import { toast } from "@/components/ui/toast";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
@@ -37,7 +36,7 @@ export function TestPlanLibrary({
   hideToolbarAction = false,
 }: TestPlanLibraryProps) {
   const router = useRouter();
-  const [search, setSearch] = useState(initialSearch);
+  const [search] = useState(initialSearch);
   const [filterProject, setFilterProject] = useState(ALL);
   const [filterStatus, setFilterStatus] = useState(ALL);
   const [viewMode, setViewMode] = useState<"table" | "kanban">("table");
@@ -95,6 +94,7 @@ export function TestPlanLibrary({
       window.removeEventListener("qa:open-new-plan", handleOpenPlan);
       window.removeEventListener("qa:open-form", handleOpenPlan);
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allProjects]);
 
   const handleStatusChange = async (planId: number, nextStatus: string) => {

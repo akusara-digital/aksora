@@ -157,7 +157,7 @@ function escapeHtml(value: unknown): string {
 // ponytail: dictionary mapping per template and locale; falls back to English for unlocalized or missing strings.
 export function renderEmailTemplate(
   type: EmailTemplateType,
-  params: Record<string, any> = {},
+  params: Record<string, unknown> = {},
   locale: EmailLocale = "en"
 ) {
   const loc: EmailLocale = locale === "id" || params.locale === "id" ? "id" : "en";
@@ -337,7 +337,6 @@ export function renderEmailTemplate(
     }
 
     case "invite-accepted": {
-      const inviterEmail = params.inviterEmail || "lead@company.com";
       const acceptedEmail = params.acceptedEmail || "dev@company.com";
       const workspaceName = params.workspaceName || (isId ? "Workspace Tim" : "Acme QA Team");
       const safeAcceptedEmail = escapeHtml(acceptedEmail);
@@ -374,9 +373,9 @@ export function renderEmailTemplate(
     }
 
     case "assigned": {
-      const entityType = params.entityType || "Bug";
-      const title = params.title || "Auth token session expiration crash on reload";
-      const assignedBy = params.assignedBy || "Jessica Taylor (PM)";
+      const entityType = String(params.entityType || "Bug");
+      const title = String(params.title || "Auth token session expiration crash on reload");
+      const assignedBy = String(params.assignedBy || "Jessica Taylor (PM)");
       const safeEntityType = escapeHtml(entityType.toLowerCase());
       const safeTitle = escapeHtml(title);
       const safeAssignedBy = escapeHtml(assignedBy);

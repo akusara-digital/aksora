@@ -2,8 +2,7 @@
 
 import { useState, useEffect } from "react";
 import {
-  Heartbeat, ArrowClockwise, Plus, CheckCircle, XCircle, Globe,
-  ShieldCheck, Trash, X
+  Heartbeat, ArrowClockwise, Plus, Globe, Trash, X
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { toast } from "@/components/ui/toast";

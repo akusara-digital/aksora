@@ -1,6 +1,5 @@
 "use client";
 
-import { Link as LinkIcon, X } from "@phosphor-icons/react";
 import { EvidenceUploadField } from "@/components/shared/evidence-upload-field";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";

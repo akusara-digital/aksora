@@ -132,7 +132,7 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { isAdmin, params, andWhere, getScopedAndClause, getScopedWhereClause } = getAccessScope(user);
+  const { params, andWhere, getScopedAndClause, getScopedWhereClause } = getAccessScope(user);
 
   try {
     // Coverage by suite

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Lightning, Plus, Trash, Check, X, ShieldCheck, ArrowRight, Gear } from "@phosphor-icons/react";
+import { Lightning, Plus, Trash } from "@phosphor-icons/react";
 import { PageShell } from "@/components/layout/page-shell";
 import { toast } from "@/components/ui/toast";
 import { ConfirmModal } from "@/components/ui/confirm-modal";

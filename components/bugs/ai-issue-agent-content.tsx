@@ -43,7 +43,7 @@ export function AiIssueAgentContent({
   defaultProject = "",
   selectedProject = "",
   onSwitchToManual,
-  onDirectSubmit,
+  onDirectSubmit: _onDirectSubmit,
   onCancel,
   pending = false,
   onBusyChange,
@@ -208,7 +208,7 @@ const MAX_IMAGES = 10;
         },
         aiCredentials: credentials,
         transformResponse: (data) => {
-          const rawTicket: IssueAgentTicketDraft = data?.ticket || {
+          const rawTicket: IssueAgentTicketDraft = (data?.ticket as IssueAgentTicketDraft | undefined) || {
             title: inputNotes.trim().slice(0, 80),
             project: activeProject,
             severity: "medium",

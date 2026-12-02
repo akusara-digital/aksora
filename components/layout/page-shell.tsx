@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { Breadcrumb } from "@/components/layout/breadcrumb";
 
 export function PageShell({
-  icon,
+  icon: _icon,
   eyebrow,
   title,
   description,

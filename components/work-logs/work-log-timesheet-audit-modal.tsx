@@ -101,7 +101,6 @@ export function WorkLogTimesheetAuditModal({ isOpen, onClose }: WorkLogTimesheet
       setSelectedDay(null);
       fetchAudit(monthStr);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, monthStr]);
 
   const handlePrevMonth = () => {
