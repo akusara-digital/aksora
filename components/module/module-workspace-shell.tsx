@@ -15,6 +15,11 @@ import type { ModuleKey } from"@/lib/modules";
 import { clearAiSession } from "@/lib/ai-session-cache";
 import { BugModalModeSelector, type BugCreateMode } from "@/components/bugs/bug-modal-mode-selector";
 import { BugModalHeader } from "@/components/bugs/bug-modal-header";
+import { ModalProjectSelector } from "@/components/projects/modal-project-selector";
+import { AiIssueAgentContent } from "@/components/bugs/ai-issue-agent-content";
+import { StreamlinedBugForm } from "@/components/bugs/streamlined-bug-form";
+import { FormDrawer } from "@/components/shared/form-drawer";
+import { ModuleWorkspaceModals } from "@/components/module/module-workspace-modals";
 import { toast } from "@/components/ui/toast";
 import type { IssueAgentTicketDraft } from "@/lib/ai-issue-agent";
 
@@ -25,31 +30,8 @@ const KanbanBoard = dynamic(() => import("@/components/module/kanban-board").the
 
 const ModuleDetailView = dynamic(() => import("@/components/module/module-detail-view").then((module) => module.ModuleDetailView), {
  ssr: false,
- loading: () => null,
+ loading: () => <div className="h-96 animate-pulse rounded-xl border border-slate-200 bg-white" />,
 });
-
-const ModuleWorkspaceModals = dynamic(
- () => import("@/components/module/module-workspace-modals").then((module) => module.ModuleWorkspaceModals),
- {
-  ssr: false,
-  loading: () => null,
- },
-);
-
-const FormDrawer = dynamic(() => import("@/components/shared/form-drawer").then((module) => module.FormDrawer), {
- ssr: false,
- loading: () => <div className="fixed inset-y-0 right-0 w-full max-w-lg border-l border-gray-200 bg-white" />,
-});
-
-const AiIssueAgentContent = dynamic(
-  () => import("@/components/bugs/ai-issue-agent-content").then((module) => module.AiIssueAgentContent),
-  { ssr: false }
-);
-
-const StreamlinedBugForm = dynamic(
-  () => import("@/components/bugs/streamlined-bug-form").then((module) => module.StreamlinedBugForm),
-  { ssr: false }
-);
 
 type Row = TableRow;
 
@@ -336,6 +318,11 @@ export function ModuleWorkspaceShell({
    }
  };
 
+ const hasProjectField = config.fields.some((f) => f.name === "project");
+ const effectiveHiddenFields = hasProjectField && module !== "bugs" && !hiddenFields.includes("project")
+   ? [...hiddenFields, "project"]
+   : hiddenFields;
+
  return (
  <>
  <section className="overflow-hidden bg-white border border-gray-200">
@@ -468,6 +455,15 @@ export function ModuleWorkspaceShell({
     ? "Create a task with essential details."
     : "Fill in new data with a consistent format."
  }
+ titleAccessory={
+   module !== "bugs" && hasProjectField ? (
+     <ModalProjectSelector
+       project={selectValues.project || relatedOptions.project?.[0]?.value || ""}
+       onProjectChange={(val) => setSelectValues((prev) => ({ ...prev, project: val }))}
+       projectOptions={relatedOptions.project || []}
+     />
+   ) : undefined
+ }
  customHeader={
   module === "bugs" ? (
     <BugModalHeader
@@ -529,7 +525,7 @@ export function ModuleWorkspaceShell({
  shortTitle={config.shortTitle}
  fields={config.fields}
  editingRow={editingRow}
-  hiddenFields={hiddenFields}
+  hiddenFields={effectiveHiddenFields}
   fieldIcons={fieldIcons}
   fieldErrors={fieldErrors}
   setFieldErrors={setFieldErrors}

@@ -8,6 +8,7 @@ type FormDrawerProps = {
   open: boolean;
   title: string;
   subtitle?: string;
+  titleAccessory?: ReactNode;
   headerAccessory?: ReactNode;
   customHeader?: ReactNode;
   onClose: () => void;
@@ -29,6 +30,7 @@ export function FormDrawer({
   open,
   title,
   subtitle,
+  titleAccessory,
   headerAccessory,
   customHeader,
   onClose,
@@ -76,15 +78,18 @@ export function FormDrawer({
         className={cn(
           "relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-xl bg-white border border-gray-200 shadow-lg",
           SIZE_MAP[size] ?? "max-w-3xl",
-          "animate-in fade-in duration-100",
+          "animate-modal-in",
         )}
       >
         {customHeader ? (
           customHeader
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-5 py-3">
-            <div>
-              <h3 className="text-base font-bold text-gray-900">{title}</h3>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <h3 className="text-base font-bold text-gray-900 shrink-0">{title}</h3>
+                {titleAccessory}
+              </div>
               {subtitle && <p className="mt-0.5 text-xs text-gray-500">{subtitle}</p>}
             </div>
             <div className="flex items-center gap-2">

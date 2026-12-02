@@ -11,6 +11,7 @@ import {
   CircleNotch,
 } from "@phosphor-icons/react";
 import { ModalShell } from "@/components/ui/modal-shell";
+import { ModalProjectSelector } from "@/components/projects/modal-project-selector";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { validateProjectSelection } from "@/lib/project-utils";
@@ -175,6 +176,13 @@ export function CreatePlanFromCasesModal({
       isOpen={isOpen}
       onClose={onClose}
       title="Create Test Plan from Checklist"
+      titleAccessory={
+        <ModalProjectSelector
+          project={project}
+          onProjectChange={setProject}
+          projectOptions={projectOptions.map((p) => ({ label: p, value: p }))}
+        />
+      }
       description="Create a targeted test plan for a release or cycle with your selected test cases"
       icon={<ClipboardText size={20} weight="bold" className="text-blue-600" />}
       maxWidth="xl"
@@ -195,55 +203,19 @@ export function CreatePlanFromCasesModal({
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Project Name <span className="text-rose-500">*</span>
-              </label>
-              {projectOptions.length > 0 ? (
-                <div className="relative">
-                  <Tag size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <input
-                    type="text"
-                    required
-                    value={project}
-                    onChange={(e) => setProject(e.target.value)}
-                    list="create-plan-project-options"
-                    placeholder="e.g. Core App"
-                    className="h-9 w-full rounded-none border border-slate-200 bg-white pl-8 pr-3 text-xs text-slate-900 outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-                  />
-                  <datalist id="create-plan-project-options">
-                    {projectOptions.map((opt) => (
-                      <option key={opt} value={opt} />
-                    ))}
-                  </datalist>
-                </div>
-              ) : (
-                <input
-                  type="text"
-                  required
-                  value={project}
-                  onChange={(e) => setProject(e.target.value)}
-                  placeholder="e.g. Core App"
-                  className="h-9 w-full rounded-none border border-slate-200 bg-white px-3 text-xs text-slate-900 outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-                />
-              )}
-            </div>
-
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Sprint <span className="text-slate-400 font-normal">(Optional)</span>
-              </label>
-              <div className="relative">
-                <CircleNotch size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input
-                  type="text"
-                  value={sprint}
-                  onChange={(e) => setSprint(e.target.value)}
-                  placeholder="e.g. Sprint 14"
-                  className="h-9 w-full rounded-none border border-slate-200 bg-white pl-8 pr-3 text-xs text-slate-900 outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-                />
-              </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
+              Sprint <span className="text-slate-400 font-normal">(Optional)</span>
+            </label>
+            <div className="relative">
+              <CircleNotch size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={sprint}
+                onChange={(e) => setSprint(e.target.value)}
+                placeholder="e.g. Sprint 14"
+                className="h-9 w-full rounded-none border border-slate-200 bg-white pl-8 pr-3 text-xs text-slate-900 outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+              />
             </div>
           </div>
         </div>

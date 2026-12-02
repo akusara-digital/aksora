@@ -31,6 +31,7 @@ import { saveFormDraft, getFormDraft, clearFormDraft } from "@/lib/form-draft-ca
 import { StreamlinedBugForm } from "@/components/bugs/streamlined-bug-form";
 import { StreamlinedTestCaseForm } from "@/components/test-management/streamlined-test-case-form";
 import { ModuleWorkspaceForm } from "@/components/module/module-workspace-form";
+import { ModalProjectSelector } from "@/components/projects/modal-project-selector";
 import { getFieldIcons } from "@/components/module/module-workspace-utils";
 import { moduleConfigs, type ModuleKey } from "@/lib/modules";
 import { humanizeErrorMessage } from "@/lib/error-utils";
@@ -652,7 +653,7 @@ export function GlobalCreateModal({ open, onClose, user }: GlobalCreateModalProp
       className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
     >
       <div
-        className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity duration-150 animate-in fade-in"
+        className="fixed inset-0 bg-slate-900/50 transition-opacity duration-150 animate-in fade-in"
         onClick={() => {
           if (submitting) return;
           onClose();
@@ -661,9 +662,21 @@ export function GlobalCreateModal({ open, onClose, user }: GlobalCreateModalProp
       <div className="relative w-full max-w-2xl sm:max-w-3xl bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden z-10 animate-in zoom-in-95 duration-150 my-auto">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5 bg-slate-50/70">
-          <h2 id="global-create-modal-title" className="text-sm font-bold text-slate-900">
-            New Item
-          </h2>
+          <div className="flex items-center gap-2 min-w-0">
+            <h2 id="global-create-modal-title" className="text-sm font-bold text-slate-900 shrink-0">
+              New Item
+            </h2>
+            {type !== "projects" && (
+              <ModalProjectSelector
+                project={activeProject || projectOptions[0]?.value || ""}
+                onProjectChange={(val) => {
+                  setProject(val);
+                  setModuleSelectValues((prev) => ({ ...prev, project: val }));
+                }}
+                projectOptions={projectOptions}
+              />
+            )}
+          </div>
 
           <button
             type="button"
@@ -753,6 +766,7 @@ export function GlobalCreateModal({ open, onClose, user }: GlobalCreateModalProp
           <div className="p-5 max-h-[75vh] overflow-y-auto">
             <StreamlinedBugForm
               projectOptions={projectOptions}
+              selectedProject={activeProject || projectOptions[0]?.value || ""}
               devOptions={assigneeOptions.filter((o) => o.value !== "")}
               pending={submitting}
               onCancel={onClose}
@@ -763,6 +777,7 @@ export function GlobalCreateModal({ open, onClose, user }: GlobalCreateModalProp
           <div className="p-5 max-h-[75vh] overflow-y-auto">
             <StreamlinedTestCaseForm
               projectOptions={projectOptions}
+              selectedProject={activeProject || projectOptions[0]?.value || ""}
               devOptions={assigneeOptions.filter((o) => o.value !== "")}
               pending={submitting}
               onCancel={onClose}
@@ -777,7 +792,7 @@ export function GlobalCreateModal({ open, onClose, user }: GlobalCreateModalProp
               shortTitle={moduleConfigs[type].shortTitle}
               fields={moduleConfigs[type].fields}
               editingRow={null}
-              hiddenFields={[]}
+              hiddenFields={["project"]}
               fieldIcons={fieldIcons}
               fieldErrors={moduleFieldErrors}
               setFieldErrors={setModuleFieldErrors}
@@ -809,73 +824,34 @@ export function GlobalCreateModal({ open, onClose, user }: GlobalCreateModalProp
           </div>
         ) : (
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
-          {/* Project selector (hidden when creating a Project itself) */}
-          {type !== "projects" && (
-            <div>
-              <label
-                htmlFor="create-item-project"
-                className="block text-xs font-bold text-slate-700 mb-1 flex items-center gap-1"
-              >
-                <FolderSimple size={14} weight="bold" className="text-slate-500" />
-                <span>Project</span>
-                <span className="text-rose-500">*</span>
-              </label>
-              {loadingOptions ? (
-                <div className="h-9 w-full bg-slate-100 rounded-xl animate-pulse" />
-              ) : projects.length > 0 ? (
-                <div className="space-y-1.5">
-                  <CustomSelect
-                    id="create-item-project"
-                    value={project}
-                    onChange={(val) => setProject(val)}
-                    options={projectOptions}
-                    placeholder="Select a project..."
-                    allowCustom
-                    customOptionLabel="+ Enter custom project name..."
-                    customOptionValue="__custom__"
-                    className="rounded-xl py-2"
-                  />
-                  {project === "__custom__" && (
-                    <AutoResizeTextarea
-                      rows={1}
-                      minHeight={36}
-                      value={customProject}
-                      onChange={(e) => setCustomProject(e.target.value)}
-                      placeholder="Enter custom project name..."
-                      className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-                      autoFocus
-                    />
-                  )}
+          {/* Fallback warning only when no projects exist in workspace */}
+          {type !== "projects" && !loadingOptions && projects.length === 0 && (
+            <div className="space-y-1.5">
+              <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex flex-col gap-1.5">
+                <div className="flex items-center gap-2">
+                  <WarningCircle size={15} weight="bold" className="text-amber-600 shrink-0" />
+                  <span className="font-semibold">No existing projects found in this workspace.</span>
                 </div>
-              ) : (
-                <div className="space-y-1.5">
-                  <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex flex-col gap-1.5">
-                    <div className="flex items-center gap-2">
-                      <WarningCircle size={15} weight="bold" className="text-amber-600 shrink-0" />
-                      <span className="font-semibold">No existing projects found in this workspace.</span>
-                    </div>
-                    <div className="flex items-center justify-between text-[11px] text-amber-800">
-                      <span>Enter a new project name below or:</span>
-                      <button
-                        type="button"
-                        onClick={() => setType("projects")}
-                        className="font-bold text-blue-600 hover:underline cursor-pointer"
-                      >
-                        + Create a Project here →
-                      </button>
-                    </div>
-                  </div>
-                  <AutoResizeTextarea
-                    id="create-item-project"
-                    rows={1}
-                    minHeight={36}
-                    value={customProject}
-                    onChange={(e) => setCustomProject(e.target.value)}
-                    placeholder="e.g. Mobile App"
-                    className="w-full bg-white border border-slate-200 rounded-md px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-                  />
+                <div className="flex items-center justify-between text-[11px] text-amber-800">
+                  <span>Enter a new project name below or:</span>
+                  <button
+                    type="button"
+                    onClick={() => setType("projects")}
+                    className="font-bold text-blue-600 hover:underline cursor-pointer"
+                  >
+                    + Create a Project here →
+                  </button>
                 </div>
-              )}
+              </div>
+              <AutoResizeTextarea
+                id="create-item-project"
+                rows={1}
+                minHeight={36}
+                value={customProject}
+                onChange={(e) => setCustomProject(e.target.value)}
+                placeholder="e.g. Mobile App"
+                className="w-full bg-white border border-slate-200 rounded-md px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+              />
             </div>
           )}
 

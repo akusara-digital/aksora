@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Lightning, Sparkle, Check } from "@phosphor-icons/react";
 import { ModalShell } from "@/components/ui/modal-shell";
+import { ModalProjectSelector } from "@/components/projects/modal-project-selector";
 import { toast } from "@/components/ui/toast";
 import { isAiConfigured, getActiveAiCredentials } from "@/lib/ai-keys";
 import { AiUnconfiguredModal } from "@/components/shared/ai-unconfigured-modal";
@@ -56,6 +57,7 @@ export function QuickBugModal({
   const autoAnalyzedRef = useRef(false);
 
   const [project, setProject] = useState(defaultProject);
+  const [projectOptions, setProjectOptions] = useState<Array<{ label: string; value: string }>>([]);
   const [rawText, setRawText] = useState("");
 
   const [title, setTitle] = useState(initialTitle);
@@ -209,6 +211,25 @@ export function QuickBugModal({
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, initialTitle, initialSteps, initialExpected, initialActual, initialEvidence, defaultProject, initialPreconditions, initialRelatedItems, autoAnalyze]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    fetch("/api/projects")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        const items = Array.isArray(json) ? json : json?.data;
+        if (!Array.isArray(items)) return;
+        const opts = items
+          .map((p: { name?: string; key?: string }) => ({
+            value: String(p.name || "").trim(),
+            label: p.key ? `[${p.key}] ${p.name}` : String(p.name || "").trim(),
+          }))
+          .filter((o: { value: string }) => Boolean(o.value));
+        setProjectOptions(opts);
+        if (!project && opts.length > 0) setProject(opts[0].value);
+      })
+      .catch(() => {});
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -369,6 +390,13 @@ export function QuickBugModal({
         onClose={onClose}
         isBusy={analyzing || analyzingImage || saving}
         title="Quick Bug Capture (AI-Assisted)"
+        titleAccessory={
+          <ModalProjectSelector
+            project={project}
+            onProjectChange={setProject}
+            projectOptions={projectOptions}
+          />
+        }
         description="Type or paste any messy bug notes, logs, or user reports. AI will instantly structure it into an engineering-grade ticket."
         maxWidth="xl"
         icon={

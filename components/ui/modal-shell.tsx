@@ -8,6 +8,7 @@ export interface ModalShellProps {
   isOpen: boolean;
   onClose: () => void;
   title: string;
+  titleAccessory?: React.ReactNode;
   description?: string;
   icon?: React.ReactNode;
   maxWidth?: "sm" | "md" | "lg" | "xl" | "2xl";
@@ -30,6 +31,7 @@ export function ModalShell({
   isOpen,
   onClose,
   title,
+  titleAccessory,
   description,
   icon,
   maxWidth = "lg",
@@ -77,21 +79,19 @@ export function ModalShell({
         isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
       )}
     >
-      {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-slate-900/45 transition-opacity"
         onClick={() => {
           if (isBusy) return;
           if (closeOnBackdrop) onClose();
         }}
       />
 
-      {/* Modal Dialog Box */}
       <div
         className={cn(
-          "relative my-auto w-full max-h-[calc(100vh-3rem)] overflow-y-auto rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xl transition-all duration-150",
+          "relative my-auto w-full max-h-[calc(100vh-3rem)] overflow-y-auto rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xl transition-[transform,opacity] duration-150 ease-out",
           MAX_WIDTH_MAP[maxWidth],
-          isOpen ? "scale-100" : "scale-95",
+          isOpen ? "scale-100 opacity-100" : "scale-95 opacity-0",
           className
         )}
       >
@@ -103,8 +103,11 @@ export function ModalShell({
                 {icon}
               </div>
             )}
-            <div>
-              <h3 className="text-base font-bold text-slate-900">{title}</h3>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <h3 className="text-base font-bold text-slate-900 shrink-0">{title}</h3>
+                {titleAccessory}
+              </div>
               {description && <p className="text-xs text-slate-500 mt-0.5">{description}</p>}
             </div>
           </div>

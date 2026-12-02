@@ -148,7 +148,7 @@ export function ModuleWorkspaceForm({
             .filter((field) => !(module === "test-plans" && field.name === "assignee"))
             .filter((field) => !hiddenFields.includes(field.name));
 
-          const hasProjectField = visibleFields.some((field) => field.name === "project");
+          const hasProjectField = fields.some((field) => field.name === "project");
           if (hasProjectField) {
             const projectVal = String(formData.get("project") ?? selectValues.project ?? "").trim();
             const projectOpts = relatedOptions.project || [];
@@ -169,6 +169,15 @@ export function ModuleWorkspaceForm({
           onSubmit(formData);
         }}
       >
+        {/* Hidden project input when project selector is moved to modal header */}
+        {fields.some((f) => f.name === "project") && hiddenFields.includes("project") && (
+          <input
+            type="hidden"
+            name="project"
+            value={selectValues.project || relatedOptions.project?.[0]?.value || ""}
+          />
+        )}
+
         {/* Project Required Banner if module needs a project and none exist */}
         {fields.some((f) => f.name === "project") && (!relatedOptions.project || relatedOptions.project.length === 0) && (
           <ProjectRequiredBanner hasProjects={false} />

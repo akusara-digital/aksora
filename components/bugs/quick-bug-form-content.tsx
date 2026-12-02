@@ -65,20 +65,6 @@ export function QuickBugFormContent({
   return (
     <div className="space-y-4 py-1 text-xs">
       <div>
-        <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
-          Project Name
-        </label>
-        <AutoResizeTextarea
-          rows={1}
-          minHeight={36}
-          value={project}
-          onChange={(e) => setProject(e.target.value)}
-          placeholder="e.g. Mobile App, Web Dashboard"
-          className="w-full rounded-none border border-slate-200 px-3 py-2 text-xs font-medium text-slate-900 outline-none transition focus:border-blue-500"
-        />
-      </div>
-
-      <div>
         <div className="flex items-center justify-between mb-1">
           <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700">
             Fast Bug Notes / Error Log / Slack Report <span className="text-rose-500">*</span>
