@@ -157,6 +157,16 @@ export function ModuleWorkspace({
 
   useDetailViewUrl({ module, viewingRow, initialViewId: viewId, localRows, onOpenRow: handleOpenRow, onCloseRow: handleCloseRow, onNotFound: handleNotFound, onAccessDenied: handleAccessDenied, activeTab, onTabChange: handleTabChange });
 
+  const urlViewParam = searchParams.get("view");
+  const prevUrlViewRef = useRef<string | null>(urlViewParam);
+  useEffect(() => {
+    const prev = prevUrlViewRef.current;
+    prevUrlViewRef.current = urlViewParam;
+    if (prev && !urlViewParam && viewingRow) {
+      setViewingRow(null);
+    }
+  }, [urlViewParam, viewingRow]);
+
   // Reset page when search/filter changes
   const statusOptions = useMemo(() => {
     const f = resolvedConfig.fields.find((f) => f.name === "status" || f.name === "result");
