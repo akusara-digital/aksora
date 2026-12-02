@@ -9,6 +9,7 @@ import {
   CheckCircle,
   Plus,
   PencilSimple,
+  UploadSimple,
 } from "@phosphor-icons/react";
 import { compressImageToWebp, formatFileSize, uploadCompressedDataUrl } from "@/lib/image-compress";
 import { toast } from "@/components/ui/toast";
@@ -73,11 +74,15 @@ export function EvidenceUploadField({
     images.length === 0 && links.length > 0 ? "url" : "image",
   );
   const [linkDraft, setLinkDraft] = useState("");
+  const [editingLinkIndex, setEditingLinkIndex] = useState<number | null>(null);
+  const [editingLinkDraft, setEditingLinkDraft] = useState("");
   const [compressing, setCompressing] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [annotatingIndex, setAnnotatingIndex] = useState<number | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const replaceInputRef = useRef<HTMLInputElement>(null);
+  const replacingIndexRef = useRef<number | null>(null);
 
   const updateValue = useCallback(
     (newVal: string) => {
@@ -182,8 +187,53 @@ export function EvidenceUploadField({
   };
 
   const removeLinkAt = (index: number) => {
+    if (editingLinkIndex === index) {
+      setEditingLinkIndex(null);
+      setEditingLinkDraft("");
+    }
     updateValue(serializeEvidenceItems(images, links.filter((_, i) => i !== index)));
   };
+
+  const commitEditLink = (index: number) => {
+    const clean = editingLinkDraft.trim();
+    setEditingLinkIndex(null);
+    setEditingLinkDraft("");
+    if (!clean) {
+      removeLinkAt(index);
+      return;
+    }
+    if (clean === links[index]) return;
+    if (links.some((l, i) => i !== index && l === clean)) {
+      toast("This link is already attached.", "warning");
+      return;
+    }
+    const nextLinks = [...links];
+    nextLinks[index] = clean;
+    updateValue(serializeEvidenceItems(images, nextLinks));
+  };
+
+  const handleReplaceImage = useCallback(
+    async (index: number, file: File) => {
+      if (disabled || !file.type.startsWith("image/")) {
+        if (!file.type.startsWith("image/")) toast("Please upload a valid image file", "warning");
+        return;
+      }
+      setCompressing(true);
+      try {
+        const compressed = await compressImageToWebp(file);
+        const uploadedUrl = await uploadCompressedDataUrl(compressed.dataUrl, file.name || "evidence.webp");
+        const nextImages = [...images];
+        nextImages[index] = uploadedUrl;
+        updateValue(serializeEvidenceItems(nextImages, links));
+        toast(`Image replaced (${formatFileSize(compressed.compressedSize)})`, "success");
+      } catch (err) {
+        toast(err instanceof Error ? err.message : "Compression failed", "error");
+      } finally {
+        setCompressing(false);
+      }
+    },
+    [disabled, images, links, updateValue],
+  );
 
   return (
     <div onPaste={handlePaste} className={cn("w-full space-y-2 text-xs", className)}>
@@ -243,6 +293,20 @@ export function EvidenceUploadField({
           e.target.value = "";
         }}
       />
+      <input
+        ref={replaceInputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        disabled={disabled || compressing}
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          const idx = replacingIndexRef.current;
+          replacingIndexRef.current = null;
+          if (file && idx !== null) void handleReplaceImage(idx, file);
+          e.target.value = "";
+        }}
+      />
 
       {activeTab === "image" && (
         <div className="space-y-2">
@@ -272,14 +336,29 @@ export function EvidenceUploadField({
                     className="group relative h-16 overflow-hidden rounded-lg border border-slate-200 bg-slate-900"
                   >
                     <img src={src} alt={`Evidence ${idx + 1}`} className="h-full w-full object-cover" />
-                    <button
-                      type="button"
-                      onClick={() => openMediaPreview(src)}
-                      className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition text-white"
-                      title="Preview image"
-                    >
-                      <ArrowsOutSimple size={15} weight="bold" />
-                    </button>
+                    <div className="absolute inset-0 flex items-center justify-center gap-1.5 bg-black/45 opacity-0 group-hover:opacity-100 transition">
+                      <button
+                        type="button"
+                        onClick={() => openMediaPreview(src)}
+                        className="flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-white hover:bg-slate-800 transition cursor-pointer"
+                        title="Preview image"
+                      >
+                        <ArrowsOutSimple size={13} weight="bold" />
+                      </button>
+                      {!disabled && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            replacingIndexRef.current = idx;
+                            replaceInputRef.current?.click();
+                          }}
+                          className="flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-white hover:bg-blue-600 transition cursor-pointer"
+                          title="Replace image"
+                        >
+                          <UploadSimple size={13} weight="bold" />
+                        </button>
+                      )}
+                    </div>
                     {!disabled && (
                       <>
                         <button
@@ -351,19 +430,72 @@ export function EvidenceUploadField({
           {links.length > 0 && (
             <div className="space-y-1.5">
               {links.map((item, idx) => (
-                <div key={`${idx}-${item}`} className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">
-                  <span className="truncate text-[11px] font-medium text-slate-700">{item}</span>
-                  {!disabled && (
+                editingLinkIndex === idx && !disabled ? (
+                  <div key={`${idx}-editing`} className="flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      autoFocus
+                      value={editingLinkDraft}
+                      onChange={(e) => setEditingLinkDraft(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          commitEditLink(idx);
+                        } else if (e.key === "Escape") {
+                          e.preventDefault();
+                          setEditingLinkIndex(null);
+                          setEditingLinkDraft("");
+                        }
+                      }}
+                      onBlur={() => commitEditLink(idx)}
+                      className="h-8 flex-1 rounded-lg border border-blue-400 bg-white px-2.5 text-[11px] font-medium text-slate-900 outline-none ring-2 ring-blue-100"
+                    />
+                  </div>
+                ) : (
+                  <div
+                    key={`${idx}-${item}`}
+                    className={cn(
+                      "group flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 transition",
+                      !disabled && "hover:border-blue-300 hover:bg-blue-50/40",
+                    )}
+                  >
                     <button
                       type="button"
-                      onClick={() => removeLinkAt(idx)}
-                      className="shrink-0 rounded p-0.5 text-slate-400 hover:bg-slate-200 hover:text-rose-600 transition"
-                      title="Remove link"
+                      disabled={disabled}
+                      onClick={() => {
+                        if (disabled) return;
+                        setEditingLinkIndex(idx);
+                        setEditingLinkDraft(item);
+                      }}
+                      className={cn(
+                        "flex min-w-0 flex-1 items-center gap-1.5 text-left",
+                        !disabled && "cursor-pointer",
+                      )}
+                      title={disabled ? item : "Click to edit link"}
                     >
-                      <X size={12} weight="bold" />
+                      <span className="truncate text-[11px] font-medium text-slate-700 group-hover:text-blue-700">
+                        {item}
+                      </span>
+                      {!disabled && (
+                        <PencilSimple
+                          size={11}
+                          weight="bold"
+                          className="shrink-0 text-slate-400 opacity-0 transition group-hover:opacity-100 group-hover:text-blue-600"
+                        />
+                      )}
                     </button>
-                  )}
-                </div>
+                    {!disabled && (
+                      <button
+                        type="button"
+                        onClick={() => removeLinkAt(idx)}
+                        className="shrink-0 rounded p-0.5 text-slate-400 hover:bg-slate-200 hover:text-rose-600 transition cursor-pointer"
+                        title="Remove link"
+                      >
+                        <X size={12} weight="bold" />
+                      </button>
+                    )}
+                  </div>
+                )
               ))}
             </div>
           )}
