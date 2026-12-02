@@ -21,9 +21,18 @@ import { getMonday, toDateStr, getSunday } from "./report-utils";
 import { StatCard, Panel, TrendIcon } from "./report-shared";
 import dynamic from "next/dynamic";
 
-const ExecutionTrendChart = dynamic(() => import("./report-charts").then(m => m.ExecutionTrendChart), { ssr: false });
-const SeverityChart = dynamic(() => import("./report-charts").then(m => m.SeverityChart), { ssr: false });
-const ProjectChart = dynamic(() => import("./report-charts").then(m => m.ProjectChart), { ssr: false });
+const ExecutionTrendChart = dynamic(() => import("./report-charts").then(m => m.ExecutionTrendChart), {
+  ssr: false,
+  loading: () => <div className="h-64 animate-pulse rounded-xl bg-slate-100" />,
+});
+const SeverityChart = dynamic(() => import("./report-charts").then(m => m.SeverityChart), {
+  ssr: false,
+  loading: () => <div className="h-64 animate-pulse rounded-xl bg-slate-100" />,
+});
+const ProjectChart = dynamic(() => import("./report-charts").then(m => m.ProjectChart), {
+  ssr: false,
+  loading: () => <div className="h-64 animate-pulse rounded-xl bg-slate-100" />,
+});
 import {
   FocusAreaPanel,
   NewBugsPanel,

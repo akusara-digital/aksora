@@ -140,7 +140,7 @@ export function JoinOrCreateWorkspaceModal({
   return createPortal(
     <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
       <div
-        className="absolute inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
+        className="absolute inset-0 bg-black/50 transition-opacity"
         onClick={() => {
           if (!loading) onClose();
         }}

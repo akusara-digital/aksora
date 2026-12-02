@@ -363,7 +363,7 @@ export function QuickTestPlanModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-black/40 transition-opacity"
         onClick={() => {
           if (analyzing || pending) return;
           onClose();

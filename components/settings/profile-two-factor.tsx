@@ -146,7 +146,7 @@ export function ProfileTwoFactor({ initialMfaEnabled = false }: { initialMfaEnab
 
       {/* Enable MFA Modal */}
       {showMfaModal && mfaSetupData && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
           <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-6 text-slate-900 animate-in fade-in zoom-in-95">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
               <div className="flex items-center gap-2">
@@ -230,7 +230,7 @@ export function ProfileTwoFactor({ initialMfaEnabled = false }: { initialMfaEnab
 
       {/* Disable MFA Modal */}
       {showDisableModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
           <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-sm w-full p-6 text-slate-900">
             <h3 className="text-sm font-bold text-slate-900 mb-2">Disable Two-Factor Authentication</h3>
             <p className="text-xs text-slate-500 mb-4">

@@ -20,13 +20,13 @@ import { AccountDropdown, type AppUser } from "@/components/layout/account-dropd
 import { isStandaloneRoute } from "@/lib/route-utils";
 import { toast } from "@/components/ui/toast";
 import { clearMenuDraftsExcept } from "@/lib/form-draft-cache";
+import { ConfirmModal } from "@/components/ui/confirm-modal";
+import { GlobalCreateModal } from "@/components/shared/global-create-modal";
 
-const ConfirmModal = dynamic(() => import("@/components/ui/confirm-modal").then((m) => m.ConfirmModal), { ssr: false });
 const CommandPalette = dynamic(() => import("@/components/shared/search/command-palette").then((m) => m.CommandPalette), { ssr: false });
 const OnboardingTour = dynamic(() => import("@/components/layout/onboarding-tour").then((m) => m.OnboardingTour), { ssr: false });
 const WorkspaceOnboardingModal = dynamic(() => import("@/components/layout/workspace-onboarding-modal").then((m) => m.WorkspaceOnboardingModal), { ssr: false });
 const InstallPromptBanner = dynamic(() => import("@/components/layout/install-prompt-banner").then((m) => m.InstallPromptBanner), { ssr: false });
-const GlobalCreateModal = dynamic(() => import("@/components/shared/global-create-modal").then((m) => m.GlobalCreateModal), { ssr: false });
 
 type AppWrapperProps = {
   children: React.ReactNode;

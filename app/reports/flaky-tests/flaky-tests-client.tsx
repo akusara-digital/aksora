@@ -18,7 +18,10 @@ import {
 } from "@phosphor-icons/react";
 import dynamic from "next/dynamic";
 
-const FlakyProjectChart = dynamic(() => import("./flaky-chart").then(m => m.FlakyProjectChart), { ssr: false });
+const FlakyProjectChart = dynamic(() => import("./flaky-chart").then(m => m.FlakyProjectChart), {
+  ssr: false,
+  loading: () => <div className="h-64 animate-pulse rounded-xl bg-slate-100" />,
+});
 import { cn } from "@/lib/utils";
 import { EMPTY_FLAKY_DATA, type FlakyData, type FlakyTest } from "./flaky-types";
 import { VerdictTimeline, FlakinessGauge } from "./flaky-components";

@@ -78,7 +78,7 @@ export function MediaLightbox({ url, name, onClose }: MediaLightboxProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[999] flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-6 animate-in fade-in duration-150"
+      className="fixed inset-0 z-[999] flex items-center justify-center bg-slate-900/60 p-3 sm:p-6 animate-in fade-in duration-150"
       onClick={onClose}
     >
       <div

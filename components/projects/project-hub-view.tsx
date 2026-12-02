@@ -13,20 +13,14 @@ import {
   SquaresFour,
   PencilSimple,
 } from "@phosphor-icons/react";
-import dynamic from "next/dynamic";
 import { ProjectMembersModal } from "@/components/projects/project-members-modal";
 import { QuickEditProjectModal } from "@/components/projects/quick-edit-project-modal";
 import { QuickTaskModal } from "@/components/projects/quick-task-modal";
 import { FormDrawer } from "@/components/shared/form-drawer";
 import { BugModalHeader } from "@/components/bugs/bug-modal-header";
+import { AiIssueAgentContent } from "@/components/bugs/ai-issue-agent-content";
+import { StreamlinedBugForm } from "@/components/bugs/streamlined-bug-form";
 import { toast } from "@/components/ui/toast";
-
-const AiIssueAgentContent = dynamic(
-  () => import("@/components/bugs/ai-issue-agent-content").then((m) => m.AiIssueAgentContent),
-);
-const StreamlinedBugForm = dynamic(
-  () => import("@/components/bugs/streamlined-bug-form").then((m) => m.StreamlinedBugForm),
-);
 import {
   ProjectData,
   TaskItem,

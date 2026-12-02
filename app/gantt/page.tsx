@@ -35,9 +35,12 @@ import type {
   ZoomLevel,
 } from "./gantt-helpers";
 import dynamic from "next/dynamic";
+import { GanttEditModal } from "./gantt-edit-modal";
 
-const GanttToolbar = dynamic(() => import("./gantt-toolbar").then(m => m.GanttToolbar), { ssr: false });
-const GanttEditModal = dynamic(() => import("./gantt-edit-modal").then(m => m.GanttEditModal), { ssr: false });
+const GanttToolbar = dynamic(() => import("./gantt-toolbar").then(m => m.GanttToolbar), {
+  ssr: false,
+  loading: () => <div className="h-12 animate-pulse rounded-xl bg-slate-100" />,
+});
 const GanttTimeline = dynamic(() => import("./gantt-timeline").then(m => m.GanttTimeline), {
   ssr: false,
   loading: () => <div className="h-96 bg-gray-50 border border-gray-200 animate-pulse" />,
