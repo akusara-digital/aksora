@@ -18,7 +18,7 @@ import {
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { ProjectDropdownContent } from "@/components/projects/project-dropdown-content";
-import { getActiveAiConfig } from "@/lib/ai-keys";
+import { AiEngineControls } from "@/components/shared/ai-engine-controls";
 import { validateProjectSelection } from "@/lib/project-utils";
 import { ProjectRequiredBanner } from "@/components/projects/project-required-banner";
 import { AiDraftRestoredBanner } from "@/components/shared/ai-draft-restored-banner";
@@ -74,10 +74,6 @@ export function QuickTestPlanModal({
   const [pending, setPending] = useState(false);
   const [hasDraftSession, setHasDraftSession] = useState(false);
   const [showCollapsible, setShowCollapsible] = useState(false);
-  const [activeEngine, setActiveEngine] = useState<{ provider: string; model: string }>({
-    provider: "",
-    model: "",
-  });
 
   // Project selector dropdown states
   const [loadedProjects, setLoadedProjects] = useState<Array<{ label: string; value: string }>>([]);
@@ -101,7 +97,6 @@ export function QuickTestPlanModal({
   // Fetch full project list from /api/projects so options are always up-to-date with /projects
   useEffect(() => {
     if (!isOpen) return;
-    setActiveEngine(getActiveAiConfig());
 
     fetch("/api/projects")
       .then((res) => (res.ok ? res.json() : null))
@@ -516,41 +511,12 @@ export function QuickTestPlanModal({
                       </strong>
                     </div>
 
-                    {/* AI Engine Status Link */}
-                    <div className="flex items-center gap-2 text-[11px] text-slate-500 font-medium">
+                    {/* AI Engine Status, Model Selector, Ping & Settings */}
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 font-medium">
                       <span className="inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
                         Memory Active
                       </span>
-                      <span className="flex items-center gap-1">
-                        <span
-                          className={cn(
-                            "inline-block h-1.5 w-1.5 rounded-full",
-                            activeEngine.provider ? "bg-emerald-500" : "bg-amber-400"
-                          )}
-                        />
-                        <span>
-                          AI Engine:{" "}
-                          {activeEngine.provider ? (
-                            <Link
-                              href="/settings/ai"
-                              onClick={onClose}
-                              className="font-semibold text-slate-700 hover:text-blue-600 hover:underline inline-flex items-center gap-1 transition"
-                              title="Configure AI model in Settings"
-                            >
-                              {activeEngine.model || activeEngine.provider}
-                            </Link>
-                          ) : (
-                            <Link
-                              href="/settings/ai"
-                              onClick={onClose}
-                              className="font-semibold text-amber-600 hover:text-amber-700 hover:underline inline-flex items-center gap-1 transition"
-                              title="Configure AI model in Settings"
-                            >
-                              Not configured (Settings)
-                            </Link>
-                          )}
-                        </span>
-                      </span>
+                      <AiEngineControls onNavigateToSettings={onClose} />
                     </div>
                   </div>
                 </div>

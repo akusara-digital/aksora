@@ -8,6 +8,7 @@ import { ModalProjectSelector } from "@/components/projects/modal-project-select
 import { toast } from "@/components/ui/toast";
 import { isAiConfigured, getActiveAiCredentials } from "@/lib/ai-keys";
 import { AiUnconfiguredModal } from "@/components/shared/ai-unconfigured-modal";
+import { AiEngineControls } from "@/components/shared/ai-engine-controls";
 import { QuickBugFormContent } from "@/components/bugs/quick-bug-form-content";
 import { compressImageToWebp, uploadCompressedDataUrl } from "@/lib/image-compress";
 import { cn } from "@/lib/utils";
@@ -463,32 +464,14 @@ export function QuickBugModal({
           </div>
         }
       >
-        <div className="mb-3 flex items-center justify-between rounded-xl border border-blue-100 bg-blue-50/60 px-3 py-2 text-xs">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-100 bg-blue-50/60 px-3 py-2 text-xs">
           <div className="flex items-center gap-2">
             <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-blue-600 text-white shadow-xs">
               <Sparkle size={12} weight="fill" />
             </div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-[11px] font-bold text-slate-700">AI Engine:</span>
-              <span className="inline-flex items-center gap-1 rounded-md bg-blue-600/10 px-2 py-0.5 text-[11px] font-bold text-blue-700 border border-blue-300/60">
-                {activeModel || "Active AI"}
-              </span>
-            </div>
+            <span className="text-[11px] font-bold text-slate-700">AI Engine:</span>
           </div>
-          {aiConfigured ? (
-            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              Connected
-            </span>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setShowUnconfigured(true)}
-              className="text-[10px] font-bold text-amber-700 hover:underline"
-            >
-              Configure AI
-            </button>
-          )}
+          <AiEngineControls onNavigateToSettings={onClose} />
         </div>
 
         <QuickBugFormContent
