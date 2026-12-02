@@ -349,7 +349,7 @@ export function CustomSelect({
             <div className="max-h-56 overflow-y-auto space-y-0.5 p-0.5 focus:outline-none">
               {filteredOptions.length === 0 ? (
                 <div className="px-3 py-2.5 text-center text-xs text-slate-400">
-                  No matching options
+                  {options.length === 0 ? "No options available" : "No matching options"}
                 </div>
               ) : (
                 filteredOptions.map((opt, idx) => {

@@ -457,7 +457,7 @@ export function StreamlinedBugForm({
             value={stepsToReproduce}
             onChange={(e) => setStepsToReproduce(e.target.value)}
             rows={4}
-            placeholder="Brief yang diisi pengguna hilang setelah generate..."
+            placeholder="Steps to reproduce, environment, or expected vs actual behavior..."
             className="w-full rounded-none border border-slate-200 bg-white p-2.5 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 leading-relaxed font-sans"
           />
         </div>

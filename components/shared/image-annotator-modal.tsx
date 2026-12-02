@@ -321,7 +321,8 @@ export function ImageAnnotatorModal({ src, onClose, onSave }: ImageAnnotatorModa
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
-            className="max-h-[50vh] max-w-full cursor-crosshair object-contain touch-none"
+            style={imgSize ? { aspectRatio: `${imgSize.w} / ${imgSize.h}` } : undefined}
+            className="h-auto w-auto max-h-[50vh] max-w-full cursor-crosshair object-contain touch-none"
           />
         </div>
       </div>
