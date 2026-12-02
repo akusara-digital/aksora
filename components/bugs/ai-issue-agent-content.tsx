@@ -205,16 +205,10 @@ const MAX_IMAGES = 10;
         },
         aiCredentials: credentials,
         transformResponse: (data) => {
-          const rawTicket: IssueAgentTicketDraft = (data?.ticket as IssueAgentTicketDraft | undefined) || {
-            title: inputNotes.trim().slice(0, 80),
-            project: activeProject,
-            severity: "medium",
-            priority: "P2",
-            bugType: "Functional",
-            stepsToReproduce: inputNotes.trim(),
-            expectedResult: "Operation completes without error",
-            actualResult: inputNotes.trim(),
-          };
+          const rawTicket = data?.ticket as IssueAgentTicketDraft | undefined;
+          if (!rawTicket) {
+            throw new Error("AI did not return a structured ticket. Please try again.");
+          }
 
           const detectedUrl = inputNotes.match(/https?:\/\/[^\s)]+/i)?.[0] || "";
           const finalEvidence =

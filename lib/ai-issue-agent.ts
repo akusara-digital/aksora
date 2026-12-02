@@ -231,6 +231,10 @@ Return ONLY a valid JSON object (no markdown code blocks, no \`\`\`json):
   ).trim();
 
   if (!hasTicketData) {
+    if (payload.forceTicket) {
+      console.warn("[issue_agent] no ticket parsed from AI output:", res.content.slice(0, 500));
+      throw new Error("AI did not return a structured ticket. Please try again.");
+    }
     return {
       hasTicketData: false,
       chatTitle,
