@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import Link from "next/link";
+import { AiEngineControls } from "@/components/shared/ai-engine-controls";
 import {
   Image as ImageIcon,
   X,
@@ -9,8 +9,8 @@ import {
   Lightning,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
-import { isAiConfigured, getActiveAiCredentials, getActiveAiConfig } from "@/lib/ai-keys";
-import { AI_PROVIDER_LABELS, type SupportedProvider } from "@/lib/ai-types";
+import { isAiConfigured, getActiveAiCredentials } from "@/lib/ai-keys";
+
 import { AiUnconfiguredModal } from "@/components/shared/ai-unconfigured-modal";
 import { toast } from "@/components/ui/toast";
 import { humanizeErrorMessage } from "@/lib/error-utils";
@@ -51,10 +51,6 @@ export function AiIssueAgentContent({
   const [showUnconfigured, setShowUnconfigured] = useState(false);
   const [loading, setLoading] = useState(false);
   const [restoredDraft, setRestoredDraft] = useState<IssueAgentTicketDraft | null>(null);
-  const [activeEngine, setActiveEngine] = useState<{ provider: string; model: string }>({
-    provider: "",
-    model: "",
-  });
 
   // Prompt & Options
   const [inputNotes, setInputNotes] = useState("");
@@ -78,7 +74,7 @@ const MAX_IMAGES = 10;
 
   // Read active AI config and restored session memory on mount
   useEffect(() => {
-    setActiveEngine(getActiveAiConfig());
+
 
     const session = getAiSession<IssueAgentTicketDraft>("bug");
     if (session) {
@@ -344,38 +340,7 @@ const MAX_IMAGES = 10;
               <span className="inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
                 Memory Active
               </span>
-              <span className="flex items-center gap-1">
-                <span
-                  className={cn(
-                    "inline-block h-1.5 w-1.5 rounded-full",
-                    activeEngine.provider ? "bg-emerald-500" : "bg-amber-400"
-                  )}
-                />
-                <span>
-                  AI Engine:{" "}
-                  {activeEngine.provider ? (
-                    <Link
-                      href="/settings/ai"
-                      onClick={() => onCancel?.()}
-                      className="font-semibold text-slate-700 hover:text-blue-600 hover:underline inline-flex items-center gap-1 transition"
-                      title="Configure AI model in Settings"
-                    >
-                      {`${AI_PROVIDER_LABELS[activeEngine.provider as SupportedProvider]?.label || activeEngine.provider}${
-                        activeEngine.model ? ` (${activeEngine.model})` : ""
-                      }`}
-                    </Link>
-                  ) : (
-                    <Link
-                      href="/settings/ai"
-                      onClick={() => onCancel?.()}
-                      className="font-semibold text-amber-600 hover:text-amber-700 hover:underline inline-flex items-center gap-1 transition"
-                      title="Configure AI model in Settings"
-                    >
-                      Not configured (Settings)
-                    </Link>
-                  )}
-                </span>
-              </span>
+              <AiEngineControls onNavigateToSettings={() => onCancel?.()} />
             </div>
           </div>
         </div>

@@ -1,0 +1,175 @@
+"use client";
+
+import { useState, useEffect, useMemo } from "react";
+import Link from "next/link";
+import { GearSix, WifiHigh, CircleNotch } from "@phosphor-icons/react";
+import { cn } from "@/lib/utils";
+import {
+  getActiveAiConfig,
+  setActiveAiConfig,
+  getActiveAiCredentials,
+  getStoredProviderModels,
+  get9RouterPublicConfig,
+  setStoredProviderModels,
+  set9RouterPublicConfig,
+} from "@/lib/ai-keys";
+import { AI_PROVIDER_LABELS, type SupportedProvider } from "@/lib/ai-types";
+import { CustomSelect } from "@/components/ui/custom-select";
+import { toast } from "@/components/ui/toast";
+
+interface AiEngineControlsProps {
+  onNavigateToSettings?: () => void;
+}
+
+export function AiEngineControls({ onNavigateToSettings }: AiEngineControlsProps) {
+  const [engine, setEngine] = useState<{ provider: string; model: string }>({ provider: "", model: "" });
+  const [models, setModels] = useState<string[]>([]);
+  const [pinging, setPinging] = useState(false);
+  const [pingOk, setPingOk] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const active = getActiveAiConfig();
+    setEngine(active);
+    if (!active.provider) return;
+
+    let list: string[] = [];
+    if (active.provider === "9router-public") {
+      list = get9RouterPublicConfig().models || [];
+    } else {
+      list = getStoredProviderModels(active.provider);
+    }
+    if (active.model && !list.includes(active.model)) {
+      list = [active.model, ...list];
+    }
+    setModels(list);
+  }, []);
+
+  const modelOptions = useMemo(
+    () => models.map((m) => ({ value: m, label: m })),
+    [models],
+  );
+
+  const handleModelChange = (newModel: string) => {
+    if (!engine.provider || !newModel) return;
+    setActiveAiConfig(engine.provider, newModel);
+    if (engine.provider === "9router-public") {
+      const cfg = get9RouterPublicConfig();
+      set9RouterPublicConfig({ ...cfg, selectedModel: newModel });
+    }
+    setEngine((prev) => ({ ...prev, model: newModel }));
+    setPingOk(null);
+    toast(`Model switched to ${newModel}`, "success");
+  };
+
+  const handlePing = async () => {
+    if (pinging || !engine.provider) return;
+    setPinging(true);
+    const start = performance.now();
+    try {
+      const creds = getActiveAiCredentials();
+      const res = await fetch("/api/ai/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          provider: creds.provider || engine.provider,
+          api_key: creds.apiKey || "",
+          model: engine.model || creds.model || "",
+          public_url: creds.publicUrl || "",
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      const latencyMs = Math.round(performance.now() - start);
+      if (!res.ok || !data.valid) {
+        setPingOk(false);
+        toast(data.message || "AI ping failed. Check Settings.", "error");
+        return;
+      }
+      setPingOk(true);
+      if (Array.isArray(data.models) && data.models.length > 0) {
+        const fetched = data.models.map(String);
+        setModels(fetched);
+        if (engine.provider === "9router-public") {
+          const cfg = get9RouterPublicConfig();
+          set9RouterPublicConfig({ ...cfg, models: fetched });
+        } else {
+          setStoredProviderModels(engine.provider, fetched);
+        }
+      }
+      toast(`Ping OK (${latencyMs}ms) — ${engine.model || engine.provider}`, "success");
+    } catch (err) {
+      setPingOk(false);
+      toast(err instanceof Error ? err.message : "AI ping failed.", "error");
+    } finally {
+      setPinging(false);
+    }
+  };
+
+  const providerLabel = engine.provider
+    ? AI_PROVIDER_LABELS[engine.provider as SupportedProvider]?.label || engine.provider
+    : "";
+
+  return (
+    <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 font-medium">
+      <span className="inline-flex items-center gap-1">
+        <span
+          className={cn(
+            "inline-block h-1.5 w-1.5 rounded-full",
+            pingOk === false
+              ? "bg-rose-500"
+              : engine.provider
+                ? "bg-emerald-500"
+                : "bg-amber-400",
+          )}
+        />
+        <span>{engine.provider ? providerLabel : "Not configured"}</span>
+      </span>
+
+      {engine.provider && modelOptions.length > 0 && (
+        <CustomSelect
+          value={engine.model}
+          onChange={handleModelChange}
+          options={modelOptions}
+          searchable
+          searchPlaceholder="Search models..."
+          placeholder="Select model..."
+          aria-label="Select AI Model"
+          className="h-7 w-[170px] rounded-md border-slate-200 bg-white py-0.5 text-[11px] font-medium text-slate-700"
+          menuClassName="min-w-[240px]"
+        />
+      )}
+
+      {engine.provider && (
+        <button
+          type="button"
+          onClick={handlePing}
+          disabled={pinging}
+          title="Test AI connection & refresh models"
+          className="inline-flex h-7 items-center gap-1 rounded-md border border-slate-200 bg-white px-2 text-[11px] font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {pinging ? (
+            <CircleNotch size={12} weight="bold" className="animate-spin text-blue-600" />
+          ) : (
+            <WifiHigh
+              size={12}
+              weight="bold"
+              className={cn(
+                pingOk === true ? "text-emerald-600" : pingOk === false ? "text-rose-500" : "text-slate-500",
+              )}
+            />
+          )}
+          <span>{pinging ? "Pinging..." : "Ping"}</span>
+        </button>
+      )}
+
+      <Link
+        href="/settings/ai"
+        onClick={() => onNavigateToSettings?.()}
+        title="Open AI & Models Settings"
+        aria-label="Open AI & Models Settings"
+        className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+      >
+        <GearSix size={13} weight="bold" />
+      </Link>
+    </div>
+  );
+}
