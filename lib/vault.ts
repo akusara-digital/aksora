@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { randomUUID } from "crypto";
-import { encryptSecret, decryptSecret } from "@/lib/vault-crypto";
+import { encryptSecret, decryptSecret, decryptFieldSafe } from "@/lib/vault-crypto";
 
 export type VaultEntryMeta = {
   id: number;
@@ -38,11 +38,19 @@ export async function listVaultEntriesForUser(userId: number, workspaceId?: numb
   await ensureVaultTable();
   const wsFilter = workspaceId ? ' AND ("workspaceId" = CAST(? AS INTEGER) OR "workspaceId" IS NULL)' : "";
   const params = workspaceId ? [Number(userId), Number(workspaceId)] : [Number(userId)];
-  return db.query<VaultEntryMeta>(
+  const rows = await db.query<VaultEntryMeta>(
     `SELECT "id", "uuid", "workspaceId", "title", "username", "url", "category", "notes", "createdAt", "updatedAt"
      FROM "VaultEntry" WHERE "userId" = CAST(? AS INTEGER)${wsFilter} ORDER BY "updatedAt" DESC`,
     params,
   );
+  return rows.map((row) => ({
+    ...row,
+    title: decryptFieldSafe(row.title),
+    username: decryptFieldSafe(row.username),
+    url: decryptFieldSafe(row.url),
+    category: decryptFieldSafe(row.category),
+    notes: decryptFieldSafe(row.notes),
+  }));
 }
 
 export async function createVaultEntryForUser(
@@ -50,7 +58,12 @@ export async function createVaultEntryForUser(
   fields: { title: string; username: string; url: string; category: string; password: string; notes: string; workspaceId?: number | null },
 ) {
   await ensureVaultTable();
+  const titleEncrypted = encryptSecret(fields.title);
+  const usernameEncrypted = encryptSecret(fields.username);
+  const urlEncrypted = encryptSecret(fields.url);
+  const categoryEncrypted = encryptSecret(fields.category);
   const passwordEncrypted = encryptSecret(fields.password);
+  const notesEncrypted = encryptSecret(fields.notes);
   const uid = Number(userId);
   if (!Number.isFinite(uid) || uid <= 0) {
     throw new Error("Invalid user ID.");
@@ -59,7 +72,17 @@ export async function createVaultEntryForUser(
   const created = await db.get<{ id: number; uuid: string }>(
     `INSERT INTO "VaultEntry" ("uuid", "workspaceId", "userId", "title", "username", "url", "category", "passwordEncrypted", "notes")
      VALUES (?, CAST(? AS INTEGER), CAST(? AS INTEGER), ?, ?, ?, ?, ?, ?) RETURNING "id", "uuid"`,
-    [itemUuid, fields.workspaceId ?? null, uid, fields.title, fields.username, fields.url, fields.category, passwordEncrypted, fields.notes],
+    [
+      itemUuid,
+      fields.workspaceId ?? null,
+      uid,
+      titleEncrypted,
+      usernameEncrypted,
+      urlEncrypted,
+      categoryEncrypted,
+      passwordEncrypted,
+      notesEncrypted,
+    ],
   );
   if (!created?.id) {
     throw new Error("Failed to create vault entry.");
@@ -73,7 +96,12 @@ export async function updateVaultEntryForUser(
   fields: { title?: string; username?: string; url?: string; category?: string; password?: string; notes?: string },
 ) {
   await ensureVaultTable();
+  const titleEncrypted = fields.title !== undefined ? encryptSecret(fields.title) : null;
+  const usernameEncrypted = fields.username !== undefined ? encryptSecret(fields.username) : null;
+  const urlEncrypted = fields.url !== undefined ? encryptSecret(fields.url) : null;
+  const categoryEncrypted = fields.category !== undefined ? encryptSecret(fields.category) : null;
   const passwordEncrypted = fields.password !== undefined ? encryptSecret(fields.password) : null;
+  const notesEncrypted = fields.notes !== undefined ? encryptSecret(fields.notes) : null;
   const updated = await db.get<{ id: number }>(
     `UPDATE "VaultEntry"
      SET "title" = COALESCE(?, "title"), "username" = COALESCE(?, "username"), "url" = COALESCE(?, "url"),
@@ -82,12 +110,12 @@ export async function updateVaultEntryForUser(
      WHERE "id" = CAST(? AS INTEGER) AND "userId" = CAST(? AS INTEGER)
      RETURNING "id"`,
     [
-      fields.title ?? null,
-      fields.username ?? null,
-      fields.url ?? null,
-      fields.category ?? null,
+      titleEncrypted,
+      usernameEncrypted,
+      urlEncrypted,
+      categoryEncrypted,
       passwordEncrypted,
-      fields.notes ?? null,
+      notesEncrypted,
       Number(entryId),
       Number(userId),
     ],

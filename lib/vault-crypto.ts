@@ -35,10 +35,11 @@ export function encryptSecret(plaintext: string): string {
 }
 
 export function decryptSecret(stored: string): string {
-  const [ivB64, authTagB64, ciphertextB64] = String(stored ?? "").split(":");
-  if (!ivB64 || !authTagB64 || !ciphertextB64) {
+  const parts = String(stored ?? "").split(":");
+  if (parts.length !== 3 || !parts[0] || !parts[1]) {
     throw new Error("Malformed encrypted value.");
   }
+  const [ivB64, authTagB64, ciphertextB64] = parts;
   const decipher = createDecipheriv("aes-256-gcm", getVaultKey(), Buffer.from(ivB64, "base64"));
   decipher.setAuthTag(Buffer.from(authTagB64, "base64"));
   const plaintext = Buffer.concat([
@@ -46,4 +47,17 @@ export function decryptSecret(stored: string): string {
     decipher.final(),
   ]);
   return plaintext.toString("utf8");
+}
+
+/**
+ * Decrypts a vault field, falling back to the raw value for legacy plaintext rows
+ * created before full-field encryption was enabled.
+ */
+export function decryptFieldSafe(stored: string): string {
+  if (!stored) return "";
+  try {
+    return decryptSecret(stored);
+  } catch {
+    return stored;
+  }
 }

@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { encryptSecret, decryptSecret } from "@/lib/vault-crypto";
+import { encryptSecret, decryptSecret, decryptFieldSafe } from "@/lib/vault-crypto";
 
 beforeAll(() => {
   process.env.VAULT_ENCRYPTION_KEY = "test-only-vault-key-do-not-use-in-prod";
@@ -35,5 +35,17 @@ describe("vault-crypto", () => {
 
   it("throws on a malformed stored value", () => {
     expect(() => decryptSecret("not-a-valid-value")).toThrow();
+  });
+
+  it("round-trips empty string fields through encrypt/decrypt", () => {
+    const stored = encryptSecret("");
+    expect(stored.split(":")).toHaveLength(3);
+    expect(decryptSecret(stored)).toBe("");
+    expect(decryptFieldSafe(stored)).toBe("");
+  });
+
+  it("decryptFieldSafe falls back to legacy plaintext values", () => {
+    expect(decryptFieldSafe("https://github.com")).toBe("https://github.com");
+    expect(decryptFieldSafe("")).toBe("");
   });
 });
