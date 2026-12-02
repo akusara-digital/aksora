@@ -133,11 +133,13 @@ export async function getDashboardOverviewData(filterProject?: string): Promise<
     recentBugsRows,
     totalTasksRow,
     totalSessionsRow,
+    totalExecutionRunsRow,
     recentSessionsRows,
     recentExecutionRunsRows,
     recentActivityRows,
     projectsRows,
     trendRows,
+    execTrendRows,
     realProjectsRows,
   ] = await Promise.all([
     safeQuery(db.get<{ count?: number | string }>(
@@ -187,6 +189,11 @@ export async function getDashboardOverviewData(filterProject?: string): Promise<
        WHERE "deletedAt" IS NULL${projectAndWhere}`,
       projectParams
     ), null),
+    safeQuery(db.get<{ count?: number | string }>(
+      `SELECT COUNT(*) as count FROM "ExecutionRun"
+       WHERE "deletedAt" IS NULL${companyAndWhere}`,
+      companyParams
+    ), null),
     safeQuery(selectAll(
       `SELECT id, date, project, tester, scope, "totalCases", passed, failed, blocked, result, "createdAt"
        FROM "TestSession"
@@ -197,9 +204,9 @@ export async function getDashboardOverviewData(filterProject?: string): Promise<
     safeQuery(selectAll(
       `SELECT id, "runNumber", "testSuiteId", status, tester, "totalCases", passed, failed, blocked, "createdAt"
        FROM "ExecutionRun"
-       WHERE "deletedAt" IS NULL
+       WHERE "deletedAt" IS NULL${companyAndWhere}
        ORDER BY "createdAt" DESC LIMIT 10`,
-      []
+      companyParams
     ), []),
     safeQuery(selectAll(
       `SELECT id, "entityType", "entityId", action, summary, actor, "createdAt"
@@ -226,18 +233,35 @@ export async function getDashboardOverviewData(filterProject?: string): Promise<
        FROM "TestSession"
        WHERE "deletedAt" IS NULL AND COALESCE(date, '') != '' ${projectAndWhere}
        GROUP BY COALESCE(NULLIF(date, ''), TO_CHAR("createdAt", 'YYYY-MM-DD'))
-       ORDER BY day ASC
-       LIMIT 14`,
+       ORDER BY day DESC
+       LIMIT 30`,
       projectParams
     ), []),
     safeQuery(selectAll(
+      `SELECT TO_CHAR("createdAt", 'YYYY-MM-DD') as day,
+              SUM(COALESCE("passed", 0)) as passed,
+              SUM(COALESCE("failed", 0)) as failed,
+              SUM(COALESCE("blocked", 0)) as blocked,
+              SUM(COALESCE("totalCases", 0)) as total
+       FROM "ExecutionRun"
+       WHERE "deletedAt" IS NULL${companyAndWhere}
+       GROUP BY TO_CHAR("createdAt", 'YYYY-MM-DD')
+       ORDER BY day DESC
+       LIMIT 30`,
+      companyParams
+    ), []),
+    safeQuery(selectAll(
       `SELECT p.name as project,
-             (SELECT COUNT(*) FROM "TestCase" tc 
+             (SELECT COUNT(*) FROM "TestCase" tc
               JOIN "TestSuite" ts ON CAST(ts.id AS TEXT) = CAST(tc."testSuiteId" AS TEXT)
-              JOIN "TestPlan" tp ON CAST(tp.id AS TEXT) = CAST(ts."testPlanId" AS TEXT)
-              WHERE tp.project = p.name AND tc."deletedAt" IS NULL) as test_cases,
+              LEFT JOIN "TestPlan" tp ON CAST(tp.id AS TEXT) = CAST(ts."testPlanId" AS TEXT)
+              WHERE (ts."projectId" = p.id OR tp.project = p.name) AND tc."deletedAt" IS NULL) as test_cases,
              (SELECT COUNT(*) FROM "Bug" b WHERE b.project = p.name AND b."deletedAt" IS NULL AND b.status NOT IN ('closed', 'fixed', 'resolved', 'rejected')) as open_bugs,
-             (SELECT COUNT(*) FROM "TestSession" ts WHERE ts.project = p.name AND ts."deletedAt" IS NULL) as test_runs
+             ((SELECT COUNT(*) FROM "TestSession" ts WHERE ts.project = p.name AND ts."deletedAt" IS NULL)
+              + (SELECT COUNT(*) FROM "ExecutionRun" er
+                 JOIN "TestSuite" ts2 ON ts2.id = er."testSuiteId"
+                 LEFT JOIN "TestPlan" tp2 ON CAST(tp2.id AS TEXT) = CAST(ts2."testPlanId" AS TEXT)
+                 WHERE (ts2."projectId" = p.id OR tp2.project = p.name) AND er."deletedAt" IS NULL)) as test_runs
       FROM "Project" p
       WHERE p."deletedAt" IS NULL ${companyAndWhere}
       ORDER BY test_cases DESC, open_bugs DESC
@@ -282,7 +306,8 @@ export async function getDashboardOverviewData(filterProject?: string): Promise<
 
   // Test Runs
   const rawSessionCount = Number(totalSessionsRow?.count ?? 0);
-  const totalTestRuns = rawSessionCount + (recentExecutionRunsRows?.length || 0);
+  const rawExecutionRunCount = Number(totalExecutionRunsRow?.count ?? 0);
+  const totalTestRuns = rawSessionCount + rawExecutionRunCount;
 
   // Open Bugs
   const rawOpenBugs = Number(totalBugsRow?.count ?? 0);
@@ -321,25 +346,40 @@ export async function getDashboardOverviewData(filterProject?: string): Promise<
     },
   };
 
-  // Real 7-14 day execution trend
-  let executionTrend = (trendRows || []).map((r) => {
-    const d = new Date(String(r.day));
-    const label = !isNaN(d.getTime())
-      ? d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" })
-      : String(r.day);
+  // Real 7-30 day execution trend (merged TestSession + ExecutionRun)
+  const mergedTrendMap = new Map<string, { passed: number; failed: number; blocked: number; total: number }>();
+  for (const r of [...(trendRows || []), ...(execTrendRows || [])]) {
+    const dayKey = String(r.day || "").slice(0, 10);
+    if (!dayKey) continue;
+    const prev = mergedTrendMap.get(dayKey) || { passed: 0, failed: 0, blocked: 0, total: 0 };
     const passed = Number(r.passed || 0);
     const failed = Number(r.failed || 0);
     const blocked = Number(r.blocked || 0);
     const total = Number(r.total || passed + failed + blocked);
-    const notRun = Math.max(0, total - passed - failed - blocked);
-    return {
-      date: label,
-      passed,
-      failed,
-      blocked,
-      notRun,
-    };
-  });
+    mergedTrendMap.set(dayKey, {
+      passed: prev.passed + passed,
+      failed: prev.failed + failed,
+      blocked: prev.blocked + blocked,
+      total: prev.total + total,
+    });
+  }
+
+  let executionTrend = Array.from(mergedTrendMap.entries())
+    .sort(([a], [b]) => a.localeCompare(b))
+    .slice(-30)
+    .map(([dayKey, counts]) => {
+      const d = new Date(dayKey);
+      const label = !isNaN(d.getTime())
+        ? d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" })
+        : dayKey;
+      return {
+        date: label,
+        passed: counts.passed,
+        failed: counts.failed,
+        blocked: counts.blocked,
+        notRun: Math.max(0, counts.total - counts.passed - counts.failed - counts.blocked),
+      };
+    });
 
   if (executionTrend.length === 0) {
     const now = new Date();

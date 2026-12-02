@@ -304,7 +304,7 @@ describe("QualityHealthScore", () => {
           }}
         />,
       );
-      expect(html).toContain("Bug Distribution");
+      expect(html).toContain("Quality Health");
       expect(html).toContain('h-24 rounded-xl border border-gray-200 bg-gray-50');
     });
 

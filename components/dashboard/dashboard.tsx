@@ -282,27 +282,27 @@ export function Dashboard(props: DashboardProps) {
         </div>
       </div>
 
-      {/* Resolution Rate Metric (when tested/available) */}
-      {props.resolutionRate && (
-        <div className="max-w-xs">
-          <ResolutionRateMetric resolutionRate={props.resolutionRate} />
-        </div>
-      )}
-
-      {/* Quality Health Score / Bug Distribution */}
-      {props.qualityHealthScore && (
-        <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-sm font-black text-slate-900 dark:text-white">Bug Distribution</h3>
+      {/* Row 1: Hero Summary (Quality Health + 2x2 KPI Cards, or 4-col KPI row) */}
+      {props.qualityHealthScore || props.resolutionRate ? (
+        <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="lg:col-span-4 flex flex-col justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-black text-slate-900 dark:text-white">Quality Health</h3>
+            </div>
+            {props.qualityHealthScore && (
+              <div className="flex items-center justify-center py-1">
+                <QualityHealthScore qualityHealthScore={props.qualityHealthScore} />
+              </div>
+            )}
+            {props.resolutionRate && <ResolutionRateMetric resolutionRate={props.resolutionRate} />}
           </div>
-          <div className="flex items-center justify-center p-2">
-            <QualityHealthScore qualityHealthScore={props.qualityHealthScore} />
+          <div className="lg:col-span-8">
+            <DashboardKpiCards kpis={kpis} columns={2} />
           </div>
-        </div>
+        </section>
+      ) : (
+        <DashboardKpiCards kpis={kpis} columns={4} />
       )}
-
-      {/* Row 1: Top 4 Metric Cards matching Group 659 */}
-      <DashboardKpiCards kpis={kpis} />
 
       {/* Row 2: Middle Row matching Group 659:
           Left 8 cols: Reports (AreaChart with curved gradient line)
