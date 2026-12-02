@@ -86,21 +86,21 @@ export function FormDrawer({
           customHeader
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-5 py-3">
-            <div className="flex flex-wrap items-center gap-3">
-              <div>
-                <h3 className="text-base font-bold text-gray-900">{title}</h3>
-                {subtitle && <p className="mt-0.5 text-xs text-gray-500">{subtitle}</p>}
-              </div>
-              {headerAccessory}
+            <div>
+              <h3 className="text-base font-bold text-gray-900">{title}</h3>
+              {subtitle && <p className="mt-0.5 text-xs text-gray-500">{subtitle}</p>}
             </div>
-            <button
-              type="button"
-              onClick={onClose}
-              className="p-1.5 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 cursor-pointer"
-              aria-label="Close"
-            >
-              <X size={16} weight="bold" />
-            </button>
+            <div className="flex items-center gap-2">
+              {headerAccessory}
+              <button
+                type="button"
+                onClick={onClose}
+                className="p-1.5 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 cursor-pointer"
+                aria-label="Close"
+              >
+                <X size={16} weight="bold" />
+              </button>
+            </div>
           </div>
         )}
         {/* Content */}
