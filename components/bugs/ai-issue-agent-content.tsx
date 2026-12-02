@@ -198,17 +198,22 @@ const MAX_IMAGES = 10;
           prompt: inputNotes.trim(),
           project: activeProject,
           preset,
-          forceTicket: true,
           imageBase64: images[0] || undefined,
           images: images.length > 0 ? images : undefined,
           mimeType: "image/webp",
         },
         aiCredentials: credentials,
         transformResponse: (data) => {
-          const rawTicket = data?.ticket as IssueAgentTicketDraft | undefined;
-          if (!rawTicket) {
-            throw new Error("AI did not return a structured ticket. Please try again.");
-          }
+          const rawTicket: IssueAgentTicketDraft = (data?.ticket as IssueAgentTicketDraft | undefined) || {
+            title: inputNotes.trim().slice(0, 80),
+            project: activeProject,
+            severity: "medium",
+            priority: "P2",
+            bugType: "Functional",
+            stepsToReproduce: inputNotes.trim(),
+            expectedResult: "Operation completes without error",
+            actualResult: inputNotes.trim(),
+          };
 
           const detectedUrl = inputNotes.match(/https?:\/\/[^\s)]+/i)?.[0] || "";
           const finalEvidence =

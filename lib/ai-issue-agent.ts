@@ -36,7 +36,6 @@ export interface IssueAgentPayload {
   mimeType?: string;
   customRules?: string;
   availableWorkTypes?: string[];
-  forceTicket?: boolean;
 }
 
 export interface IssueAgentResult {
@@ -156,8 +155,6 @@ When a screenshot or error image is provided:
 1. Visually inspect error banners, crash traces, HTTP 4xx/5xx status codes, broken alignment, missing assets, or abnormal UI state.
 2. Accurately transcribe exact error messages or code traces seen in the image into actualResult or description.
 
-${payload.forceTicket ? `FORMAT MODE:\n- Convert every user note (including sentences phrased as a question or discussion) into the ticket format: title, module, bugType, workType, description, expectedResult, actualResult, preconditions, severity, priority.\n- Combine the note and any attached screenshot, then rewrite them as a clear ticket. Do not copy conversational sentences verbatim into title or description.\n` : ""}
-
 ${customRules ? `USER CUSTOM RULES:\n${customRules}\n` : ""}
 
 OUTPUT FORMAT:
@@ -221,9 +218,7 @@ Return ONLY a valid JSON object (no markdown code blocks, no \`\`\`json):
   });
 
   const parsed = parseJsonSafe<Record<string, unknown>>(res.content, {});
-  const hasTicketData =
-    parsed.has_ticket_data === true ||
-    Boolean(payload.forceTicket && (parsed.title || parsed.description || parsed.actualResult));
+  const hasTicketData = parsed.has_ticket_data === true;
   const chatTitle = String(parsed.chat_title || "Bug Draft").trim();
   const assistantReply = String(
     parsed.assistant_reply ||
@@ -231,10 +226,6 @@ Return ONLY a valid JSON object (no markdown code blocks, no \`\`\`json):
   ).trim();
 
   if (!hasTicketData) {
-    if (payload.forceTicket) {
-      console.warn("[issue_agent] no ticket parsed from AI output:", res.content.slice(0, 500));
-      throw new Error("AI did not return a structured ticket. Please try again.");
-    }
     return {
       hasTicketData: false,
       chatTitle,
