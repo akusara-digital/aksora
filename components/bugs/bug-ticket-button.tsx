@@ -137,8 +137,8 @@ export function BugTicketButton({
       e.preventDefault();
     }
     const list = await loadTrackers();
-    const jira = list.find((t) => t.kind === "jira");
-    setJiraConnected(Boolean(jira));
+    const activeTracker = list.find((t) => t.kind === "jira") || list[0];
+    setJiraConnected(Boolean(activeTracker));
     setOpen(true);
   };
 
@@ -252,6 +252,8 @@ export function BugTicketButton({
         defaultProject={defaultProject}
         submitting={creating}
         hideSaveWithoutPush={true}
+        trackerId={(trackers?.find((t) => t.kind === "jira") || trackers?.[0])?.id}
+        trackerKind={(trackers?.find((t) => t.kind === "jira") || trackers?.[0])?.kind}
         initialConnected={jiraConnected}
         returnUrl={`/bugs?view=${bugId}`}
         onConfirmPush={handleConfirmPush}

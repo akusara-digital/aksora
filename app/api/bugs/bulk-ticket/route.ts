@@ -37,10 +37,10 @@ export async function POST(request: Request) {
 
   const workspaceId = bugs[0].workspaceId ?? -1;
   const tracker = await db.get<TrackerRow>(
-    `SELECT * FROM "IssueTracker" WHERE "workspaceId" = ? AND "kind" = 'jira' AND "enabled" = 1 AND "deletedAt" IS NULL ORDER BY "id" ASC LIMIT 1`,
+    `SELECT * FROM "IssueTracker" WHERE "workspaceId" = ? AND "enabled" = 1 AND "deletedAt" IS NULL ORDER BY CASE WHEN "kind" = 'jira' THEN 0 ELSE 1 END, "id" ASC LIMIT 1`,
     [workspaceId],
   );
-  if (!tracker || !tracker.enabled) return NextResponse.json({ error: "No enabled Jira tracker found in this workspace." }, { status: 404 });
+  if (!tracker || !tracker.enabled) return NextResponse.json({ error: "No enabled issue tracker found in this workspace." }, { status: 404 });
 
   const results: Array<{ id: number; key?: string; externalTicket?: string; success: boolean; error?: string }> = [];
 

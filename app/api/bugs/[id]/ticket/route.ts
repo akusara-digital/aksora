@@ -43,11 +43,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   } else {
     // Fall back to active enabled Jira tracker for the bug's workspace
     tracker = await db.get<import("@/lib/issue-trackers").TrackerRow>(
-      `SELECT * FROM "IssueTracker" WHERE "workspaceId" = ? AND "kind" = 'jira' AND "enabled" = 1 AND "deletedAt" IS NULL ORDER BY "id" ASC LIMIT 1`,
+      `SELECT * FROM "IssueTracker" WHERE "workspaceId" = ? AND "enabled" = 1 AND "deletedAt" IS NULL ORDER BY CASE WHEN "kind" = 'jira' THEN 0 ELSE 1 END, "id" ASC LIMIT 1`,
       [bug.workspaceId ?? -1],
     );
   }
-  if (!tracker || !tracker.enabled) return NextResponse.json({ error: "No enabled Jira tracker found in this workspace." }, { status: 404 });
+  if (!tracker || !tracker.enabled) return NextResponse.json({ error: "No enabled issue tracker found in this workspace." }, { status: 404 });
 
   try {
     const ticket = await createTicket(tracker, bug, {
