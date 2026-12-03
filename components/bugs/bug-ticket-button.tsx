@@ -141,7 +141,16 @@ export function BugTicketButton({
     const list = await loadTrackers();
     const activeTracker = list.find((t) => t.kind === "jira") || list[0];
     setJiraConnected(Boolean(activeTracker));
-    setOpen(true);
+    if (!activeTracker) {
+      toast("No issue tracker connected.", "error");
+      return;
+    }
+    await handleConfirmPush({
+      assignee: "",
+      assigneeName: defaultAssignee || "",
+      environment: "Development",
+      scope: "",
+    });
   };
 
   const handleConfirmPush = async (config: { assignee: string; assigneeName?: string; environment: string; scope: string }) => {
