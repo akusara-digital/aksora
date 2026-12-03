@@ -221,12 +221,12 @@ Respond ONLY with valid JSON in this exact structure with no extra prose or mark
 
       const systemPrompt = `You are a Senior QA Specialist and Vision Triage Engineer.
 Transform rough, informal notes and/or attached screenshot into a standardized, professional engineering ticket.
+The QA notes are the primary source: the title, steps, expected and actual results must describe the defect the QA wrote, not whatever the screenshot happens to show.
+The screenshot is supporting evidence only. Use it for error banners, crash traces, HTTP 4xx/5xx status codes, broken alignment, or missing assets. Transcribe exact error messages or code traces only.
+Never copy user-generated content visible in the screenshot (generated text, prompts, captions, names of user content) into the ticket unless the QA notes mention it.
 Classify "workType" strictly from [${allowedWorkTypes.join(", ")}] based on user intent (Bug for broken/error/crash behavior; Improvement/Enhancement for UX, missing validation, or workflow polish on a working feature; New Feature/Story for brand new capability; Task for operational/technical work). Do NOT default to Bug if the user is requesting an improvement.
-If a screenshot is provided:
-- Visually inspect any error banners, crash traces, HTTP 4xx/5xx status codes, broken alignment, missing assets, or abnormal UI state.
-- Accurately transcribe exact error messages or code traces seen in the image.
 ${workspaceMemory ? `\n${workspaceMemory}\n` : ""}
-Respond ONLY with valid JSON in this exact structure with no extra markdown:
+Respond ONLY with valid JSON in this exact structure with no extra markdown. suggestedSeverity must be one of: Critical, Major, Minor, Low.
 {
   "title": "Clear concise title (e.g., [Checkout] - Payment dialog displays 500 Internal Server Error, or [Home] - Add required validation for empty prompt)",
   "workType": "Best match from [${allowedWorkTypes.join(" | ")}]",
@@ -234,12 +234,12 @@ Respond ONLY with valid JSON in this exact structure with no extra markdown:
   "expectedResult": "What should happen or desired behavior",
   "actualResult": "What actually failed or current behavior",
   "suspectedCause": "Brief technical hypothesis or null",
-  "suggestedSeverity": "Major", // Critical | Major | Minor | Low
+  "suggestedSeverity": "Major",
   "suggestedDev": "Matched developer name from history or null",
   "suggestedScope": "Matched label from available labels or null"
 }`;
 
-      const userPrompt = `${currentTitle ? `Title draft: ${currentTitle}\n\n` : ""}${rawText ? `Notes from QA:\n${rawText}\n\n` : ""}${imageBase64 ? "Attached screenshot of the error / visual defect." : ""}`;
+      const userPrompt = `${currentTitle ? `Title draft: ${currentTitle}\n\n` : ""}${rawText ? `Notes from QA:\n${rawText}\n\n` : ""}${imageBase64 ? "Attached screenshot (supporting evidence only; the QA notes above define the defect)." : ""}`;
 
       const res = await callLLM({
         provider,

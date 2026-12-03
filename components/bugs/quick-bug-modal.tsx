@@ -357,7 +357,8 @@ export function QuickBugModal({
       fd.append("stepsToReproduce", steps.trim());
       fd.append("expectedResult", expected.trim());
       fd.append("actualResult", actual.trim());
-      fd.append("severity", severity);
+      // Quick form labels (Critical/Major/Minor/Low) differ from the server enum (critical/high/medium/low)
+      fd.append("severity", ({ Critical: "critical", Major: "high", Minor: "medium", Low: "low" } as Record<string, string>)[severity] ?? "medium");
       fd.append("priority", severity === "Critical" ? "Critical" : "High");
       fd.append("status", "Open");
       if (relatedItems.trim()) fd.append("relatedItems", relatedItems.trim());

@@ -500,7 +500,13 @@ export function ModuleWorkspaceForm({
  >
  Cancel
  </button>
- {module === "bugs" && <AiEnhanceBugButton onFormChange={onFormChange} />}
+ {module === "bugs" && (
+ <AiEnhanceBugButton
+ onFormChange={onFormChange}
+ devOptions={relatedOptions.suggestedDev || relatedOptions.assignee || []}
+ setSelectValues={setSelectValues}
+ />
+ )}
  </div>
  </div>
  </form>

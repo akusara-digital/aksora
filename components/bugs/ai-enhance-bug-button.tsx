@@ -10,7 +10,12 @@ import { cn } from "@/lib/utils";
 interface AiEnhanceBugButtonProps {
   className?: string;
   onFormChange?: () => void;
+  devOptions?: Array<{ label: string; value: string }>;
+  setSelectValues?: (updater: (prev: Record<string, string>) => Record<string, string>) => void;
 }
+
+// Server enum is low|medium|high|critical; AI and quick form use Critical/Major/Minor/Low.
+const SEVERITY_FROM_AI: Record<string, string> = { critical: "critical", major: "high", minor: "medium", low: "low" };
 
 function setNativeValue(element: HTMLInputElement | HTMLTextAreaElement, value: string) {
   const valueSetter = Object.getOwnPropertyDescriptor(element, "value")?.set;
@@ -27,7 +32,12 @@ function setNativeValue(element: HTMLInputElement | HTMLTextAreaElement, value: 
   element.dispatchEvent(new Event("change", { bubbles: true }));
 }
 
-export function AiEnhanceBugButton({ className, onFormChange }: AiEnhanceBugButtonProps) {
+export function AiEnhanceBugButton({
+  className,
+  onFormChange,
+  devOptions = [],
+  setSelectValues,
+}: AiEnhanceBugButtonProps) {
   const [loading, setLoading] = useState(false);
   const [showUnconfigured, setShowUnconfigured] = useState(false);
 
@@ -44,7 +54,6 @@ export function AiEnhanceBugButton({ className, onFormChange }: AiEnhanceBugButt
     const actualInput = form?.querySelector<HTMLTextAreaElement>('textarea[name="actualResult"]');
     const expectedInput = form?.querySelector<HTMLTextAreaElement>('textarea[name="expectedResult"]');
     const notesInput = form?.querySelector<HTMLTextAreaElement>('textarea[name="notes"], textarea[name="description"]');
-    const suggestedDevInput = form?.querySelector<HTMLInputElement>('input[name="suggestedDev"]');
 
     const title = titleInput?.value.trim() || "";
     const steps = stepsInput?.value.trim() || "";
@@ -104,9 +113,18 @@ export function AiEnhanceBugButton({ className, onFormChange }: AiEnhanceBugButt
         setNativeValue(actualInput, fullActual);
       }
 
-      if (enhanced.suggestedDev && suggestedDevInput && !suggestedDevInput.value.trim()) {
-        setNativeValue(suggestedDevInput, String(enhanced.suggestedDev));
-      }
+      // Select fields are React state, not DOM inputs: only apply AI values that match an existing option.
+      const pick = (opts: Array<{ value: string; label: string }>, raw: unknown) => {
+        const s = String(raw ?? "").trim().toLowerCase();
+        return s ? opts.find((o) => o.value.toLowerCase() === s || o.label.toLowerCase() === s)?.value : undefined;
+      };
+      const devValue = pick(devOptions, enhanced.suggestedDev);
+      const severityValue = SEVERITY_FROM_AI[String(enhanced.suggestedSeverity ?? "").trim().toLowerCase()];
+      setSelectValues?.((prev) => ({
+        ...prev,
+        ...(severityValue ? { severity: severityValue } : {}),
+        ...(devValue && !prev.suggestedDev ? { suggestedDev: devValue } : {}),
+      }));
 
       onFormChange?.();
       toast("Bug report standardized by AI!", "success");
