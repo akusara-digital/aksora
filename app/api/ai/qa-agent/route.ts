@@ -560,9 +560,53 @@ Respond ONLY with valid JSON in this exact structure with no extra prose:
       return NextResponse.json({ data: { ...data, provider, model } });
     }
 
+    // 14. Action: Weekly report narrative (digest built on client from data already loaded)
+    if (body.action === "weekly_summary") {
+      const digest = String(body.payload?.digest || "").trim().slice(0, 8000);
+      if (!digest) return NextResponse.json({ error: "Report digest is required" }, { status: 400 });
+      const lang = user.locale === "id" ? "Indonesian (Bahasa Indonesia)" : "English";
+      const res = await callLLM({
+        provider,
+        model,
+        apiKey,
+        publicBaseUrl,
+        systemPrompt: `You are a QA lead writing a short weekly quality update for engineering and product managers.
+Use ONLY the numbers and facts in the digest. Do not invent counts, names, or dates. If something is missing, say "not reported".
+Write the summary in ${lang}: 4-6 short sentences covering overall quality, notable open risks, progress on tasks, and one recommended next step.
+Respond ONLY with JSON: {"summary": "..."}`,
+        userPrompt: digest,
+        jsonMode: true,
+        maxTokens: 700,
+        usage,
+      });
+      const parsed = parseJsonSafe<{ summary?: string }>(res.content, { summary: "" });
+      return NextResponse.json({ data: { summary: String(parsed.summary || "").trim(), provider, model } });
+    }
+
     // 13. Action: Natural Language QA Copilot Query
     if (body.action === "qa_copilot_query") {
-      const data = await actionQaCopilotQuery(body.payload as unknown as Parameters<typeof actionQaCopilotQuery>[0], aiCtx);
+      // Context is built here from the caller's scope; client-sent contextData is ignored.
+      const { getAccessScope } = await import("@/lib/data-helpers");
+      const scope = getAccessScope(user);
+      const bugs = await db.query<{ title: string; severity: string; status: string; project: string }>(
+        `SELECT "title", "severity", "status", "project" FROM "Bug"
+         WHERE "deletedAt" IS NULL${scope.andWhere} ORDER BY "createdAt" DESC LIMIT 200`,
+        scope.params,
+      );
+      const tasks = await db.query<{ title: string; status: string; priority: string; project: string }>(
+        `SELECT "title", "status", "priority", "project" FROM "Task"
+         WHERE "deletedAt" IS NULL${scope.andWhere} ORDER BY "createdAt" DESC LIMIT 100`,
+        scope.params,
+      );
+      const contextData = [
+        `Bugs (latest ${bugs.length}):`,
+        ...bugs.map((b) => `- [${b.severity}] ${b.title} | status: ${b.status} | project: ${b.project || "-"}`),
+        `Tasks (latest ${tasks.length}):`,
+        ...tasks.map((t) => `- [${t.priority}] ${t.title} | status: ${t.status} | project: ${t.project || "-"}`),
+      ].join("\n").slice(0, 12000);
+
+      const lang = user.locale === "id" ? "Answer in Indonesian (Bahasa Indonesia). " : "";
+      const data = await actionQaCopilotQuery({ query: `${lang}${String(body.payload?.query || "")}`, contextData }, aiCtx);
       return NextResponse.json({ data: { ...data, provider, model } });
     }
 

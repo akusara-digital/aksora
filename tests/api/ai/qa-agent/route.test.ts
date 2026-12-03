@@ -214,6 +214,47 @@ describe("QA AI Agent API (/api/ai/qa-agent)", () => {
     expect(sent).not.toContain("FAKE");
   });
 
+  it("weekly_summary returns a summary and rejects an empty digest", async () => {
+    vi.mocked(getCurrentUser).mockResolvedValue(mockUser);
+    vi.mocked(callLLM).mockResolvedValue({
+      content: JSON.stringify({ summary: "Quality is stable." }),
+      provider: "google",
+      model: "gemini-2.0-flash",
+    });
+
+    const ok = await POST(new Request("http://localhost/api/ai/qa-agent", {
+      method: "POST",
+      body: JSON.stringify({ action: "weekly_summary", payload: { digest: "Bugs: 2 new" } }),
+    }));
+    expect(ok.status).toBe(200);
+    expect((await ok.json()).data.summary).toBe("Quality is stable.");
+
+    const empty = await POST(new Request("http://localhost/api/ai/qa-agent", {
+      method: "POST",
+      body: JSON.stringify({ action: "weekly_summary", payload: { digest: "  " } }),
+    }));
+    expect(empty.status).toBe(400);
+  });
+
+  it("qa_copilot_query builds context from DB, not from client contextData", async () => {
+    vi.mocked(getCurrentUser).mockResolvedValue(mockUser);
+    vi.mocked(db.query).mockResolvedValue([{ title: "Checkout 500", severity: "critical", status: "open", project: "Shop" }] as never);
+    vi.mocked(callLLM).mockResolvedValue({
+      content: JSON.stringify({ answer: "1 critical bug open.", suggestedModule: "bugs", suggestedFilter: null }),
+      provider: "google",
+      model: "gemini-2.0-flash",
+    });
+
+    const res = await POST(new Request("http://localhost/api/ai/qa-agent", {
+      method: "POST",
+      body: JSON.stringify({ action: "qa_copilot_query", payload: { query: "critical open?", contextData: "FAKE-CONTEXT" } }),
+    }));
+    expect(res.status).toBe(200);
+    const sent = vi.mocked(callLLM).mock.calls[0][0].userPrompt;
+    expect(sent).toContain("Checkout 500");
+    expect(sent).not.toContain("FAKE-CONTEXT");
+  });
+
   it("handles action: bug_to_case successfully", async () => {
     vi.mocked(getCurrentUser).mockResolvedValue(mockUser);
     vi.mocked(callLLM).mockResolvedValue({
