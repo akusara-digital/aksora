@@ -339,12 +339,14 @@ const MAX_IMAGES = 10;
             </div>
 
             {/* Right: Active AI Engine & Workspace Memory from settings */}
-            <div className="flex items-center gap-2 text-[11px] text-slate-500 font-medium">
-              <span className="inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
-                Memory Active
-              </span>
-              <AiEngineControls onNavigateToSettings={() => onCancel?.()} />
-            </div>
+            <AiEngineControls
+              onNavigateToSettings={() => onCancel?.()}
+              leadingSlot={
+                <span className="inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
+                  Memory Active
+                </span>
+              }
+            />
           </div>
           {showErrorLog && (
             <div className="mt-2 border-t border-slate-100 pt-2">
