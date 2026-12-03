@@ -156,76 +156,61 @@ export function AiEngineControls({ onNavigateToSettings, leadingSlot }: AiEngine
     ? AI_PROVIDER_LABELS[engine.provider as SupportedProvider]?.label || engine.provider
     : "";
 
+  const statusDot = pingOk === false ? "bg-rose-500" : engine.provider ? "bg-emerald-500" : "bg-amber-400";
+
   return (
-    <div className="flex w-[260px] flex-col gap-1.5 text-[11px] text-slate-500 font-medium">
-      <div className="flex w-full items-center justify-between gap-2">
-        <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap">
-          <span
-            className={cn(
-              "inline-block h-1.5 w-1.5 rounded-full",
-              pingOk === false
-                ? "bg-rose-500"
-                : engine.provider
-                  ? "bg-emerald-500"
-                  : "bg-amber-400",
-            )}
-          />
-          <span>{engine.provider ? providerLabel : "Not configured"}</span>
-        </span>
+    <div className="flex min-w-0 flex-wrap items-center justify-end gap-2 text-[11px] font-medium text-slate-500">
+      {leadingSlot}
 
-        {engine.provider && modelOptions.length > 0 && (
-          <CustomSelect
-            value={engine.model}
-            onChange={handleModelChange}
-            options={modelOptions}
-            searchable
-            searchPlaceholder="Search models..."
-            placeholder="Select model..."
-            aria-label="Select AI Model"
-            className="h-7 min-w-0 flex-1 rounded-md border-slate-200 bg-white py-0.5 text-[11px] font-medium text-slate-700"
-            menuClassName="min-w-[240px]"
-          />
-        )}
-      </div>
+      <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap">
+        <span className={cn("inline-block h-1.5 w-1.5 rounded-full", statusDot)} />
+        <span>{engine.provider ? providerLabel : "Not configured"}</span>
+      </span>
 
-      <div className="flex w-full items-center justify-between gap-1.5">
-        <div className="flex items-center">{leadingSlot}</div>
+      {engine.provider && modelOptions.length > 0 && (
+        <CustomSelect
+          value={engine.model}
+          onChange={handleModelChange}
+          options={modelOptions}
+          searchable
+          searchPlaceholder="Search models..."
+          placeholder="Select model..."
+          aria-label="Select AI Model"
+          className="h-7 w-44 rounded-md border-slate-200 bg-white py-0.5 text-[11px] font-medium text-slate-700"
+          menuClassName="min-w-[240px]"
+        />
+      )}
 
-        <div className="flex items-center gap-1.5">
-          {engine.provider && (
-            <button
-              type="button"
-              onClick={handlePing}
-              disabled={pinging}
-              title="Test AI connection & refresh models"
-              className="inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-md border border-slate-200 bg-white px-2 text-[11px] font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {pinging ? (
-                <CircleNotch size={12} weight="bold" className="animate-spin text-blue-600" />
-              ) : (
-                <WifiHigh
-                  size={12}
-                  weight="bold"
-                  className={cn(
-                    pingOk === true ? "text-emerald-600" : pingOk === false ? "text-rose-500" : "text-slate-500",
-                  )}
-                />
-              )}
-              <span>{pinging ? "Pinging..." : "Ping"}</span>
-            </button>
+      {engine.provider && (
+        <button
+          type="button"
+          onClick={handlePing}
+          disabled={pinging}
+          title="Test AI connection & refresh models"
+          className="inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-md border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {pinging ? (
+            <CircleNotch size={12} weight="bold" className="animate-spin text-blue-600" />
+          ) : (
+            <WifiHigh
+              size={12}
+              weight="bold"
+              className={cn(pingOk === true ? "text-emerald-600" : pingOk === false ? "text-rose-500" : "text-slate-500")}
+            />
           )}
+          <span>{pinging ? "Pinging..." : "Ping"}</span>
+        </button>
+      )}
 
-          <Link
-            href="/settings/ai"
-            onClick={() => onNavigateToSettings?.()}
-            title="Open AI & Models Settings"
-            aria-label="Open AI & Models Settings"
-            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
-          >
-            <GearSix size={13} weight="bold" />
-          </Link>
-        </div>
-      </div>
+      <Link
+        href="/settings/ai"
+        onClick={() => onNavigateToSettings?.()}
+        title="Open AI & Models Settings"
+        aria-label="Open AI & Models Settings"
+        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+      >
+        <GearSix size={13} weight="bold" />
+      </Link>
     </div>
   );
 }
