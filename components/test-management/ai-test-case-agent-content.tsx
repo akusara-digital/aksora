@@ -77,6 +77,7 @@ export function AiTestCaseAgentContent({
   const effectiveProject = selectedProject || defaultProject;
   const projectValidation = validateProjectSelection(effectiveProject, projectOptions);
   const activeProject = effectiveProject;
+  const isLocalSubmittingRef = useRef(false);
 
   // Sync busy state
   useEffect(() => {
@@ -111,7 +112,9 @@ export function AiTestCaseAgentContent({
       if (custom.detail?.domain === "test_case" && custom.detail.result) {
         setLoading(false);
         setRestoredDraft(custom.detail.result);
-        toast("AI finished structuring in background! Ready to review.", "success");
+        if (!isLocalSubmittingRef.current) {
+          toast("AI finished structuring in background! Ready to review.", "success");
+        }
       }
     };
     window.addEventListener("aksora:ai-session-completed", handleCompleted);
@@ -197,6 +200,7 @@ export function AiTestCaseAgentContent({
     }
 
     setLoading(true);
+    isLocalSubmittingRef.current = true;
 
     try {
       const credentials = getActiveAiCredentials();
@@ -252,6 +256,7 @@ export function AiTestCaseAgentContent({
     } catch (err) {
       toast(humanizeErrorMessage(err, "Failed to structure test case"), "error");
     } finally {
+      isLocalSubmittingRef.current = false;
       setLoading(false);
     }
   };

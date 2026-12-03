@@ -33,7 +33,7 @@ function buildToastSignature(message: string, type: ToastType, options?: ToastOp
   return [
     type,
     message,
-    options?.duration ?? 2000,
+    options?.duration ?? 5000,
     options?.countdown ? 1 : 0,
     options?.actionLabel ?? "",
     options?.onAction ? 1 : 0,
@@ -70,7 +70,7 @@ export function toast(message: unknown, type: ToastType = "success", options?: T
 
 export function Toaster() {
   const [toasts, setToasts] = useState<Toast[]>([]);
-  const defaultDuration = 2000;
+  const defaultDuration = 5000;
   const tickRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
@@ -79,16 +79,21 @@ export function Toaster() {
       const signature = buildToastSignature(message, type, options);
       const duration = options?.duration ?? defaultDuration;
       activeToastSignatures.add(signature);
-      setToasts((prev) => [...prev, {
-        id,
-        signature,
-        message,
-        type,
-        expiresAt: options?.countdown ? Date.now() + duration : undefined,
-        remaining: options?.countdown ? Math.ceil(duration / 1000) : undefined,
-        actionLabel: options?.actionLabel,
-        onAction: options?.onAction,
-      }]);
+      setToasts((prev) => {
+        for (const old of prev) {
+          activeToastSignatures.delete(old.signature);
+        }
+        return [{
+          id,
+          signature,
+          message,
+          type,
+          expiresAt: options?.countdown ? Date.now() + duration : undefined,
+          remaining: options?.countdown ? Math.ceil(duration / 1000) : undefined,
+          actionLabel: options?.actionLabel,
+          onAction: options?.onAction,
+        }];
+      });
       setTimeout(() => {
         activeToastSignatures.delete(signature);
         setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -126,8 +131,8 @@ export function Toaster() {
   }, []);
 
   return (
-    <div className="fixed bottom-4 left-1/2 z-[100] flex -translate-x-1/2 flex-col items-center gap-2">
-      {toasts.slice(-3).map((t) => (
+    <div className="fixed top-6 right-6 z-[100] flex flex-col items-end gap-2">
+      {toasts.slice(-1).map((t) => (
         <div
           key={t.id}
           className="flex min-w-[280px] max-w-md items-center gap-2.5 border border-gray-200 bg-white p-3 shadow-lg animate-in fade-in duration-100"
@@ -154,8 +159,10 @@ export function Toaster() {
           )}
 
           <button
+            type="button"
+            aria-label="Close notification"
             onClick={() => removeToast(t.id, t.signature)}
-            className="text-gray-400 hover:text-gray-600"
+            className="shrink-0 rounded p-0.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition cursor-pointer"
           >
             <X size={14} />
           </button>

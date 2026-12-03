@@ -68,6 +68,7 @@ const MAX_IMAGES = 10;
   const effectiveProject = selectedProject || defaultProject;
   const projectValidation = validateProjectSelection(effectiveProject, projectOptions);
   const activeProject = effectiveProject;
+  const isLocalSubmittingRef = useRef(false);
 
   // Sync busy state
   useEffect(() => {
@@ -106,7 +107,9 @@ const MAX_IMAGES = 10;
       if (custom.detail?.domain === "bug" && custom.detail.result) {
         setLoading(false);
         setRestoredDraft(custom.detail.result);
-        toast("AI finished structuring in background! Ready to review.", "success");
+        if (!isLocalSubmittingRef.current) {
+          toast("AI finished structuring in background! Ready to review.", "success");
+        }
       }
     };
     window.addEventListener("aksora:ai-session-completed", handleCompleted);
@@ -184,6 +187,9 @@ const MAX_IMAGES = 10;
     }
 
     setLoading(true);
+    isLocalSubmittingRef.current = true;
+
+    let hasDuplicateWarning = false;
 
     try {
       const credentials = getActiveAiCredentials();
@@ -212,7 +218,10 @@ const MAX_IMAGES = 10;
             ? (data.duplicateWarnings as Array<{ title: string; similarity: number }>)
             : [];
           if (duplicates.length > 0) {
-            toast(`Possible duplicate (${duplicates[0].similarity}%): ${duplicates[0].title}`, "warning");
+            hasDuplicateWarning = true;
+            toast(`Possible duplicate (${duplicates[0].similarity}%): ${duplicates[0].title}`, "warning", {
+              duration: 5000,
+            });
           }
 
           const detectedUrl = inputNotes.match(/https?:\/\/[^\s)]+/i)?.[0] || "";
@@ -225,11 +234,14 @@ const MAX_IMAGES = 10;
         },
       });
 
-      toast("Draft structured. Review and tweak before saving.", "success");
+      if (!hasDuplicateWarning) {
+        toast("Draft structured. Review and tweak before saving.", "success");
+      }
       onSwitchToManual(ticket);
     } catch (err) {
       toast(humanizeErrorMessage(err, "Failed to structure issue"), "error");
     } finally {
+      isLocalSubmittingRef.current = false;
       setLoading(false);
     }
   };
