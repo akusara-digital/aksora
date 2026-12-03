@@ -33,7 +33,6 @@ import {
   UserCircle,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
-import { AskCopilotPanel } from "@/components/shared/search/ask-copilot-panel";
 
 type CommandItem = {
   id: string;
@@ -81,7 +80,6 @@ const categoryOrder = ["recent", "create", "navigation", "action"];
 
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
-  const [askCopilotOpen, setAskCopilotOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [mounted, setMounted] = useState(false);
@@ -163,7 +161,6 @@ export function CommandPalette() {
     ];
 
     const actions: CommandItem[] = [
-      { id: "action-ask-copilot", label: "Ask QA Copilot", description: "Ask a question about your bugs and tasks", icon: <Sparkle size={16} weight="bold" />, category: "action", keywords: ["ask", "copilot", "ai", "question", "bugs", "tasks"], action: () => { setOpen(false); setAskCopilotOpen(true); } },
       { id: "action-search", label: "Search Everything", description: "Full-text search across all modules", icon: <MagnifyingGlass size={16} weight="bold" />, category: "action", keywords: ["search", "find", "query", "lookup"], action: () => { setOpen(false); setTimeout(() => { const btn = document.querySelector("[data-global-search-trigger]") as HTMLButtonElement; btn?.click(); }, 100); } },
       { id: "action-switch-workspace", label: "Switch Workspace", description: "Manage or switch active workspace", icon: <Users size={16} weight="bold" />, category: "action", keywords: ["workspace", "switch", "team", "organization"], href: "/settings/workspaces", action: () => navigate("/settings/workspaces") },
       { id: "action-refresh", label: "Refresh Page", description: "Reload current data", icon: <ArrowsClockwise size={16} weight="bold" />, category: "action", keywords: ["refresh", "reload", "update", "sync"], action: () => { setOpen(false); router.refresh(); } },
@@ -373,7 +370,6 @@ export function CommandPalette() {
   return (
     <>
       {open ? createPortal(modal, document.body) : null}
-      <AskCopilotPanel isOpen={askCopilotOpen} onClose={() => setAskCopilotOpen(false)} />
     </>
   );
 }

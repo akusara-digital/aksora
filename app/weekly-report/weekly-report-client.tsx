@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState, useCallback, useRef } from "react";
 import { getFieldIcons } from "@/components/module/module-workspace-utils";
 import { PageShell } from "@/components/layout/page-shell";
-import { WeeklyAiSummaryButton } from "@/components/reports/weekly-ai-summary-button";
 import { cn, formatDate } from "@/lib/utils";
 import {
   Bug,
@@ -256,13 +255,10 @@ export function WeeklyReportClient({ initialReport }: { initialReport: WeeklyRep
       description="Track bugs, tasks, sessions, and sprint activity for the selected period."
       crumbs={[{ label: "Reports", href: "/weekly-report" }, { label: "Weekly Report" }]}
       actions={
-        <div className="flex items-center gap-2">
-          <WeeklyAiSummaryButton report={report} />
-          <button onClick={() => window.print()} className="flex h-9 items-center gap-2  border border-gray-200 bg-white px-3 text-xs font-bold text-gray-600 transition hover:bg-gray-50 print:hidden">
-            <Printer size={15} weight="bold" />
-            Print / PDF
-          </button>
-        </div>
+        <button onClick={() => window.print()} className="flex h-9 items-center gap-2  border border-gray-200 bg-white px-3 text-xs font-bold text-gray-600 transition hover:bg-gray-50 print:hidden">
+          <Printer size={15} weight="bold" />
+          Print / PDF
+        </button>
       }
     >
       {/* Period Picker */}
