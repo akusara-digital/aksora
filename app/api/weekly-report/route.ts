@@ -121,58 +121,58 @@ export async function GET(request: NextRequest) {
     db.query<BugRow>(
       `SELECT id, title, severity, priority, project, status
        FROM "Bug"
-       WHERE COALESCE("createdAt", '') != '' AND date("createdAt") >= ? AND date("createdAt") <= ?${andCompany}
+       WHERE date("createdAt") >= ? AND date("createdAt") <= ?${andCompany}
        ORDER BY "createdAt" DESC`,
       [...dp, ...cp],
     ),
     db.query<ClosedBugRow>(
       `SELECT id, title, severity
        FROM "Bug"
-       WHERE status IN ('closed','fixed') AND COALESCE("updatedAt", '') != '' AND date("updatedAt") >= ? AND date("updatedAt") <= ?${andCompany}`,
+       WHERE status IN ('closed','fixed') AND date("updatedAt") >= ? AND date("updatedAt") <= ?${andCompany}`,
       [...dp, ...cp],
     ),
     db.query<CountRow>(
       `SELECT COUNT(*) as count
        FROM "Bug"
-       WHERE status = 'open' AND COALESCE("createdAt", '') != '' AND date("createdAt") >= ? AND date("createdAt") <= ?${andCompany}`,
+       WHERE status = 'open' AND date("createdAt") >= ? AND date("createdAt") <= ?${andCompany}`,
       [...dp, ...cp],
     ),
     db.query<TaskRow>(
       `SELECT id, title, priority, status, project
        FROM "Task"
-       WHERE COALESCE("createdAt", '') != '' AND date("createdAt") >= ? AND date("createdAt") <= ?${andCompany}
+       WHERE date("createdAt") >= ? AND date("createdAt") <= ?${andCompany}
        ORDER BY "createdAt" DESC`,
       [...dp, ...cp],
     ),
     db.query<CountRow>(
       `SELECT COUNT(*) as count
        FROM "Task"
-       WHERE status = 'done' AND COALESCE("updatedAt", '') != '' AND date("updatedAt") >= ? AND date("updatedAt") <= ?${andCompany}`,
+       WHERE status = 'done' AND date("updatedAt") >= ? AND date("updatedAt") <= ?${andCompany}`,
       [...dp, ...cp],
     ),
     db.query<CountRow>(
       `SELECT COUNT(*) as count
        FROM "Task"
-       WHERE status != 'done' AND COALESCE("createdAt", '') != '' AND date("createdAt") >= ? AND date("createdAt") <= ?${andCompany}`,
+       WHERE status != 'done' AND date("createdAt") >= ? AND date("createdAt") <= ?${andCompany}`,
       [...dp, ...cp],
     ),
     db.query<SessionRow>(
       `SELECT id, date, tester, scope, "totalCases", passed, failed, blocked, result
        FROM "TestSession"
-       WHERE COALESCE("createdAt", '') != '' AND date("createdAt") >= ? AND date("createdAt") <= ?${andCompany}
+       WHERE date("createdAt") >= ? AND date("createdAt") <= ?${andCompany}
        ORDER BY date DESC`,
       [...dp, ...cp],
     ),
     db.query<CountRow>(
       `SELECT COUNT(*) as count
        FROM "TestCase"
-       WHERE COALESCE("updatedAt", '') != '' AND date("updatedAt") >= ? AND date("updatedAt") <= ? AND status != 'Pending'${andCompany}`,
+       WHERE date("updatedAt") >= ? AND date("updatedAt") <= ? AND status != 'Pending'${andCompany}`,
       [...dp, ...cp],
     ),
     db.query<SeverityRow>(
       `SELECT COALESCE(NULLIF(severity, ''), 'unknown') as name, COUNT(*) as count
        FROM "Bug"
-       WHERE COALESCE("createdAt", '') != '' AND date("createdAt") >= ? AND date("createdAt") <= ?${andCompany}
+       WHERE date("createdAt") >= ? AND date("createdAt") <= ?${andCompany}
        GROUP BY COALESCE(NULLIF(severity, ''), 'unknown')
        ORDER BY count DESC`,
       [...dp, ...cp],
@@ -180,7 +180,7 @@ export async function GET(request: NextRequest) {
     db.query<ProjectRow>(
       `SELECT project as name, COUNT(*) as count
        FROM "Bug"
-       WHERE COALESCE("createdAt", '') != '' AND date("createdAt") >= ? AND date("createdAt") <= ?${andCompany}
+       WHERE date("createdAt") >= ? AND date("createdAt") <= ?${andCompany}
        GROUP BY project
        ORDER BY count DESC
        LIMIT 5`,
@@ -192,12 +192,12 @@ export async function GET(request: NextRequest) {
       FROM (
         SELECT assignee as name, COUNT(*) as taskCount
         FROM "Task"
-        WHERE assignee != '' AND COALESCE("updatedAt", '') != '' AND date("updatedAt") >= ? AND date("updatedAt") <= ?${andCompany}
+        WHERE assignee != '' AND date("updatedAt") >= ? AND date("updatedAt") <= ?${andCompany}
         GROUP BY assignee
         UNION ALL
         SELECT "suggestedDev" as name, COUNT(*) as taskCount
         FROM "Bug"
-        WHERE "suggestedDev" != '' AND COALESCE("updatedAt", '') != '' AND date("updatedAt") >= ? AND date("updatedAt") <= ?${andCompany}
+        WHERE "suggestedDev" != '' AND date("updatedAt") >= ? AND date("updatedAt") <= ?${andCompany}
         GROUP BY "suggestedDev"
       ) as combined
       GROUP BY name
@@ -216,7 +216,7 @@ export async function GET(request: NextRequest) {
     db.query<ActivityRow>(
       `SELECT "entityType", action, summary, "createdAt"
        FROM "ActivityLog"
-       WHERE COALESCE("createdAt", '') != '' AND date("createdAt") >= ? AND date("createdAt") <= ?${andCompany}
+       WHERE date("createdAt") >= ? AND date("createdAt") <= ?${andCompany}
        ORDER BY "createdAt" DESC
        LIMIT 20`,
       [...dp, ...cp],
