@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { validateProjectSelection } from "@/lib/project-utils";
 import { ProjectRequiredBanner } from "@/components/projects/project-required-banner";
 import { BugCollapsibleDetails } from "./bug-collapsible-details";
+import { AiEnhanceBugButton, type EnhanceFormValues } from "./ai-enhance-bug-button";
 import { buildJiraLabelOptions } from "./push-to-jira-modal";
 import { saveFormDraft, getFormDraft, clearFormDraft } from "@/lib/form-draft-cache";
 
@@ -611,6 +612,20 @@ export function StreamlinedBugForm({
           <div />
         )}
         <div className="flex items-center gap-2">
+          <AiEnhanceBugButton
+            getValues={() => ({ title, stepsToReproduce, expectedResult, actualResult, severity, suggestedDev, workType: jiraWorkType })}
+            devOptions={devOptions}
+            workTypeOptions={jiraIssueTypes.map((wt) => ({ label: wt, value: wt }))}
+            onApply={(patch) => {
+              if (patch.title !== undefined) setTitle(patch.title);
+              if (patch.stepsToReproduce !== undefined) setStepsToReproduce(patch.stepsToReproduce);
+              if (patch.expectedResult !== undefined) setExpectedResult(patch.expectedResult);
+              if (patch.actualResult !== undefined) setActualResult(patch.actualResult);
+              if (patch.severity !== undefined) setSeverity(patch.severity);
+              if (patch.suggestedDev !== undefined) setSuggestedDev(patch.suggestedDev);
+              if (patch.workType !== undefined) setJiraWorkType(patch.workType);
+            }}
+          />
           <button
             type="button"
             onClick={onCancel}
