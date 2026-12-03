@@ -5,6 +5,7 @@ import {
   Buildings,
   CaretRight,
   ChartBar,
+  Database,
   Gear,
   Globe,
   Key,
@@ -23,6 +24,7 @@ import {
 import { PageShell } from "@/components/layout/page-shell";
 import { getCurrentUser } from "@/lib/auth";
 import { isManagementAdmin, normalizeRole } from "@/lib/roles";
+import { isPlatformOwnerEmail } from "@/lib/platform-owner";
 import { getSettingsGroups, type SettingsIconKey } from "@/lib/settings-nav";
 import packageJson from "@/package.json";
 
@@ -48,6 +50,7 @@ const ICONS: Record<
   "chart-bar": ChartBar,
   "plugs-connected": PlugsConnected,
   webhooks: WebhooksLogo,
+  database: Database,
 };
 
 export default async function SettingsPage({
@@ -67,7 +70,8 @@ export default async function SettingsPage({
   const isAdmin = isManagementAdmin(user.role, user.company);
   const canConfigureQa = isAdmin || role === "qa" || role === "fullstack" || role === "ai" || role === "pm";
   const canAccessAi = isAdmin || role === "pm" || role === "ai";
-  const settingsGroups = getSettingsGroups({ isAdmin, canConfigureQa, canAccessAi });
+  const isPlatformOwner = isPlatformOwnerEmail(user.email);
+  const settingsGroups = getSettingsGroups({ isAdmin, canConfigureQa, canAccessAi, isPlatformOwner });
 
   return (
     <PageShell

@@ -14,7 +14,8 @@ export type SettingsIconKey =
   | "robot"
   | "chart-bar"
   | "plugs-connected"
-  | "webhooks";
+  | "webhooks"
+  | "database";
 
 export type SettingsNavItem = {
   title: string;
@@ -35,10 +36,12 @@ export function getSettingsGroups({
   isAdmin,
   canConfigureQa,
   canAccessAi = false,
+  isPlatformOwner = false,
 }: {
   isAdmin: boolean;
   canConfigureQa: boolean;
   canAccessAi?: boolean;
+  isPlatformOwner?: boolean;
 }): SettingsNavGroup[] {
   const groups: SettingsNavGroup[] = [
     {
@@ -173,6 +176,23 @@ export function getSettingsGroups({
           description: "Push real-time HTTP payloads to your endpoints when data changes.",
           href: "/settings/webhooks",
           icon: "webhooks",
+        },
+      ],
+    });
+  }
+
+  if (isPlatformOwner) {
+    groups.push({
+      id: "platform-admin",
+      title: "Platform Administration",
+      description: "Restricted infrastructure, database storage, and Vercel Blob diagnostics.",
+      items: [
+        {
+          title: "Global Infra & Storage",
+          shortTitle: "Global Infra",
+          description: "Monitor PostgreSQL database size, Vercel Blob storage, and runtime health.",
+          href: "/settings/global-admin",
+          icon: "database",
         },
       ],
     });

@@ -8,6 +8,7 @@ import {
   Bell,
   Buildings,
   ChartBar,
+  Database,
   Globe,
   Key,
   Lifebuoy,
@@ -46,6 +47,7 @@ const ICONS: Record<
   "chart-bar": ChartBar,
   "plugs-connected": PlugsConnected,
   webhooks: WebhooksLogo,
+  database: Database,
 };
 
 function appendWs(href: string, ws: string | null): string {
