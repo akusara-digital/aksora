@@ -18,6 +18,7 @@ import { SicmundusSyncModal } from "@/components/tasks/sicmundus-sync-modal";
 import { workLogToSicmundusProp } from "@/components/tasks/sicmundus-sync-parts";
 import { BugTicketButton } from "@/components/bugs/bug-ticket-button";
 import { AiTaskToCasesButton } from "@/components/tasks/ai-task-to-cases-button";
+import { AiBugActions } from "@/components/bugs/ai-bug-actions";
 import { AiExportAutomationButton } from "@/components/test-management/ai-export-automation-button";
 import { AiSessionSummaryButton } from "@/components/test-sessions/ai-session-summary-button";
 import type { TableRow } from "@/components/module/module-workspace-table-row";
@@ -236,7 +237,8 @@ export function ModuleDetailView({
               module === "test-cases" ||
               module === "tasks" ||
               module === "test-sessions" ||
-              module === "work-logs") && (
+              module === "work-logs" ||
+              module === "bugs") && (
               <div className="mt-2.5 flex flex-wrap items-center gap-2">
                 {badgeFields.map((field) => (
                   <span key={field.name} className="inline-flex items-center rounded-full border border-gray-200 bg-gray-50 px-2.5 py-0.5">
@@ -261,6 +263,18 @@ export function ModuleDetailView({
                   />
                 )}
                 {module === "tasks" && <AiTaskToCasesButton task={row} />}
+                {module === "bugs" && (
+                  <AiBugActions
+                    bug={{
+                      id: Number(row.id),
+                      title: String(row.title || ""),
+                      stepsToReproduce: String(row.stepsToReproduce || ""),
+                      actualResult: String(row.actualResult || ""),
+                      project: String(row.project || ""),
+                      status: String(row.status || ""),
+                    }}
+                  />
+                )}
                 {module === "test-sessions" && (
                   <AiSessionSummaryButton
                     sessionTitle={String(row.scope || row.project || row.title || "Test Session")}
