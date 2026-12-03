@@ -6,7 +6,7 @@ import {
   Image as ImageIcon,
   X,
   CircleNotch,
-  Lightning,
+  Robot,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { isAiConfigured, getActiveAiCredentials } from "@/lib/ai-keys";
@@ -393,7 +393,7 @@ export function AiTestCaseAgentContent({
           {loading ? (
             <CircleNotch size={13} className="animate-spin text-white" />
           ) : (
-            <Lightning size={13} weight="bold" />
+            <Robot size={13} weight="bold" />
           )}
           <span>Structure & Review</span>
         </button>

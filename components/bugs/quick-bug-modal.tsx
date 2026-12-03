@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Lightning, Sparkle, Check } from "@phosphor-icons/react";
+import { Robot, Sparkle, Check } from "@phosphor-icons/react";
 import { ModalShell } from "@/components/ui/modal-shell";
 import { ModalProjectSelector } from "@/components/projects/modal-project-selector";
 import { toast } from "@/components/ui/toast";
@@ -402,7 +402,7 @@ export function QuickBugModal({
         maxWidth="xl"
         icon={
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-rose-50 text-rose-600 border border-rose-200">
-            <Lightning size={18} weight="bold" />
+            <Robot size={18} weight="bold" />
           </div>
         }
         footer={

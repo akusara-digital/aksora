@@ -1,6 +1,6 @@
 "use client";
 
-import { Lightning, ListBullets, X } from "@phosphor-icons/react";
+import { Robot, ListBullets, X } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { ModalProjectSelector } from "@/components/projects/modal-project-selector";
 
@@ -51,8 +51,8 @@ export function SuiteModalHeader({
                 : "text-slate-500 hover:text-slate-900",
             )}
           >
-            <Lightning size={13} weight="bold" className={mode === "ai" ? "text-blue-600" : "text-slate-400"} />
-            <span>Auto (AI)</span>
+            <Robot size={13} weight="bold" className={mode === "ai" ? "text-blue-600" : "text-slate-400"} />
+            <span>AI Assist</span>
           </button>
           <button
             type="button"

@@ -1,7 +1,7 @@
 "use client";
 
 import { createPortal } from "react-dom";
-import { Lightning, ListBullets, X, CaretDown, SquaresFour } from "@phosphor-icons/react";
+import { Robot, ListBullets, X, CaretDown, SquaresFour } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { usePortalDropdown } from "@/hooks/use-portal-dropdown";
 import { ProjectDropdownContent } from "@/components/projects/project-dropdown-content";
@@ -184,8 +184,8 @@ export function TestCaseModalHeader({
                   : "text-slate-500 hover:text-slate-900",
               )}
             >
-              <Lightning size={13} weight="bold" className={mode === "ai" ? "text-blue-600" : "text-slate-400"} />
-              <span>Auto (AI)</span>
+              <Robot size={13} weight="bold" className={mode === "ai" ? "text-blue-600" : "text-slate-400"} />
+              <span>AI Assist</span>
             </button>
             <button
               type="button"

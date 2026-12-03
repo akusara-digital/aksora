@@ -10,7 +10,7 @@ import {
   CircleNotch,
   Code,
   Sparkle,
-  Lightning,
+  Robot,
 } from "@phosphor-icons/react";
 import { toast } from "@/components/ui/toast";
 import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
@@ -660,7 +660,7 @@ export function QuickCreateSuiteModal({
                     {isAiProcessing || saving ? (
                       <CircleNotch size={14} className="animate-spin" />
                     ) : (
-                      <Lightning size={14} weight="bold" />
+                      <Robot size={14} weight="bold" />
                     )}
                     Auto-Create Suite
                   </button>
