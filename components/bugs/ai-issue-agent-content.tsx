@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { AiEngineControls } from "@/components/shared/ai-engine-controls";
+import { MediaLightbox } from "@/components/shared/media-lightbox";
 import {
   Image as ImageIcon,
   X,
@@ -57,6 +58,7 @@ export function AiIssueAgentContent({
   const [preset, setPreset] = useState<"standard" | "compact" | "technical">("technical");
 const MAX_IMAGES = 10;
   const [images, setImages] = useState<string[]>([]);
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [showErrorLog, setShowErrorLog] = useState(false);
   const [errorLog, setErrorLog] = useState("");
 
@@ -265,7 +267,9 @@ const MAX_IMAGES = 10;
                   <img
                     src={src}
                     alt={`Screenshot attachment ${idx + 1}`}
-                    className="h-20 w-auto rounded-none object-contain border border-slate-200"
+                    onClick={() => setPreviewImage(src)}
+                    title="Click to preview"
+                    className="h-20 w-auto rounded-none object-contain border border-slate-200 cursor-zoom-in hover:opacity-90 transition"
                   />
                   <button
                     type="button"
@@ -393,6 +397,13 @@ const MAX_IMAGES = 10;
         onClose={() => setShowUnconfigured(false)}
         featureName="AI Issue Agent"
       />
+      {previewImage && (
+        <MediaLightbox
+          url={previewImage}
+          name="Screenshot preview"
+          onClose={() => setPreviewImage(null)}
+        />
+      )}
     </div>
   );
 }
