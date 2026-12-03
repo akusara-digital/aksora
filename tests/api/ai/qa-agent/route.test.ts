@@ -159,6 +159,26 @@ describe("QA AI Agent API (/api/ai/qa-agent)", () => {
     expect(json.data.enhanced.suggestedSeverity).toBe("Major");
   });
 
+  it("handles action: analyze_issue_text (Quick Test Plan) instead of Unsupported action", async () => {
+    vi.mocked(getCurrentUser).mockResolvedValue(mockUser);
+    vi.mocked(callLLM).mockResolvedValue({
+      content: JSON.stringify({ title: "Checkout Plan", scope: "Payment flow", project: null }),
+      provider: "google",
+      model: "gemini-2.0-flash",
+    });
+
+    const req = new Request("http://localhost/api/ai/qa-agent", {
+      method: "POST",
+      body: JSON.stringify({ action: "analyze_issue_text", payload: { text: "Test checkout payment", project: "Shop" } }),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.data.title).toBe("Checkout Plan");
+    expect(json.data.scope).toBe("Payment flow");
+  });
+
   it("handles action: bug_to_case successfully", async () => {
     vi.mocked(getCurrentUser).mockResolvedValue(mockUser);
     vi.mocked(callLLM).mockResolvedValue({

@@ -407,6 +407,42 @@ Respond ONLY with valid JSON in this exact structure with no extra prose:
       return NextResponse.json({ data: { testCase: parsed, provider, model } });
     }
 
+    // 3b. Action: Structure free-text requirements into a test plan draft (Quick Test Plan)
+    if (body.action === "analyze_issue_text") {
+      const text = String(body.payload?.text || "").trim();
+      const project = String(body.payload?.project || "General").trim();
+      if (!text) {
+        return NextResponse.json({ error: "Requirement text is required" }, { status: 400 });
+      }
+
+      const systemPrompt = `You are a QA Test Lead structuring testing requirements into a test plan.
+Respond ONLY with valid JSON in this exact structure with no extra prose:
+{
+  "title": "Short test plan title (max 60 characters)",
+  "scope": "Concise scope of what will be tested, based only on the requirement text",
+  "project": "Project name if clearly stated in the text, otherwise null"
+}`;
+
+      const res = await callLLM({
+        provider,
+        model,
+        apiKey,
+        publicBaseUrl,
+        systemPrompt,
+        userPrompt: `Project: ${project}\n\nRequirements:\n${text}`,
+        jsonMode: true,
+        maxTokens: 800,
+        usage,
+      });
+
+      const parsed = parseJsonSafe<{ title?: string; scope?: string; project?: string | null }>(res.content, {
+        title: text.slice(0, 50) + " Plan",
+        scope: text,
+        project: null,
+      });
+      return NextResponse.json({ data: { ...parsed, provider, model } });
+    }
+
     // 4. Action: QA Test Session Executive Summary
     if (body.action === "session_summary") {
       const sessionTitle = String(body.payload?.sessionTitle || "QA Test Session").trim();
