@@ -27,7 +27,7 @@ export async function getModuleRows(module: ModuleKey, limit?: number) {
 
   switch (module) {
     case "test-plans":
-      return (await selectAll(`SELECT "id", "uuid", "company", "publicToken", "title", "project", "sprint", "scope", "status", "startDate", "endDate", "notes", "assignee", "createdAt", "updatedAt", "deletedAt" FROM "TestPlan" WHERE "deletedAt" IS NULL ${andWhere} ORDER BY "updatedAt" DESC`, qParams)).map((item) => {
+      return (await selectAll(`SELECT "id", "uuid", "company", "publicToken", "title", "project", "sprint", "scope", "status", "startDate", "endDate", "notes", "assignee", "createdAt", "updatedAt", "deletedAt" FROM "TestPlan" WHERE "deletedAt" IS NULL ${andWhere} ORDER BY "createdAt" DESC, "id" DESC`, qParams)).map((item) => {
         const normalized = normalizeTestPlanRow(item);
         return {
           ...normalized,
@@ -36,13 +36,13 @@ export async function getModuleRows(module: ModuleKey, limit?: number) {
         };
       });
     case "test-sessions":
-      return await selectAll(`SELECT "id", "uuid", "company", "publicToken", "project", "date", "tester", "scope", "totalCases", "passed", "failed", "blocked", "result", "notes", "createdAt", "updatedAt", "deletedAt" FROM "TestSession" WHERE "deletedAt" IS NULL ${andWhere} ORDER BY "updatedAt" DESC`, qParams);
+      return await selectAll(`SELECT "id", "uuid", "company", "publicToken", "project", "date", "tester", "scope", "totalCases", "passed", "failed", "blocked", "result", "notes", "createdAt", "updatedAt", "deletedAt" FROM "TestSession" WHERE "deletedAt" IS NULL ${andWhere} ORDER BY "createdAt" DESC, "id" DESC`, qParams);
     case "test-cases":
-      return (await selectAll(`SELECT "id", "uuid", "company", "publicToken", "testSuiteId", "tcId", "typeCase", "preCondition", "caseName", "assignee", "testStep", "expectedResult", "actualResult", "status", "evidence", "priority", "sortOrder", "createdAt", "updatedAt", "deletedAt" FROM "TestCase" WHERE "deletedAt" IS NULL ${andWhere} ORDER BY COALESCE("sortOrder", 0) ASC, "updatedAt" DESC${limitClause}`, qParams)).map((item) => normalizeTestCaseRow(item));
+      return (await selectAll(`SELECT "id", "uuid", "company", "publicToken", "testSuiteId", "tcId", "typeCase", "preCondition", "caseName", "assignee", "testStep", "expectedResult", "actualResult", "status", "evidence", "priority", "sortOrder", "createdAt", "updatedAt", "deletedAt" FROM "TestCase" WHERE "deletedAt" IS NULL ${andWhere} ORDER BY "createdAt" DESC, "id" DESC${limitClause}`, qParams)).map((item) => normalizeTestCaseRow(item));
     case "bugs":
-      return await selectAll(`SELECT "id", "uuid", "company", "publicToken", "project", "module", "bugType", "title", "preconditions", "stepsToReproduce", "expectedResult", "actualResult", "severity", "priority", "status", "evidence", "relatedItems", "suggestedDev", "triageTier", "triageConfidence", "externalTicket", "sortOrder", "createdAt", "updatedAt", "deletedAt" FROM "Bug" WHERE "deletedAt" IS NULL ${andWhere} ORDER BY COALESCE("sortOrder", 0) ASC, "updatedAt" DESC${limitClause}`, qParams);
+      return await selectAll(`SELECT "id", "uuid", "company", "publicToken", "project", "module", "bugType", "title", "preconditions", "stepsToReproduce", "expectedResult", "actualResult", "severity", "priority", "status", "evidence", "relatedItems", "suggestedDev", "triageTier", "triageConfidence", "externalTicket", "sortOrder", "createdAt", "updatedAt", "deletedAt" FROM "Bug" WHERE "deletedAt" IS NULL ${andWhere} ORDER BY "createdAt" DESC, "id" DESC${limitClause}`, qParams);
     case "tasks":
-      return await selectAll(`SELECT "id", "uuid", "company", "publicToken", "title", "project", "relatedFeature", "category", "status", "priority", "durationMinutes", "startDate", "endDate", "description", "acceptanceCriteria", "assignee", "evidence", "sortOrder", "createdAt", "updatedAt", "deletedAt" FROM "Task" WHERE "deletedAt" IS NULL ${andWhere} ORDER BY COALESCE("sortOrder", 0) ASC, "updatedAt" DESC${limitClause}`, qParams);
+      return await selectAll(`SELECT "id", "uuid", "company", "publicToken", "title", "project", "relatedFeature", "category", "status", "priority", "durationMinutes", "startDate", "endDate", "description", "acceptanceCriteria", "assignee", "evidence", "sortOrder", "createdAt", "updatedAt", "deletedAt" FROM "Task" WHERE "deletedAt" IS NULL ${andWhere} ORDER BY "createdAt" DESC, "id" DESC${limitClause}`, qParams);
     case "test-suites": {
       const suiteCompanyWhere = scope.getScopedAndClause("ts");
       const tcCompanyWhere = scope.getScopedAndClause("tc");
@@ -59,7 +59,7 @@ export async function getModuleRows(module: ModuleKey, limit?: number) {
         SELECT ts.*, COALESCE(cs.passed, 0) as passed, COALESCE(cs.failed, 0) as failed, COALESCE(cs.blocked, 0) as blocked
          FROM "TestSuite" ts
           LEFT JOIN case_stats cs ON CAST(cs.suiteId AS INTEGER) = ts.id
-         WHERE ts."deletedAt" IS NULL${suiteCompanyWhere} ORDER BY ts."updatedAt" DESC`,
+         WHERE ts."deletedAt" IS NULL${suiteCompanyWhere} ORDER BY ts."createdAt" DESC, ts."id" DESC`,
         isAdmin ? [] : [...qParams, ...qParams]
       )).map((item) => ({
         ...normalizeTestSuiteRow(item),
@@ -75,7 +75,7 @@ export async function getModuleRows(module: ModuleKey, limit?: number) {
         FROM "User" u
         LEFT JOIN "Assignee" a ON a."userId" = u."id"
         WHERE u."deletedAt" IS NULL ${uWhere}
-        ORDER BY u."name" ASC`, qParams);
+        ORDER BY u."createdAt" DESC, u."id" DESC`, qParams);
       return assigneeRows
         .filter((item: Record<string, string | number | null>) => normalizeRole(String(item.role ?? "")) !== "admin")
         .map((item: Record<string, string | number | null>) => ({
@@ -84,12 +84,12 @@ export async function getModuleRows(module: ModuleKey, limit?: number) {
         }));
     }
     case "meeting-notes":
-      return (await selectAll(`SELECT "id", "uuid", "company", "title", "date", "project", "relatedItems", "summary", "actionItems", "publicToken", "createdAt", "updatedAt", "deletedAt" FROM "MeetingNote" WHERE "deletedAt" IS NULL ${andWhere} ORDER BY "date" DESC, "updatedAt" DESC`, qParams)).map((item) => ({
+      return (await selectAll(`SELECT "id", "uuid", "company", "title", "date", "project", "relatedItems", "summary", "actionItems", "publicToken", "createdAt", "updatedAt", "deletedAt" FROM "MeetingNote" WHERE "deletedAt" IS NULL ${andWhere} ORDER BY "createdAt" DESC, "id" DESC`, qParams)).map((item) => ({
         ...item,
         code: codeFromId("MEET", Number(item.id)),
       }));
     case "users":
-      return await selectAll(`SELECT id, uuid, name, email, role, company, "createdAt" FROM "User" ${where} ORDER BY "createdAt" DESC`, qParams);
+      return await selectAll(`SELECT id, uuid, name, email, role, company, "createdAt" FROM "User" ${where} ORDER BY "createdAt" DESC, "id" DESC`, qParams);
     case "sprints": {
       const sprintWhere = scope.getScopedWhereClause("s");
       const tpCompanyFilter = scope.getScopedAndClause("tp2");
@@ -104,7 +104,7 @@ export async function getModuleRows(module: ModuleKey, limit?: number) {
             ORDER BY tp2."updatedAt" DESC LIMIT 1) AS "_planInfo"
         FROM "Sprint" s
         ${sprintWhere}
-        ORDER BY s."startDate" DESC${limitClause}
+        ORDER BY s."createdAt" DESC, s."id" DESC${limitClause}
       `, isAdmin ? [] : [...qParams, ...qParams]);
       return sprintRows.map((row) => {
         const info = String(row._planInfo ?? "");
@@ -119,13 +119,13 @@ export async function getModuleRows(module: ModuleKey, limit?: number) {
       });
     }
     case "deployments":
-      return (await selectAll(`SELECT "id", "uuid", "company", "publicToken", "project", "date", "version", "environment", "developer", "changelog", "status", "notes", "createdAt", "updatedAt", "deletedAt" FROM "Deployment" ${where} ORDER BY "date" DESC, "createdAt" DESC`, qParams)).map(hydrateDeploymentNotes);
+      return (await selectAll(`SELECT "id", "uuid", "company", "publicToken", "project", "date", "version", "environment", "developer", "changelog", "status", "notes", "createdAt", "updatedAt", "deletedAt" FROM "Deployment" ${where} ORDER BY "createdAt" DESC, "id" DESC`, qParams)).map(hydrateDeploymentNotes);
     case "work-logs": {
       const isWsAdmin = isWorkspaceAdmin(currentUser?.role);
       // Admin sees all company data, regular user sees only their own
       const userFilter = isAdmin || isWsAdmin ? "" : ' AND "assignee" = ?';
       const userParams = isAdmin || isWsAdmin ? [] : [String(currentUser?.name ?? "").trim()];
-      return await selectAll(`SELECT "id", "uuid", "company", "publicToken", "date", "startTime", "endTime", "durationMinutes", "category", "project", "description", "output", "notes", "assignee", "sortOrder", "createdAt", "updatedAt", "deletedAt" FROM "WorkLog" WHERE "deletedAt" IS NULL ${andWhere}${userFilter} ORDER BY "date" DESC, CASE WHEN "startTime" IS NULL OR "startTime" = '' THEN 1 ELSE 0 END, "startTime" ASC, "createdAt" ASC`, [...qParams, ...userParams]);
+      return await selectAll(`SELECT "id", "uuid", "company", "publicToken", "date", "startTime", "endTime", "durationMinutes", "category", "project", "description", "output", "notes", "assignee", "sortOrder", "createdAt", "updatedAt", "deletedAt" FROM "WorkLog" WHERE "deletedAt" IS NULL ${andWhere}${userFilter} ORDER BY "createdAt" DESC, "id" DESC`, [...qParams, ...userParams]);
     }
     default:
       return [];
@@ -149,18 +149,18 @@ const SORTABLE_COLUMNS: Record<string, string[]> = {
 };
 
 const DEFAULT_ORDER: Record<string, string> = {
-  "test-plans": '"updatedAt" DESC',
-  "test-sessions": '"updatedAt" DESC',
-  "test-cases": 'CASE "status" WHEN \'Pending\' THEN 0 WHEN \'Passed\' THEN 1 WHEN \'Failed\' THEN 2 WHEN \'Blocked\' THEN 3 ELSE 4 END ASC, COALESCE("sortOrder", 0) ASC, "updatedAt" DESC',
-  "bugs": 'CASE "status" WHEN \'open\' THEN 0 WHEN \'in_progress\' THEN 1 WHEN \'ready_to_retest\' THEN 2 WHEN \'closed\' THEN 3 WHEN \'rejected\' THEN 4 ELSE 5 END ASC, COALESCE("sortOrder", 0) ASC, "updatedAt" DESC',
-  "tasks": 'CASE "status" WHEN \'todo\' THEN 0 WHEN \'doing\' THEN 1 WHEN \'review\' THEN 2 WHEN \'done\' THEN 3 WHEN \'blocked\' THEN 4 ELSE 5 END ASC, COALESCE("sortOrder", 0) ASC, "updatedAt" DESC',
-  "test-suites": '"updatedAt" DESC',
-  "assignees": '"updatedAt" DESC',
-  "meeting-notes": '"date" DESC, "updatedAt" DESC',
-  "users": '"createdAt" DESC',
-  "sprints": '"startDate" DESC',
-  "deployments": '"date" DESC, "createdAt" DESC',
-  "work-logs": '"date" DESC, CASE WHEN "startTime" IS NULL OR "startTime" = \'\' THEN 1 ELSE 0 END, "startTime" ASC, "createdAt" ASC',
+  "test-plans": '"createdAt" DESC, "id" DESC',
+  "test-sessions": '"createdAt" DESC, "id" DESC',
+  "test-cases": '"createdAt" DESC, "id" DESC',
+  "bugs": '"createdAt" DESC, "id" DESC',
+  "tasks": '"createdAt" DESC, "id" DESC',
+  "test-suites": '"createdAt" DESC, "id" DESC',
+  "assignees": '"createdAt" DESC, "id" DESC',
+  "meeting-notes": '"createdAt" DESC, "id" DESC',
+  "users": '"createdAt" DESC, "id" DESC',
+  "sprints": '"createdAt" DESC, "id" DESC',
+  "deployments": '"createdAt" DESC, "id" DESC',
+  "work-logs": '"createdAt" DESC, "id" DESC',
 };
 
 function buildOrderClause(module: string, sortBy?: string, sortDir?: "asc" | "desc"): string {
@@ -307,7 +307,7 @@ export async function getModuleRowsPage(module: ModuleKey, page: number, pageSiz
               ORDER BY tp2."updatedAt" DESC LIMIT 1) AS "_planInfo"
           FROM "Sprint" s
           ${sprintWhere}${isAdmin ? ' WHERE s."deletedAt" IS NULL' : ' AND s."deletedAt" IS NULL'}${searchClause}
-          ${sortBy ? orderClause : ' ORDER BY s."startDate" DESC'}${limitClause}
+          ${sortBy ? orderClause : ' ORDER BY s."createdAt" DESC, s."id" DESC'}${limitClause}
         `, [...(isAdmin ? [] : [...qParams, ...qParams]), ...searchParams]),
       ]);
       const rows = sprintRows.map((row) => {
