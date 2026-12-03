@@ -13,8 +13,17 @@ vi.mock("@/lib/ai-service", () => ({
   },
 }));
 
+vi.mock("@/lib/db", () => ({
+  db: {
+    query: vi.fn().mockResolvedValue([]),
+    get: vi.fn(),
+    run: vi.fn(),
+  },
+}));
+
 import { getCurrentUser } from "@/lib/auth";
 import { callLLM } from "@/lib/ai-service";
+import { db } from "@/lib/db";
 
 describe("QA AI Agent API (/api/ai/qa-agent)", () => {
   beforeEach(() => {
@@ -177,6 +186,32 @@ describe("QA AI Agent API (/api/ai/qa-agent)", () => {
     const json = await res.json();
     expect(json.data.title).toBe("Checkout Plan");
     expect(json.data.scope).toBe("Payment flow");
+  });
+
+  it("detect_flaky_tests builds history from CaseVerdict, ignoring client-sent history", async () => {
+    vi.mocked(getCurrentUser).mockResolvedValue(mockUser);
+    vi.mocked(db.query).mockResolvedValueOnce([
+      { testCaseId: 7, tcId: "TC-007", caseName: "Login", verdict: "Passed" },
+      { testCaseId: 7, tcId: "TC-007", caseName: "Login", verdict: "Failed" },
+      { testCaseId: 7, tcId: "TC-007", caseName: "Login", verdict: "Passed" },
+    ] as never);
+    vi.mocked(callLLM).mockResolvedValue({
+      content: JSON.stringify({ suspects: [{ testCaseId: 7, tcId: "TC-007", caseName: "Login", flakinessRate: 66, reason: "flip", recommendation: "Investigate" }] }),
+      provider: "google",
+      model: "gemini-2.0-flash",
+    });
+
+    const req = new Request("http://localhost/api/ai/qa-agent", {
+      method: "POST",
+      body: JSON.stringify({ action: "detect_flaky_tests", payload: { history: [{ testCaseId: 99, tcId: "FAKE", caseName: "Fake", verdicts: ["Passed"] }] } }),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(200);
+    const sent = vi.mocked(callLLM).mock.calls[0][0].userPrompt;
+    expect(sent).toContain("[ID:7]");
+    expect(sent).toContain("Passed, Failed, Passed");
+    expect(sent).not.toContain("FAKE");
   });
 
   it("handles action: bug_to_case successfully", async () => {

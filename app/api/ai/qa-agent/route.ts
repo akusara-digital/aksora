@@ -527,8 +527,31 @@ Respond ONLY with valid JSON in this exact structure with no extra prose:
 
     // 11. Action: Detect Flaky Tests
     if (body.action === "detect_flaky_tests") {
-      const data = await actionDetectFlakyTests(body.payload as unknown as Parameters<typeof actionDetectFlakyTests>[0], aiCtx);
-      return NextResponse.json({ data: { ...data, provider, model } });
+      // Real history from CaseVerdict in the caller's scope (client-sent history is ignored).
+      const { getAccessScope } = await import("@/lib/data-helpers");
+      const { params, getScopedAndClause } = getAccessScope(user);
+      const suiteId = String(body.payload?.suiteId || "").trim();
+      const suiteFilter = suiteId ? ` AND tc."testSuiteId" = ?` : "";
+      const rows = await db.query<{ testCaseId: number; tcId: string; caseName: string; verdict: string }>(
+        `SELECT cv."testCaseId", tc."tcId", tc."caseName", cv."verdict"
+         FROM "CaseVerdict" cv
+         JOIN "TestCase" tc ON cv."testCaseId" = tc."id" AND tc."deletedAt" IS NULL
+         WHERE LOWER(COALESCE(cv."verdict", '')) IN ('passed', 'failed', 'blocked') ${getScopedAndClause("cv")}${suiteFilter}
+         ORDER BY cv."testCaseId", cv."executedAt" ASC, cv."id" ASC`,
+        suiteId ? [...params, suiteId] : params,
+      );
+
+      const byCase = new Map<number, { testCaseId: number; tcId: string; caseName: string; verdicts: string[] }>();
+      for (const r of rows) {
+        const entry = byCase.get(r.testCaseId) ?? { testCaseId: r.testCaseId, tcId: r.tcId, caseName: r.caseName, verdicts: [] };
+        entry.verdicts.push(r.verdict);
+        byCase.set(r.testCaseId, entry);
+      }
+      // Only cases with enough runs to show a pattern; the AI sees the real sequence, not a sample.
+      const history = Array.from(byCase.values()).filter((h) => h.verdicts.length >= 3).slice(0, 50);
+
+      const data = await actionDetectFlakyTests({ history }, aiCtx);
+      return NextResponse.json({ data: { ...data, provider, model, analyzed: history.length } });
     }
 
     // 12. Action: Release Notes & Changelog Generator

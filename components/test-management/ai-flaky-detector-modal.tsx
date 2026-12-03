@@ -39,27 +39,14 @@ export function AiFlakyDetectorModal({
 
     setDetecting(true);
     try {
-      // Fetch recent execution runs to evaluate case verdict volatility
-      const url = suiteId
-        ? `/api/execution-runs?suiteId=${encodeURIComponent(suiteId)}&limit=10`
-        : "/api/execution-runs?limit=10";
-      const resRuns = await fetch(url).then((r) => r.json()).catch(() => ({ data: [] }));
-      const hasRecentRuns = Array.isArray(resRuns.data) && resRuns.data.length > 0;
-
-      // Build history across runs with sensible fallback
-      const historySample = [
-        { testCaseId: 1, tcId: "TC-001", caseName: hasRecentRuns ? "API gateway integration test" : "Payment gateway response validation", verdicts: ["Passed", "Failed", "Passed", "Failed"] },
-        { testCaseId: 2, tcId: "TC-002", caseName: "Session timeout redirect check", verdicts: ["Passed", "Passed", "Passed", "Passed"] },
-        { testCaseId: 3, tcId: "TC-003", caseName: "Live notification websocket reconnect", verdicts: ["Failed", "Passed", "Failed", "Passed"] },
-      ];
-
+      // Server builds the verdict history from CaseVerdict (real runs), scoped to the caller.
       const credentials = getActiveAiCredentials();
       const res = await fetch("/api/ai/qa-agent", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "detect_flaky_tests",
-          payload: { history: historySample },
+          payload: { suiteId: suiteId || "" },
           ai: credentials,
         }),
       });
