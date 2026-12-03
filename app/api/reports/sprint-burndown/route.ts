@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getAccessScope } from "@/lib/data-helpers";
+import { computeSprintRisk, parseExplicitRefs } from "@/lib/sprint-risk";
 
 export const runtime = "nodejs";
 
@@ -97,9 +98,51 @@ export async function GET(req: Request) {
     });
   }
 
+  // Risk (ide 7): explainable points from stored data only.
+  const openSevereBugRows = await db.query<{ id: number }>(
+    `SELECT "id" FROM "Bug"
+     WHERE "sprintId" = ? AND "deletedAt" IS NULL AND LOWER("severity") IN ('critical', 'high')
+       AND "status" NOT IN ('closed', 'rejected')${scope.andWhere}`,
+    [selectedSprintId, ...scope.params]
+  );
+  const risk = computeSprintRisk({
+    openSevereBugs: openSevereBugRows.length,
+    totalTasks,
+    completedTasks,
+    isOnTrack,
+    daysLeft: Math.ceil((end.getTime() - now.getTime()) / 86400000),
+  });
+
+  // Coverage (ide 6): only explicit TC-### / Task #id / Bug #id references count.
+  const bugsInSprint = await db.query<{ id: number; title: string; status: string; severity: string }>(
+    `SELECT "id", "title", "status", "severity" FROM "Bug"
+     WHERE "sprintId" = ? AND "deletedAt" IS NULL${scope.andWhere}`,
+    [selectedSprintId, ...scope.params]
+  );
+  const caseRefs = await db.query<{ relatedItems: string }>(
+    `SELECT "relatedItems" FROM "TestCase"
+     WHERE "deletedAt" IS NULL AND COALESCE("relatedItems", '') != ''${scope.andWhere}`,
+    scope.params
+  );
+  const coveredTaskIds = new Set<number>();
+  const coveredBugIds = new Set<number>();
+  for (const row of caseRefs) {
+    const refs = parseExplicitRefs(row.relatedItems);
+    refs.tasks.forEach((id) => coveredTaskIds.add(id));
+    refs.bugs.forEach((id) => coveredBugIds.add(id));
+  }
+  const taskCoverage = tasks.map((t) => ({ id: t.id, title: t.title, covered: coveredTaskIds.has(t.id) }));
+  const bugCoverage = bugsInSprint.map((b) => ({ id: b.id, title: b.title, covered: coveredBugIds.has(b.id) }));
+
   return NextResponse.json({
     sprints,
     selectedSprint: sprint,
+    risk,
+    coverage: {
+      tasks: taskCoverage,
+      bugs: bugCoverage,
+      uncoveredCount: taskCoverage.filter((t) => !t.covered).length + bugCoverage.filter((b) => !b.covered).length,
+    },
     burndown,
     metrics: {
       totalTasks,

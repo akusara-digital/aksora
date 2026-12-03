@@ -19,6 +19,7 @@ import {
 import { ResponsiveContainer } from "@/components/shared/responsive-container";
 import { Badge } from "@/components/shared/badge";
 import { DeliveryViewSwitcher } from "@/components/reports/report-view-switcher";
+import { SprintRiskPanel } from "@/components/reports/sprint-risk-panel";
 
 interface Sprint {
   id: number;
@@ -57,6 +58,8 @@ interface BurndownResponse {
     priority: string;
     assignee?: string;
   }>;
+  risk?: { score: number; level: "Low" | "Medium" | "High"; reasons: Array<{ points: number; label: string }> } | null;
+  coverage?: { tasks: Array<{ id: number; title: string; covered: boolean }>; bugs: Array<{ id: number; title: string; covered: boolean }>; uncoveredCount: number } | null;
 }
 
 export default function SprintBurndownPage() {
@@ -168,6 +171,8 @@ export default function SprintBurndownPage() {
                 </p>
               </div>
             </div>
+
+            <SprintRiskPanel risk={data.risk ?? null} coverage={data.coverage ?? null} />
 
             {/* Burndown Chart */}
             <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
