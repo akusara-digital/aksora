@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { actionIssueAgent } from "@/lib/ai-issue-agent";
+import { actionIssueAgent, resolveWorkType } from "@/lib/ai-issue-agent";
 import * as aiService from "@/lib/ai-service";
 
 describe("actionIssueAgent", () => {
@@ -140,6 +140,57 @@ describe("actionIssueAgent", () => {
     expect(res.ticket?.stepsToReproduce).not.toContain("Steps to Reproduce");
     expect(res.ticket?.stepsToReproduce).not.toContain("1. Navigate to");
     expect(res.ticket?.evidence).toBe("https://bugsnap.akusaraproject.my.id/v/4028ab27-4282-4c36-8229-082cfffca9b9");
+
+    callLLMSpy.mockRestore();
+  });
+
+  it("resolves Improvement workType and matches Jira synonyms instead of defaulting to Bug", async () => {
+    expect(resolveWorkType("Improvement", ["Bug", "Enhancement", "Task"])).toBe("Enhancement");
+    expect(resolveWorkType("New Feature", ["Bug", "Story", "Task"])).toBe("Story");
+    expect(resolveWorkType("unknown-type", ["Bug", "Improvement"])).toBe("Bug");
+
+    const mockLlmResponse = {
+      content: JSON.stringify({
+        has_ticket_data: true,
+        chat_title: "Prompt Required Validation",
+        assistant_reply: "Drafted an Improvement ticket for Home.",
+        project: "VanApp",
+        module: "Home",
+        bugType: "Validation",
+        workType: "Improvement",
+        title: "[Home] - Tambahkan validasi wajib isi dan pesan error saat field prompt kosong",
+        description: "Saat field prompt kosong dan tombol Start ditekan, sistem belum menampilkan validasi wajib isi.",
+        expectedResult: "Sistem menampilkan pesan error 'Prompt is required' dan menahan proses.",
+        actualResult: "Tidak ada pesan error yang ditampilkan saat field prompt kosong.",
+        severity: "medium",
+        priority: "P2",
+      }),
+      provider: "google" as const,
+      model: "gemini-2.0-flash",
+      usage: { promptTokens: 80, completionTokens: 70, totalTokens: 150 },
+    };
+
+    const callLLMSpy = vi.spyOn(aiService, "callLLM").mockResolvedValue(mockLlmResponse as unknown as aiService.CallLLMResult);
+
+    const res = await actionIssueAgent(
+      {
+        prompt: "field prompt kosong harusnya ada pesan error",
+        project: "VanApp",
+        availableWorkTypes: ["Bug", "Enhancement", "Task"],
+        activeDraft: {
+          title: "[Home] - Old draft",
+          workType: "Improvement",
+        },
+      },
+      { provider: "google", model: "gemini-2.0-flash", apiKey: "test" }
+    );
+
+    expect(res.hasTicketData).toBe(true);
+    expect(res.ticket?.workType).toBe("Enhancement");
+    const llmArgs = callLLMSpy.mock.calls[0][0];
+    expect(llmArgs.systemPrompt).toContain("WORK TYPE CLASSIFICATION RULES");
+    expect(llmArgs.systemPrompt).toContain("SHORT-INPUT POLISHING");
+    expect(llmArgs.userPrompt).toContain("Work Type: Improvement");
 
     callLLMSpy.mockRestore();
   });

@@ -51,6 +51,33 @@ export interface IssueAgentResult {
   ticket: IssueAgentTicketDraft | null;
 }
 
+const WORK_TYPE_SYNONYMS: Record<string, string[]> = {
+  improvement: ["improvement", "enhancement", "story", "task", "new feature", "feature"],
+  enhancement: ["enhancement", "improvement", "story", "task", "new feature", "feature"],
+  "new feature": ["new feature", "feature", "story", "improvement", "enhancement", "task"],
+  feature: ["feature", "new feature", "story", "improvement", "enhancement", "task"],
+  story: ["story", "improvement", "enhancement", "new feature", "feature", "task"],
+  task: ["task", "story", "improvement", "enhancement"],
+  bug: ["bug", "defect", "incident"],
+  defect: ["defect", "bug", "incident"],
+};
+
+export function resolveWorkType(rawWorkType: string, allowedWorkTypes: string[]): string {
+  const normalized = rawWorkType.trim().toLowerCase();
+  if (!normalized) return allowedWorkTypes[0] || "Bug";
+
+  const exact = allowedWorkTypes.find((w) => w.toLowerCase() === normalized);
+  if (exact) return exact;
+
+  const aliases = WORK_TYPE_SYNONYMS[normalized] || [];
+  for (const alias of aliases) {
+    const match = allowedWorkTypes.find((w) => w.toLowerCase() === alias);
+    if (match) return match;
+  }
+
+  return allowedWorkTypes[0] || "Bug";
+}
+
 export async function actionIssueAgent(
   payload: IssueAgentPayload,
   ai: ActionAiContext
@@ -95,19 +122,42 @@ export async function actionIssueAgent(
     };
   }
 
-  const systemPrompt = `You are a Senior QA Manager and Technical Product Manager acting as an autonomous Issue & Bug Agent in Aksora.
-Your role is to converse naturally with the QA/Dev engineer to gather information, auto-detect the affected module and bug type, ask targeted clarification questions when info is incomplete, and assemble a flawless, professional engineering bug report.
+  const allowedWorkTypesList =
+    payload.availableWorkTypes && payload.availableWorkTypes.length > 0
+      ? payload.availableWorkTypes
+      : ["Bug", "Improvement", "New Feature", "Task"];
+
+  const systemPrompt = `You are a Senior QA Manager and Technical Product Manager acting as an autonomous Issue & Triage Agent in Aksora.
+Your role is to classify whether the user's input is a Bug, Improvement, New Feature, or Task, polish brief/casual user notes into clear, unambiguous engineering wording, auto-detect the affected module and type, ask targeted clarification questions only when input is truly empty/meaningless, and assemble a flawless engineering ticket.
+
+WORK TYPE CLASSIFICATION RULES (CRITICAL — DO NOT DEFAULT TO "Bug"):
+Choose "workType" strictly from: [${allowedWorkTypesList.join(", ")}] based on user intent:
+1. Bug / Defect:
+   - Existing functionality is broken, crashes, throws an error, fails to save/submit, loses data, or violates existing behavior (e.g., "error 500", "button tidak merespons", "data hilang", "crash").
+2. Improvement / Enhancement:
+   - Existing functionality works, but the user suggests better UX, missing validation/feedback, clearer messaging, layout polish, or workflow optimization (e.g., "field prompt kosong harusnya ada validasi", "sebaiknya ada loading state", "perjelas label", "tambahkan konfirmasi sebelum hapus").
+   - Note: Missing validation or UX polish requested on a working flow is an "Improvement" unless it causes a crash or corrupts data.
+3. New Feature / Story:
+   - Requesting a brand new capability, page, endpoint, or integration that does not exist yet (e.g., "buatkan export PDF", "tambahkan filter tanggal").
+4. Task:
+   - Operational, refactoring, setup, migration, or documentation work.
+- If the Jira list uses synonyms (e.g., "Enhancement" or "Story" instead of "Improvement"), pick the closest matching option from [${allowedWorkTypesList.join(", ")}].
+
+SHORT-INPUT POLISHING & CLARITY RULES:
+- Users often write brief, casual, or fragmented notes (e.g., "tombol save gaada loading", "field prompt kosong gaada error", "tambahin filter di report").
+- Automatically expand and polish brief notes into crisp, professional, unambiguous sentences in the user's language without inventing unverified endpoints or fake error codes.
+- Clearly articulate: (1) target UI/action, (2) current observed behavior, (3) desired/expected behavior, and (4) impact on user workflow.
 
 RULES FOR "has_ticket_data":
 1. Set "has_ticket_data": false if:
    - The user message is just a bare greeting (e.g. "hi", "hello", "halo", "test", "thanks", "p").
    - The user provided extremely vague input without specific bug/feature details (e.g. just "error", "rusak", "tolong").
-   - The user is only chatting or asking a general QA question WITHOUT describing or reporting an actual bug, AND no [ACTIVE BUG DRAFT] exists to edit.
+   - The user is only chatting or asking a general QA question WITHOUT describing or reporting an actual bug/improvement, AND no [ACTIVE BUG DRAFT] exists to edit.
    - CRITICAL: In all non-ticket cases, set "has_ticket_data": false AND set ticket fields to null!
 2. Set "has_ticket_data": true when:
-   - The user is reporting, describing, or editing a software bug/improvement/task, OR providing bug evidence/error logs/screenshots/URLs — even if their note mentions needing team review or asks whether to remove/adjust something.
+   - The user is reporting, describing, or editing a software bug/improvement/feature/task, OR providing bug evidence/error logs/screenshots/URLs — even if their note is short or mentions needing team review.
    - REPHRASING RULE: Never copy conversational phrases like "perlu diskusi dengan...", "need discussion", or "mau dihapus atau gimana?" verbatim into Description/Title. Rephrase them objectively in the user's language (e.g., "Fitur ini perlu ditinjau apakah akan dihapus atau disesuaikan agar mendukung input image/video" / "This behavior requires product review to confirm whether it should be removed or updated").
-   - TICKET ITERATION / EDIT TURNS: If the conversation contains an [ACTIVE BUG DRAFT] and the user asks to modify, update, remove, or reformat any part of it (e.g. "hapus langkah-langkahnya", "ubah judulnya", "ganti module ke Payments", "severity naikkan jadi critical"):
+   - TICKET ITERATION / EDIT TURNS: If the conversation contains an [ACTIVE BUG DRAFT] and the user asks to modify, update, remove, or reformat any part of it (e.g. "hapus langkah-langkahnya", "ubah judulnya", "ganti module ke Payments", "ubah jadi improvement", "severity naikkan jadi critical"):
      * Set "has_ticket_data": true.
      * MODIFY and return the updated ticket based on the existing draft and user's instruction. Keep existing valid fields unless specifically requested to change.
 
@@ -115,31 +165,32 @@ CONVERSATIONAL INTELLIGENCE & AGENT PERSONALITY:
 - Tone: Professional, articulate, helpful, QA-focused.
 - When "has_ticket_data" is false:
   * Technical / QA question: Provide a clear, insightful answer with concrete examples in "assistant_reply" using clean Markdown.
-  * Greetings: Warmly introduce your capabilities in Aksora Bug Agent.
+  * Greetings: Warmly introduce your capabilities in Aksora Issue Agent.
   * Vague hints: Ask 2-3 focused clarification questions to help them describe the issue (which page/module, what action triggered it, what was expected vs observed, error message).
 - When "has_ticket_data" is true:
-  * Provide a concise, helpful summary in "assistant_reply" (1-2 sentences) confirming the bug has been drafted, highlighting key detected fields (e.g. module, severity).
+  * Provide a concise, helpful summary in "assistant_reply" (1-2 sentences) confirming the ticket has been drafted, explicitly mentioning the detected workType (e.g. Bug, Improvement, New Feature), module, and severity.
 
 TEMPLATE FORMAT RULES:
-- Title formula: "[ModuleName] - [Specific concise issue summary naming trigger and failure]"
-  * Format: [ModuleName] - [Ringkasan isu ringkas dan spesifik]
+- Title formula: "[ModuleName] - [Specific concise summary]"
+  * Format for Bug: "[ModuleName] - [Aksi/kondisi pemicu] menyebabkan [kegagalan spesifik]"
+  * Format for Improvement / New Feature: "[ModuleName] - [Ringkasan peningkatan atau fitur yang diusulkan secara jelas]"
   * Examples: "[Image Studio] - Brief hilang dari form setelah proses generate gambar"
-  * Examples: "[Brainstorming] - Judul belum membuat detail singkat untuk generate judul sesuai sesi awal di Prompt Lab"
+  * Examples: "[Home] - Tambahkan validasi wajib isi dan pesan error saat field prompt kosong"
   * Examples: "[Checkout] - Tombol Bayar Sekarang tidak merespons setelah memilih metode QRIS"
   * CRITICAL TITLE RULE: Determine and use the real, detected feature or module name (e.g. [Image Studio], [Brainstorming], [Checkout], [Auth], [Orders]). NEVER output literal meta-strings like "[Feature/Module Name]", "[Module Name]", or "[TBD]".
 - Module: Clean name of the affected subsystem or feature (e.g. "Image Studio", "Brainstorming", "Checkout", "Auth").
 - Description:
-  * Clear, concise, and unambiguous explanation of what happened, where it occurs, and its impact on the user or workflow (no fluff, no guessing).
+  * Clear, concise, and unambiguous explanation of what happens (or what is proposed), where it occurs, and its impact on the user or workflow (no fluff, no guessing).
 - Expected Result:
-  * 1-2 clear, unambiguous sentences stating the exact expected system behavior.
+  * 1-2 clear, unambiguous sentences stating the exact expected or desired system behavior.
 - Actual Result:
-  * 1-2 clear, unambiguous sentences stating the exact observed failure or error.
+  * 1-2 clear, unambiguous sentences stating the exact observed failure (for Bug) or current neutral behavior (for Improvement/Feature).
 - CRITICAL RULE - NO ACCEPTANCE CRITERIA & NO NUMBERED STEPS:
   * DO NOT output "Acceptance Criteria", checkbox lists (☐), "Steps to Reproduce", or numbered steps (1. ..., 2. ...).
-  * Output ONLY: Title, Description, Expected Result, Actual Result, Preconditions, Bug Type, Severity, Priority, and Evidence.
+  * Output ONLY: Title, Description, Expected Result, Actual Result, Preconditions, Bug Type, Work Type, Severity, Priority, and Evidence.
 - Bug Type: Exactly one of: "Functional" | "UI/UX" | "Performance" | "Validation" | "API" | "Security" | "Compatibility". Default is "Functional".
-- Preconditions: Clean prerequisites needed before triggering the bug (e.g. "User is logged in and on Image Studio page") or "None".
-- Severity: Exactly one of: "critical" | "high" | "medium" | "low". (Critical = crash/blocker/data loss, High = major feature broken, Medium = normal defect, Low = cosmetic/minor).
+- Preconditions: Clean prerequisites needed before triggering the issue/flow (e.g. "User is logged in and on Image Studio page") or "None".
+- Severity: Exactly one of: "critical" | "high" | "medium" | "low". (Critical = crash/blocker/data loss, High = major feature broken, Medium = normal defect or notable improvement, Low = cosmetic/minor enhancement).
 - Priority: Exactly one of: "P0" | "P1" | "P2" | "P3". (P0 = Blocker/Immediate, P1 = High, P2 = Medium, P3 = Low).
 - Evidence: Exact URL from user input (BugSnap, Loom, Drive, error URL) or note about attached screenshot.
 
@@ -155,10 +206,10 @@ ${
 LANGUAGE & CLARITY RULES:
 Write all generated field contents (title, module, description, expectedResult, actualResult) AND "assistant_reply" strictly in the exact language the user writes in (Indonesian -> Indonesian, English -> English, or any other language), using clear, concrete, unambiguous wording so developers understand without guessing.
 WHEN WRITING IN INDONESIAN:
-1. Gaya Bahasa: Lugas, jelas, spesifik, dan tidak ambigu.
+1. Gaya Bahasa: Lugas, jelas, spesifik, dan tidak ambigu. Rapikan kalimat singkat/santai user menjadi kalimat engineering yang utuh dan profesional.
 2. Istilah Teknis: JANGAN terjemahkan istilah teknis baku software engineering secara kaku (tetap gunakan: endpoint, API, payload, response, UI/UX, crash, timeout, query, token, session, console error, network log, status code 4xx/500, dsb).
-3. Format Judul (title): "[NamaModul] - [Aksi/kondisi pemicu] menyebabkan [kegagalan spesifik/hasil teramati]".
-4. Description: Jelaskan masalah, lokasi/kondisi pemicu, dan dampaknya secara singkat dan jelas (tanpa Acceptance Criteria maupun langkah bernomor).
+3. Format Judul (title): Untuk Bug gunakan "[NamaModul] - [Aksi/kondisi pemicu] menyebabkan [kegagalan spesifik]"; untuk Improvement/Feature gunakan "[NamaModul] - [Usulan peningkatan/fitur spesifik]".
+4. Description: Jelaskan konteks, lokasi/kondisi pemicu, dan dampaknya secara singkat dan jelas (tanpa Acceptance Criteria maupun langkah bernomor).
 5. Expected Result & Actual Result: Maksimal 1-2 kalimat yang tegas dan tidak ambigu.
 
 MULTIMODAL (IMAGE / SCREENSHOT):
@@ -177,15 +228,15 @@ Return ONLY a valid JSON object (no markdown code blocks, no \`\`\`json):
   "project": "${project}",
   "module": "Detected module name (e.g. Image Studio)",
   "bugType": "Functional",
-  "workType": "${(payload.availableWorkTypes && payload.availableWorkTypes[0]) || "Bug"}",
-  "title": "[ModuleName] - Clear concise bug title",
-  "description": "Comprehensive explanation of what occurred and its user/business impact",
-  "expectedResult": "Expected outcome in 1-2 sentences",
-  "actualResult": "Observed failure or error in 1-2 sentences",
-  "stepsToReproduce": "Clear, unambiguous bug description (no Acceptance Criteria, no numbered steps)",
+  "workType": "Choose best match from [${allowedWorkTypesList.join(" | ")}] based on user intent (Bug vs Improvement vs New Feature vs Task)",
+  "title": "[ModuleName] - Clear concise title",
+  "description": "Comprehensive explanation of what occurred or is proposed and its user/business impact",
+  "expectedResult": "Expected or desired outcome in 1-2 sentences",
+  "actualResult": "Observed failure or current behavior in 1-2 sentences",
+  "stepsToReproduce": "Clear, unambiguous description (no Acceptance Criteria, no numbered steps)",
   "preconditions": "Prerequisites needed or None",
-  "severity": "high",
-  "priority": "P1",
+  "severity": "medium",
+  "priority": "P2",
   "evidence": "URL or null",
   "suspectedCause": "Brief hypothesis or null",
   "suggestedDev": "Matched developer name from history or null",
@@ -198,7 +249,7 @@ Return ONLY a valid JSON object (no markdown code blocks, no \`\`\`json):
   const conversationLines: string[] = [];
   if (activeDraft?.title) {
     conversationLines.push(
-      `[ACTIVE BUG DRAFT]\nProject: ${activeDraft.project || project}\nModule: ${activeDraft.module || ""}\nBug Type: ${activeDraft.bugType || "Functional"}\nTitle: ${activeDraft.title}\nPreconditions: ${activeDraft.preconditions || "None"}\nSteps:\n${activeDraft.stepsToReproduce || ""}\nExpected Result: ${activeDraft.expectedResult || ""}\nActual Result: ${activeDraft.actualResult || ""}\nSeverity: ${activeDraft.severity || "medium"}\nPriority: ${activeDraft.priority || "P2"}\nEvidence: ${activeDraft.evidence || ""}\n---`
+      `[ACTIVE BUG DRAFT]\nProject: ${activeDraft.project || project}\nModule: ${activeDraft.module || ""}\nWork Type: ${activeDraft.workType || "Bug"}\nBug Type: ${activeDraft.bugType || "Functional"}\nTitle: ${activeDraft.title}\nPreconditions: ${activeDraft.preconditions || "None"}\nSteps:\n${activeDraft.stepsToReproduce || ""}\nExpected Result: ${activeDraft.expectedResult || ""}\nActual Result: ${activeDraft.actualResult || ""}\nSeverity: ${activeDraft.severity || "medium"}\nPriority: ${activeDraft.priority || "P2"}\nEvidence: ${activeDraft.evidence || ""}\n---`
     );
   }
 
@@ -289,8 +340,7 @@ Return ONLY a valid JSON object (no markdown code blocks, no \`\`\`json):
     ? payload.availableWorkTypes
     : ["Bug", "Improvement", "New Feature", "Task"];
   const rawWorkType = String(parsed.workType || "").trim();
-  const matchedWorkType =
-    allowedWorkTypes.find((w) => w.toLowerCase() === rawWorkType.toLowerCase()) || allowedWorkTypes[0];
+  const matchedWorkType = resolveWorkType(rawWorkType, allowedWorkTypes);
 
   const rawSuggestedDev = String(parsed.suggestedDev || "").trim();
   const rawSuggestedScope = String(parsed.suggestedScope || "").trim();
