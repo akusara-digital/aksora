@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "@/components/ui/toast";
 import {
+  AI_CONFIG_CHANGED_EVENT,
   getAllKeys,
   setApiKey,
   removeApiKey,
@@ -135,8 +136,32 @@ export function useAISettings() {
     };
 
     fetchCatalog();
+    const handleSync = () => {
+      const cfg = getActiveAiConfig();
+      if (!cfg.provider) return;
+      setActiveProvider(cfg.provider);
+      setActiveModel(cfg.model);
+      setProviderStates((prev) => {
+        const cur = prev[cfg.provider];
+        if (!cur || cur.selectedModel === cfg.model) return prev;
+        return {
+          ...prev,
+          [cfg.provider]: {
+            ...cur,
+            selectedModel: cfg.model || cur.selectedModel,
+          },
+        };
+      });
+    };
+    window.addEventListener(AI_CONFIG_CHANGED_EVENT, handleSync);
+    window.addEventListener("storage", handleSync);
+
     const timers = keyDebounce.current;
-    return () => { Object.values(timers).forEach(clearTimeout); };
+    return () => {
+      window.removeEventListener(AI_CONFIG_CHANGED_EVENT, handleSync);
+      window.removeEventListener("storage", handleSync);
+      Object.values(timers).forEach(clearTimeout);
+    };
   }, []);
 
   const doFetchModels = async (provider: string, apiKey: string, urlInput?: string, silent = false) => {

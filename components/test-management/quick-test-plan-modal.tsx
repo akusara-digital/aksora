@@ -437,7 +437,7 @@ export function QuickTestPlanModal({
                   )}
                 >
                   <Sparkle size={13} weight="bold" className={mode === "ai" ? "text-blue-600" : "text-slate-400"} />
-                  <span>Auto (AI)</span>
+                  <span>AI Assist</span>
                 </button>
                 <button
                   type="button"

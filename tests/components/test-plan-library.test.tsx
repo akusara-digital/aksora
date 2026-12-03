@@ -22,6 +22,7 @@ vi.mock("@/lib/utils", () => ({
 }));
 
 vi.mock("@phosphor-icons/react", () => ({
+  GearSix: (props: Record<string, unknown>) => <svg data-testid="gear-six" {...props} />,
   CheckCircle: (props: Record<string, unknown>) => <svg data-testid="check-circle" {...props} />,
   XCircle: (props: Record<string, unknown>) => <svg data-testid="x-circle" {...props} />,
   Warning: (props: Record<string, unknown>) => <svg data-testid="warning" {...props} />,
@@ -131,7 +132,7 @@ describe("TestPlanLibrary", () => {
     const newBtn = screen.getByText("New Test Plan");
     fireEvent.click(newBtn);
 
-    expect(screen.getByText("Auto (AI)")).not.toBeNull();
+    expect(screen.getByText("AI Assist")).not.toBeNull();
     expect(screen.getByText("Manual")).not.toBeNull();
     expect(screen.getByText("Structure & Review")).not.toBeNull();
   });

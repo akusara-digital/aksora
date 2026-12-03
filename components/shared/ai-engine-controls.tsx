@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
 import { GearSix, WifiHigh, CircleNotch } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import {
+  AI_CONFIG_CHANGED_EVENT,
   getActiveAiConfig,
   setActiveAiConfig,
   getActiveAiCredentials,
@@ -27,25 +28,36 @@ export function AiEngineControls({ onNavigateToSettings }: AiEngineControlsProps
   const [pinging, setPinging] = useState(false);
   const [pingOk, setPingOk] = useState<boolean | null>(null);
 
-  useEffect(() => {
+  const syncFromStorage = useCallback(() => {
     const active = getActiveAiConfig();
     setEngine(active);
-    if (!active.provider) return;
-
-    let list: string[] = [];
-    if (active.provider === "9router-public") {
-      list = get9RouterPublicConfig().models || [];
-    } else {
-      list = getStoredProviderModels(active.provider);
+    if (!active.provider) {
+      setModels([]);
+      return { active, list: [] as string[] };
     }
+    const list =
+      active.provider === "9router-public"
+        ? get9RouterPublicConfig().models || []
+        : getStoredProviderModels(active.provider);
     const defaults = DEFAULT_AI_MODELS[active.provider as SupportedProvider] || [];
     const merged = Array.from(
       new Set([active.model, ...list, ...defaults].map((m) => String(m || "").trim()).filter(Boolean)),
     );
     setModels(merged);
+    return { active, list };
+  }, []);
 
-    if (list.length <= 1) {
-      let cancelled = false;
+  useEffect(() => {
+    const { active, list } = syncFromStorage();
+
+    const handleSync = () => {
+      syncFromStorage();
+    };
+    window.addEventListener(AI_CONFIG_CHANGED_EVENT, handleSync);
+    window.addEventListener("storage", handleSync);
+
+    let cancelled = false;
+    if (active.provider && list.length <= 1) {
       const creds = getActiveAiCredentials();
       fetch("/api/ai/validate", {
         method: "POST",
@@ -70,11 +82,14 @@ export function AiEngineControls({ onNavigateToSettings }: AiEngineControlsProps
           }
         })
         .catch(() => {});
-      return () => {
-        cancelled = true;
-      };
     }
-  }, []);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener(AI_CONFIG_CHANGED_EVENT, handleSync);
+      window.removeEventListener("storage", handleSync);
+    };
+  }, [syncFromStorage]);
 
   const modelOptions = useMemo(
     () => models.map((m) => ({ value: m, label: m })),
@@ -141,21 +156,7 @@ export function AiEngineControls({ onNavigateToSettings }: AiEngineControlsProps
     : "";
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 font-medium">
-      <span className="inline-flex items-center gap-1">
-        <span
-          className={cn(
-            "inline-block h-1.5 w-1.5 rounded-full",
-            pingOk === false
-              ? "bg-rose-500"
-              : engine.provider
-                ? "bg-emerald-500"
-                : "bg-amber-400",
-          )}
-        />
-        <span>{engine.provider ? providerLabel : "Not configured"}</span>
-      </span>
-
+    <div className="flex flex-col items-end gap-1.5 text-[11px] text-slate-500 font-medium">
       {engine.provider && modelOptions.length > 0 && (
         <CustomSelect
           value={engine.model}
@@ -165,43 +166,59 @@ export function AiEngineControls({ onNavigateToSettings }: AiEngineControlsProps
           searchPlaceholder="Search models..."
           placeholder="Select model..."
           aria-label="Select AI Model"
-          className="h-7 w-[170px] rounded-md border-slate-200 bg-white py-0.5 text-[11px] font-medium text-slate-700"
+          className="h-7 w-[210px] rounded-md border-slate-200 bg-white py-0.5 text-[11px] font-medium text-slate-700"
           menuClassName="min-w-[240px]"
         />
       )}
 
-      {engine.provider && (
-        <button
-          type="button"
-          onClick={handlePing}
-          disabled={pinging}
-          title="Test AI connection & refresh models"
-          className="inline-flex h-7 items-center gap-1 rounded-md border border-slate-200 bg-white px-2 text-[11px] font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {pinging ? (
-            <CircleNotch size={12} weight="bold" className="animate-spin text-blue-600" />
-          ) : (
-            <WifiHigh
-              size={12}
-              weight="bold"
-              className={cn(
-                pingOk === true ? "text-emerald-600" : pingOk === false ? "text-rose-500" : "text-slate-500",
-              )}
-            />
-          )}
-          <span>{pinging ? "Pinging..." : "Ping"}</span>
-        </button>
-      )}
+      <div className="flex items-center gap-1.5">
+        <span className="inline-flex items-center gap-1 whitespace-nowrap">
+          <span
+            className={cn(
+              "inline-block h-1.5 w-1.5 rounded-full",
+              pingOk === false
+                ? "bg-rose-500"
+                : engine.provider
+                  ? "bg-emerald-500"
+                  : "bg-amber-400",
+            )}
+          />
+          <span>{engine.provider ? providerLabel : "Not configured"}</span>
+        </span>
 
-      <Link
-        href="/settings/ai"
-        onClick={() => onNavigateToSettings?.()}
-        title="Open AI & Models Settings"
-        aria-label="Open AI & Models Settings"
-        className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
-      >
-        <GearSix size={13} weight="bold" />
-      </Link>
+        {engine.provider && (
+          <button
+            type="button"
+            onClick={handlePing}
+            disabled={pinging}
+            title="Test AI connection & refresh models"
+            className="inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-md border border-slate-200 bg-white px-2 text-[11px] font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {pinging ? (
+              <CircleNotch size={12} weight="bold" className="animate-spin text-blue-600" />
+            ) : (
+              <WifiHigh
+                size={12}
+                weight="bold"
+                className={cn(
+                  pingOk === true ? "text-emerald-600" : pingOk === false ? "text-rose-500" : "text-slate-500",
+                )}
+              />
+            )}
+            <span>{pinging ? "Pinging..." : "Ping"}</span>
+          </button>
+        )}
+
+        <Link
+          href="/settings/ai"
+          onClick={() => onNavigateToSettings?.()}
+          title="Open AI & Models Settings"
+          aria-label="Open AI & Models Settings"
+          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+        >
+          <GearSix size={13} weight="bold" />
+        </Link>
+      </div>
     </div>
   );
 }

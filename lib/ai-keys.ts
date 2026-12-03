@@ -111,7 +111,9 @@ export function getActiveAiConfig(): { provider: string; model: string } {
     const provider = typeof saved.provider === "string" ? saved.provider : "";
     const model = typeof saved.model === "string" ? saved.model : "";
     if (provider) {
-      return { provider, model };
+      const resolvedModel =
+        model || (provider === "9router-public" ? get9RouterPublicConfig().selectedModel : "");
+      return { provider, model: resolvedModel };
     }
   } catch {
     // ignore
@@ -162,9 +164,17 @@ export function getActiveAiCredentials(): {
   };
 }
 
+export const AI_CONFIG_CHANGED_EVENT = "aksora:ai-config-changed";
+
+function notifyAiConfigChanged(): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent(AI_CONFIG_CHANGED_EVENT));
+}
+
 export function setActiveAiConfig(provider: string, model: string): void {
   if (typeof window === "undefined") return;
   localStorage.setItem(STORAGE_ACTIVE, JSON.stringify({ provider, model }));
+  notifyAiConfigChanged();
 }
 
 export function getStoredProviderModels(): Record<string, string[]>;
@@ -187,6 +197,7 @@ export function setStoredProviderModels(provider: string, models: string[]): voi
   const current = getStoredProviderModels();
   current[provider] = models;
   localStorage.setItem(STORAGE_MODELS_CACHE, JSON.stringify(current));
+  notifyAiConfigChanged();
 }
 
 export function get9RouterPublicConfig(): {
