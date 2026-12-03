@@ -8,7 +8,6 @@ import { getRequiredFieldErrors } from "@/lib/form-validation";
 import { validateProjectSelection } from "@/lib/project-utils";
 import { ProjectRequiredBanner } from "@/components/projects/project-required-banner";
 import { toast } from "@/components/ui/toast";
-import { AiEnhanceBugButton, setNativeValue } from "@/components/bugs/ai-enhance-bug-button";
 import { CaretRight, CircleNotch } from "@phosphor-icons/react";
 
 type Row = Record<string, unknown> & { id?: string | number };
@@ -500,43 +499,6 @@ export function ModuleWorkspaceForm({
  >
  Cancel
  </button>
- {module === "bugs" && (
- <AiEnhanceBugButton
- getValues={() => {
- const form = document.getElementById(`${module}-form`) as HTMLFormElement | null;
- const read = (name: string) => String(form?.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[name="${name}"]`)?.value ?? "");
- return {
- title: read("title"),
- stepsToReproduce: read("stepsToReproduce"),
- expectedResult: read("expectedResult"),
- actualResult: read("actualResult"),
- severity: selectValues.severity ?? "",
- suggestedDev: selectValues.suggestedDev ?? "",
- workType: "",
- };
- }}
- devOptions={relatedOptions.suggestedDev || relatedOptions.assignee || []}
- onApply={(patch) => {
- const form = document.getElementById(`${module}-form`) as HTMLFormElement | null;
- const write = (name: keyof typeof patch, value: string | undefined) => {
- const el = form?.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[name="${name}"]`);
- if (el && value !== undefined) setNativeValue(el, value);
- };
- write("title", patch.title);
- write("stepsToReproduce", patch.stepsToReproduce);
- write("expectedResult", patch.expectedResult);
- write("actualResult", patch.actualResult);
- if (patch.severity !== undefined || patch.suggestedDev !== undefined) {
- setSelectValues((prev) => ({
- ...prev,
- ...(patch.severity !== undefined ? { severity: patch.severity } : {}),
- ...(patch.suggestedDev !== undefined ? { suggestedDev: patch.suggestedDev } : {}),
- }));
- }
- }}
- onFormChange={onFormChange}
- />
- )}
  </div>
  </div>
  </form>
