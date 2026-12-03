@@ -17,6 +17,28 @@ import {
 } from "@/lib/ai-qa-actions";
 import { formatStepScenario } from "@/lib/test-step-utils";
 import { humanizeErrorMessage } from "@/lib/error-utils";
+import { db } from "@/lib/db";
+
+function tokenizeForSimilarity(text: string): Set<string> {
+  return new Set(
+    text
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, " ")
+      .split(/\s+/)
+      .filter((t) => t.length >= 3)
+  );
+}
+
+function computeTokenSimilarity(a: string, b: string): number {
+  const setA = tokenizeForSimilarity(a);
+  const setB = tokenizeForSimilarity(b);
+  if (setA.size === 0 || setB.size === 0) return 0;
+  let intersection = 0;
+  for (const t of setA) {
+    if (setB.has(t)) intersection++;
+  }
+  return intersection / Math.min(setA.size, setB.size);
+}
 
 export const dynamic = "force-dynamic";
 
@@ -245,10 +267,44 @@ Respond ONLY with valid JSON in this exact structure with no extra markdown:
     // 2b. Action: Autonomous Issue & Bug Agent (SnapTest style)
     if (body.action === "issue_agent") {
       const { workspaceMemory, availableWorkTypes } = await getBugWorkspaceContext(user.activeWorkspaceId);
+      const projectFilter = String((body.payload as { project?: string })?.project || "").trim();
+
+      let recentBugs: Array<{ id: number; publicToken?: string; title: string; module?: string; suggestedDev?: string; status?: string }> = [];
+      let moduleDevHints = "";
+      if (user.activeWorkspaceId) {
+        try {
+          const whereProject = projectFilter && projectFilter !== "General" ? ` AND "project" = ?` : "";
+          const params = projectFilter && projectFilter !== "General"
+            ? [user.activeWorkspaceId, projectFilter]
+            : [user.activeWorkspaceId];
+          recentBugs = await db.query<{ id: number; publicToken?: string; title: string; module?: string; suggestedDev?: string; status?: string }>(
+            `SELECT "id", "publicToken", "title", "module", "suggestedDev", "status" FROM "Bug" WHERE "workspaceId" = ? AND "deletedAt" IS NULL${whereProject} ORDER BY "createdAt" DESC LIMIT 50`,
+            params
+          );
+          const moduleMap = new Map<string, Map<string, number>>();
+          for (const b of recentBugs) {
+            const mod = (b.module || "").trim();
+            const dev = (b.suggestedDev || "").trim();
+            if (!mod || !dev) continue;
+            if (!moduleMap.has(mod)) moduleMap.set(mod, new Map());
+            const devCounts = moduleMap.get(mod)!;
+            devCounts.set(dev, (devCounts.get(dev) || 0) + 1);
+          }
+          const lines: string[] = [];
+          for (const [mod, devCounts] of moduleMap.entries()) {
+            const topDev = [...devCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+            if (topDev) lines.push(`- ${mod}: ${topDev}`);
+          }
+          moduleDevHints = lines.slice(0, 15).join("\n");
+        } catch {
+          // non-blocking context enrichment
+        }
+      }
 
       const mergedPayload = {
         ...(body.payload || {}),
         availableWorkTypes: availableWorkTypes.length > 0 ? availableWorkTypes : undefined,
+        moduleDevHints: moduleDevHints || undefined,
         customRules: [
           (body.payload as { customRules?: string })?.customRules,
           workspaceMemory,
@@ -265,9 +321,26 @@ Respond ONLY with valid JSON in this exact structure with no extra markdown:
           usage,
         }
       );
+
+      const duplicateWarnings =
+        result.hasTicketData && result.ticket?.title && recentBugs.length > 0
+          ? recentBugs
+              .map((b) => ({
+                id: b.id,
+                publicToken: b.publicToken,
+                title: b.title,
+                status: b.status || "open",
+                similarity: Math.round(computeTokenSimilarity(result.ticket!.title!, b.title) * 100),
+              }))
+              .filter((b) => b.similarity >= 35)
+              .sort((a, b) => b.similarity - a.similarity)
+              .slice(0, 3)
+          : [];
+
       return NextResponse.json({
         data: {
           ...result,
+          duplicateWarnings,
           provider,
           model,
         },

@@ -6,6 +6,7 @@ export interface IssueAgentChatMessage {
   content: string;
   imageBase64?: string;
   mimeType?: string;
+  images?: Array<{ base64: string; mimeType?: string }>;
 }
 
 export interface IssueAgentTicketDraft {
@@ -36,6 +37,9 @@ export interface IssueAgentPayload {
   activeDraft?: IssueAgentTicketDraft;
   imageBase64?: string;
   mimeType?: string;
+  images?: Array<{ base64: string; mimeType?: string }>;
+  errorLog?: string;
+  moduleDevHints?: string;
   customRules?: string;
   availableWorkTypes?: string[];
 }
@@ -59,23 +63,27 @@ export async function actionIssueAgent(
     activeDraft,
     imageBase64: singleImageBase64,
     mimeType: singleMimeType = "image/png",
+    images: payloadImages,
+    errorLog = "",
+    moduleDevHints = "",
     customRules = "",
   } = payload;
 
   const chatHistory: IssueAgentChatMessage[] =
     Array.isArray(messages) && messages.length > 0
       ? messages
-      : [{ role: "user", content: prompt || "", imageBase64: singleImageBase64, mimeType: singleMimeType }];
+      : [{ role: "user", content: prompt || "", imageBase64: singleImageBase64, mimeType: singleMimeType, images: payloadImages }];
 
   const lastMsg = chatHistory[chatHistory.length - 1];
-  if (!lastMsg || (!lastMsg.content?.trim() && !lastMsg.imageBase64)) {
-    throw new Error("Message content or screenshot is required");
+  const hasAnyImage = Boolean(lastMsg?.imageBase64 || (lastMsg?.images && lastMsg.images.length > 0));
+  if (!lastMsg || (!lastMsg.content?.trim() && !hasAnyImage && !errorLog.trim())) {
+    throw new Error("Message content, error log, or screenshot is required");
   }
 
   // Fast bypass for bare greetings without LLM call (same as snapTest)
   const GREETING_RE = /^(hi|hello|hey|halo|hai|p|pagi|test|tes|thanks|thank you|makasih|terima kasih)[.!?]*$/i;
   const ID_GREETING_RE = /^(halo|hai|pagi|tes|makasih|terima kasih)[.!?]*$/i;
-  if (chatHistory.length === 1 && !lastMsg.imageBase64 && GREETING_RE.test(lastMsg.content.trim())) {
+  if (chatHistory.length === 1 && !hasAnyImage && !errorLog.trim() && GREETING_RE.test(lastMsg.content.trim())) {
     const isId = ID_GREETING_RE.test(lastMsg.content.trim());
     return {
       hasTicketData: false,
@@ -194,16 +202,29 @@ Return ONLY a valid JSON object (no markdown code blocks, no \`\`\`json):
     );
   }
 
+  let latestImages: Array<{ base64: string; mimeType?: string }> | undefined;
   for (let i = 0; i < chatHistory.length; i++) {
     const m = chatHistory[i];
     const rolePrefix = m.role === "assistant" ? "Assistant" : "User";
     const textPart = m.content ? `${rolePrefix}: ${m.content}` : "";
     if (textPart) conversationLines.push(textPart);
 
-    if (m.imageBase64 && i === chatHistory.length - 1) {
-      latestImageBase64 = m.imageBase64;
-      if (m.mimeType) latestMimeType = m.mimeType;
+    if (i === chatHistory.length - 1) {
+      if (m.imageBase64) {
+        latestImageBase64 = m.imageBase64;
+        if (m.mimeType) latestMimeType = m.mimeType;
+      }
+      if (Array.isArray(m.images) && m.images.length > 0) {
+        latestImages = m.images;
+      }
     }
+  }
+
+  if (errorLog.trim()) {
+    conversationLines.push(`[ERROR LOG / CONSOLE OUTPUT]\n${errorLog.trim().slice(0, 6000)}`);
+  }
+  if (moduleDevHints.trim()) {
+    conversationLines.push(`[PROJECT MODULE & DEVELOPER HISTORY]\nUse this to pick the most accurate module and suggestedDev:\n${moduleDevHints.trim()}`);
   }
 
   const userPrompt = conversationLines.join("\n\n");
@@ -218,6 +239,7 @@ Return ONLY a valid JSON object (no markdown code blocks, no \`\`\`json):
     userPrompt,
     imageBase64: latestImageBase64,
     mimeType: latestMimeType,
+    images: latestImages,
     jsonMode: true,
     maxTokens: 2500,
   });

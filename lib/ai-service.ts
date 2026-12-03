@@ -306,11 +306,15 @@ async function callProvider(opts: CallLLMOptions): Promise<CallLLMResult> {
     const fullText = opts.systemPrompt ? `${opts.systemPrompt}\n\n${opts.userPrompt}` : opts.userPrompt;
 
     const parts: Array<Record<string, unknown>> = [{ text: fullText }];
-    if (opts.imageBase64) {
-      const rawBase64 = opts.imageBase64.replace(/^data:image\/[a-z]+;base64,/, "");
+    const allImages = [
+      ...(opts.imageBase64 ? [{ base64: opts.imageBase64, mimeType: opts.mimeType }] : []),
+      ...(opts.images ?? []),
+    ];
+    for (const img of allImages) {
+      const rawBase64 = img.base64.replace(/^data:image\/[a-z]+;base64,/, "");
       parts.push({
         inline_data: {
-          mime_type: opts.mimeType || "image/png",
+          mime_type: img.mimeType || "image/png",
           data: rawBase64,
         },
       });
@@ -361,17 +365,20 @@ async function callProvider(opts: CallLLMOptions): Promise<CallLLMResult> {
     }
 
     let userContent: unknown = opts.userPrompt;
-    if (opts.imageBase64) {
-      const rawBase64 = opts.imageBase64.replace(/^data:image\/[a-z]+;base64,/, "");
+    const allImages = [
+      ...(opts.imageBase64 ? [{ base64: opts.imageBase64, mimeType: opts.mimeType }] : []),
+      ...(opts.images ?? []),
+    ];
+    if (allImages.length > 0) {
       userContent = [
-        {
+        ...allImages.map((img) => ({
           type: "image",
           source: {
             type: "base64",
-            media_type: opts.mimeType || "image/png",
-            data: rawBase64,
+            media_type: img.mimeType || "image/png",
+            data: img.base64.replace(/^data:image\/[a-z]+;base64,/, ""),
           },
-        },
+        })),
         { type: "text", text: opts.userPrompt },
       ];
     }
@@ -447,15 +454,23 @@ async function callProvider(opts: CallLLMOptions): Promise<CallLLMResult> {
     messages.push({ role: "system", content: opts.systemPrompt });
   }
 
-  if (opts.imageBase64) {
-    const imgUrl = opts.imageBase64.startsWith("data:")
-      ? opts.imageBase64
-      : `data:${opts.mimeType || "image/png"};base64,${opts.imageBase64}`;
+  const allImages = [
+    ...(opts.imageBase64 ? [{ base64: opts.imageBase64, mimeType: opts.mimeType }] : []),
+    ...(opts.images ?? []),
+  ];
+  if (allImages.length > 0) {
     messages.push({
       role: "user",
       content: [
         { type: "text", text: opts.userPrompt },
-        { type: "image_url", image_url: { url: imgUrl } },
+        ...allImages.map((img) => ({
+          type: "image_url",
+          image_url: {
+            url: img.base64.startsWith("data:")
+              ? img.base64
+              : `data:${img.mimeType || "image/png"};base64,${img.base64}`,
+          },
+        })),
       ],
     });
   } else {

@@ -57,6 +57,8 @@ export function AiIssueAgentContent({
   const [preset, setPreset] = useState<"standard" | "compact" | "technical">("technical");
 const MAX_IMAGES = 10;
   const [images, setImages] = useState<string[]>([]);
+  const [showErrorLog, setShowErrorLog] = useState(false);
+  const [errorLog, setErrorLog] = useState("");
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -191,7 +193,8 @@ const MAX_IMAGES = 10;
           project: activeProject,
           preset,
           imageBase64: images[0] || undefined,
-          images: images.length > 0 ? images : undefined,
+          images: images.length > 0 ? images.map((img) => ({ base64: img, mimeType: "image/webp" })) : undefined,
+          errorLog: errorLog.trim() || undefined,
           mimeType: "image/webp",
         },
         aiCredentials: credentials,
@@ -201,6 +204,13 @@ const MAX_IMAGES = 10;
             throw new Error(
               String(data?.assistantReply || "AI could not structure this input yet. Please add a bit more defect context and try again."),
             );
+          }
+
+          const duplicates = Array.isArray(data?.duplicateWarnings)
+            ? (data.duplicateWarnings as Array<{ title: string; similarity: number }>)
+            : [];
+          if (duplicates.length > 0) {
+            toast(`Possible duplicate (${duplicates[0].similarity}%): ${duplicates[0].title}`, "warning");
           }
 
           const detectedUrl = inputNotes.match(/https?:\/\/[^\s)]+/i)?.[0] || "";
@@ -311,6 +321,17 @@ const MAX_IMAGES = 10;
                 <ImageIcon size={13} weight="bold" className="text-slate-500" />
                 <span>{images.length >= MAX_IMAGES ? `Max ${MAX_IMAGES}/${MAX_IMAGES}` : "Attach Screenshot"}</span>
               </button>
+              <button
+                type="button"
+                onClick={() => setShowErrorLog((prev) => !prev)}
+                className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                  showErrorLog || errorLog.trim()
+                    ? "border-indigo-300 bg-indigo-50 text-indigo-700"
+                    : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+                }`}
+              >
+                <span>{errorLog.trim() ? "Error Log Attached" : "+ Error Log"}</span>
+              </button>
             </div>
 
             {/* Right: Active AI Engine & Workspace Memory from settings */}
@@ -321,6 +342,17 @@ const MAX_IMAGES = 10;
               <AiEngineControls onNavigateToSettings={() => onCancel?.()} />
             </div>
           </div>
+          {showErrorLog && (
+            <div className="mt-2 border-t border-slate-100 pt-2">
+              <textarea
+                value={errorLog}
+                onChange={(e) => setErrorLog(e.target.value)}
+                placeholder="Paste console error, stack trace, or network response..."
+                rows={3}
+                className="w-full rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-[11px] text-slate-800 placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:outline-none"
+              />
+            </div>
+          )}
         </div>
       </div>
 
