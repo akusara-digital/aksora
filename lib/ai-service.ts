@@ -311,10 +311,12 @@ async function callProvider(opts: CallLLMOptions): Promise<CallLLMResult> {
       ...(opts.images ?? []),
     ];
     for (const img of allImages) {
-      const rawBase64 = img.base64.replace(/^data:image\/[a-z]+;base64,/, "");
+      const b64 = typeof img === "string" ? img : img?.base64;
+      if (!b64) continue;
+      const rawBase64 = b64.replace(/^data:image\/[a-z]+;base64,/, "");
       parts.push({
         inline_data: {
-          mime_type: img.mimeType || "image/png",
+          mime_type: (typeof img === "string" ? undefined : img?.mimeType) || "image/png",
           data: rawBase64,
         },
       });
@@ -371,14 +373,20 @@ async function callProvider(opts: CallLLMOptions): Promise<CallLLMResult> {
     ];
     if (allImages.length > 0) {
       userContent = [
-        ...allImages.map((img) => ({
-          type: "image",
-          source: {
-            type: "base64",
-            media_type: img.mimeType || "image/png",
-            data: img.base64.replace(/^data:image\/[a-z]+;base64,/, ""),
-          },
-        })),
+        ...allImages
+          .map((img) => {
+            const b64 = typeof img === "string" ? img : img?.base64;
+            if (!b64) return null;
+            return {
+              type: "image",
+              source: {
+                type: "base64",
+                media_type: (typeof img === "string" ? undefined : img?.mimeType) || "image/png",
+                data: b64.replace(/^data:image\/[a-z]+;base64,/, ""),
+              },
+            };
+          })
+          .filter(Boolean),
         { type: "text", text: opts.userPrompt },
       ];
     }
@@ -463,14 +471,19 @@ async function callProvider(opts: CallLLMOptions): Promise<CallLLMResult> {
       role: "user",
       content: [
         { type: "text", text: opts.userPrompt },
-        ...allImages.map((img) => ({
-          type: "image_url",
-          image_url: {
-            url: img.base64.startsWith("data:")
-              ? img.base64
-              : `data:${img.mimeType || "image/png"};base64,${img.base64}`,
-          },
-        })),
+        ...allImages
+          .map((img) => {
+            const b64 = typeof img === "string" ? img : img?.base64;
+            if (!b64) return null;
+            const mime = (typeof img === "string" ? undefined : img?.mimeType) || "image/png";
+            return {
+              type: "image_url",
+              image_url: {
+                url: b64.startsWith("data:") ? b64 : `data:${mime};base64,${b64}`,
+              },
+            };
+          })
+          .filter(Boolean),
       ],
     });
   } else {
