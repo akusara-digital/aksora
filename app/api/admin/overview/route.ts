@@ -43,10 +43,10 @@ export async function GET() {
       `SELECT
         u."company",
         COUNT(DISTINCT u."id") as "totalUsers",
-        COALESCE(b.cnt, 0) as "totalBugs",
-        COALESCE(t.cnt, 0) as "totalTasks",
-        COALESCE(tc.cnt, 0) as "totalTestCases",
-        COALESCE(s.cnt, 0) as "totalSprints"
+        MAX(COALESCE(b.cnt, 0)) as "totalBugs",
+        MAX(COALESCE(t.cnt, 0)) as "totalTasks",
+        MAX(COALESCE(tc.cnt, 0)) as "totalTestCases",
+        MAX(COALESCE(s.cnt, 0)) as "totalSprints"
       FROM "User" u
       LEFT JOIN (SELECT "company", COUNT(*) as cnt FROM "Bug" WHERE "deletedAt" IS NULL GROUP BY "company") b ON b."company" = u."company"
       LEFT JOIN (SELECT "company", COUNT(*) as cnt FROM "Task" WHERE "deletedAt" IS NULL GROUP BY "company") t ON t."company" = u."company"
