@@ -31,9 +31,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters.` }, { status: 400 });
     }
 
-    // Rate limiting & Cloudflare Turnstile anti-bot check
+    // Rate limiting & optional Cloudflare Turnstile anti-bot check
     const ip = getClientIp(request);
-    if (!(await verifyTurnstile(turnstileToken, ip))) {
+    if (turnstileToken && !(await verifyTurnstile(turnstileToken, ip))) {
       return NextResponse.json({ error: "Security verification failed. Please refresh and try again." }, { status: 400 });
     }
     const key = rateLimitKey(ip, email);

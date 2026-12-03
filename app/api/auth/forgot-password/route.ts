@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
     }
 
     const ip = getClientIp(request);
-    if (!(await verifyTurnstile(turnstileToken, ip))) {
+    if (turnstileToken && !(await verifyTurnstile(turnstileToken, ip))) {
       return NextResponse.json({ error: "Security verification failed. Please refresh and try again." }, { status: 400 });
     }
     const key = rateLimitKey(ip, `forgot-${email}`);
