@@ -190,6 +190,7 @@ describe("actionIssueAgent", () => {
     const llmArgs = callLLMSpy.mock.calls[0][0];
     expect(llmArgs.systemPrompt).toContain("WORK TYPE CLASSIFICATION RULES");
     expect(llmArgs.systemPrompt).toContain("SHORT-INPUT POLISHING");
+    expect(llmArgs.systemPrompt).toContain("Maximum 1-2 crisp sentences");
     expect(llmArgs.userPrompt).toContain("Work Type: Improvement");
 
     callLLMSpy.mockRestore();

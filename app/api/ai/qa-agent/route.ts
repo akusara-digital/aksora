@@ -230,7 +230,7 @@ Respond ONLY with valid JSON in this exact structure with no extra markdown:
 {
   "title": "Clear concise title (e.g., [Checkout] - Payment dialog displays 500 Internal Server Error, or [Home] - Add required validation for empty prompt)",
   "workType": "Best match from [${allowedWorkTypes.join(" | ")}]",
-  "stepsToReproduce": "Clear, unambiguous description of what happened or is proposed",
+  "stepsToReproduce": "1-2 concise sentences stating core context and issue/proposal only (no filler, no repeating Actual/Expected Result)",
   "expectedResult": "What should happen or desired behavior",
   "actualResult": "What actually failed or current behavior",
   "suspectedCause": "Brief technical hypothesis or null",

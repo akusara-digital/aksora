@@ -180,11 +180,13 @@ TEMPLATE FORMAT RULES:
   * CRITICAL TITLE RULE: Determine and use the real, detected feature or module name (e.g. [Image Studio], [Brainstorming], [Checkout], [Auth], [Orders]). NEVER output literal meta-strings like "[Feature/Module Name]", "[Module Name]", or "[TBD]".
 - Module: Clean name of the affected subsystem or feature (e.g. "Image Studio", "Brainstorming", "Checkout", "Auth").
 - Description:
-  * Clear, concise, and unambiguous explanation of what happens (or what is proposed), where it occurs, and its impact on the user or workflow (no fluff, no guessing).
+  * Maximum 1-2 crisp sentences (~20-35 words) stating ONLY the core context and issue/proposal.
+  * Keep fields non-overlapping: DO NOT repeat details already written in Actual Result / Expected Result (such as listing every UI option seen in a screenshot).
+  * NEVER add defensive meta-commentary or filler (e.g., "belum diidentifikasi dalam laporan ini", "not specified in this report", or generic "Dampaknya, pengguna harus menggunakan alternatif lain...") unless the user explicitly mentioned a specific impact.
 - Expected Result:
   * 1-2 clear, unambiguous sentences stating the exact expected or desired system behavior.
 - Actual Result:
-  * 1-2 clear, unambiguous sentences stating the exact observed failure (for Bug) or current neutral behavior (for Improvement/Feature).
+  * 1-2 clear, unambiguous sentences stating the exact observed failure (for Bug) or current neutral behavior (for Improvement/Feature), including specific UI items/errors observed.
 - CRITICAL RULE - NO ACCEPTANCE CRITERIA & NO NUMBERED STEPS:
   * DO NOT output "Acceptance Criteria", checkbox lists (☐), "Steps to Reproduce", or numbered steps (1. ..., 2. ...).
   * Output ONLY: Title, Description, Expected Result, Actual Result, Preconditions, Bug Type, Work Type, Severity, Priority, and Evidence.
@@ -197,10 +199,10 @@ TEMPLATE FORMAT RULES:
 STRICT FORMAT PRESETS:
 ${
   preset === "compact"
-    ? `STRICT FORMAT PRESET: Format Ringkas. Provide concise, unambiguous Description, Expected Result, Actual Result, and technical notes.`
+    ? `STRICT FORMAT PRESET: Format Ringkas. Keep Description to 1 crisp sentence, and Expected/Actual Result to 1 sentence each.`
     : preset === "technical"
-    ? `STRICT FORMAT PRESET: Format Teknis. Focus on endpoint/API, state updates, payload, response error, and clear Description with impact.`
-    : `STRICT FORMAT PRESET: Standard. Clear, unambiguous Description, Expected Result, and Actual Result.`
+    ? `STRICT FORMAT PRESET: Format Teknis. Keep Description to 1-2 concise sentences (focus on affected component/API/state without filler or repeating Actual Result).`
+    : `STRICT FORMAT PRESET: Standard. Keep Description to 1-2 concise sentences without repeating Actual/Expected Result.`
 }
 
 LANGUAGE & CLARITY RULES:
@@ -209,7 +211,7 @@ WHEN WRITING IN INDONESIAN:
 1. Gaya Bahasa: Lugas, jelas, spesifik, dan tidak ambigu. Rapikan kalimat singkat/santai user menjadi kalimat engineering yang utuh dan profesional.
 2. Istilah Teknis: JANGAN terjemahkan istilah teknis baku software engineering secara kaku (tetap gunakan: endpoint, API, payload, response, UI/UX, crash, timeout, query, token, session, console error, network log, status code 4xx/500, dsb).
 3. Format Judul (title): Untuk Bug gunakan "[NamaModul] - [Aksi/kondisi pemicu] menyebabkan [kegagalan spesifik]"; untuk Improvement/Feature gunakan "[NamaModul] - [Usulan peningkatan/fitur spesifik]".
-4. Description: Jelaskan konteks, lokasi/kondisi pemicu, dan dampaknya secara singkat dan jelas (tanpa Acceptance Criteria maupun langkah bernomor).
+4. Description: Maksimal 1-2 kalimat padat berisi konteks dan inti masalah/usulan; dilarang mengulang isi Actual/Expected Result atau menambah kalimat pengisi/filler.
 5. Expected Result & Actual Result: Maksimal 1-2 kalimat yang tegas dan tidak ambigu.
 
 MULTIMODAL (IMAGE / SCREENSHOT):
@@ -230,7 +232,7 @@ Return ONLY a valid JSON object (no markdown code blocks, no \`\`\`json):
   "bugType": "Functional",
   "workType": "Choose best match from [${allowedWorkTypesList.join(" | ")}] based on user intent (Bug vs Improvement vs New Feature vs Task)",
   "title": "[ModuleName] - Clear concise title",
-  "description": "Comprehensive explanation of what occurred or is proposed and its user/business impact",
+  "description": "1-2 concise sentences stating core context and issue/proposal only (no repetition of Actual/Expected Result, no filler)",
   "expectedResult": "Expected or desired outcome in 1-2 sentences",
   "actualResult": "Observed failure or current behavior in 1-2 sentences",
   "stepsToReproduce": "Clear, unambiguous description (no Acceptance Criteria, no numbered steps)",
