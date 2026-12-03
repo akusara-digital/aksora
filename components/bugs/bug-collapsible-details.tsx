@@ -235,7 +235,7 @@ export function BugCollapsibleDetails({
                 value={workType}
                 onChange={setWorkType}
                 options={workTypeOptions}
-                className="h-8 rounded-none border-slate-200 bg-white py-1 text-xs"
+                className="h-8 rounded-none border-slate-200 bg-white py-1 text-xs font-normal"
               />
             </div>
           )}
@@ -249,7 +249,7 @@ export function BugCollapsibleDetails({
                 value={environment}
                 onChange={setEnvironment}
                 options={environmentOptions}
-                className="h-8 rounded-none border-slate-200 bg-white py-1 text-xs"
+                className="h-8 rounded-none border-slate-200 bg-white py-1 text-xs font-normal"
               />
             </div>
           )}
@@ -263,7 +263,7 @@ export function BugCollapsibleDetails({
                 value={scopeLabel}
                 onChange={setScopeLabel}
                 options={scopeOptions}
-                className="h-8 rounded-none border-slate-200 bg-white py-1 text-xs"
+                className="h-8 rounded-none border-slate-200 bg-white py-1 text-xs font-normal"
               />
             </div>
           )}
