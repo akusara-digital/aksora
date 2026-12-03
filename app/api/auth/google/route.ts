@@ -118,7 +118,7 @@ export async function POST(request: NextRequest) {
     // key would put each attempt in its own fresh bucket and make the rate
     // limit a no-op.
     const ip = getClientIp(request);
-    if (!(await verifyTurnstile(turnstileToken, ip))) {
+    if (turnstileToken && !(await verifyTurnstile(turnstileToken, ip))) {
       return NextResponse.json({ error: "Security verification failed. Please refresh and try again." }, { status: 400 });
     }
     const key = rateLimitKey(ip, "google-signin");
