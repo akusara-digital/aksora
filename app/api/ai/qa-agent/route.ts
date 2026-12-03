@@ -215,22 +215,25 @@ Respond ONLY with valid JSON in this exact structure with no extra prose or mark
         return NextResponse.json({ error: "Bug description, title, or screenshot image is required" }, { status: 400 });
       }
 
-      const { workspaceMemory } = await getBugWorkspaceContext(user.activeWorkspaceId);
+      const { workspaceMemory, availableWorkTypes } = await getBugWorkspaceContext(user.activeWorkspaceId);
+      const allowedWorkTypes =
+        availableWorkTypes.length > 0 ? availableWorkTypes : ["Bug", "Improvement", "New Feature", "Task"];
 
       const systemPrompt = `You are a Senior QA Specialist and Vision Triage Engineer.
-Transform rough, informal bug notes and/or attached error screenshot into a standardized, professional engineering bug report.
+Transform rough, informal notes and/or attached screenshot into a standardized, professional engineering ticket.
+Classify "workType" strictly from [${allowedWorkTypes.join(", ")}] based on user intent (Bug for broken/error/crash behavior; Improvement/Enhancement for UX, missing validation, or workflow polish on a working feature; New Feature/Story for brand new capability; Task for operational/technical work). Do NOT default to Bug if the user is requesting an improvement.
 If a screenshot is provided:
 - Visually inspect any error banners, crash traces, HTTP 4xx/5xx status codes, broken alignment, missing assets, or abnormal UI state.
 - Accurately transcribe exact error messages or code traces seen in the image.
-- Set steps to reproduce that lead to the screen depicted in the image.
 ${workspaceMemory ? `\n${workspaceMemory}\n` : ""}
 Respond ONLY with valid JSON in this exact structure with no extra markdown:
 {
-  "title": "Clear concise bug title (e.g., [Checkout] Payment dialog displays 500 Internal Server Error)",
-  "stepsToReproduce": "1. Navigate to ...\\n2. Click on ...\\n3. Observe ...",
-  "expectedResult": "What should happen according to specs",
-  "actualResult": "What actually failed or occurred",
-  "suspectedCause": "Brief technical hypothesis (e.g., flexbox overflow or state update timing)",
+  "title": "Clear concise title (e.g., [Checkout] - Payment dialog displays 500 Internal Server Error, or [Home] - Add required validation for empty prompt)",
+  "workType": "Best match from [${allowedWorkTypes.join(" | ")}]",
+  "stepsToReproduce": "Clear, unambiguous description of what happened or is proposed",
+  "expectedResult": "What should happen or desired behavior",
+  "actualResult": "What actually failed or current behavior",
+  "suspectedCause": "Brief technical hypothesis or null",
   "suggestedSeverity": "Major", // Critical | Major | Minor | Low
   "suggestedDev": "Matched developer name from history or null",
   "suggestedScope": "Matched label from available labels or null"
@@ -252,16 +255,23 @@ Respond ONLY with valid JSON in this exact structure with no extra markdown:
         usage,
       });
 
-      const parsed = parseJsonSafe(res.content, {
-        title: currentTitle || "Untitled Bug Report",
-        stepsToReproduce: rawText || "Steps to be determined",
+      const parsed = parseJsonSafe<Record<string, unknown>>(res.content, {
+        title: currentTitle || "Untitled Issue Report",
+        workType: allowedWorkTypes[0] || "Bug",
+        stepsToReproduce: rawText || "Details to be determined",
         expectedResult: "Normal operational behavior",
-        actualResult: rawText || "Defect occurred",
+        actualResult: rawText || "Observed behavior",
         suspectedCause: "Under investigation",
         suggestedSeverity: "Major",
       });
 
-      return NextResponse.json({ data: { enhanced: parsed, provider, model } });
+      const { resolveWorkType } = await import("@/lib/ai-issue-agent");
+      const normalizedEnhanced = {
+        ...parsed,
+        workType: resolveWorkType(String(parsed.workType || ""), allowedWorkTypes),
+      };
+
+      return NextResponse.json({ data: { enhanced: normalizedEnhanced, provider, model } });
     }
 
     // 2b. Action: Autonomous Issue & Bug Agent (SnapTest style)
