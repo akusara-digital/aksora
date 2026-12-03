@@ -121,6 +121,77 @@ export async function GET() {
     },
   };
 
+  const hasSecret = Boolean(process.env.TURNSTILE_SECRET_KEY?.trim());
+  const hasSiteKey = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim());
+  const envChecks = [
+    { key: "DATABASE_URL", label: "PostgreSQL Connection", status: process.env.DATABASE_URL?.trim() ? "configured" : "missing" },
+    { key: "AUTH_SECRET", label: "Session Signing Secret", status: process.env.AUTH_SECRET?.trim() ? "configured" : "missing" },
+    { key: "VAULT_ENCRYPTION_KEY", label: "Vault / Tracker Encryption", status: process.env.VAULT_ENCRYPTION_KEY?.trim() ? "configured" : "missing" },
+    { key: "GOOGLE_CLIENT_ID", label: "Google OAuth SSO", status: process.env.GOOGLE_CLIENT_ID?.trim() ? "configured" : "missing" },
+    { key: "BLOB_READ_WRITE_TOKEN", label: "Vercel Blob Storage", status: blobConfigured ? "configured" : "missing" },
+    { key: "RESEND_API_KEY", label: "Transactional Email (Resend)", status: process.env.RESEND_API_KEY?.trim() ? "configured" : "missing" },
+    {
+      key: "TURNSTILE",
+      label: "Cloudflare Turnstile (Secret + Site Key)",
+      status: hasSecret && hasSiteKey ? "configured" : hasSecret || hasSiteKey ? "partial" : "missing",
+    },
+  ] as const;
+
+  let cleanupSummary = {
+    softDeletedTotal: 0,
+    softDeletedOver30d: 0,
+    inlineBase64Bugs: 0,
+  };
+  try {
+    const [bugDel, tcDel, taskDel, bugOld, tcOld, taskOld, inlineRow] = await Promise.all([
+      db.get<{ c: number }>(`SELECT COUNT(*)::int as c FROM "Bug" WHERE "deletedAt" IS NOT NULL`),
+      db.get<{ c: number }>(`SELECT COUNT(*)::int as c FROM "TestCase" WHERE "deletedAt" IS NOT NULL`),
+      db.get<{ c: number }>(`SELECT COUNT(*)::int as c FROM "Task" WHERE "deletedAt" IS NOT NULL`),
+      db.get<{ c: number }>(`SELECT COUNT(*)::int as c FROM "Bug" WHERE "deletedAt" IS NOT NULL AND "deletedAt" < NOW() - INTERVAL '30 days'`),
+      db.get<{ c: number }>(`SELECT COUNT(*)::int as c FROM "TestCase" WHERE "deletedAt" IS NOT NULL AND "deletedAt" < NOW() - INTERVAL '30 days'`),
+      db.get<{ c: number }>(`SELECT COUNT(*)::int as c FROM "Task" WHERE "deletedAt" IS NOT NULL AND "deletedAt" < NOW() - INTERVAL '30 days'`),
+      db.get<{ c: number }>(`SELECT COUNT(*)::int as c FROM "Bug" WHERE "deletedAt" IS NULL AND "evidence" LIKE 'data:image/%'`),
+    ]);
+    cleanupSummary = {
+      softDeletedTotal: Number(bugDel?.c || 0) + Number(tcDel?.c || 0) + Number(taskDel?.c || 0),
+      softDeletedOver30d: Number(bugOld?.c || 0) + Number(tcOld?.c || 0) + Number(taskOld?.c || 0),
+      inlineBase64Bugs: Number(inlineRow?.c || 0),
+    };
+  } catch {
+    // non-blocking
+  }
+
+  let aiUsageTop: Array<{ workspace: string; calls: number; tokens: number; failures: number }> = [];
+  try {
+    aiUsageTop = await db.query<{ workspace: string; calls: number; tokens: number; failures: number }>(
+      `SELECT COALESCE(w."name", 'Unassigned') AS "workspace",
+              COUNT(*)::int AS "calls",
+              COALESCE(SUM(a."promptTokens" + a."completionTokens"), 0)::int AS "tokens",
+              COALESCE(SUM(CASE WHEN a."success" = 1 THEN 0 ELSE 1 END), 0)::int AS "failures"
+       FROM "AiUsageLog" a
+       LEFT JOIN "Workspace" w ON w."id" = a."workspaceId"
+       WHERE a."createdAt" >= NOW() - INTERVAL '30 days'
+       GROUP BY 1
+       ORDER BY "tokens" DESC
+       LIMIT 8`,
+    );
+  } catch {
+    aiUsageTop = [];
+  }
+
+  let failingWebhooks: Array<{ id: number; url: string; lastStatus: number | null; failureCount: number; lastTriggeredAt: string | null }> = [];
+  try {
+    failingWebhooks = await db.query<{ id: number; url: string; lastStatus: number | null; failureCount: number; lastTriggeredAt: string | null }>(
+      `SELECT "id", "url", "lastStatus", "failureCount", "lastTriggeredAt"
+       FROM "Webhook"
+       WHERE "failureCount" > 0 OR ("lastStatus" IS NOT NULL AND "lastStatus" >= 400)
+       ORDER BY "failureCount" DESC, "lastTriggeredAt" DESC NULLS LAST
+       LIMIT 10`,
+    );
+  } catch {
+    failingWebhooks = [];
+  }
+
   return NextResponse.json(
     {
       data: {
@@ -133,6 +204,10 @@ export async function GET() {
         blob: blobStorage,
         runtime,
         totals: platformTotals,
+        envChecks,
+        cleanupSummary,
+        aiUsageTop,
+        failingWebhooks,
       },
     },
     { headers: { "Cache-Control": "no-store" } },

@@ -268,6 +268,7 @@ export function AppWrapper({ children }: AppWrapperProps) {
           onToggle={() => setCollapsed(!collapsed)}
           onLogout={() => setShowLogoutConfirm(true)}
           userRole={user?.role || ""}
+          userEmail={user?.email || ""}
         />
       </div>
       <div className="flex flex-1 flex-col min-w-0">

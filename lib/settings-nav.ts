@@ -185,8 +185,15 @@ export function getSettingsGroups({
     groups.push({
       id: "platform-admin",
       title: "Platform Administration",
-      description: "Restricted infrastructure, database storage, and Vercel Blob diagnostics.",
+      description: "Restricted platform management, database storage, and Vercel Blob diagnostics.",
       items: [
+        {
+          title: "Admin Dashboard",
+          shortTitle: "Admin Panel",
+          description: "Manage platform workspaces, revenue, tickets, audit logs, and abuse monitor.",
+          href: "/admin/overview",
+          icon: "shield-check",
+        },
         {
           title: "Global Infra & Storage",
           shortTitle: "Global Infra",

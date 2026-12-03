@@ -25,6 +25,7 @@ vi.mock("@vercel/blob", () => ({
 }));
 
 import { GET } from "@/app/api/admin/storage-monitor/route";
+import { POST as PURGE_POST } from "@/app/api/admin/storage-monitor/purge/route";
 
 describe("GET /api/admin/storage-monitor", () => {
   beforeEach(() => {
@@ -87,5 +88,37 @@ describe("GET /api/admin/storage-monitor", () => {
     expect(json.data.blob.objectCount).toBe(2);
     expect(json.data.blob.usedBytes).toBe(3072);
     expect(json.data.totals.bugs).toBe(5);
+    expect(Array.isArray(json.data.envChecks)).toBe(true);
+  });
+});
+
+describe("POST /api/admin/storage-monitor/purge", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("returns 403 for non-owner email", async () => {
+    mocks.getCurrentUser.mockResolvedValue({
+      id: 2,
+      email: "admin@akusaradigital.com",
+      role: "superadmin",
+      company: "",
+    });
+    const res = await PURGE_POST();
+    expect(res.status).toBe(403);
+  });
+
+  it("purges expired soft-deleted rows for platform owner", async () => {
+    mocks.getCurrentUser.mockResolvedValue({
+      id: 1,
+      email: "contact.akusaradigital@gmail.com",
+      role: "superadmin",
+      company: "",
+    });
+    mocks.dbQuery.mockResolvedValue([{ id: 10 }, { id: 11 }]);
+    const res = await PURGE_POST();
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.data.totalDeleted).toBe(10);
   });
 });

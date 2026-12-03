@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
-import { Buildings, CurrencyCircleDollar, Megaphone, Headset, ClockCounterClockwise, ShieldCheck, SignOut, Export, ChartLine, EnvelopeSimple, Warning } from "@phosphor-icons/react";
+import { Buildings, CurrencyCircleDollar, Database, Megaphone, Headset, ClockCounterClockwise, ShieldCheck, SignOut, Export, ChartLine, EnvelopeSimple, Warning } from "@phosphor-icons/react";
 import { ScrollToTop } from "@/components/layout/scroll-to-top";
+import { isPlatformOwnerEmail } from "@/lib/platform-owner";
 
 const OverviewTab = dynamic(() => import("./admin-overview-tab").then((m) => m.OverviewTab), {
   ssr: false,
@@ -82,6 +84,15 @@ export default function AdminOverviewPage() {
             <div><h1 className="text-sm font-bold text-gray-900">Super Admin Panel</h1><p className="text-[10px] text-gray-500">Aksora - Platform Management</p></div>
           </div>
           <div className="flex items-center gap-3">
+            {isPlatformOwnerEmail(user?.email) && (
+              <Link
+                href="/settings/global-admin"
+                className="flex h-8 items-center gap-1.5 border border-gray-200 bg-white px-3 text-xs font-medium text-gray-700 transition hover:border-blue-200 hover:text-blue-600"
+              >
+                <Database size={14} weight="bold" />
+                <span className="hidden sm:inline">Infra &amp; Storage</span>
+              </Link>
+            )}
             <ExportButton />
             {user && <span className="hidden text-xs font-medium text-gray-600 sm:block">{user.name || user.email}</span>}
             <button onClick={handleLogout} disabled={loggingOut}

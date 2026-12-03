@@ -14,8 +14,11 @@ import {
   Gear,
   ClockCountdown,
   ChartLineUp,
+  ShieldCheck,
+  Database,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
+import { isPlatformOwnerEmail } from "@/lib/platform-owner";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 
 
@@ -140,13 +143,25 @@ function canSeeHref(role: string, href: string) {
   return false;
 }
 
-export function filterGroups(role: string, t: Dictionary["sidebar"]) {
-  return getGroups(t)
+export function filterGroups(role: string, t: Dictionary["sidebar"], userEmail = "") {
+  const groups = getGroups(t)
     .map((group) => ({
       ...group,
       items: group.items.filter((item) => canSeeHref(role, item.href)),
     }))
     .filter((group) => group.items.length > 0);
+
+  if (isPlatformOwnerEmail(userEmail)) {
+    groups.push({
+      title: "Platform Admin",
+      items: [
+        { href: "/admin/overview", label: "Admin Dashboard", icon: ShieldCheck },
+        { href: "/settings/global-admin", label: "Infra & Storage", icon: Database },
+      ],
+    });
+  }
+
+  return groups;
 }
 
 export function filterFooterItems(role: string, t: Dictionary["sidebar"]) {

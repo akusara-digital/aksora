@@ -74,17 +74,19 @@ export function Sidebar({
   collapsed,
   onToggle,
   userRole = "",
+  userEmail = "",
 }: {
   collapsed: boolean;
   onToggle: () => void;
   onLogout?: () => void;
   userRole?: string;
+  userEmail?: string;
 }) {
   const pathname = usePathname();
   const { dict: t } = useTranslation();
   const [tooltip, setTooltip] = useState<TooltipState>(null);
   const role = normalizeRole(userRole);
-  const visibleGroups = filterGroups(role, t.sidebar);
+  const visibleGroups = filterGroups(role, t.sidebar, userEmail);
   const footerItems = filterFooterItems(role, t.sidebar);
 
   const bugsnapHref = process.env.NEXT_PUBLIC_BUGSNAP_URL || "https://bugsnap.akusaraproject.my.id";

@@ -1,8 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ArrowsClockwise, Cloud, Cpu, Database, HardDrives, WarningCircle } from "@phosphor-icons/react";
+import Link from "next/link";
+import { ArrowsClockwise, Cloud, Cpu, Database, HardDrives, ShieldCheck, WarningCircle } from "@phosphor-icons/react";
 import { InlineAlert } from "@/components/ui/inline-alert";
+import {
+  GlobalInfraExtraPanels,
+  type AiUsageItem,
+  type CleanupSummary,
+  type EnvCheckItem,
+  type FailingWebhookItem,
+} from "@/components/settings/global-infra-panels";
 
 interface StorageMonitorData {
   checkedAt: string;
@@ -42,6 +50,10 @@ interface StorageMonitorData {
     testCases: number;
     attachments: number;
   };
+  envChecks?: EnvCheckItem[];
+  cleanupSummary?: CleanupSummary;
+  aiUsageTop?: AiUsageItem[];
+  failingWebhooks?: FailingWebhookItem[];
 }
 
 export function GlobalInfraMonitor() {
@@ -85,15 +97,24 @@ export function GlobalInfraMonitor() {
             {data?.checkedAt ? ` Last checked ${new Date(data.checkedAt).toLocaleTimeString()}.` : ""}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => void load()}
-          disabled={loading}
-          className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer disabled:opacity-50"
-        >
-          <ArrowsClockwise size={14} weight="bold" className={loading ? "animate-spin text-blue-600" : ""} />
-          <span>{loading ? "Refreshing..." : "Refresh"}</span>
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          <Link
+            href="/admin/overview"
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+          >
+            <ShieldCheck size={14} weight="bold" className="text-blue-600" />
+            <span>Admin Dashboard</span>
+          </Link>
+          <button
+            type="button"
+            onClick={() => void load()}
+            disabled={loading}
+            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer disabled:opacity-50"
+          >
+            <ArrowsClockwise size={14} weight="bold" className={loading ? "animate-spin text-blue-600" : ""} />
+            <span>{loading ? "Refreshing..." : "Refresh"}</span>
+          </button>
+        </div>
       </div>
 
       {error && <InlineAlert variant="error" message={error} />}
@@ -257,6 +278,13 @@ export function GlobalInfraMonitor() {
               </table>
             </div>
           </div>
+          <GlobalInfraExtraPanels
+            envChecks={data.envChecks}
+            cleanupSummary={data.cleanupSummary}
+            aiUsageTop={data.aiUsageTop}
+            failingWebhooks={data.failingWebhooks}
+            onPurged={() => void load()}
+          />
         </>
       ) : null}
     </div>
