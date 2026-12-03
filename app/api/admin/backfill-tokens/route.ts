@@ -1,7 +1,7 @@
 import { randomBytes } from "crypto";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { isPlatformSuperAdmin } from "@/lib/roles";
+import { isAuthorizedPlatformAdmin } from "@/lib/platform-owner";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +25,7 @@ export async function POST() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (!isPlatformSuperAdmin(user.role, user.company)) {
+  if (!isAuthorizedPlatformAdmin(user)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
   }
 

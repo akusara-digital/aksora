@@ -52,7 +52,7 @@ export async function GET() {
       LEFT JOIN (SELECT "company", COUNT(*) as cnt FROM "Task" WHERE "deletedAt" IS NULL GROUP BY "company") t ON t."company" = u."company"
       LEFT JOIN (SELECT "company", COUNT(*) as cnt FROM "TestCase" WHERE "deletedAt" IS NULL GROUP BY "company") tc ON tc."company" = u."company"
       LEFT JOIN (SELECT "company", COUNT(*) as cnt FROM "Sprint" WHERE "deletedAt" IS NULL GROUP BY "company") s ON s."company" = u."company"
-      WHERE COALESCE(u."company", '') != '' AND COALESCE(u."deletedAt", '') = ''
+      WHERE COALESCE(u."company", '') != '' AND (u."deletedAt" IS NULL OR u."deletedAt"::text = '')
       GROUP BY u."company"
       ORDER BY "totalUsers" DESC`
     );

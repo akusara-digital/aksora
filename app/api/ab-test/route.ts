@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { isPlatformSuperAdmin } from "@/lib/roles";
+import { isAuthorizedPlatformAdmin } from "@/lib/platform-owner";
 import { checkMemoryRateLimit } from "@/lib/rate-limit";
 import { db } from "@/lib/db";
 
@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if (!isPlatformSuperAdmin(user.role, user.company)) {
+  if (!isAuthorizedPlatformAdmin(user)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
