@@ -409,10 +409,10 @@ export function StreamlinedBugForm({
           />
         </div>
 
-        {/* Row 2: SEVERITY, PRIORITY, & BUG TYPE */}
+        {/* Row 2: SEVERITY, PRIORITY, BUG TYPE, & WORK TYPE */}
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-          {/* Severity (5 cols) */}
-          <div className="sm:col-span-5">
+          {/* Severity */}
+          <div className={jiraTracker && jiraIssueTypes.length > 0 ? "sm:col-span-4" : "sm:col-span-5"}>
             <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1.5">
               Severity
             </span>
@@ -439,8 +439,8 @@ export function StreamlinedBugForm({
             </div>
           </div>
 
-          {/* Priority (4 cols) */}
-          <div className="sm:col-span-4">
+          {/* Priority */}
+          <div className={jiraTracker && jiraIssueTypes.length > 0 ? "sm:col-span-3" : "sm:col-span-4"}>
             <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1.5">
               Priority
             </span>
@@ -466,8 +466,8 @@ export function StreamlinedBugForm({
             </div>
           </div>
 
-          {/* Bug Type (3 cols) */}
-          <div className="sm:col-span-3">
+          {/* Bug Type */}
+          <div className={jiraTracker && jiraIssueTypes.length > 0 ? "sm:col-span-2" : "sm:col-span-3"}>
             <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1.5">
               Bug Type
             </span>
@@ -478,6 +478,21 @@ export function StreamlinedBugForm({
               className="h-8.5 rounded-md py-1 text-xs"
             />
           </div>
+
+          {/* Work Type (Jira / Issue Tracker) */}
+          {jiraTracker && jiraIssueTypes.length > 0 && (
+            <div className="sm:col-span-3">
+              <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                Work Type ({jiraTracker.kind === "github" ? "GitHub" : jiraTracker.kind.charAt(0).toUpperCase() + jiraTracker.kind.slice(1)})
+              </span>
+              <CustomSelect
+                value={jiraWorkType}
+                onChange={setJiraWorkType}
+                options={jiraIssueTypes.map((it) => ({ value: it, label: it }))}
+                className="h-8.5 rounded-md py-1 text-xs"
+              />
+            </div>
+          )}
         </div>
 
         {/* Row 3: DESCRIPTION & ACCEPTANCE CRITERIA */}

@@ -78,6 +78,15 @@ export function resolveWorkType(rawWorkType: string, allowedWorkTypes: string[])
   return allowedWorkTypes[0] || "Bug";
 }
 
+export function sanitizeIssueDescription(text: string): string {
+  return text
+    .replace(/[^.!?]*\bbelum diidentifikasi dalam laporan ini\b[^.!?]*[.!?]?/gi, "")
+    .replace(/[^.!?]*\bnot specified in this report\b[^.!?]*[.!?]?/gi, "")
+    .replace(/[^.!?]*\btidak disebutkan dalam laporan\b[^.!?]*[.!?]?/gi, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
 export async function actionIssueAgent(
   payload: IssueAgentPayload,
   ai: ActionAiContext
@@ -180,9 +189,8 @@ TEMPLATE FORMAT RULES:
   * CRITICAL TITLE RULE: Determine and use the real, detected feature or module name (e.g. [Image Studio], [Brainstorming], [Checkout], [Auth], [Orders]). NEVER output literal meta-strings like "[Feature/Module Name]", "[Module Name]", or "[TBD]".
 - Module: Clean name of the affected subsystem or feature (e.g. "Image Studio", "Brainstorming", "Checkout", "Auth").
 - Description:
-  * Maximum 1-2 crisp sentences (~20-35 words) stating ONLY the core context and issue/proposal.
-  * Keep fields non-overlapping: DO NOT repeat details already written in Actual Result / Expected Result (such as listing every UI option seen in a screenshot).
-  * NEVER add defensive meta-commentary or filler (e.g., "belum diidentifikasi dalam laporan ini", "not specified in this report", or generic "Dampaknya, pengguna harus menggunakan alternatif lain...") unless the user explicitly mentioned a specific impact.
+  * Write 2-3 clear, self-contained sentences (~25-55 words) explaining the context, what happens (or what is proposed), and why it matters to the user flow so any engineer understands without guessing.
+  * Keep it balanced: NOT overly terse/cryptic, and NOT bloated. Do NOT repeat the exact list of UI options or error strings already written in Actual Result, and NEVER add meta-filler (e.g., "belum diidentifikasi dalam laporan ini", "not specified in this report").
 - Expected Result:
   * 1-2 clear, unambiguous sentences stating the exact expected or desired system behavior.
 - Actual Result:
@@ -199,10 +207,10 @@ TEMPLATE FORMAT RULES:
 STRICT FORMAT PRESETS:
 ${
   preset === "compact"
-    ? `STRICT FORMAT PRESET: Format Ringkas. Keep Description to 1 crisp sentence, and Expected/Actual Result to 1 sentence each.`
+    ? `STRICT FORMAT PRESET: Format Ringkas. Keep Description to 1-2 clear sentences, and Expected/Actual Result to 1 sentence each.`
     : preset === "technical"
-    ? `STRICT FORMAT PRESET: Format Teknis. Keep Description to 1-2 concise sentences (focus on affected component/API/state without filler or repeating Actual Result).`
-    : `STRICT FORMAT PRESET: Standard. Keep Description to 1-2 concise sentences without repeating Actual/Expected Result.`
+    ? `STRICT FORMAT PRESET: Format Teknis. Keep Description to 2-3 clear sentences focusing on affected component/API/state and workflow context without filler or repeating Actual Result.`
+    : `STRICT FORMAT PRESET: Standard. Keep Description to 2-3 clear, self-contained sentences without filler or repeating Actual/Expected Result.`
 }
 
 LANGUAGE & CLARITY RULES:
@@ -211,7 +219,7 @@ WHEN WRITING IN INDONESIAN:
 1. Gaya Bahasa: Lugas, jelas, spesifik, dan tidak ambigu. Rapikan kalimat singkat/santai user menjadi kalimat engineering yang utuh dan profesional.
 2. Istilah Teknis: JANGAN terjemahkan istilah teknis baku software engineering secara kaku (tetap gunakan: endpoint, API, payload, response, UI/UX, crash, timeout, query, token, session, console error, network log, status code 4xx/500, dsb).
 3. Format Judul (title): Untuk Bug gunakan "[NamaModul] - [Aksi/kondisi pemicu] menyebabkan [kegagalan spesifik]"; untuk Improvement/Feature gunakan "[NamaModul] - [Usulan peningkatan/fitur spesifik]".
-4. Description: Maksimal 1-2 kalimat padat berisi konteks dan inti masalah/usulan; dilarang mengulang isi Actual/Expected Result atau menambah kalimat pengisi/filler.
+4. Description: Tulis 2-3 kalimat yang jelas, utuh, dan mudah dipahami (jangan terlalu singkat sampai membingungkan, dan jangan bertele-tele); jelaskan konteks serta inti masalah/usulan tanpa mengulang detail Actual Result atau menambah kalimat pengisi/filler.
 5. Expected Result & Actual Result: Maksimal 1-2 kalimat yang tegas dan tidak ambigu.
 
 MULTIMODAL (IMAGE / SCREENSHOT):
@@ -232,7 +240,7 @@ Return ONLY a valid JSON object (no markdown code blocks, no \`\`\`json):
   "bugType": "Functional",
   "workType": "Choose best match from [${allowedWorkTypesList.join(" | ")}] based on user intent (Bug vs Improvement vs New Feature vs Task)",
   "title": "[ModuleName] - Clear concise title",
-  "description": "1-2 concise sentences stating core context and issue/proposal only (no repetition of Actual/Expected Result, no filler)",
+  "description": "2-3 clear, self-contained sentences explaining context and core issue/proposal without filler or repeating Actual Result",
   "expectedResult": "Expected or desired outcome in 1-2 sentences",
   "actualResult": "Observed failure or current behavior in 1-2 sentences",
   "stepsToReproduce": "Clear, unambiguous description (no Acceptance Criteria, no numbered steps)",
@@ -327,12 +335,14 @@ Return ONLY a valid JSON object (no markdown code blocks, no \`\`\`json):
 
   const extractedUrl = String(payload.prompt || "").match(/https?:\/\/[^\s)]+/i)?.[0] || "";
 
-  const rawDesc = String(parsed.description || "").trim().replace(/^Description:\s*/i, "");
-  let rawSteps = String(parsed.stepsToReproduce || "")
-    .trim()
-    .replace(/^Description:\s*/i, "")
-    .replace(/\n{0,2}Acceptance Criteria:[\s\S]*$/i, "")
-    .trim();
+  const rawDesc = sanitizeIssueDescription(String(parsed.description || "").trim().replace(/^Description:\s*/i, ""));
+  let rawSteps = sanitizeIssueDescription(
+    String(parsed.stepsToReproduce || "")
+      .trim()
+      .replace(/^Description:\s*/i, "")
+      .replace(/\n{0,2}Acceptance Criteria:[\s\S]*$/i, "")
+      .trim(),
+  );
 
   if (rawDesc) {
     rawSteps = rawDesc;

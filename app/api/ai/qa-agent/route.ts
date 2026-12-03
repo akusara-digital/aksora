@@ -72,7 +72,7 @@ async function getBugWorkspaceContext(workspaceId?: number | null) {
       const knownModules = Array.from(new Set(recentBugs.map((b) => b.module).filter(Boolean)));
       const knownDevs = Array.from(new Set(recentBugs.map((b) => b.suggestedDev).filter(Boolean)));
       const recentTitles = recentBugs.slice(0, 4).map((b) => b.title).filter(Boolean);
-      workspaceMemory = `WORKSPACE DEFECT CONTEXT & MODULE MEMORY:\n- Known Modules: ${knownModules.join(", ")}${knownDevs.length > 0 ? `\n- Known Devs: ${knownDevs.join(", ")}` : ""}\n- Recent Reported Bugs in workspace:\n  * ${recentTitles.join("\n  * ")}`;
+      workspaceMemory = `WORKSPACE DEFECT CONTEXT & MODULE MEMORY:\n- Known Modules: ${knownModules.join(", ")}${knownDevs.length > 0 ? `\n- Known Devs: ${knownDevs.join(", ")}` : ""}\n- Recent Reported Bugs in workspace (match this [Module] naming & clear style):\n  * ${recentTitles.join("\n  * ")}`;
     }
     if (availableWorkTypes.length > 0) {
       workspaceMemory = `${workspaceMemory ? `${workspaceMemory}\n` : ""}AVAILABLE JIRA WORK TYPES: ${availableWorkTypes.join(", ")}. Choose the most accurate workType from this list for the ticket.`;
@@ -230,7 +230,7 @@ Respond ONLY with valid JSON in this exact structure with no extra markdown:
 {
   "title": "Clear concise title (e.g., [Checkout] - Payment dialog displays 500 Internal Server Error, or [Home] - Add required validation for empty prompt)",
   "workType": "Best match from [${allowedWorkTypes.join(" | ")}]",
-  "stepsToReproduce": "1-2 concise sentences stating core context and issue/proposal only (no filler, no repeating Actual/Expected Result)",
+  "stepsToReproduce": "2-3 clear, self-contained sentences explaining context and core issue/proposal without filler or repeating Actual/Expected Result",
   "expectedResult": "What should happen or desired behavior",
   "actualResult": "What actually failed or current behavior",
   "suspectedCause": "Brief technical hypothesis or null",

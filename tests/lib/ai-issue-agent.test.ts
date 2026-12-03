@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { actionIssueAgent, resolveWorkType } from "@/lib/ai-issue-agent";
+import { actionIssueAgent, resolveWorkType, sanitizeIssueDescription } from "@/lib/ai-issue-agent";
 import * as aiService from "@/lib/ai-service";
 
 describe("actionIssueAgent", () => {
@@ -190,8 +190,13 @@ describe("actionIssueAgent", () => {
     const llmArgs = callLLMSpy.mock.calls[0][0];
     expect(llmArgs.systemPrompt).toContain("WORK TYPE CLASSIFICATION RULES");
     expect(llmArgs.systemPrompt).toContain("SHORT-INPUT POLISHING");
-    expect(llmArgs.systemPrompt).toContain("Maximum 1-2 crisp sentences");
+    expect(llmArgs.systemPrompt).toContain("Write 2-3 clear, self-contained sentences");
     expect(llmArgs.userPrompt).toContain("Work Type: Improvement");
+    expect(
+      sanitizeIssueDescription(
+        "Model VanApp belum muncul di picker ChatGPT. Model VanApp yang belum tampil belum diidentifikasi dalam laporan ini.",
+      ),
+    ).toBe("Model VanApp belum muncul di picker ChatGPT.");
 
     callLLMSpy.mockRestore();
   });

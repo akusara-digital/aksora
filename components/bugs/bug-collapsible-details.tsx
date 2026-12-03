@@ -226,20 +226,6 @@ export function BugCollapsibleDetails({
             />
           </div>
 
-          {trackerConnected && setWorkType && workTypeOptions.length > 0 && (
-            <div>
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                Work Type ({trackerKind === "github" ? "GitHub" : trackerKind.charAt(0).toUpperCase() + trackerKind.slice(1)})
-              </label>
-              <CustomSelect
-                value={workType}
-                onChange={setWorkType}
-                options={workTypeOptions}
-                className="h-8 rounded-none border-slate-200 bg-white py-1 text-xs font-normal"
-              />
-            </div>
-          )}
-
           {trackerConnected && setEnvironment && environmentOptions.length > 0 && (
             <div>
               <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
