@@ -201,11 +201,11 @@ export function BugCollapsibleDetails({
           </label>
           <AutoResizeTextarea
             rows={1}
-            minHeight={32}
+            minHeight={30}
             value={moduleName}
             onChange={(e) => setModuleName(e.target.value)}
             placeholder="e.g. Checkout flow"
-            className="w-full rounded-none border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-blue-500"
+            className="block w-full rounded-none border border-slate-200 bg-white px-2.5 py-1.5 text-xs leading-tight text-slate-700 outline-none focus:border-blue-500"
           />
         </div>
       </div>
