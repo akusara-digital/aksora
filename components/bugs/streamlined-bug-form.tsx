@@ -84,6 +84,17 @@ export function StreamlinedBugForm({
   const [expectedResult, setExpectedResult] = useState(() => String(initialData?.expectedResult || ""));
   const [actualResult, setActualResult] = useState(() => String(initialData?.actualResult || ""));
 
+  // Warning only (never blocks saving): wording that clashes with the chosen severity.
+  const severityMismatch = (() => {
+    const text = `${title} ${stepsToReproduce} ${actualResult} ${expectedResult}`.toLowerCase();
+    if (!text.trim()) return null;
+    const severe = /\b(crash|data loss|security|blocker|cannot login|can't login|500|down|payment failed)\b/.test(text);
+    const cosmetic = /\b(typo|spelling|alignment|colou?r|padding|margin|font|cosmetic)\b/.test(text);
+    if (severity === "low" && severe) return "This sounds severe (crash, data loss, security or outage). Consider raising severity.";
+    if (severity === "critical" && !severe && cosmetic) return "This sounds cosmetic. Critical may be too high.";
+    return null;
+  })();
+
   // Jira Integration state
   const [jiraTracker, setJiraTracker] = useState<{ id: number; name: string; kind: string } | null>(null);
 
@@ -417,6 +428,9 @@ export function StreamlinedBugForm({
             <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1.5">
               Severity
             </span>
+            {severityMismatch && (
+              <p className="text-[11px] text-amber-700">{severityMismatch}</p>
+            )}
             <div className="grid grid-cols-4 gap-1">
               {SEVERITY_OPTIONS.map((opt) => {
                 const isSelected = severity === opt.value;
