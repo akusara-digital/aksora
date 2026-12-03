@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { isPlatformSuperAdmin } from "@/lib/roles";
+import { isAuthorizedPlatformAdmin } from "@/lib/platform-owner";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ const PLAN_PRICES: Record<string, number> = {
 
 export async function GET() {
   const user = await getCurrentUser();
-  if (!user || !isPlatformSuperAdmin(user.role, user.company)) {
+  if (!user || !isAuthorizedPlatformAdmin(user)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 

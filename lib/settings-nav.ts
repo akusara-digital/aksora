@@ -191,7 +191,7 @@ export function getSettingsGroups({
           title: "Admin Dashboard",
           shortTitle: "Admin Panel",
           description: "Manage platform workspaces, revenue, tickets, audit logs, and abuse monitor.",
-          href: "/admin/overview",
+          href: "/settings/admin-dashboard",
           icon: "shield-check",
         },
         {

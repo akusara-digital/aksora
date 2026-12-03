@@ -99,7 +99,7 @@ export function GlobalInfraMonitor() {
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <Link
-            href="/admin/overview"
+            href="/settings/admin-dashboard"
             className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
           >
             <ShieldCheck size={14} weight="bold" className="text-blue-600" />

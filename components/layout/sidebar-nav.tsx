@@ -155,7 +155,7 @@ export function filterGroups(role: string, t: Dictionary["sidebar"], userEmail =
     groups.push({
       title: "Platform Admin",
       items: [
-        { href: "/admin/overview", label: "Admin Dashboard", icon: ShieldCheck },
+        { href: "/settings/admin-dashboard", label: "Admin Dashboard", icon: ShieldCheck },
         { href: "/settings/global-admin", label: "Infra & Storage", icon: Database },
       ],
     });
