@@ -21,9 +21,10 @@ import { toast } from "@/components/ui/toast";
 interface AiEngineControlsProps {
   onNavigateToSettings?: () => void;
   leadingSlot?: React.ReactNode;
+  memoryTooltip?: string;
 }
 
-export function AiEngineControls({ onNavigateToSettings, leadingSlot }: AiEngineControlsProps) {
+export function AiEngineControls({ onNavigateToSettings, leadingSlot, memoryTooltip }: AiEngineControlsProps) {
   const [engine, setEngine] = useState<{ provider: string; model: string }>({ provider: "", model: "" });
   const [models, setModels] = useState<string[]>([]);
   const [pinging, setPinging] = useState(false);
@@ -161,6 +162,18 @@ export function AiEngineControls({ onNavigateToSettings, leadingSlot }: AiEngine
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-[11px] font-medium text-slate-500">
       {leadingSlot}
+
+      {memoryTooltip && (
+        <span
+          title={memoryTooltip}
+          className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md bg-slate-100 px-2 text-[10px] font-bold text-slate-600 cursor-help whitespace-nowrap"
+        >
+          <span>Memory Active</span>
+          <span className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full bg-slate-200 text-[9px] font-bold text-slate-600">
+            ?
+          </span>
+        </span>
+      )}
 
       <span className="inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap px-1">
         <span className={cn("inline-block h-1.5 w-1.5 rounded-full", statusDot)} />

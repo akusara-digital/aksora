@@ -512,12 +512,10 @@ export function QuickTestPlanModal({
                     </div>
 
                     {/* AI Engine Status, Model Selector, Ping & Settings */}
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 font-medium">
-                      <span className="inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
-                        Memory Active
-                      </span>
-                      <AiEngineControls onNavigateToSettings={onClose} />
-                    </div>
+                    <AiEngineControls
+                      onNavigateToSettings={onClose}
+                      memoryTooltip="Uses workspace AI memory and project context to structure test plans."
+                    />
                   </div>
                 </div>
               </div>

@@ -353,17 +353,7 @@ const MAX_IMAGES = 10;
             {/* Right: Active AI Engine & Workspace Memory from settings */}
             <AiEngineControls
               onNavigateToSettings={() => onCancel?.()}
-              leadingSlot={
-                <span
-                  title="Uses workspace AI memory, custom rules, and past bug history (modules & assignees) to auto-fill and structure reports."
-                  className="inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 cursor-help"
-                >
-                  <span>Memory Active</span>
-                  <span className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full bg-slate-200 text-[9px] font-bold text-slate-600">
-                    ?
-                  </span>
-                </span>
-              }
+              memoryTooltip="Uses workspace AI memory, custom rules, and past bug history (modules & assignees) to auto-fill and structure reports."
             />
           </div>
           {showErrorLog && (
