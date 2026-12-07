@@ -314,16 +314,22 @@ export async function actionAnalyzeScreenshot(
   const { imageBase64, mimeType = "image/png", additionalContext = "" } = payload;
   if (!imageBase64) throw new Error("Screenshot image is required");
 
+  const { BUG_WRITING_CLARITY_RULES } = await import("@/lib/ai-issue-agent");
+
   const systemPrompt = `You are a QA Vision Specialist.
 Analyze the provided screenshot (error modal, console log, UI layout glitch, or mobile crash).
-Extract all visible error messages, identify visual defects, and structure into a complete bug ticket.
+Extract all visible error messages, identify visual defects, and structure into a clear, unambiguous bug ticket.
+Never copy unrelated user-generated content visible in the screenshot (sample prompts, generated text, captions) into the ticket unless it is part of the error itself.
+
+${BUG_WRITING_CLARITY_RULES}
+
 Respond ONLY with valid JSON:
 {
-  "extractedText": "Any text or error codes extracted from screenshot",
-  "title": "Clear concise bug title (e.g. [Billing] Payment dialog displays 500 Internal Server Error)",
-  "stepsToReproduce": "1. Open view seen in screenshot\\n2. Observe state",
-  "expectedResult": "Expected clean visual/system behavior",
-  "actualResult": "Defect observed in screenshot",
+  "extractedText": "Exact text or error codes extracted from screenshot",
+  "title": "[ModuleName] - Specific concise bug title (e.g. [Billing] - Payment dialog displays 500 Internal Server Error)",
+  "stepsToReproduce": "2-3 direct, factual sentences stating where on screen the defect appears and what triggers it",
+  "expectedResult": "1-2 sentences stating the exact verifiable UI or system outcome expected",
+  "actualResult": "1-2 sentences stating the exact defect or error message visible in the screenshot",
   "suggestedSeverity": "Major" // Critical | Major | Minor | Low
 }`;
 

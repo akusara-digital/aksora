@@ -78,13 +78,32 @@ export function resolveWorkType(rawWorkType: string, allowedWorkTypes: string[])
   return allowedWorkTypes[0] || "Bug";
 }
 
+export const BUG_WRITING_CLARITY_RULES = `LANGUAGE, CLARITY & ANTI-AMBIGUITY RULES (STRICT):
+1. Language Consistency:
+   - Detect the user's primary language from their notes and write ALL output fields strictly in that single language (Indonesian -> natural Indonesian; English -> natural English).
+   - If the user writes mixed Indonesian + English (e.g., "tombol save ga jalan pas upload image"), write in clean, natural Indonesian. Keep standard software terms (API, endpoint, payload, response, status code, timeout, cache, session, token, console error, UI/UX) and exact on-screen UI labels in their original wording. Never produce stiff literal translations ("gagal untuk menampilkan", "melakukan klik pada tombol") or half-translated sentences.
+   - If only a screenshot is provided without text notes, write in clear English.
+2. Concrete, Unambiguous Wording (ZERO Vague Phrases):
+   - NEVER use vague filler or generic phrases such as: "tidak berfungsi dengan baik", "terjadi masalah", "terdapat kendala", "tidak sesuai harapan", "sebagaimana mestinya", "berpotensi mengganggu", "perlu diperbaiki", "does not work properly", "behaves unexpectedly", "there is an issue", "as expected", "fails to function correctly".
+   - Always name the specific page/module, UI element/button/field, and user action instead of vague pronouns ("fitur ini", "halaman tersebut", "tombolnya", "it", "this").
+   - State only observable facts from the user's notes, logs, or screenshot. Never invent unverified root causes, fake endpoints, or speculative technical guesses inside Description, Expected Result, or Actual Result (put hypotheses only in suspectedCause if supported by evidence).
+3. Distinct, Sharp Field Roles (No Overlap):
+   - Title: "[ModuleName] - [Specific trigger/action] [concrete failure]" (for Bug) or "[ModuleName] - [Specific proposed change/validation]" (for Improvement/Feature). Must be immediately clear on first read.
+   - Description: 2-3 direct, factual sentences stating (a) where in the app this occurs, (b) what action/condition triggers it, and (c) the core problem or requested change and its direct user impact. Active voice, short sentences, zero meta-filler ("berdasarkan laporan...", "not specified in this report").
+   - Expected Result: 1-2 sentences stating the exact, verifiable outcome the user should see on screen or in system state (e.g., exact feedback message, updated state, or saved data).
+   - Actual Result: 1-2 sentences stating the exact observable symptom currently happening (e.g., button stays unresponsive, field clears, exact error text/HTTP status shown).`;
+
 export function sanitizeIssueDescription(text: string): string {
-  return text
+  const cleaned = text
     .replace(/[^.!?]*\bbelum diidentifikasi dalam laporan ini\b[^.!?]*[.!?]?/gi, "")
     .replace(/[^.!?]*\bnot specified in this report\b[^.!?]*[.!?]?/gi, "")
     .replace(/[^.!?]*\btidak disebutkan dalam laporan\b[^.!?]*[.!?]?/gi, "")
+    .replace(/[^.!?]*\btidak dijelaskan dalam laporan\b[^.!?]*[.!?]?/gi, "")
+    .replace(/[^.!?]*\bnot mentioned in (this|the) report\b[^.!?]*[.!?]?/gi, "")
+    .replace(/^(berdasarkan laporan (pengguna|user|qa),?\s*|based on the (user'?s?|qa) (report|notes),?\s*)/i, "")
     .replace(/\s{2,}/g, " ")
     .trim();
+  return cleaned ? cleaned.charAt(0).toUpperCase() + cleaned.slice(1) : cleaned;
 }
 
 export async function actionIssueAgent(
@@ -207,25 +226,20 @@ TEMPLATE FORMAT RULES:
 STRICT FORMAT PRESETS:
 ${
   preset === "compact"
-    ? `STRICT FORMAT PRESET: Format Ringkas. Keep Description to 1-2 clear sentences, and Expected/Actual Result to 1 sentence each.`
+    ? `STRICT FORMAT PRESET: Compact. Keep Description to 1-2 direct, factual sentences, and Expected/Actual Result to 1 concrete sentence each.`
     : preset === "technical"
-    ? `STRICT FORMAT PRESET: Format Teknis. Keep Description to 2-3 clear sentences focusing on affected component/API/state and workflow context without filler or repeating Actual Result.`
-    : `STRICT FORMAT PRESET: Standard. Keep Description to 2-3 clear, self-contained sentences without filler or repeating Actual/Expected Result.`
+    ? `STRICT FORMAT PRESET: Technical. Keep Description to 2-3 direct, factual sentences naming the exact page/screen, UI element or API/state observed in the input, and workflow impact — never speculate about unverified internal code or repeat Actual Result.`
+    : `STRICT FORMAT PRESET: Standard. Keep Description to 2-3 direct, self-contained sentences without filler, speculation, or repeating Actual/Expected Result.`
 }
 
-LANGUAGE & CLARITY RULES:
-Write all generated field contents (title, module, description, expectedResult, actualResult) AND "assistant_reply" strictly in the exact language the user writes in (Indonesian -> Indonesian, English -> English, or any other language), using clear, concrete, unambiguous wording so developers understand without guessing.
-WHEN WRITING IN INDONESIAN:
-1. Gaya Bahasa: Lugas, jelas, spesifik, dan tidak ambigu. Rapikan kalimat singkat/santai user menjadi kalimat engineering yang utuh dan profesional.
-2. Istilah Teknis: JANGAN terjemahkan istilah teknis baku software engineering secara kaku (tetap gunakan: endpoint, API, payload, response, UI/UX, crash, timeout, query, token, session, console error, network log, status code 4xx/500, dsb).
-3. Format Judul (title): Untuk Bug gunakan "[NamaModul] - [Aksi/kondisi pemicu] menyebabkan [kegagalan spesifik]"; untuk Improvement/Feature gunakan "[NamaModul] - [Usulan peningkatan/fitur spesifik]".
-4. Description: Tulis 2-3 kalimat yang jelas, utuh, dan mudah dipahami (jangan terlalu singkat sampai membingungkan, dan jangan bertele-tele); jelaskan konteks serta inti masalah/usulan tanpa mengulang detail Actual Result atau menambah kalimat pengisi/filler.
-5. Expected Result & Actual Result: Maksimal 1-2 kalimat yang tegas dan tidak ambigu.
+${BUG_WRITING_CLARITY_RULES}
+Also write "assistant_reply" in the same language as the user's notes.
 
 MULTIMODAL (IMAGE / SCREENSHOT):
 When a screenshot or error image is provided:
-1. Visually inspect error banners, crash traces, HTTP 4xx/5xx status codes, broken alignment, missing assets, or abnormal UI state.
-2. Accurately transcribe exact error messages or code traces seen in the image into actualResult or description.
+1. The user's notes are the primary source of truth: title, description, expectedResult, and actualResult must describe the exact issue the user reported, not unrelated content visible in the screenshot.
+2. Treat the screenshot as supporting evidence only: visually inspect error banners, crash traces, HTTP 4xx/5xx status codes, broken alignment, missing assets, or abnormal UI state, and accurately transcribe exact error messages or code traces into actualResult.
+3. Never copy unrelated user-generated content visible in the screenshot (sample prompts, generated text, captions, names) into the ticket unless the user's notes explicitly reference it.
 
 ${customRules ? `USER CUSTOM RULES:\n${customRules}\n` : ""}
 
