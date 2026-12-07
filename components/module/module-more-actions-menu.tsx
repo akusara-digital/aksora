@@ -2,6 +2,7 @@
 
 import { useState, useRef } from "react";
 import { createPortal } from "react-dom";
+import { useRouter } from "next/navigation";
 import {
   DotsThreeVertical,
   FileXls,
@@ -9,9 +10,12 @@ import {
   UploadSimple,
   SlidersHorizontal,
   Check,
+  ArrowsClockwise,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { usePortalDropdown } from "@/hooks/use-portal-dropdown";
+import { toast } from "@/components/ui/toast";
+import { getSicmundusAuthPayload } from "@/lib/sicmundus-client";
 
 type Column = {
   key: string;
@@ -29,6 +33,12 @@ interface ModuleMoreActionsMenuProps {
   buttonClassName?: string;
 }
 
+const SYNC_ALL_LABELS: Record<string, string> = {
+  bugs: "Sync All Jira Status",
+  tasks: "Sync All (Sicmundus)",
+  "work-logs": "Sync All (Sicmundus)",
+};
+
 export function ModuleMoreActionsMenu({
   module,
   canAdd,
@@ -39,14 +49,71 @@ export function ModuleMoreActionsMenu({
   onResetColumns,
   buttonClassName,
 }: ModuleMoreActionsMenuProps) {
+  const router = useRouter();
   const [showColumns, setShowColumns] = useState(false);
+  const [syncing, setSyncing] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { open, setOpen, toggle, triggerRef, menuRef, ready, portalStyle } = usePortalDropdown({
     align: "right",
     width: 224,
-    estHeight: 240,
+    estHeight: 280,
     offset: 6,
   });
+
+  const syncAllLabel = SYNC_ALL_LABELS[module];
+
+  const handleSyncAll = async () => {
+    if (syncing || !syncAllLabel) return;
+    setSyncing(true);
+    setOpen(false);
+    try {
+      if (module === "bugs") {
+        const res = await fetch("/api/bugs/bulk-sync-jira", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({}),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(json.error || "Failed to sync Jira statuses.");
+        const { syncedCount = 0, updatedCount = 0 } = json.data || {};
+        if (syncedCount === 0) {
+          toast("No pushed Jira tickets to sync.", "info");
+        } else if (updatedCount > 0) {
+          toast(`Synced ${syncedCount} bug(s) from Jira (${updatedCount} updated).`, "success");
+        } else {
+          toast(`Synced ${syncedCount} bug(s) from Jira. All statuses up to date.`, "info");
+        }
+      } else if (module === "tasks") {
+        const res = await fetch("/api/integrations/sicmundus/sync-all", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(getSicmundusAuthPayload()),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(json.error || "Failed to sync from Sicmundus.");
+        const { tasksSynced = 0, entriesSynced = 0 } = json.data || {};
+        toast(`Synced ${tasksSynced} task(s) and ${entriesSynced} work log(s) from Sicmundus.`, "success");
+      } else if (module === "work-logs") {
+        const res = await fetch("/api/work-logs/sync-sicmundus", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(getSicmundusAuthPayload()),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.success) throw new Error(json.error || "Failed to sync from Sicmundus.");
+        toast(json.message || "Sicmundus sync completed.", "success");
+      }
+      router.refresh();
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Sync failed.", "error", {
+        actionLabel: "Settings",
+        duration: 5000,
+        onAction: () => router.push("/settings/integrations"),
+      });
+    } finally {
+      setSyncing(false);
+    }
+  };
 
   return (
     <div className="relative inline-block text-left">
@@ -57,7 +124,7 @@ export function ModuleMoreActionsMenu({
           toggle();
           setShowColumns(false);
         }}
-        title="More actions & export"
+        title={syncing ? "Syncing..." : "More actions & export"}
         aria-label="More actions"
         className={cn(
           "inline-flex items-center justify-center rounded-md border border-gray-200 bg-white text-gray-600 transition hover:bg-gray-50 hover:text-gray-900 cursor-pointer shadow-xs",
@@ -65,7 +132,11 @@ export function ModuleMoreActionsMenu({
           open && "bg-gray-100 text-gray-900 border-gray-300",
         )}
       >
-        <DotsThreeVertical size={16} weight="bold" />
+        {syncing ? (
+          <ArrowsClockwise size={15} weight="bold" className="animate-spin text-blue-600" />
+        ) : (
+          <DotsThreeVertical size={16} weight="bold" />
+        )}
       </button>
 
       {ready &&
@@ -77,6 +148,28 @@ export function ModuleMoreActionsMenu({
           >
           {!showColumns ? (
             <>
+              {syncAllLabel && (
+                <>
+                  <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                    Sync
+                  </div>
+                  <button
+                    type="button"
+                    disabled={syncing}
+                    onClick={() => void handleSyncAll()}
+                    className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-xs font-semibold text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition cursor-pointer disabled:opacity-50"
+                  >
+                    <ArrowsClockwise
+                      size={15}
+                      weight="bold"
+                      className={cn("text-indigo-600 shrink-0", syncing && "animate-spin")}
+                    />
+                    <span>{syncing ? "Syncing..." : syncAllLabel}</span>
+                  </button>
+                  <div className="my-1 border-t border-gray-100" />
+                </>
+              )}
+
               <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">
                 Export & Utilities
               </div>
