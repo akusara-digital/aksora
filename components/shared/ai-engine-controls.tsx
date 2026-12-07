@@ -159,26 +159,28 @@ export function AiEngineControls({ onNavigateToSettings, leadingSlot }: AiEngine
   const statusDot = pingOk === false ? "bg-rose-500" : engine.provider ? "bg-emerald-500" : "bg-amber-400";
 
   return (
-    <div className="flex min-w-0 flex-wrap items-center justify-end gap-2 text-[11px] font-medium text-slate-500">
+    <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-[11px] font-medium text-slate-500">
       {leadingSlot}
 
-      <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap">
+      <span className="inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap px-1">
         <span className={cn("inline-block h-1.5 w-1.5 rounded-full", statusDot)} />
         <span>{engine.provider ? providerLabel : "Not configured"}</span>
       </span>
 
       {engine.provider && modelOptions.length > 0 && (
-        <CustomSelect
-          value={engine.model}
-          onChange={handleModelChange}
-          options={modelOptions}
-          searchable
-          searchPlaceholder="Search models..."
-          placeholder="Select model..."
-          aria-label="Select AI Model"
-          className="h-7 w-44 rounded-md border-slate-200 bg-white py-0.5 text-[11px] font-medium text-slate-700"
-          menuClassName="min-w-[240px]"
-        />
+        <div className="w-40 sm:w-44 shrink-0">
+          <CustomSelect
+            size="sm"
+            value={engine.model}
+            onChange={handleModelChange}
+            options={modelOptions}
+            searchable
+            searchPlaceholder="Search models..."
+            placeholder="Select model..."
+            aria-label="Select AI Model"
+            menuClassName="min-w-[240px]"
+          />
+        </div>
       )}
 
       {engine.provider && (
@@ -187,7 +189,7 @@ export function AiEngineControls({ onNavigateToSettings, leadingSlot }: AiEngine
           onClick={handlePing}
           disabled={pinging}
           title="Test AI connection & refresh models"
-          className="inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-md border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
         >
           {pinging ? (
             <CircleNotch size={12} weight="bold" className="animate-spin text-blue-600" />

@@ -26,6 +26,7 @@ export interface CustomSelectProps {
   disabled?: boolean;
   className?: string;
   menuClassName?: string;
+  size?: "default" | "sm";
   icon?: ReactNode;
   searchable?: boolean;
   searchPlaceholder?: string;
@@ -54,6 +55,7 @@ export function CustomSelect({
   disabled = false,
   className,
   menuClassName,
+  size = "default",
   icon,
   searchable,
   searchPlaceholder = "Search options...",
@@ -255,7 +257,10 @@ export function CustomSelect({
         aria-expanded={open}
         aria-label={ariaLabel}
         className={cn(
-          "w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-normal text-slate-800 shadow-2xs transition-all duration-150",
+          "w-full border border-slate-200 bg-white shadow-2xs transition-all duration-150",
+          size === "sm"
+            ? "h-7 rounded-md px-2 py-0 text-[11px] font-medium text-slate-700"
+            : "rounded-lg px-3 py-2 text-xs font-normal text-slate-800",
           "hover:border-slate-300 hover:bg-slate-50/70 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500",
           "dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800/70",
           "flex items-center justify-between gap-2 text-left select-none",
