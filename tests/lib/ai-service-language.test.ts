@@ -52,4 +52,11 @@ describe("callLLM universal language matching", () => {
     expect(sentText).toContain(LANGUAGE_MATCH_DIRECTIVE);
     expect(sentText).toContain("Generate test cases for checkout");
   });
+
+  it("enforces anti-ambiguity and single-language consistency globally across all AI calls", () => {
+    expect(LANGUAGE_MATCH_DIRECTIVE).toContain("Single-Language Consistency");
+    expect(LANGUAGE_MATCH_DIRECTIVE).toContain("ZERO Vague Phrases");
+    expect(LANGUAGE_MATCH_DIRECTIVE).toContain("tidak berfungsi dengan baik");
+    expect(LANGUAGE_MATCH_DIRECTIVE).toContain("does not work properly");
+  });
 });

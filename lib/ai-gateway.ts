@@ -1,4 +1,5 @@
 import { validateOutboundUrlAsync } from "@/lib/ssrf-guard";
+import { LANGUAGE_MATCH_DIRECTIVE } from "@/lib/ai-service";
 
 export type AIProviderConfig = {
   name: string;
@@ -130,6 +131,15 @@ export async function executeCompletionWithFailover(
   const sorted = [...providers].sort((a, b) => a.priority - b.priority);
   const errors: Array<{ provider: string; error: string }> = [];
 
+  const hasSystem = request.messages.some((m) => m.role === "system");
+  const messagesWithClarity = hasSystem
+    ? request.messages.map((m) =>
+        m.role === "system" && !m.content.includes(LANGUAGE_MATCH_DIRECTIVE)
+          ? { ...m, content: `${m.content}\n\n${LANGUAGE_MATCH_DIRECTIVE}` }
+          : m
+      )
+    : [{ role: "system" as const, content: LANGUAGE_MATCH_DIRECTIVE }, ...request.messages];
+
   for (const provider of sorted) {
     const start = Date.now();
     const cleanUrl = provider.baseUrl.replace(/\/+$/, "");
@@ -153,7 +163,7 @@ export async function executeCompletionWithFailover(
           ...(provider.apiKey ? { Authorization: `Bearer ${provider.apiKey}` } : {}),
         },
         body: JSON.stringify({
-          messages: request.messages,
+          messages: messagesWithClarity,
           model: request.model || (provider.models?.[0] ?? "gpt-4o-mini"),
           temperature: request.temperature ?? 0.7,
           max_tokens: request.max_tokens ?? 2048,

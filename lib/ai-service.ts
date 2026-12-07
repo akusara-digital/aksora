@@ -26,8 +26,10 @@ export {
 
 const PROVIDER_TIMEOUT_MS = 45_000;
 
-export const LANGUAGE_MATCH_DIRECTIVE =
-  "LANGUAGE & CLARITY RULE (CRITICAL): Detect the language of the user's input/prompt (Indonesian, English, Japanese, Spanish, or any other language) and write ALL generated human-readable text fields, titles, descriptions, steps, summaries, and replies strictly in that exact same language. Be clear, concrete, specific, and unambiguous — never use vague or generic phrasing. If the user input is brief, casual, or fragmented, polish and expand it into crisp, professional engineering wording without inventing unverified endpoints, error codes, or facts. Keep JSON keys, enum values, code, and standard technical identifiers intact.";
+export const LANGUAGE_MATCH_DIRECTIVE = `LANGUAGE, CLARITY & ANTI-AMBIGUITY RULE (CRITICAL):
+1. Single-Language Consistency: Detect the primary language of the user's input/prompt and write ALL human-readable text fields (titles, descriptions, steps, expected/actual results, summaries, rationales, notes, replies) strictly in that single language. If the user writes mixed Indonesian + English (e.g., "tombol save ga jalan pas upload image"), write in clean, natural Indonesian — keep standard software terms (API, endpoint, payload, response, status code, timeout, cache, session, token, console error, UI/UX) and exact on-screen UI labels verbatim, and never produce stiff literal translations ("gagal untuk menampilkan", "melakukan klik pada tombol") or half-translated sentences. If only an image/screenshot is provided without text, write in clear English.
+2. Concrete, Unambiguous Wording (ZERO Vague Phrases): Never use vague filler or generic phrasing such as "tidak berfungsi dengan baik", "terjadi masalah", "terdapat kendala", "tidak sesuai harapan", "sebagaimana mestinya", "berpotensi mengganggu", "perlu diperbaiki", "does not work properly", "behaves unexpectedly", "there is an issue", "as expected", or "fails to function correctly". Always name the specific page/module, UI element/button/field, and user action instead of vague pronouns ("fitur ini", "halaman tersebut", "tombolnya", "it", "this").
+3. Factual & Direct: Polish brief/casual inputs into short, active-voice, verifiable sentences without meta-filler ("berdasarkan laporan...", "not specified in this report") and without inventing unverified endpoints, error codes, root causes, or facts. Keep JSON keys, enum values, code/YAML syntax, and standard technical identifiers intact.`;
 
 function normalizeProvider(provider: string): SupportedProvider {
   const p = (provider || "").toLowerCase().trim();
@@ -261,11 +263,14 @@ export async function fetchProviderModels(
  * Execute universal LLM call across any configured provider.
  */
 export async function callLLM(opts: CallLLMOptions): Promise<CallLLMResult> {
+  const baseSystem = opts.systemPrompt || "";
   const effectiveOpts: CallLLMOptions = {
     ...opts,
-    systemPrompt: opts.systemPrompt
-      ? `${opts.systemPrompt}\n\n${LANGUAGE_MATCH_DIRECTIVE}`
-      : LANGUAGE_MATCH_DIRECTIVE,
+    systemPrompt: !baseSystem
+      ? LANGUAGE_MATCH_DIRECTIVE
+      : baseSystem.includes(LANGUAGE_MATCH_DIRECTIVE)
+      ? baseSystem
+      : `${baseSystem}\n\n${LANGUAGE_MATCH_DIRECTIVE}`,
   };
   if (!effectiveOpts.usage) return callProvider(effectiveOpts);
   const started = Date.now();
