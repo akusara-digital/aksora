@@ -78,23 +78,15 @@ export function resolveWorkType(rawWorkType: string, allowedWorkTypes: string[])
   return allowedWorkTypes[0] || "Bug";
 }
 
-export const BUG_WRITING_CLARITY_RULES = `LANGUAGE, CLARITY & ANTI-AMBIGUITY RULES (STRICT):
-1. Language Consistency:
-   - Detect the user's primary language from their notes and write ALL output fields strictly in that single language (Indonesian -> natural Indonesian; English -> natural English).
-   - If the user writes mixed Indonesian + English (e.g., "tombol save ga jalan pas upload image"), write in clean, natural Indonesian. Keep standard software terms (API, endpoint, payload, response, status code, timeout, cache, session, token, console error, UI/UX) and exact on-screen UI labels in their original wording. Never produce stiff literal translations ("gagal untuk menampilkan", "melakukan klik pada tombol") or half-translated sentences.
-   - If only a screenshot is provided without text notes, write in clear English.
-2. Concrete, Unambiguous Wording (ZERO Vague Phrases):
-   - NEVER use vague filler or generic phrases such as: "tidak berfungsi dengan baik", "terjadi masalah", "terdapat kendala", "tidak sesuai harapan", "sebagaimana mestinya", "berpotensi mengganggu", "perlu diperbaiki", "does not work properly", "behaves unexpectedly", "there is an issue", "as expected", "fails to function correctly".
-   - Always name the specific page/module, UI element/button/field, and user action instead of vague pronouns ("fitur ini", "halaman tersebut", "tombolnya", "it", "this").
-   - State only observable facts from the user's notes, logs, or screenshot. Never invent unverified root causes, fake endpoints, or speculative technical guesses inside Description, Expected Result, or Actual Result (put hypotheses only in suspectedCause if supported by evidence).
-3. Distinct, Sharp Field Roles (No Overlap):
-   - Title: "[ModuleName] - [Specific trigger/action] [concrete failure]" (for Bug) or "[ModuleName] - [Specific proposed change/validation]" (for Improvement/Feature). Must be immediately clear on first read.
-   - Description: 2-3 direct, factual sentences stating (a) where in the app this occurs, (b) what action/condition triggers it, and (c) the core problem or requested change and its direct user impact. Active voice, short sentences, zero meta-filler ("berdasarkan laporan...", "not specified in this report").
-   - Expected Result: 1-2 sentences stating the exact, verifiable outcome the user should see on screen or in system state (e.g., exact feedback message, updated state, or saved data).
-   - Actual Result: 1-2 sentences stating the exact observable symptom currently happening (e.g., button stays unresponsive, field clears, exact error text/HTTP status shown).`;
+export const BUG_WRITING_CLARITY_RULES = `BUG TICKET FIELD CLARITY RULES (STRICT):
+- Title: "[ModuleName] - [Specific trigger/action] [concrete failure]" (for Bug) or "[ModuleName] - [Specific proposed change/validation]" (for Improvement/Feature). Must be immediately clear on first read.
+- Description: 2-3 direct, factual sentences stating (a) where in the app this occurs, (b) what action/condition triggers it, and (c) the core problem or requested change and its direct user impact. Active voice, short sentences, zero speculation.
+- Expected Result: 1-2 sentences stating the exact, verifiable outcome the user should see on screen or in system state (e.g., exact feedback message, updated state, or saved data).
+- Actual Result: 1-2 sentences stating the exact observable symptom currently happening (e.g., button stays unresponsive, field clears, exact error text/HTTP status shown). Put hypotheses only in suspectedCause, never in Description or Actual Result.`;
 
 export function sanitizeIssueDescription(text: string): string {
   const cleaned = text
+    .replace(/^(description|steps to reproduce|expected result|actual result)\s*:\s*/i, "")
     .replace(/[^.!?]*\bbelum diidentifikasi dalam laporan ini\b[^.!?]*[.!?]?/gi, "")
     .replace(/[^.!?]*\bnot specified in this report\b[^.!?]*[.!?]?/gi, "")
     .replace(/[^.!?]*\btidak disebutkan dalam laporan\b[^.!?]*[.!?]?/gi, "")
@@ -381,8 +373,8 @@ Return ONLY a valid JSON object (no markdown code blocks, no \`\`\`json):
     description: rawDesc || undefined,
     acceptanceCriteria: undefined,
     stepsToReproduce: rawSteps,
-    expectedResult: String(parsed.expectedResult || "").trim(),
-    actualResult: String(parsed.actualResult || "").trim(),
+    expectedResult: sanitizeIssueDescription(String(parsed.expectedResult || "")),
+    actualResult: sanitizeIssueDescription(String(parsed.actualResult || "")),
     severity: normalizedSeverity,
     priority: normalizedPriority,
     evidence: String(parsed.evidence || extractedUrl || (latestImageBase64 ? "Attached screenshot" : "")).trim(),

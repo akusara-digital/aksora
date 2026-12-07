@@ -190,8 +190,7 @@ describe("actionIssueAgent", () => {
     const llmArgs = callLLMSpy.mock.calls[0][0];
     expect(llmArgs.systemPrompt).toContain("WORK TYPE CLASSIFICATION RULES");
     expect(llmArgs.systemPrompt).toContain("SHORT-INPUT POLISHING");
-    expect(llmArgs.systemPrompt).toContain("LANGUAGE, CLARITY & ANTI-AMBIGUITY RULES");
-    expect(llmArgs.systemPrompt).toContain("ZERO Vague Phrases");
+    expect(llmArgs.systemPrompt).toContain("BUG TICKET FIELD CLARITY RULES");
     expect(llmArgs.systemPrompt).toContain("The user's notes are the primary source of truth");
     expect(llmArgs.systemPrompt).toContain("Write 2-3 clear, self-contained sentences");
     expect(llmArgs.userPrompt).toContain("Work Type: Improvement");
@@ -205,6 +204,7 @@ describe("actionIssueAgent", () => {
         "Berdasarkan laporan pengguna, tombol Save tidak merespons saat diklik. Detail lain tidak dijelaskan dalam laporan.",
       ),
     ).toBe("Tombol Save tidak merespons saat diklik.");
+    expect(sanitizeIssueDescription("Expected Result: tombol Save menyimpan data.")).toBe("Tombol Save menyimpan data.");
 
     callLLMSpy.mockRestore();
   });

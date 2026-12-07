@@ -126,11 +126,7 @@ export function QuickBugModal({
         setTitle(enhanced.title || textToAnalyze.slice(0, 60));
         setSteps(enhanced.stepsToReproduce || textToAnalyze);
         setExpected(enhanced.expectedResult || "System operates according to specification");
-        setActual(
-          enhanced.suspectedCause
-            ? `${enhanced.actualResult}\n\n[Suspected Cause]: ${enhanced.suspectedCause}`
-            : enhanced.actualResult || textToAnalyze
-        );
+        setActual(enhanced.actualResult || textToAnalyze);
         if (enhanced.suggestedSeverity) setSeverity(enhanced.suggestedSeverity);
         setHasPreview(true);
         saveAiSession("bug", {

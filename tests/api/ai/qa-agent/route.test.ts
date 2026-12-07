@@ -166,7 +166,7 @@ describe("QA AI Agent API (/api/ai/qa-agent)", () => {
     const json = await res.json();
     expect(json.data.enhanced.title).toContain("[Auth]");
     expect(json.data.enhanced.suggestedSeverity).toBe("Major");
-    expect(vi.mocked(callLLM).mock.calls[0][0].systemPrompt).toContain("LANGUAGE, CLARITY & ANTI-AMBIGUITY RULES");
+    expect(vi.mocked(callLLM).mock.calls[0][0].systemPrompt).toContain("BUG TICKET FIELD CLARITY RULES");
   });
 
   it("handles action: analyze_issue_text (Quick Test Plan) instead of Unsupported action", async () => {

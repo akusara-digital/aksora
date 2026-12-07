@@ -272,6 +272,8 @@ Respond ONLY with valid JSON in this exact structure with no extra markdown. sug
       const normalizedEnhanced = {
         ...parsed,
         stepsToReproduce: sanitizeIssueDescription(String(parsed.stepsToReproduce || "")),
+        expectedResult: sanitizeIssueDescription(String(parsed.expectedResult || "")),
+        actualResult: sanitizeIssueDescription(String(parsed.actualResult || "")),
         workType: resolveWorkType(String(parsed.workType || ""), allowedWorkTypes),
       };
 

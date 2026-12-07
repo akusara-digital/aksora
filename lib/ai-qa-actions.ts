@@ -314,7 +314,7 @@ export async function actionAnalyzeScreenshot(
   const { imageBase64, mimeType = "image/png", additionalContext = "" } = payload;
   if (!imageBase64) throw new Error("Screenshot image is required");
 
-  const { BUG_WRITING_CLARITY_RULES } = await import("@/lib/ai-issue-agent");
+  const { BUG_WRITING_CLARITY_RULES, sanitizeIssueDescription } = await import("@/lib/ai-issue-agent");
 
   const systemPrompt = `You are a QA Vision Specialist.
 Analyze the provided screenshot (error modal, console log, UI layout glitch, or mobile crash).
@@ -349,7 +349,7 @@ Respond ONLY with valid JSON:
     maxTokens: 1500,
   });
 
-  return parseJsonSafe(res.content, {
+  const parsed = parseJsonSafe(res.content, {
     extractedText: "",
     title: "Defect observed in attached screenshot",
     stepsToReproduce: "1. Open view seen in screenshot\n2. Observe error state",
@@ -357,6 +357,12 @@ Respond ONLY with valid JSON:
     actualResult: "Error captured in attached screenshot",
     suggestedSeverity: "Major",
   });
+  return {
+    ...parsed,
+    stepsToReproduce: sanitizeIssueDescription(String(parsed.stepsToReproduce || "")),
+    expectedResult: sanitizeIssueDescription(String(parsed.expectedResult || "")),
+    actualResult: sanitizeIssueDescription(String(parsed.actualResult || "")),
+  };
 }
 
 // 7. Flaky Test Detector
