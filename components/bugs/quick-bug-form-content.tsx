@@ -100,6 +100,7 @@ export function QuickBugFormContent({
           </div>
         </div>
         <AutoResizeTextarea
+          autoFocus
           value={rawText}
           onChange={(e) => setRawText(e.target.value)}
           rows={3}

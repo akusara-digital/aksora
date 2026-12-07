@@ -59,8 +59,7 @@ export function AiIssueAgentContent({
 const MAX_IMAGES = 10;
   const [images, setImages] = useState<string[]>([]);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
-  const [showErrorLog, setShowErrorLog] = useState(false);
-  const [errorLog, setErrorLog] = useState("");
+  const [isDragging, setIsDragging] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -202,7 +201,6 @@ const MAX_IMAGES = 10;
           preset,
           imageBase64: images[0] || undefined,
           images: images.length > 0 ? images.map((img) => ({ base64: img, mimeType: "image/webp" })) : undefined,
-          errorLog: errorLog.trim() || undefined,
           mimeType: "image/webp",
         },
         aiCredentials: credentials,
@@ -270,7 +268,23 @@ const MAX_IMAGES = 10;
         />
 
         {/* Central Input Card Container */}
-        <div className="flex flex-col rounded-none border border-slate-200 bg-white p-3.5 sm:p-4 shadow-2xs transition-all hover:border-slate-300 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15">
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            if (!isDragging) setIsDragging(true);
+          }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setIsDragging(false);
+            const dropped = Array.from(e.dataTransfer?.files || []).filter((f) => f.type.startsWith("image/"));
+            if (dropped.length > 0) void handleAttachImages(dropped);
+          }}
+          className={cn(
+            "flex flex-col rounded-none border bg-white p-3.5 sm:p-4 shadow-2xs transition-all hover:border-slate-300 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15",
+            isDragging ? "border-blue-500 bg-blue-50/40 ring-2 ring-blue-500/20" : "border-slate-200",
+          )}
+        >
           {/* Screenshot Attachment Preview */}
           {images.length > 0 && (
             <div className="mb-2.5 flex flex-wrap gap-2">
@@ -303,11 +317,12 @@ const MAX_IMAGES = 10;
           {/* Big Textarea */}
           <textarea
             ref={textareaRef}
+            autoFocus
             value={inputNotes}
             onChange={(e) => handleNotesChange(e.target.value)}
             onPaste={handlePaste}
             rows={10}
-            placeholder="Describe the defect or improvement (even short notes), paste stack trace / console log, or press Ctrl+V to drop a screenshot..."
+            placeholder="Describe the defect or improvement, paste stack trace / console log, or drag & drop / Ctrl+V a screenshot..."
             className="w-full min-h-[220px] rounded-none text-xs font-medium text-slate-800 placeholder:text-slate-400 outline-none resize-y leading-relaxed"
             disabled={loading || pending}
           />
@@ -332,21 +347,10 @@ const MAX_IMAGES = 10;
                 type="button"
                 disabled={images.length >= MAX_IMAGES}
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-slate-300 hover:bg-slate-50 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                className="inline-flex h-7 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-slate-700 hover:border-slate-300 hover:bg-slate-50 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <ImageIcon size={13} weight="bold" className="text-slate-500" />
                 <span>{images.length >= MAX_IMAGES ? `Max ${MAX_IMAGES}/${MAX_IMAGES}` : "Attach Screenshot"}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowErrorLog((prev) => !prev)}
-                className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
-                  showErrorLog || errorLog.trim()
-                    ? "border-indigo-300 bg-indigo-50 text-indigo-700"
-                    : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
-                }`}
-              >
-                <span>{errorLog.trim() ? "Error Log Attached" : "+ Error Log"}</span>
               </button>
             </div>
 
@@ -356,17 +360,6 @@ const MAX_IMAGES = 10;
               memoryTooltip="Uses workspace AI memory, custom rules, and past bug history (modules & assignees) to auto-fill and structure reports."
             />
           </div>
-          {showErrorLog && (
-            <div className="mt-2 border-t border-slate-100 pt-2">
-              <textarea
-                value={errorLog}
-                onChange={(e) => setErrorLog(e.target.value)}
-                placeholder="Paste console error, stack trace, or network response..."
-                rows={3}
-                className="w-full rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-[11px] text-slate-800 placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:outline-none"
-              />
-            </div>
-          )}
         </div>
       </div>
 

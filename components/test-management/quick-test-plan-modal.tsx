@@ -495,9 +495,16 @@ export function QuickTestPlanModal({
                     Describe what you want to plan and test
                   </label>
                   <textarea
+                    autoFocus
                     rows={11}
                     value={aiPrompt}
                     onChange={(e) => setAiPrompt(e.target.value)}
+                    onKeyDown={(e) => {
+                      if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !analyzing && !pending) {
+                        e.preventDefault();
+                        void handleStructureWithAi();
+                      }
+                    }}
                     placeholder="Paste your PRD, feature specifications, sprint goals, or target release acceptance criteria..."
                     className="w-full min-h-[260px] sm:min-h-[290px] rounded-none text-xs font-medium text-slate-800 placeholder:text-slate-400 outline-none resize-y leading-relaxed"
                   />

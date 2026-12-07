@@ -145,6 +145,18 @@ export function QuickBugModal({
   };
 
   useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !analyzing && !saving && !hasPreview) {
+        e.preventDefault();
+        void handleAnalyze();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  });
+
+  useEffect(() => {
     if (!isOpen) {
       autoAnalyzedRef.current = false;
       return;

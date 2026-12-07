@@ -175,10 +175,21 @@ export function AiEngineControls({ onNavigateToSettings, leadingSlot, memoryTool
         </span>
       )}
 
-      <span className="inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap px-1">
-        <span className={cn("inline-block h-1.5 w-1.5 rounded-full", statusDot)} />
-        <span>{engine.provider ? providerLabel : "Not configured"}</span>
-      </span>
+      {engine.provider ? (
+        <span className="inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap px-1">
+          <span className={cn("inline-block h-1.5 w-1.5 rounded-full", statusDot)} />
+          <span>{providerLabel}</span>
+        </span>
+      ) : (
+        <Link
+          href="/settings/ai"
+          onClick={() => onNavigateToSettings?.()}
+          className="inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap px-1 text-amber-700 hover:text-blue-600 hover:underline transition"
+        >
+          <span className={cn("inline-block h-1.5 w-1.5 rounded-full", statusDot)} />
+          <span>Not configured (Settings)</span>
+        </Link>
+      )}
 
       {engine.provider && modelOptions.length > 0 && (
         <div className="w-40 sm:w-44 shrink-0">

@@ -70,6 +70,7 @@ export function AiTestCaseAgentContent({
   const [inputNotes, setInputNotes] = useState("");
   const MAX_IMAGES = 10;
   const [images, setImages] = useState<string[]>([]);
+  const [isDragging, setIsDragging] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -294,7 +295,23 @@ export function AiTestCaseAgentContent({
         )}
 
         {/* Central Input Card Container */}
-        <div className="flex flex-col rounded-none border border-slate-200 bg-white p-3.5 sm:p-4 shadow-2xs transition-all hover:border-slate-300 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15">
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            if (!isDragging) setIsDragging(true);
+          }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setIsDragging(false);
+            const dropped = Array.from(e.dataTransfer?.files || []).filter((f) => f.type.startsWith("image/"));
+            if (dropped.length > 0) void handleAttachImages(dropped);
+          }}
+          className={cn(
+            "flex flex-col rounded-none border bg-white p-3.5 sm:p-4 shadow-2xs transition-all hover:border-slate-300 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/15",
+            isDragging ? "border-blue-500 bg-blue-50/40 ring-2 ring-blue-500/20" : "border-slate-200",
+          )}
+        >
           {/* Screenshot Attachment Preview */}
           {images.length > 0 && (
             <div className="mb-2.5 flex flex-wrap gap-2">
@@ -325,11 +342,12 @@ export function AiTestCaseAgentContent({
           {/* Big Textarea */}
           <textarea
             ref={textareaRef}
+            autoFocus
             value={inputNotes}
             onChange={(e) => handleNotesChange(e.target.value)}
             onPaste={handlePaste}
             rows={10}
-            placeholder="Describe what you want to test, paste acceptance criteria, user story, API schema, or press Ctrl+V to drop a UI screenshot..."
+            placeholder="Describe what you want to test, paste acceptance criteria, user story, API schema, or drag & drop / Ctrl+V a UI screenshot..."
             className="w-full min-h-[220px] rounded-none text-xs font-medium text-slate-800 placeholder:text-slate-400 outline-none resize-y leading-relaxed"
             disabled={loading || pending}
           />
@@ -354,7 +372,7 @@ export function AiTestCaseAgentContent({
                 type="button"
                 disabled={images.length >= MAX_IMAGES}
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-slate-300 hover:bg-slate-50 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                className="inline-flex h-7 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-slate-700 hover:border-slate-300 hover:bg-slate-50 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <ImageIcon size={13} weight="bold" className="text-slate-500" />
                 <span>{images.length >= MAX_IMAGES ? `Max ${MAX_IMAGES}/${MAX_IMAGES}` : "Attach Screenshot"}</span>
