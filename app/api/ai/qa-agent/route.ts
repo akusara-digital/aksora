@@ -223,8 +223,8 @@ Respond ONLY with valid JSON in this exact structure with no extra prose or mark
 
       const systemPrompt = `You are a Senior QA Specialist and Vision Triage Engineer.
 Transform rough, informal notes and/or attached screenshot into a standardized, clear, unambiguous engineering ticket.
-The QA notes are the primary source: the title, steps, expected and actual results must describe the defect the QA wrote, not whatever the screenshot happens to show.
-The screenshot is supporting evidence only. Use it for error banners, crash traces, HTTP 4xx/5xx status codes, broken alignment, or missing assets. Transcribe exact error messages or code traces only.
+The QA notes are the primary source of truth for intent: determine whether the notes describe a broken symptom (Actual Result) or a requested change/target state (Expected Result).
+By default, an attached screenshot shows the CURRENT live app state (Actual Result) — current UI state/counts, error banners, crash traces, HTTP 4xx/5xx status codes, broken alignment, or missing assets. Only treat a screenshot as Expected Result / design reference if the QA notes explicitly call it a design, mockup, Figma, or reference.
 Never copy user-generated content visible in the screenshot (generated text, prompts, captions, names of user content) into the ticket unless the QA notes mention it.
 Classify "workType" strictly from [${allowedWorkTypes.join(", ")}] based on user intent (Bug for broken/error/crash behavior; Improvement/Enhancement for UX, missing validation, or workflow polish on a working feature; New Feature/Story for brand new capability; Task for operational/technical work). Do NOT default to Bug if the user is requesting an improvement.
 

@@ -208,4 +208,47 @@ describe("actionIssueAgent", () => {
 
     callLLMSpy.mockRestore();
   });
+
+  it("instructs LLM not to invert Actual vs Expected for change-request phrasing with an attached current-state screenshot", async () => {
+    const mockLlmResponse = {
+      content: JSON.stringify({
+        has_ticket_data: true,
+        chat_title: "Inspiration 8 Cards Refresh",
+        assistant_reply: "Drafted an Improvement ticket for Inspiration.",
+        project: "VanApp",
+        module: "Inspiration",
+        bugType: "UI/UX",
+        workType: "Improvement",
+        title: "[Inspiration] - Tampilkan 8 card dan ubah gambar secara acak setiap halaman di-refresh",
+        description: "Section Inspiration di halaman Home saat ini hanya menampilkan 4 card dengan gambar statis. Perlu ditingkatkan menjadi 8 card dengan gambar yang selalu berubah setiap kali halaman di-refresh.",
+        expectedResult: "Section Inspiration di Home menampilkan 8 card dan gambar pada card selalu berubah setiap halaman di-refresh.",
+        actualResult: "Section Inspiration di Home saat ini hanya menampilkan 4 card.",
+        severity: "medium",
+        priority: "P2",
+      }),
+      provider: "google" as const,
+      model: "gemini-2.0-flash",
+      usage: { promptTokens: 90, completionTokens: 80, totalTokens: 170 },
+    };
+
+    const callLLMSpy = vi.spyOn(aiService, "callLLM").mockResolvedValue(mockLlmResponse as unknown as aiService.CallLLMResult);
+
+    const res = await actionIssueAgent(
+      {
+        prompt: "untuk inspiration jadi 8 card dan image selalu berubah ketika di refresh",
+        project: "VanApp",
+        imageBase64: "data:image/webp;base64,AAAA",
+      },
+      { provider: "google", model: "gemini-2.0-flash", apiKey: "test" }
+    );
+
+    expect(res.hasTicketData).toBe(true);
+    expect(res.ticket?.expectedResult).toContain("8 card");
+    expect(res.ticket?.actualResult).toContain("4 card");
+    const llmArgs = callLLMSpy.mock.calls[0][0];
+    expect(llmArgs.systemPrompt).toContain("ACTUAL vs EXPECTED DIRECTION (CRITICAL — NEVER INVERT)");
+    expect(llmArgs.systemPrompt).toContain("CURRENT live app state (Actual Result)");
+
+    callLLMSpy.mockRestore();
+  });
 });
