@@ -346,9 +346,22 @@ export function QuickBugModal({
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Failed to check duplicates");
 
-      const found = json.data?.duplicates || [];
-      setDuplicates(found);
-      toast(found.length > 0 ? `Found ${found.length} potential duplicate bug(s)` : "No duplicates detected. Safe to file!", found.length > 0 ? "warning" : "success");
+      const found = (json.data?.duplicates || []) as Array<{ id?: number; title: string; similarityScore?: number }>;
+      setDuplicates(found as Array<{ id: number; title: string; similarityScore: number; matchReason: string }>);
+      if (found.length > 0) {
+        const dupLines = found.slice(0, 3).map((d) => {
+          const ref = d.id ? `#${d.id} ` : "";
+          const score = typeof d.similarityScore === "number" ? ` (${d.similarityScore}%)` : "";
+          return `- ${ref}${d.title}${score}`;
+        });
+        toast(
+          `Possible duplicate ticket${found.length > 1 ? "s" : ""} found:\n${dupLines.join("\n")}`,
+          "warning",
+          { persist: true },
+        );
+      } else {
+        toast("No duplicates detected. Safe to file!", "success");
+      }
     } catch (err) {
       toast(err instanceof Error ? err.message : "Duplicate check failed", "error");
     } finally {

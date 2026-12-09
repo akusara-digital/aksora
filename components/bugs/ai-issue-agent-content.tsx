@@ -213,13 +213,30 @@ const MAX_IMAGES = 10;
           }
 
           const duplicates = Array.isArray(data?.duplicateWarnings)
-            ? (data.duplicateWarnings as Array<{ title: string; similarity: number }>)
+            ? (data.duplicateWarnings as Array<{
+                id?: number;
+                externalTicket?: string;
+                title: string;
+                status?: string;
+                similarity: number;
+              }>)
             : [];
           if (duplicates.length > 0) {
             hasDuplicateWarning = true;
-            toast(`Possible duplicate (${duplicates[0].similarity}%): ${duplicates[0].title}`, "warning", {
-              duration: 5000,
+            const dupLines = duplicates.map((d) => {
+              const ref = d.externalTicket?.trim()
+                ? d.externalTicket.trim()
+                : d.id
+                  ? `#${d.id}`
+                  : "";
+              const statusPart = d.status ? ` [${d.status}]` : "";
+              return `- ${ref ? `${ref} ` : ""}${d.title}${statusPart} (${d.similarity}%)`;
             });
+            toast(
+              `Possible duplicate ticket${duplicates.length > 1 ? "s" : ""} found:\n${dupLines.join("\n")}`,
+              "warning",
+              { persist: true },
+            );
           }
 
           const finalEvidence = mergeEvidenceValue({

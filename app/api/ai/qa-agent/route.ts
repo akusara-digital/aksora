@@ -285,7 +285,7 @@ Respond ONLY with valid JSON in this exact structure with no extra markdown. sug
       const { workspaceMemory, availableWorkTypes } = await getBugWorkspaceContext(user.activeWorkspaceId);
       const projectFilter = String((body.payload as { project?: string })?.project || "").trim();
 
-      let recentBugs: Array<{ id: number; publicToken?: string; title: string; module?: string; suggestedDev?: string; status?: string }> = [];
+      let recentBugs: Array<{ id: number; publicToken?: string; externalTicket?: string; title: string; module?: string; suggestedDev?: string; status?: string }> = [];
       let moduleDevHints = "";
       if (user.activeWorkspaceId) {
         try {
@@ -293,8 +293,8 @@ Respond ONLY with valid JSON in this exact structure with no extra markdown. sug
           const params = projectFilter && projectFilter !== "General"
             ? [user.activeWorkspaceId, projectFilter]
             : [user.activeWorkspaceId];
-          recentBugs = await db.query<{ id: number; publicToken?: string; title: string; module?: string; suggestedDev?: string; status?: string }>(
-            `SELECT "id", "publicToken", "title", "module", "suggestedDev", "status" FROM "Bug" WHERE "workspaceId" = ? AND "deletedAt" IS NULL${whereProject} ORDER BY "createdAt" DESC LIMIT 50`,
+          recentBugs = await db.query<{ id: number; publicToken?: string; externalTicket?: string; title: string; module?: string; suggestedDev?: string; status?: string }>(
+            `SELECT "id", "publicToken", "externalTicket", "title", "module", "suggestedDev", "status" FROM "Bug" WHERE "workspaceId" = ? AND "deletedAt" IS NULL${whereProject} ORDER BY "createdAt" DESC LIMIT 50`,
             params
           );
           const moduleMap = new Map<string, Map<string, number>>();
@@ -344,6 +344,7 @@ Respond ONLY with valid JSON in this exact structure with no extra markdown. sug
               .map((b) => ({
                 id: b.id,
                 publicToken: b.publicToken,
+                externalTicket: b.externalTicket || undefined,
                 title: b.title,
                 status: b.status || "open",
                 similarity: Math.round(computeTokenSimilarity(result.ticket!.title!, b.title) * 100),

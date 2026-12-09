@@ -6,6 +6,7 @@ import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/re
 import { AiIssueAgentContent } from "@/components/bugs/ai-issue-agent-content";
 import * as aiKeys from "@/lib/ai-keys";
 import { saveAiSession, clearAiSession } from "@/lib/ai-session-cache";
+import * as toastModule from "@/components/ui/toast";
 
 describe("AiIssueAgentContent", () => {
   afterEach(() => {
@@ -168,5 +169,66 @@ describe("AiIssueAgentContent", () => {
 
     const receivedDraft = handleSwitchToManual.mock.calls[0][0];
     expect(JSON.parse(receivedDraft.evidence)).toEqual([driveUrl, screenshotDataUrl]);
+  });
+
+  it("shows a persistent warning toast listing matching duplicate tickets", async () => {
+    vi.spyOn(aiKeys, "isAiConfigured").mockReturnValue(true);
+    vi.spyOn(aiKeys, "getActiveAiConfig").mockReturnValue({
+      provider: "google",
+      model: "gemini-2.0-flash",
+    });
+    vi.spyOn(aiKeys, "getActiveAiCredentials").mockReturnValue({
+      provider: "google",
+      model: "gemini-2.0-flash",
+      apiKey: "test-key",
+    });
+    const toastSpy = vi.spyOn(toastModule, "toast");
+
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        data: {
+          ticket: {
+            title: "[Image Studio] - Hapus tombol CTA History",
+            module: "Image Studio",
+            bugType: "UI/UX",
+            workType: "Improvement",
+            project: "VanApp",
+            severity: "low",
+            priority: "P3",
+            stepsToReproduce: "Tombol History masih tampil di Image Studio.",
+            expectedResult: "Tombol History tidak ditampilkan.",
+            actualResult: "Tombol History masih tampil.",
+          },
+          duplicateWarnings: [
+            {
+              id: 42,
+              externalTicket: "BUG-204",
+              title: "[Image Studio] - Hapus CTA History",
+              status: "open",
+              similarity: 80,
+            },
+          ],
+        },
+      }),
+    });
+
+    const handleSwitchToManual = vi.fn();
+    render(<AiIssueAgentContent {...defaultProps} onSwitchToManual={handleSwitchToManual} />);
+
+    fireEvent.change(screen.getByPlaceholderText(/describe the defect/i), {
+      target: { value: "hapus tombol cta history di image studio" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /structure & review/i }));
+
+    await waitFor(() => {
+      expect(handleSwitchToManual).toHaveBeenCalledTimes(1);
+    });
+
+    expect(toastSpy).toHaveBeenCalledWith(
+      expect.stringContaining("BUG-204 [Image Studio] - Hapus CTA History [open] (80%)"),
+      "warning",
+      { persist: true },
+    );
   });
 });

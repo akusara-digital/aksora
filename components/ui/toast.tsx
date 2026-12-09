@@ -19,6 +19,7 @@ interface Toast {
 
 type ToastOptions = {
   duration?: number;
+  persist?: boolean;
   countdown?: boolean;
   actionLabel?: string;
   onAction?: () => void;
@@ -33,7 +34,7 @@ function buildToastSignature(message: string, type: ToastType, options?: ToastOp
   return [
     type,
     message,
-    options?.duration ?? 5000,
+    options?.persist ? "persist" : (options?.duration ?? 5000),
     options?.countdown ? 1 : 0,
     options?.actionLabel ?? "",
     options?.onAction ? 1 : 0,
@@ -77,6 +78,7 @@ export function Toaster() {
     const handler: ToastHandler = (message, type, options) => {
       const id = Math.random().toString(36).substring(2, 9);
       const signature = buildToastSignature(message, type, options);
+      const persist = options?.persist === true || options?.duration === 0;
       const duration = options?.duration ?? defaultDuration;
       activeToastSignatures.add(signature);
       setToasts((prev) => {
@@ -88,16 +90,18 @@ export function Toaster() {
           signature,
           message,
           type,
-          expiresAt: options?.countdown ? Date.now() + duration : undefined,
-          remaining: options?.countdown ? Math.ceil(duration / 1000) : undefined,
+          expiresAt: !persist && options?.countdown ? Date.now() + duration : undefined,
+          remaining: !persist && options?.countdown ? Math.ceil(duration / 1000) : undefined,
           actionLabel: options?.actionLabel,
           onAction: options?.onAction,
         }];
       });
-      setTimeout(() => {
-        activeToastSignatures.delete(signature);
-        setToasts((prev) => prev.filter((t) => t.id !== id));
-      }, duration);
+      if (!persist && duration > 0) {
+        setTimeout(() => {
+          activeToastSignatures.delete(signature);
+          setToasts((prev) => prev.filter((t) => t.id !== id));
+        }, duration);
+      }
     };
     toastFn = handler;
     return () => {
@@ -142,7 +146,7 @@ export function Toaster() {
           {t.type === "warning" && <WarningCircle size={18} className="text-amber-500 shrink-0" weight="fill" />}
           {t.type === "info" && <Info size={18} className="text-blue-500 shrink-0" weight="fill" />}
 
-          <p className="flex-1 text-xs font-medium text-gray-800 break-words leading-relaxed max-h-36 overflow-y-auto">
+          <p className="flex-1 text-xs font-medium text-gray-800 break-words whitespace-pre-line leading-relaxed max-h-40 overflow-y-auto">
             {t.message}
             {t.remaining != null ? ` ${t.remaining}s` : ""}
           </p>
