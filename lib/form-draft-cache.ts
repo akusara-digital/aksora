@@ -210,3 +210,86 @@ export function clearMenuDraftsExcept(activeMenuKey: string): void {
     console.warn("[form-draft-cache] Failed to prune other menu drafts:", err);
   }
 }
+
+const JIRA_SCOPE_HISTORY_KEY = "aksora_jira_scope_history";
+
+interface JiraScopeHistory {
+  byProject: Record<string, string>;
+  byModule: Record<string, string>;
+  envByProject: Record<string, string>;
+}
+
+function readJiraScopeHistory(): JiraScopeHistory {
+  if (typeof window === "undefined") return { byProject: {}, byModule: {}, envByProject: {} };
+  try {
+    const raw = localStorage.getItem(JIRA_SCOPE_HISTORY_KEY);
+    if (!raw) return { byProject: {}, byModule: {}, envByProject: {} };
+    const parsed = JSON.parse(raw) as Partial<JiraScopeHistory>;
+    return {
+      byProject: parsed.byProject && typeof parsed.byProject === "object" ? parsed.byProject : {},
+      byModule: parsed.byModule && typeof parsed.byModule === "object" ? parsed.byModule : {},
+      envByProject: parsed.envByProject && typeof parsed.envByProject === "object" ? parsed.envByProject : {},
+    };
+  } catch {
+    return { byProject: {}, byModule: {}, envByProject: {} };
+  }
+}
+
+export function saveJiraScopeHistory(params: {
+  project?: string;
+  module?: string;
+  scope?: string;
+  environment?: string;
+}): void {
+  if (typeof window === "undefined") return;
+  const projKey = String(params.project || "").trim().toLowerCase() || "__default__";
+  const modKey = String(params.module || "").trim().toLowerCase();
+  const scope = String(params.scope || "").trim();
+  const env = String(params.environment || "").trim();
+  if (!scope && !env) return;
+  try {
+    const history = readJiraScopeHistory();
+    if (scope) {
+      history.byProject[projKey] = scope;
+      if (modKey) history.byModule[`${projKey}::${modKey}`] = scope;
+    }
+    if (env) {
+      history.envByProject[projKey] = env;
+    }
+    localStorage.setItem(JIRA_SCOPE_HISTORY_KEY, JSON.stringify(history));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+export function getRememberedJiraScope(project?: string, module?: string): string {
+  const history = readJiraScopeHistory();
+  const projKey = String(project || "").trim().toLowerCase() || "__default__";
+  const modKey = String(module || "").trim().toLowerCase();
+  if (modKey && history.byModule[`${projKey}::${modKey}`]) {
+    return history.byModule[`${projKey}::${modKey}`];
+  }
+  return history.byProject[projKey] || history.byProject.__default__ || "";
+}
+
+export function getRememberedJiraEnv(project?: string): string {
+  const history = readJiraScopeHistory();
+  const projKey = String(project || "").trim().toLowerCase() || "__default__";
+  return history.envByProject[projKey] || history.envByProject.__default__ || "";
+}
+
+export function formatJiraScopeHints(project?: string): string {
+  const history = readJiraScopeHistory();
+  const projKey = String(project || "").trim().toLowerCase() || "__default__";
+  const lines: string[] = [];
+  const defaultScope = history.byProject[projKey] || history.byProject.__default__;
+  if (defaultScope) lines.push(`- Recent default scope for project: ${defaultScope}`);
+  const prefix = `${projKey}::`;
+  for (const [k, v] of Object.entries(history.byModule)) {
+    if (k.startsWith(prefix) && v) {
+      lines.push(`- Module "${k.slice(prefix.length)}": ${v}`);
+    }
+  }
+  if (lines.length === 0) return "";
+  return `RECENT SCOPE LABEL HISTORY (prefer reusing these labels when applicable):\n${lines.slice(0, 12).join("\n")}`;
+}

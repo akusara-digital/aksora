@@ -78,7 +78,7 @@ async function getBugWorkspaceContext(workspaceId?: number | null) {
       workspaceMemory = `${workspaceMemory ? `${workspaceMemory}\n` : ""}AVAILABLE JIRA WORK TYPES: ${availableWorkTypes.join(", ")}. Choose the most accurate workType from this list for the ticket.`;
     }
     if (availableLabels.length > 0) {
-      workspaceMemory = `${workspaceMemory ? `${workspaceMemory}\n` : ""}AVAILABLE LABELS: ${availableLabels.join(", ")}. Pick the most accurate scope label as suggestedScope if one clearly matches, otherwise null.`;
+      workspaceMemory = `${workspaceMemory ? `${workspaceMemory}\n` : ""}AVAILABLE LABELS: ${availableLabels.join(", ")}. Always pick the closest matching scope/domain label as suggestedScope (e.g., from recent scope history, module name, or Frontend/FE for UI/UX issues and Backend/BE for API issues); return null only if none of the labels relate to scope/domain.`;
     }
   } catch {
     // keep AI call resilient if DB lookup fails

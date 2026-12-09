@@ -9,6 +9,10 @@ import {
   clearFormDraft,
   clearMenuDraftsExcept,
   getMenuKey,
+  saveJiraScopeHistory,
+  getRememberedJiraScope,
+  getRememberedJiraEnv,
+  formatJiraScopeHints,
 } from "@/lib/form-draft-cache";
 
 describe("form-draft-cache", () => {
@@ -114,6 +118,36 @@ describe("form-draft-cache", () => {
 
       // aksora_ai_session_bug was purged because it belongs to /bugs, but test_case or tasks are retained/handled
       expect(localStorage.getItem("aksora_ai_session_bug")).toBeNull();
+    });
+  });
+
+  describe("Jira scope & environment history", () => {
+    it("remembers scope per module and project, survives menu navigation, and formats AI hints", () => {
+      saveJiraScopeHistory({
+        project: "VanApp",
+        module: "Image Studio",
+        scope: "Frontend",
+        environment: "Staging",
+      });
+      saveJiraScopeHistory({
+        project: "VanApp",
+        module: "Auth",
+        scope: "Backend",
+      });
+
+      // Survives switching menus
+      clearMenuDraftsExcept("/tasks");
+
+      expect(getRememberedJiraScope("VanApp", "Image Studio")).toBe("Frontend");
+      expect(getRememberedJiraScope("VanApp", "Auth")).toBe("Backend");
+      // Unknown module falls back to most recent project scope
+      expect(getRememberedJiraScope("VanApp", "Dashboard")).toBe("Backend");
+      expect(getRememberedJiraEnv("VanApp")).toBe("Staging");
+
+      const hints = formatJiraScopeHints("VanApp");
+      expect(hints).toContain("Recent default scope for project: Backend");
+      expect(hints).toContain('Module "image studio": Frontend');
+      expect(hints).toContain('Module "auth": Backend');
     });
   });
 });

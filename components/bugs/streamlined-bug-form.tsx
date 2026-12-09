@@ -17,7 +17,14 @@ import { validateProjectSelection } from "@/lib/project-utils";
 import { ProjectRequiredBanner } from "@/components/projects/project-required-banner";
 import { BugCollapsibleDetails } from "./bug-collapsible-details";
 import { buildJiraLabelOptions } from "./push-to-jira-modal";
-import { saveFormDraft, getFormDraft, clearFormDraft } from "@/lib/form-draft-cache";
+import {
+  saveFormDraft,
+  getFormDraft,
+  clearFormDraft,
+  saveJiraScopeHistory,
+  getRememberedJiraScope,
+  getRememberedJiraEnv,
+} from "@/lib/form-draft-cache";
 
 export interface BugSubmitOptions {
   pushToJira?: boolean;
@@ -105,8 +112,18 @@ export function StreamlinedBugForm({
   const [evidence, setEvidence] = useState(() => String(initialData?.evidence || ""));
   const [relatedItems, setRelatedItems] = useState(() => String(initialData?.relatedItems || ""));
   const [jiraLabels, setJiraLabels] = useState<string[]>([]);
-  const [jiraEnv, setJiraEnv] = useState("Development");
-  const [jiraScope, setJiraScope] = useState(() => String(initialData?.suggestedScope || ""));
+  const [jiraEnv, setJiraEnv] = useState(() =>
+    (!initialData?.id ? getRememberedJiraEnv(selectedProject || String(initialData?.project || defaultProject || "")) : "") || "Development",
+  );
+  const [jiraScope, setJiraScope] = useState(() => {
+    const initialScope = String(initialData?.suggestedScope || "").trim();
+    if (initialScope) return initialScope;
+    if (initialData?.id) return "";
+    return getRememberedJiraScope(
+      selectedProject || String(initialData?.project || defaultProject || ""),
+      String(initialData?.module || ""),
+    );
+  });
   const [jiraIssueTypes, setJiraIssueTypes] = useState<string[]>([]);
   const [jiraWorkType, setJiraWorkType] = useState(() => String(initialData?.workType || ""));
 
@@ -123,7 +140,15 @@ export function StreamlinedBugForm({
           fetch(`/api/issue-trackers/jira/labels?trackerId=${activeTracker.id}`)
             .then((r) => (r.ok ? r.json() : null))
             .then((lj) => {
-              if (active && Array.isArray(lj?.data)) setJiraLabels(lj.data);
+              if (!active || !Array.isArray(lj?.data)) return;
+              const labels = lj.data as string[];
+              setJiraLabels(labels);
+              const { scopeOptions } = buildJiraLabelOptions(labels);
+              setJiraScope((prev) => {
+                if (!prev) return prev;
+                const matched = scopeOptions.find((o) => o.value.toLowerCase() === prev.toLowerCase());
+                return matched ? matched.value : prev;
+              });
             })
             .catch(() => {});
           fetch(`/api/issue-trackers/jira/issue-types?trackerId=${activeTracker.id}`)
@@ -169,7 +194,15 @@ export function StreamlinedBugForm({
       if (initialData.priority) setPriority(String(initialData.priority).toUpperCase());
       if (initialData.bugType) setBugType(String(initialData.bugType));
       if (initialData.workType) setJiraWorkType(String(initialData.workType));
-      if (initialData.suggestedScope) setJiraScope(String(initialData.suggestedScope));
+      if (initialData.suggestedScope) {
+        setJiraScope(String(initialData.suggestedScope));
+      } else if (!initialData.id) {
+        const remembered = getRememberedJiraScope(
+          String(initialData.project || selectedProject || project),
+          String(initialData.module || ""),
+        );
+        if (remembered) setJiraScope(remembered);
+      }
       if (initialData.stepsToReproduce !== undefined) setStepsToReproduce(String(initialData.stepsToReproduce || ""));
       if (initialData.expectedResult !== undefined) setExpectedResult(String(initialData.expectedResult || ""));
       if (initialData.actualResult !== undefined) setActualResult(String(initialData.actualResult || ""));
@@ -294,6 +327,12 @@ export function StreamlinedBugForm({
     if (evidence.trim()) payload.evidence = evidence.trim();
     if (relatedItems.trim()) payload.relatedItems = relatedItems.trim();
 
+    saveJiraScopeHistory({
+      project: effectiveProject,
+      module: moduleName,
+      scope: jiraScope,
+      environment: jiraEnv,
+    });
     clearFormDraft("bug_manual");
     onSubmit(payload, {
       pushToJira: false,
@@ -340,6 +379,12 @@ export function StreamlinedBugForm({
     if (evidence.trim()) payload.evidence = evidence.trim();
     if (relatedItems.trim()) payload.relatedItems = relatedItems.trim();
 
+    saveJiraScopeHistory({
+      project: effectiveProject,
+      module: moduleName,
+      scope: jiraScope,
+      environment: jiraEnv,
+    });
     clearFormDraft("bug_manual");
     onSubmit(payload, {
       pushToJira: true,
@@ -585,9 +630,17 @@ export function StreamlinedBugForm({
                 trackerConnected={Boolean(jiraTracker)}
                 trackerKind={jiraTracker?.kind}
                 environment={jiraEnv}
-                setEnvironment={setJiraEnv}
+                setEnvironment={(val) => {
+                  setJiraEnv(val);
+                  saveJiraScopeHistory({ project: selectedProject || project, module: moduleName, environment: val });
+                }}
                 scopeLabel={jiraScope}
-                setScopeLabel={setJiraScope}
+                setScopeLabel={(val) => {
+                  setJiraScope(val);
+                  if (val) {
+                    saveJiraScopeHistory({ project: selectedProject || project, module: moduleName, scope: val });
+                  }
+                }}
                 workType={jiraWorkType}
                 setWorkType={setJiraWorkType}
                 environmentOptions={buildJiraLabelOptions(jiraLabels).environmentOptions}

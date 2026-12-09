@@ -6,6 +6,11 @@ import Link from "next/link";
 import { CircleNotch, GearSix, ArrowSquareOut, WarningCircle } from "@phosphor-icons/react";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { ProviderLogo, type ProviderKind } from "@/components/integrations/provider-logo";
+import {
+  saveJiraScopeHistory,
+  getRememberedJiraScope,
+  getRememberedJiraEnv,
+} from "@/lib/form-draft-cache";
 
 export interface PushToJiraModalProps {
   isOpen: boolean;
@@ -82,11 +87,14 @@ export function PushToJiraModal({
   onSaveWithoutPush,
 }: PushToJiraModalProps) {
   const [assignee, setAssignee] = useState(() => defaultAssignee || "");
-  const [environment, setEnvironment] = useState(defaultEnvironment || "Development");
+  const [environment, setEnvironment] = useState(
+    () => defaultEnvironment || getRememberedJiraEnv(_defaultProject) || "Development",
+  );
   const [scope, setScope] = useState(() =>
-    defaultScope !== undefined
+    defaultScope !== undefined && defaultScope !== ""
       ? defaultScope
-      : (BASE_SCOPE_OPTIONS.some((o) => o.value === defaultModule) ? defaultModule : ""),
+      : getRememberedJiraScope(_defaultProject, defaultModule) ||
+        (BASE_SCOPE_OPTIONS.some((o) => o.value === defaultModule) ? defaultModule : ""),
   );
   const [jiraMembers, setJiraMembers] = useState<Array<{ label: string; value: string }>>([]);
   const [jiraLabels, setJiraLabels] = useState<string[]>([]);
@@ -103,8 +111,18 @@ export function PushToJiraModal({
       setIsJiraConnected(initialConnected !== undefined ? initialConnected : null);
       return;
     }
-    if (defaultEnvironment !== undefined) setEnvironment(defaultEnvironment || "Development");
-    if (defaultScope !== undefined) setScope(defaultScope);
+    if (defaultEnvironment !== undefined && defaultEnvironment !== "") {
+      setEnvironment(defaultEnvironment);
+    } else {
+      const rememberedEnv = getRememberedJiraEnv(_defaultProject);
+      if (rememberedEnv) setEnvironment(rememberedEnv);
+    }
+    if (defaultScope !== undefined && defaultScope !== "") {
+      setScope(defaultScope);
+    } else {
+      const rememberedScope = getRememberedJiraScope(_defaultProject, defaultModule);
+      if (rememberedScope) setScope(rememberedScope);
+    }
     if (initialConnected === false) {
       setIsJiraConnected(false);
       setLoadingMembers(false);
@@ -183,6 +201,12 @@ export function PushToJiraModal({
   const handlePushClick = () => {
     const selected = effectiveDevOptions.find((d) => d.value === assignee);
     const readableName = selected ? selected.label.replace(/^👤\s*/, "") : assignee;
+    saveJiraScopeHistory({
+      project: _defaultProject,
+      module: defaultModule,
+      scope,
+      environment,
+    });
     onConfirmPush({
       assignee,
       assigneeName: readableName,

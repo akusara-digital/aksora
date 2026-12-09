@@ -26,6 +26,7 @@ import {
   runAiBackgroundProcess,
   isAiDomainProcessing,
 } from "@/lib/ai-session-cache";
+import { formatJiraScopeHints } from "@/lib/form-draft-cache";
 import type { IssueAgentTicketDraft } from "@/lib/ai-issue-agent";
 
 export interface AiIssueAgentContentProps {
@@ -202,6 +203,7 @@ const MAX_IMAGES = 10;
           imageBase64: images[0] || undefined,
           images: images.length > 0 ? images.map((img) => ({ base64: img, mimeType: "image/webp" })) : undefined,
           mimeType: "image/webp",
+          customRules: formatJiraScopeHints(activeProject) || undefined,
         },
         aiCredentials: credentials,
         transformResponse: (data) => {
