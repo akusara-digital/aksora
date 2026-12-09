@@ -5,6 +5,14 @@ import { X, MagnifyingGlassPlus, MagnifyingGlassMinus, Copy, Check, ArrowSquareO
 import { toast } from "@/components/ui/toast";
 import { buildEvidenceFilename } from "@/lib/utils";
 
+const GRAB_CURSOR = `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path fill='#ffffff' stroke='#0f172a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' d='M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1m0-1V5a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2m0-1a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8l-1.3-1.3a2 2 0 0 0-2.8 2.8l4.4 4.4A4 4 0 0 0 11.1 22H15a5 5 0 0 0 5-5v-4a2 2 0 0 0-2-2Z'/></svg>`,
+)}") 12 12, grab`;
+
+const GRABBING_CURSOR = `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path fill='#ffffff' stroke='#0f172a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' d='M18 11.5V9a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1m0-1V8a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2m0-1a2 2 0 0 0-2-2 2 2 0 0 0-2 2v5l-1.1-1.1a2 2 0 0 0-2.8 2.8l3.7 3.7A4 4 0 0 0 10.6 21H15a5 5 0 0 0 5-5v-2.5a2 2 0 0 0-2-2Z'/></svg>`,
+)}") 12 12, grabbing`;
+
 export interface MediaLightboxProps {
   url: string;
   name?: string;
@@ -167,9 +175,8 @@ export function MediaLightbox({ url, name, title, onClose }: MediaLightboxProps)
         >
           {isImg ? (
             <div
-              className={`flex h-full w-full items-center justify-center ${
-                isDragging ? "cursor-grabbing" : "cursor-grab"
-              }`}
+              className="flex h-full w-full items-center justify-center"
+              style={{ cursor: isDragging ? GRABBING_CURSOR : GRAB_CURSOR }}
               onMouseDown={(e) => {
                 if (e.button !== 0) return;
                 setIsDragging(true);
