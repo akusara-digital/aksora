@@ -342,7 +342,25 @@ Return ONLY a valid JSON object (no markdown code blocks, no \`\`\`json):
   const matchedBugType =
     allowedBugTypes.find((t) => t.toLowerCase() === rawBugType.toLowerCase()) || "Functional";
 
-  const extractedUrl = String(payload.prompt || "").match(/https?:\/\/[^\s)]+/i)?.[0] || "";
+  const extractedUrls = Array.from(
+    new Set(
+      (String(payload.prompt || "").match(/https?:\/\/[^\s)<>\]"']+/gi) || [])
+        .map((u) => u.replace(/[.,;!?]+$/, ""))
+        .filter(Boolean),
+    ),
+  );
+  const rawEvidence = String(parsed.evidence || "").trim();
+  const validParsedEvidence = rawEvidence && rawEvidence.toLowerCase() !== "null" ? rawEvidence : "";
+  const evidenceUrls = Array.from(
+    new Set([
+      ...extractedUrls,
+      ...(validParsedEvidence.match(/https?:\/\/[^\s)<>\]"']+/gi) || []).map((u) => u.replace(/[.,;!?]+$/, "")),
+    ]),
+  );
+  const normalizedEvidence =
+    evidenceUrls.length > 1
+      ? JSON.stringify(evidenceUrls)
+      : evidenceUrls[0] || validParsedEvidence || (latestImageBase64 ? "Attached screenshot" : "");
 
   const rawDesc = sanitizeIssueDescription(String(parsed.description || "").trim().replace(/^Description:\s*/i, ""));
   let rawSteps = sanitizeIssueDescription(
@@ -380,7 +398,7 @@ Return ONLY a valid JSON object (no markdown code blocks, no \`\`\`json):
     actualResult: sanitizeIssueDescription(String(parsed.actualResult || "")),
     severity: normalizedSeverity,
     priority: normalizedPriority,
-    evidence: String(parsed.evidence || extractedUrl || (latestImageBase64 ? "Attached screenshot" : "")).trim(),
+    evidence: normalizedEvidence,
     suspectedCause: parsed.suspectedCause ? String(parsed.suspectedCause).trim() : undefined,
     suggestedDev: rawSuggestedDev && rawSuggestedDev.toLowerCase() !== "null" ? rawSuggestedDev : undefined,
     suggestedScope: rawSuggestedScope && rawSuggestedScope.toLowerCase() !== "null" ? rawSuggestedScope : undefined,

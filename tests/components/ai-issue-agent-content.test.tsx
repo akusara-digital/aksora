@@ -5,9 +5,11 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react";
 import { AiIssueAgentContent } from "@/components/bugs/ai-issue-agent-content";
 import * as aiKeys from "@/lib/ai-keys";
+import { saveAiSession, clearAiSession } from "@/lib/ai-session-cache";
 
 describe("AiIssueAgentContent", () => {
   afterEach(() => {
+    clearAiSession("bug");
     cleanup();
     vi.restoreAllMocks();
   });
@@ -109,5 +111,62 @@ describe("AiIssueAgentContent", () => {
 
     fireEvent.click(link);
     expect(handleCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it("preserves both attached screenshot and external URL in evidence as JSON array", async () => {
+    vi.spyOn(aiKeys, "isAiConfigured").mockReturnValue(true);
+    vi.spyOn(aiKeys, "getActiveAiConfig").mockReturnValue({
+      provider: "google",
+      model: "gemini-2.0-flash",
+    });
+    vi.spyOn(aiKeys, "getActiveAiCredentials").mockReturnValue({
+      provider: "google",
+      model: "gemini-2.0-flash",
+      apiKey: "test-key",
+    });
+
+    const screenshotDataUrl = "data:image/webp;base64,TESTIMG";
+    const driveUrl = "https://drive.google.com/file/d/1UluR4SaXWwq4BVGbxaSJo70sgzR3XP_E/view?usp=drive_link";
+    saveAiSession("bug", { imageBase64: screenshotDataUrl });
+
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        data: {
+          ticket: {
+            title: "[Image Studio] - Tambahkan breadcrumbs dan ubah CTA Back to edit image",
+            module: "Image Studio",
+            bugType: "UI/UX",
+            workType: "Improvement",
+            project: "VanApp",
+            severity: "medium",
+            priority: "P2",
+            stepsToReproduce: "Tambahkan breadcrumbs pada detail edit.",
+            expectedResult: "CTA berlabel Back to edit image.",
+            actualResult: "CTA saat ini berlabel Back to studio.",
+            evidence: "Attached screenshot",
+          },
+        },
+      }),
+    });
+
+    const handleSwitchToManual = vi.fn();
+    render(<AiIssueAgentContent {...defaultProps} onSwitchToManual={handleSwitchToManual} />);
+
+    const textarea = screen.getByPlaceholderText(/describe the defect/i);
+    fireEvent.change(textarea, {
+      target: {
+        value: `${driveUrl}\n\ntambhkan untuk breadcrumbs untuk detail edit dan untuk cta seharusnya jadi Back to edit image`,
+      },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /structure & review/i }));
+
+    await waitFor(() => {
+      expect(handleSwitchToManual).toHaveBeenCalledTimes(1);
+    });
+
+    const receivedDraft = handleSwitchToManual.mock.calls[0][0];
+    expect(JSON.parse(receivedDraft.evidence)).toEqual([driveUrl, screenshotDataUrl]);
   });
 });

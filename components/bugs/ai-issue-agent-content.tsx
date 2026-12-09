@@ -222,9 +222,25 @@ const MAX_IMAGES = 10;
             });
           }
 
-          const detectedUrl = inputNotes.match(/https?:\/\/[^\s)]+/i)?.[0] || "";
+          const extractUrls = (text?: string): string[] => {
+            if (!text) return [];
+            return (text.match(/https?:\/\/[^\s)<>\]"']+/gi) || [])
+              .map((u) => u.replace(/[.,;!?]+$/, ""))
+              .filter(Boolean);
+          };
+          const detectedUrls = Array.from(
+            new Set([
+              ...extractUrls(inputNotes),
+              ...extractUrls(typeof rawTicket.evidence === "string" ? rawTicket.evidence : ""),
+            ]),
+          ).slice(0, MAX_IMAGES);
+          const combinedEvidence = [...detectedUrls, ...images.slice(0, MAX_IMAGES)];
           const finalEvidence =
-            images.length > 1 ? JSON.stringify(images) : images[0] || rawTicket.evidence || detectedUrl || "";
+            combinedEvidence.length === 0
+              ? ""
+              : combinedEvidence.length === 1
+                ? combinedEvidence[0]
+                : JSON.stringify(combinedEvidence);
           return {
             ...rawTicket,
             evidence: finalEvidence,
