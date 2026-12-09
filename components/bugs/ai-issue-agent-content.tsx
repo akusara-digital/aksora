@@ -9,7 +9,7 @@ import {
   CircleNotch,
   Robot,
 } from "@phosphor-icons/react";
-import { cn } from "@/lib/utils";
+import { cn, mergeEvidenceValue } from "@/lib/utils";
 import { isAiConfigured, getActiveAiCredentials } from "@/lib/ai-keys";
 
 import { AiUnconfiguredModal } from "@/components/shared/ai-unconfigured-modal";
@@ -222,25 +222,11 @@ const MAX_IMAGES = 10;
             });
           }
 
-          const extractUrls = (text?: string): string[] => {
-            if (!text) return [];
-            return (text.match(/https?:\/\/[^\s)<>\]"']+/gi) || [])
-              .map((u) => u.replace(/[.,;!?]+$/, ""))
-              .filter(Boolean);
-          };
-          const detectedUrls = Array.from(
-            new Set([
-              ...extractUrls(inputNotes),
-              ...extractUrls(typeof rawTicket.evidence === "string" ? rawTicket.evidence : ""),
-            ]),
-          ).slice(0, MAX_IMAGES);
-          const combinedEvidence = [...detectedUrls, ...images.slice(0, MAX_IMAGES)];
-          const finalEvidence =
-            combinedEvidence.length === 0
-              ? ""
-              : combinedEvidence.length === 1
-                ? combinedEvidence[0]
-                : JSON.stringify(combinedEvidence);
+          const finalEvidence = mergeEvidenceValue({
+            images,
+            textSources: [inputNotes, typeof rawTicket.evidence === "string" ? rawTicket.evidence : ""],
+            maxPerType: MAX_IMAGES,
+          });
           return {
             ...rawTicket,
             evidence: finalEvidence,

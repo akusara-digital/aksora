@@ -13,10 +13,9 @@ import {
 } from "@phosphor-icons/react";
 import { compressImageToWebp, formatFileSize, uploadCompressedDataUrl } from "@/lib/image-compress";
 import { toast } from "@/components/ui/toast";
-import { buildEvidenceFilename } from "@/lib/utils";
+import { buildEvidenceFilename, cn, parseEvidenceValue } from "@/lib/utils";
 import { openMediaPreview } from "@/components/shared/media-lightbox";
 import { ImageAnnotatorModal } from "@/components/shared/image-annotator-modal";
-import { cn } from "@/lib/utils";
 
 const MAX_IMAGES = 10;
 
@@ -31,21 +30,7 @@ interface EvidenceUploadFieldProps {
 }
 
 function parseEvidenceItems(raw: string): { images: string[]; links: string[] } {
-  const trimmed = (raw || "").trim();
-  if (!trimmed) return { images: [], links: [] };
-  let list: string[] = [trimmed];
-  if (trimmed.startsWith("[")) {
-    try {
-      const parsed = JSON.parse(trimmed);
-      if (Array.isArray(parsed)) {
-        list = parsed.map((v) => String(v ?? "").trim()).filter(Boolean);
-      }
-    } catch {
-      list = [trimmed];
-    }
-  }
-  const images = list.filter((v) => v.startsWith("data:image/"));
-  const links = list.filter((v) => !v.startsWith("data:image/"));
+  const { images, links } = parseEvidenceValue(raw);
   return { images, links };
 }
 

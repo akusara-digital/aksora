@@ -1,5 +1,6 @@
 import { callLLM } from "@/lib/ai-service";
 import { parseJsonSafe, type ActionAiContext } from "@/lib/ai-qa-actions";
+import { extractEvidenceUrls } from "@/lib/utils";
 
 export interface IssueAgentChatMessage {
   role: "user" | "assistant";
@@ -342,19 +343,12 @@ Return ONLY a valid JSON object (no markdown code blocks, no \`\`\`json):
   const matchedBugType =
     allowedBugTypes.find((t) => t.toLowerCase() === rawBugType.toLowerCase()) || "Functional";
 
-  const extractedUrls = Array.from(
-    new Set(
-      (String(payload.prompt || "").match(/https?:\/\/[^\s)<>\]"']+/gi) || [])
-        .map((u) => u.replace(/[.,;!?]+$/, ""))
-        .filter(Boolean),
-    ),
-  );
   const rawEvidence = String(parsed.evidence || "").trim();
   const validParsedEvidence = rawEvidence && rawEvidence.toLowerCase() !== "null" ? rawEvidence : "";
   const evidenceUrls = Array.from(
     new Set([
-      ...extractedUrls,
-      ...(validParsedEvidence.match(/https?:\/\/[^\s)<>\]"']+/gi) || []).map((u) => u.replace(/[.,;!?]+$/, "")),
+      ...extractEvidenceUrls(String(payload.prompt || "")),
+      ...extractEvidenceUrls(validParsedEvidence),
     ]),
   );
   const normalizedEvidence =

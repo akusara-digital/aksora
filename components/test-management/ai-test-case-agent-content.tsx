@@ -8,7 +8,7 @@ import {
   CircleNotch,
   Robot,
 } from "@phosphor-icons/react";
-import { cn } from "@/lib/utils";
+import { cn, mergeEvidenceValue } from "@/lib/utils";
 import { isAiConfigured, getActiveAiCredentials } from "@/lib/ai-keys";
 
 import { AiUnconfiguredModal } from "@/components/shared/ai-unconfigured-modal";
@@ -245,7 +245,7 @@ export function AiTestCaseAgentContent({
             actualResult: "",
             subModule: activeProject,
             deviceType: "Desktop Web",
-            evidence: images.length > 1 ? JSON.stringify(images) : images[0] || "",
+            evidence: mergeEvidenceValue({ images, textSources: [inputNotes], maxPerType: MAX_IMAGES }),
             project: activeProject,
             testSuiteId: selectedSuiteId,
           };

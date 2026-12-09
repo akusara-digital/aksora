@@ -11,7 +11,7 @@ import { AiUnconfiguredModal } from "@/components/shared/ai-unconfigured-modal";
 import { AiEngineControls } from "@/components/shared/ai-engine-controls";
 import { QuickBugFormContent } from "@/components/bugs/quick-bug-form-content";
 import { compressImageToWebp, uploadCompressedDataUrl } from "@/lib/image-compress";
-import { cn } from "@/lib/utils";
+import { cn, isImageEvidenceItem, mergeEvidenceValue } from "@/lib/utils";
 import {
   saveAiSession,
   clearAiSession,
@@ -128,6 +128,11 @@ export function QuickBugModal({
         setExpected(enhanced.expectedResult || "System operates according to specification");
         setActual(enhanced.actualResult || textToAnalyze);
         if (enhanced.suggestedSeverity) setSeverity(enhanced.suggestedSeverity);
+        const mergedEvidence = mergeEvidenceValue({
+          existingEvidence: evidenceImage,
+          textSources: [textToAnalyze],
+        });
+        if (mergedEvidence) setEvidenceImage(mergedEvidence);
         setHasPreview(true);
         saveAiSession("bug", {
           status: "completed",
@@ -264,7 +269,14 @@ export function QuickBugModal({
     try {
       const compressed = await compressImageToWebp(file, { maxDimension: 1440, quality: 0.8 });
       const uploadedUrl = await uploadCompressedDataUrl(compressed.dataUrl, file.name);
-      setEvidenceImage(uploadedUrl);
+      setEvidenceImage((prev) =>
+        mergeEvidenceValue({
+          existingEvidence: prev,
+          images: isImageEvidenceItem(uploadedUrl) ? [uploadedUrl] : [],
+          links: isImageEvidenceItem(uploadedUrl) ? [] : [uploadedUrl],
+          textSources: [rawText],
+        }),
+      );
 
       if (!isAiConfigured()) {
         toast("Screenshot attached as evidence! Configure AI in settings to enable auto-OCR.", "info");

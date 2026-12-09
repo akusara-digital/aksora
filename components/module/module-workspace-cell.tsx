@@ -6,7 +6,7 @@ import { Badge } from "@/components/shared/badge";
 import { HighlightText } from "@/components/shared/highlight-text";
 import { InlineStatusEditor } from "@/components/module/inline-status-editor";
 import { BugTicketButton } from "@/components/bugs/bug-ticket-button";
-import { cn, formatDate, formatRelativeTime, formatDuration, calculateDurationFromTime } from "@/lib/utils";
+import { cn, formatDate, formatRelativeTime, formatDuration, calculateDurationFromTime, parseEvidenceValue } from "@/lib/utils";
 import { getRoleLabel } from "@/lib/roles";
 import type { ModuleKey } from "@/lib/modules";
 import type { TableRow } from "@/components/module/module-workspace-table-row";
@@ -116,7 +116,43 @@ export function ModuleWorkspaceCell({ module, row, column, value: rawValue, onIn
         <Link href={column.internalLink(row)} className="break-all text-blue-700 font-semibold hover:underline">
           <HighlightText text={String(value)} query="" linkify={false} />
         </Link>
-      ) : column.link && value && String(value).startsWith("data:image/") ? (
+      ) : column.link && value && String(value).trim().startsWith("[") ? (
+        (() => {
+          const parsed = parseEvidenceValue(String(value));
+          const firstImage = parsed.images[0];
+          const firstLink = parsed.links[0];
+          const parts = [
+            parsed.images.length > 0 ? `${parsed.images.length} img` : "",
+            parsed.links.length > 0 ? `${parsed.links.length} link` : "",
+          ].filter(Boolean);
+          if (firstImage) {
+            return (
+              <div className="inline-flex items-center gap-1.5 rounded-md border border-blue-200 bg-blue-50/70 p-1 text-xs font-bold text-blue-700">
+                <img
+                  src={firstImage}
+                  alt="Evidence"
+                  className="h-6 w-8 rounded object-cover border border-blue-200"
+                />
+                <span className="text-[11px] font-semibold text-blue-900 pr-1">
+                  {parts.join(" · ") || "Evidence"}
+                </span>
+              </div>
+            );
+          }
+          if (firstLink && /^https?:\/\//i.test(firstLink)) {
+            return (
+              <a href={firstLink} target="_blank" rel="noreferrer" className="break-all text-blue-600 hover:underline">
+                {parsed.links.length > 1 ? `${parsed.links.length} links` : firstLink}
+              </a>
+            );
+          }
+          return (
+            <span className="text-gray-700 text-xs break-words">
+              <HighlightText text={String(value)} query="" linkify={true} />
+            </span>
+          );
+        })()
+      ) : column.link && value && (String(value).startsWith("data:image/") || String(value).startsWith("/api/uploads/")) ? (
         <div className="inline-flex items-center gap-1.5 rounded-md border border-blue-200 bg-blue-50/70 p-1 text-xs font-bold text-blue-700">
           <img
             src={String(value)}

@@ -6,6 +6,7 @@ import { HighlightText } from "@/components/shared/highlight-text";
 import { ActivityTimeline } from "@/components/activity/activity-timeline";
 import { MediaLightbox } from "@/components/shared/media-lightbox";
 import { LinkPreviewPill } from "@/components/shared/link-preview-pill";
+import { parseEvidenceValue } from "@/lib/utils";
 
 /** Image file extensions for evidence preview */
 const IMAGE_EXTENSIONS = [".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".bmp"];
@@ -53,20 +54,20 @@ export function renderNotes(value: string) {
   );
 }
 
-export function renderEvidence(
-  displayValue: string,
+function renderSingleEvidence(
+  item: string,
   setLightboxSrc: (src: string) => void,
 ) {
-  if (displayValue.startsWith("data:image/")) {
+  if (item.startsWith("data:image/") || item.startsWith("/api/uploads/")) {
     return (
       <div className="space-y-2">
         <button
           type="button"
-          onClick={() => setLightboxSrc(displayValue)}
+          onClick={() => setLightboxSrc(item)}
           className="group relative block w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-900 transition hover:border-blue-400"
         >
           <img
-            src={displayValue}
+            src={item}
             alt="Evidence"
             className="max-h-72 w-full object-contain mx-auto"
           />
@@ -80,20 +81,20 @@ export function renderEvidence(
     );
   }
 
-  if (!displayValue.startsWith("http")) {
-    return <p className="text-xs text-gray-800 font-semibold break-all">{displayValue}</p>;
+  if (!item.startsWith("http")) {
+    return <p className="text-xs text-gray-800 font-semibold break-all">{item}</p>;
   }
 
-  if (isImageUrl(displayValue)) {
+  if (isImageUrl(item)) {
     return (
       <div className="space-y-2">
         <button
           type="button"
-          onClick={() => setLightboxSrc(displayValue)}
+          onClick={() => setLightboxSrc(item)}
           className="group relative block w-full overflow-hidden  border border-gray-200 bg-gray-50 transition hover:border-blue-300 "
         >
           <Image
-            src={displayValue}
+            src={item}
             alt="Evidence"
             fill
             unoptimized
@@ -106,14 +107,33 @@ export function renderEvidence(
             </div>
           </div>
         </button>
-        <a href={displayValue} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[11px] text-blue-600 hover:underline">
+        <a href={item} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[11px] text-blue-600 hover:underline">
           <ArrowSquareOut size={11} weight="bold" /> Open in new tab
         </a>
       </div>
     );
   }
 
-  return <LinkPreviewPill url={displayValue} />;
+  return <LinkPreviewPill url={item} />;
+}
+
+export function renderEvidence(
+  displayValue: string,
+  setLightboxSrc: (src: string) => void,
+) {
+  const { all } = parseEvidenceValue(displayValue);
+  if (all.length <= 1) {
+    return renderSingleEvidence(all[0] || displayValue, setLightboxSrc);
+  }
+  return (
+    <div className="space-y-2.5">
+      {all.map((item, idx) => (
+        <div key={`${idx}-${item.slice(0, 32)}`}>
+          {renderSingleEvidence(item, setLightboxSrc)}
+        </div>
+      ))}
+    </div>
+  );
 }
 
 export function renderRoleField(row: Record<string, string | number>, getRoleLabel: (role: string) => string) {

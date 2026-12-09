@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cn, codeFromId, formatDate, formatDisplayText, normalizeMultiline, toDateInput, parseTimeToMinutes, calculateDurationFromTime, addMinutesToTime, normalizeTimeString } from "@/lib/utils";
+import { cn, codeFromId, formatDate, formatDisplayText, normalizeMultiline, toDateInput, parseTimeToMinutes, calculateDurationFromTime, addMinutesToTime, normalizeTimeString, isImageEvidenceItem, extractEvidenceUrls, parseEvidenceValue, mergeEvidenceValue } from "@/lib/utils";
 
 describe("utils", () => {
   it("joins class values", () => {
@@ -47,5 +47,34 @@ describe("utils", () => {
     expect(normalizeTimeString("")).toBe("");
     expect(calculateDurationFromTime("08:30", "10:40")).toBe(130);
     expect(addMinutesToTime("08:30", 130)).toBe("10:40");
+  });
+
+  it("extracts, parses, and merges mixed screenshot and external link evidence", () => {
+    const driveUrl = "https://drive.google.com/file/d/abc123/view?usp=drive_link";
+    const bugsnapUrl = "https://bugsnap.akusaraproject.my.id/v/1234";
+    const dataImg = "data:image/webp;base64,AAAA";
+    const blobImg = "https://xyz.public.blob.vercel-storage.com/aksora-evidence.webp";
+
+    expect(isImageEvidenceItem(dataImg)).toBe(true);
+    expect(isImageEvidenceItem(blobImg)).toBe(true);
+    expect(isImageEvidenceItem("/api/uploads/foo.webp")).toBe(true);
+    expect(isImageEvidenceItem(driveUrl)).toBe(false);
+
+    expect(extractEvidenceUrls(`lihat ${driveUrl}, dan ${bugsnapUrl}.`)).toEqual([driveUrl, bugsnapUrl]);
+
+    const merged = mergeEvidenceValue({
+      images: [dataImg],
+      textSources: [`${driveUrl}\n\ntambahkan breadcrumbs`, "Attached screenshot"],
+    });
+    expect(JSON.parse(merged)).toEqual([driveUrl, dataImg]);
+
+    const parsed = parseEvidenceValue(merged);
+    expect(parsed.links).toEqual([driveUrl]);
+    expect(parsed.images).toEqual([dataImg]);
+    expect(parsed.all).toEqual([driveUrl, dataImg]);
+
+    // Single item stays plain string
+    expect(mergeEvidenceValue({ textSources: [driveUrl] })).toBe(driveUrl);
+    expect(mergeEvidenceValue({ images: [dataImg] })).toBe(dataImg);
   });
 });

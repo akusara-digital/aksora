@@ -210,3 +210,79 @@ export function buildEvidenceFilename(
   return `aksora-${slug}-${stamp}-${rand}${suffix}.${cleanExt}`;
 }
 
+export function isImageEvidenceItem(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith("data:image/")) return true;
+  if (trimmed.startsWith("/api/uploads/")) return true;
+  if (/^https?:\/\//i.test(trimmed)) {
+    const withoutQuery = trimmed.split(/[?#]/)[0];
+    if (/\.(webp|png|jpe?g|gif|avif|svg)$/i.test(withoutQuery)) return true;
+  }
+  return false;
+}
+
+export function extractEvidenceUrls(text?: string | null): string[] {
+  if (!text) return [];
+  const matches = text.match(/https?:\/\/[^\s)<>\]"']+/gi) || [];
+  return Array.from(
+    new Set(matches.map((u) => u.replace(/[.,;!?]+$/, "")).filter(Boolean)),
+  );
+}
+
+export function parseEvidenceValue(raw?: string | null): {
+  images: string[];
+  links: string[];
+  all: string[];
+} {
+  const trimmed = String(raw ?? "").trim();
+  if (!trimmed) return { images: [], links: [], all: [] };
+  let list: string[] = [trimmed];
+  if (trimmed.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (Array.isArray(parsed)) {
+        list = parsed.map((v) => String(v ?? "").trim()).filter(Boolean);
+      }
+    } catch {
+      list = [trimmed];
+    }
+  }
+  const images = list.filter((v) => isImageEvidenceItem(v));
+  const links = list.filter((v) => !isImageEvidenceItem(v));
+  return { images, links, all: list };
+}
+
+export function mergeEvidenceValue(options: {
+  images?: string[];
+  links?: string[];
+  textSources?: Array<string | null | undefined>;
+  existingEvidence?: string;
+  maxPerType?: number;
+}): string {
+  const max = options.maxPerType ?? 10;
+  const existing = parseEvidenceValue(options.existingEvidence);
+  const extractedFromText = (options.textSources || []).flatMap((t) => extractEvidenceUrls(t));
+
+  const nextLinks = Array.from(
+    new Set([
+      ...existing.links,
+      ...(options.links || []).map((l) => l.trim()).filter(Boolean),
+      ...extractedFromText.filter((u) => !isImageEvidenceItem(u)),
+    ]),
+  ).slice(0, max);
+
+  const nextImages = Array.from(
+    new Set([
+      ...existing.images,
+      ...(options.images || []).map((i) => i.trim()).filter(Boolean),
+      ...extractedFromText.filter((u) => isImageEvidenceItem(u)),
+    ]),
+  ).slice(0, max);
+
+  const all = [...nextLinks, ...nextImages];
+  if (all.length === 0) return "";
+  if (all.length === 1) return all[0];
+  return JSON.stringify(all);
+}
+
