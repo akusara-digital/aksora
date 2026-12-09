@@ -6,11 +6,11 @@ import { toast } from "@/components/ui/toast";
 import { buildEvidenceFilename } from "@/lib/utils";
 
 const GRAB_CURSOR = `url("data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path fill='#ffffff' stroke='#0f172a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' d='M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1m0-1V5a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2m0-1a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8l-1.3-1.3a2 2 0 0 0-2.8 2.8l4.4 4.4A4 4 0 0 0 11.1 22H15a5 5 0 0 0 5-5v-4a2 2 0 0 0-2-2Z'/></svg>`,
+  `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path fill='#ffffff' stroke='#0f172a' stroke-width='1.4' stroke-linejoin='round' d='M9 21c-1.4 0-2.6-.7-3.4-1.8L3.2 15.6a1.5 1.5 0 0 1 2.2-2L7 15V7.5a1.5 1.5 0 0 1 3 0V11V5.5a1.5 1.5 0 0 1 3 0V11V6.2a1.5 1.5 0 0 1 3 0V11.2V8.2a1.5 1.5 0 0 1 3 0V15c0 3.3-2.7 6-6 6H9Z'/><path fill='none' stroke='#0f172a' stroke-width='1.2' stroke-linecap='round' d='M10 11V7.5M13 11V6.2M16 11.2V8.2'/></svg>`,
 )}") 12 12, grab`;
 
 const GRABBING_CURSOR = `url("data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path fill='#ffffff' stroke='#0f172a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' d='M18 11.5V9a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1m0-1V8a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2m0-1a2 2 0 0 0-2-2 2 2 0 0 0-2 2v5l-1.1-1.1a2 2 0 0 0-2.8 2.8l3.7 3.7A4 4 0 0 0 10.6 21H15a5 5 0 0 0 5-5v-2.5a2 2 0 0 0-2-2Z'/></svg>`,
+  `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path fill='#ffffff' stroke='#0f172a' stroke-width='1.4' stroke-linejoin='round' d='M9 20.5c-1.4 0-2.6-.7-3.4-1.8l-2-2.8a1.5 1.5 0 0 1 2.3-1.9L7 15v-4.5a1.5 1.5 0 0 1 3 0V11V9.5a1.5 1.5 0 0 1 3 0V11V10a1.5 1.5 0 0 1 3 0V11.5V11a1.5 1.5 0 0 1 3 0v4.5c0 2.8-2.2 5-5 5H9Z'/><path fill='none' stroke='#0f172a' stroke-width='1.2' stroke-linecap='round' d='M10 12v-1.5M13 12v-1.5M16 12.5V11'/></svg>`,
 )}") 12 12, grabbing`;
 
 export interface MediaLightboxProps {
