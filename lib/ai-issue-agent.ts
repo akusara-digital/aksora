@@ -79,11 +79,11 @@ export function resolveWorkType(rawWorkType: string, allowedWorkTypes: string[])
   return allowedWorkTypes[0] || "Bug";
 }
 
-export const BUG_WRITING_CLARITY_RULES = `BUG TICKET FIELD CLARITY RULES (STRICT):
+export const BUG_WRITING_CLARITY_RULES = `BUG TICKET FIELD CLARITY RULES (STRICT — CONCISE & TO THE POINT):
 - Title: "[ModuleName] - [Specific trigger/action] [concrete failure]" (for Bug) or "[ModuleName] - [Specific proposed change/validation]" (for Improvement/Feature). Must be immediately clear on first read.
-- Description: 2-3 direct, factual sentences stating (a) where in the app this occurs, (b) what action/condition triggers it, and (c) the core problem or requested change and its direct user impact. Active voice, short sentences, zero speculation.
-- Expected Result: 1-2 sentences stating the exact, verifiable outcome the user should see on screen or in system state (e.g., exact feedback message, updated state, or saved data).
-- Actual Result: 1-2 sentences stating the exact observable symptom or current state happening right now (e.g., button stays unresponsive, field clears, exact error text/HTTP status shown, or current UI count/state before the requested change). Put hypotheses only in suspectedCause, never in Description or Actual Result.
+- Description: 1 direct, factual sentence (max ~20 words) naming where in the app this occurs and the core issue or requested change. Active voice, zero speculation, ZERO generic impact filler (NEVER pad with phrases like "agar pengguna dapat...", "sehingga menghambat...", "menurunkan kepercayaan...", "so users can easily...", or "to improve user experience").
+- Expected Result: 1 short, verifiable sentence (max ~15 words). If there are 2+ points, use short "- " bullet lines (one point per line, max ~12 words each).
+- Actual Result: 1 short sentence (max ~15 words) stating the exact current state or observed symptom. If there are 2+ points, use short "- " bullet lines (one point per line, max ~12 words each). Put hypotheses only in suspectedCause, never in Description or Actual Result.
 - ACTUAL vs EXPECTED DIRECTION (CRITICAL — NEVER INVERT):
   * Change/target-state phrasing — e.g. Indonesian "untuk X jadi Y", "ubah/buat/jadikan Y", "biar Y", "harusnya/seharusnya Y", "minta Y", "tambahin Y" or English "make X into Y", "change/update/set X to Y", "X should be Y" — describes the EXPECTED RESULT (desired target state), NOT the Actual Result. Contrast with bug/symptom phrasing like "malah jadi Y", "tiba-tiba jadi Y", "error", "tidak bisa", "gagal", "hilang", which describes the ACTUAL RESULT.
   * When the user writes a desired target state and attaches a screenshot of the current app, the attached screenshot shows the CURRENT / ACTUAL state (e.g., currently showing 4 cards), while the user's target specification (e.g., "untuk inspiration jadi 8 card dan image selalu berubah ketika di refresh") is the EXPECTED RESULT. NEVER treat an attached app screenshot as a "reference design" ("tampilan referensi") unless the user explicitly says it is a design/Figma reference.`;
@@ -169,8 +169,8 @@ Choose "workType" strictly from: [${allowedWorkTypesList.join(", ")}] based on u
 
 SHORT-INPUT POLISHING & CLARITY RULES:
 - Users often write brief, casual, or fragmented notes (e.g., "tombol save gaada loading", "field prompt kosong gaada error", "tambahin filter di report").
-- Automatically expand and polish brief notes into crisp, professional, unambiguous sentences in the user's language without inventing unverified endpoints or fake error codes.
-- Clearly articulate: (1) target UI/action, (2) current observed behavior, (3) desired/expected behavior, and (4) impact on user workflow.
+- Polish brief notes into crisp, direct, scannable engineering wording in the user's language without inventing unverified endpoints, fake error codes, or generic user/business impact filler.
+- Separate facts cleanly without repetition: Description = brief context (where + what), Actual Result = current state/symptom, Expected Result = target outcome.
 
 RULES FOR "has_ticket_data":
 1. Set "has_ticket_data": false if:
@@ -204,12 +204,18 @@ TEMPLATE FORMAT RULES:
   * CRITICAL TITLE RULE: Determine and use the real, detected feature or module name (e.g. [Image Studio], [Brainstorming], [Checkout], [Auth], [Orders]). NEVER output literal meta-strings like "[Feature/Module Name]", "[Module Name]", or "[TBD]".
 - Module: Clean name of the affected subsystem or feature (e.g. "Image Studio", "Brainstorming", "Checkout", "Auth").
 - Description:
-  * Write 2-3 clear, self-contained sentences (~25-55 words) explaining the context, what happens (or what is proposed), and why it matters to the user flow so any engineer understands without guessing.
-  * Keep it balanced: NOT overly terse/cryptic, and NOT bloated. Do NOT repeat the exact list of UI options or error strings already written in Actual Result, and NEVER add meta-filler (e.g., "belum diidentifikasi dalam laporan ini", "not specified in this report").
+  * Write 1 crisp, self-contained sentence (max ~20 words) stating where it occurs and the core issue or requested change.
+  * NEVER pad with generic impact filler ("agar pengguna dapat...", "sehingga menghambat...", "so users can..."), NEVER repeat Actual/Expected Result, and NEVER add meta-filler ("belum diidentifikasi dalam laporan ini", "not specified in this report").
 - Expected Result:
-  * 1-2 clear, unambiguous sentences stating the exact expected or desired system behavior.
+  * 1 short sentence (max ~15 words), or concise "- " bullets (1 per point) when there are 2+ requested changes/outcomes.
 - Actual Result:
-  * 1-2 clear, unambiguous sentences stating the exact observed failure (for Bug) or current neutral behavior (for Improvement/Feature), including specific UI items/errors observed.
+  * 1 short sentence (max ~15 words), or concise "- " bullets (1 per point) when there are 2+ observed symptoms/current states.
+- CONCISE STYLE EXAMPLE (FOLLOW THIS — ZERO FLUFF):
+  * Input: "tambhkan untuk breadcrumbs untuk detail edit dan untuk cta seharusnya jadi Back to edit image" + screenshot showing CTA "Back to studio" and no breadcrumb.
+  * Good Description: "Halaman detail edit di Image Studio belum memiliki breadcrumb dan label tombol kembali masih \\"Back to studio\\"."
+  * Good Actual Result: "- Tidak ada breadcrumb di halaman detail edit.\\n- CTA masih berlabel \\"Back to studio\\"."
+  * Good Expected Result: "- Breadcrumb tampil di halaman detail edit.\\n- CTA berlabel \\"Back to edit image\\"."
+  * Bad (DO NOT WRITE): "Pada halaman detail edit, tambahkan breadcrumb agar pengguna dapat melihat konteks dan posisi halaman dalam navigasi, serta perbarui CTA agar lebih jelas."
 - CRITICAL RULE - NO ACCEPTANCE CRITERIA & NO NUMBERED STEPS:
   * DO NOT output "Acceptance Criteria", checkbox lists (☐), "Steps to Reproduce", or numbered steps (1. ..., 2. ...).
   * Output ONLY: Title, Description, Expected Result, Actual Result, Preconditions, Bug Type, Work Type, Severity, Priority, and Evidence.
@@ -222,10 +228,10 @@ TEMPLATE FORMAT RULES:
 STRICT FORMAT PRESETS:
 ${
   preset === "compact"
-    ? `STRICT FORMAT PRESET: Compact. Keep Description to 1-2 direct, factual sentences, and Expected/Actual Result to 1 concrete sentence each.`
+    ? `STRICT FORMAT PRESET: Compact. Keep Description to 1 direct sentence (max ~20 words) with zero filler, and Expected/Actual Result to 1 short sentence or concise "- " bullets for 2+ points.`
     : preset === "technical"
-    ? `STRICT FORMAT PRESET: Technical. Keep Description to 2-3 direct, factual sentences naming the exact page/screen, UI element or API/state observed in the input, and workflow impact — never speculate about unverified internal code or repeat Actual Result.`
-    : `STRICT FORMAT PRESET: Standard. Keep Description to 2-3 direct, self-contained sentences without filler, speculation, or repeating Actual/Expected Result.`
+    ? `STRICT FORMAT PRESET: Technical. Keep Description to 1-2 direct, factual sentences naming the exact page/screen and UI element or API/state observed — zero generic impact filler, zero speculation.`
+    : `STRICT FORMAT PRESET: Standard. Keep Description to 1-2 direct sentences without filler, speculation, or repeating Actual/Expected Result.`
 }
 
 ${BUG_WRITING_CLARITY_RULES}
@@ -250,9 +256,9 @@ Return ONLY a valid JSON object (no markdown code blocks, no \`\`\`json):
   "bugType": "Functional",
   "workType": "Choose best match from [${allowedWorkTypesList.join(" | ")}] based on user intent (Bug vs Improvement vs New Feature vs Task)",
   "title": "[ModuleName] - Clear concise title",
-  "description": "2-3 clear, self-contained sentences explaining context and core issue/proposal without filler or repeating Actual Result",
-  "expectedResult": "Expected or desired outcome in 1-2 sentences",
-  "actualResult": "Observed failure or current behavior in 1-2 sentences",
+  "description": "1 concise factual sentence (max ~20 words) stating location and core issue/change, zero fluff",
+  "expectedResult": "1 short sentence or concise '- ' bullets if 2+ points",
+  "actualResult": "1 short sentence or concise '- ' bullets if 2+ points",
   "stepsToReproduce": "Clear, unambiguous description (no Acceptance Criteria, no numbered steps)",
   "preconditions": "Prerequisites needed or None",
   "severity": "medium",

@@ -55,7 +55,7 @@ export function AiIssueAgentContent({
 
   // Prompt & Options
   const [inputNotes, setInputNotes] = useState("");
-  const [preset, setPreset] = useState<"standard" | "compact" | "technical">("technical");
+  const [preset, setPreset] = useState<"standard" | "compact" | "technical">("compact");
 const MAX_IMAGES = 10;
   const [images, setImages] = useState<string[]>([]);
   const [previewImage, setPreviewImage] = useState<string | null>(null);

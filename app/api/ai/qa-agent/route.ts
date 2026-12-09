@@ -234,9 +234,9 @@ Respond ONLY with valid JSON in this exact structure with no extra markdown. sug
 {
   "title": "[ModuleName] - Specific concise title in the user's language (no vague words)",
   "workType": "Best match from [${allowedWorkTypes.join(" | ")}]",
-  "stepsToReproduce": "2-3 direct, factual sentences stating where it occurs, what triggers it, and the core issue/proposal without filler, speculation, or repeating Actual/Expected Result",
-  "expectedResult": "1-2 sentences stating the exact, verifiable UI or system outcome expected",
-  "actualResult": "1-2 sentences stating the exact observable symptom or error currently happening",
+  "stepsToReproduce": "1 concise factual sentence (max ~20 words) stating where it occurs and the core issue/change — zero generic impact filler",
+  "expectedResult": "1 short verifiable sentence, or concise '- ' bullets if 2+ points",
+  "actualResult": "1 short observable sentence, or concise '- ' bullets if 2+ points",
   "suspectedCause": "Brief evidence-based technical hypothesis or null",
   "suggestedSeverity": "Major",
   "suggestedDev": "Matched developer name from history or null",

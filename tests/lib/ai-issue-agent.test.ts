@@ -192,7 +192,8 @@ describe("actionIssueAgent", () => {
     expect(llmArgs.systemPrompt).toContain("SHORT-INPUT POLISHING");
     expect(llmArgs.systemPrompt).toContain("BUG TICKET FIELD CLARITY RULES");
     expect(llmArgs.systemPrompt).toContain("The user's notes are the primary source of truth");
-    expect(llmArgs.systemPrompt).toContain("Write 2-3 clear, self-contained sentences");
+    expect(llmArgs.systemPrompt).toContain("Write 1 crisp, self-contained sentence");
+    expect(llmArgs.systemPrompt).toContain("CONCISE STYLE EXAMPLE");
     expect(llmArgs.userPrompt).toContain("Work Type: Improvement");
     expect(
       sanitizeIssueDescription(
