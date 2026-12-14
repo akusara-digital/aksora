@@ -3,6 +3,7 @@ import { codeFromId } from "@/lib/utils";
 import { getCurrentUser } from "@/lib/auth";
 import { type ModuleKey } from "@/lib/modules";
 import { buildSearchClause, getAccessScope, normalizeTestCaseRow, normalizeTestPlanRow, normalizeTestSuiteRow } from "@/lib/data-helpers";
+import { buildModuleFilterClause, type ModuleFilters } from "@/lib/module-filters";
 import { generateDeploymentNotes } from "@/lib/deployment-notes";
 import { normalizeRole, isWorkspaceAdmin } from "@/lib/roles";
 
@@ -174,7 +175,15 @@ function buildOrderClause(module: string, sortBy?: string, sortDir?: "asc" | "de
   return ` ORDER BY "${sortBy}" ${direction}`;
 }
 
-export async function getModuleRowsPage(module: ModuleKey, page: number, pageSize: number, search?: string, sortBy?: string, sortDir?: "asc" | "desc") {
+export async function getModuleRowsPage(
+  module: ModuleKey,
+  page: number,
+  pageSize: number,
+  search?: string,
+  sortBy?: string,
+  sortDir?: "asc" | "desc",
+  filters?: ModuleFilters,
+) {
   const currentUser = await getCurrentUser();
   const scope = getAccessScope(currentUser);
   const { company, isAdmin, andWhere, params: qParams } = scope;
@@ -183,6 +192,10 @@ export async function getModuleRowsPage(module: ModuleKey, page: number, pageSiz
   const offset = (safePage - 1) * safeSize;
   const limitClause = ` LIMIT ${safeSize} OFFSET ${offset}`;
   const { clause: searchClause, params: searchParams } = buildSearchClause(module, search ?? "", company);
+  const filterAlias = module === "test-suites" ? "ts" : module === "sprints" ? "s" : undefined;
+  const { clause: filterClause, params: filterParams } = buildModuleFilterClause(module, filters, filterAlias);
+  const combinedWhere = `${searchClause}${filterClause}`;
+  const combinedFilterParams = [...searchParams, ...filterParams];
 
   // Build dynamic ORDER BY clause
   const orderClause = buildOrderClause(module, sortBy, sortDir);
@@ -190,8 +203,8 @@ export async function getModuleRowsPage(module: ModuleKey, page: number, pageSiz
   switch (module) {
     case "test-plans": {
       const [totalRow, rawRows] = await Promise.all([
-        db.get(`SELECT COUNT(*) as total FROM "TestPlan" WHERE "deletedAt" IS NULL${andWhere}${searchClause}`, [...qParams, ...searchParams]) as Promise<{ total?: number } | undefined>,
-        selectAll(`SELECT "id", "uuid", "company", "publicToken", "title", "project", "sprint", "scope", "status", "startDate", "endDate", "notes", "assignee", "createdAt", "updatedAt", "deletedAt" FROM "TestPlan" WHERE "deletedAt" IS NULL ${andWhere}${searchClause}${orderClause}${limitClause}`, [...qParams, ...searchParams]),
+        db.get(`SELECT COUNT(*) as total FROM "TestPlan" WHERE "deletedAt" IS NULL${andWhere}${combinedWhere}`, [...qParams, ...combinedFilterParams]) as Promise<{ total?: number } | undefined>,
+        selectAll(`SELECT "id", "uuid", "company", "publicToken", "title", "project", "sprint", "scope", "status", "startDate", "endDate", "notes", "assignee", "createdAt", "updatedAt", "deletedAt" FROM "TestPlan" WHERE "deletedAt" IS NULL ${andWhere}${combinedWhere}${orderClause}${limitClause}`, [...qParams, ...combinedFilterParams]),
       ]);
       const total = Number(totalRow?.total ?? 0);
       const rows = rawRows.map((item) => {
@@ -206,30 +219,30 @@ export async function getModuleRowsPage(module: ModuleKey, page: number, pageSiz
     }
     case "test-sessions": {
       const [totalRow, rows] = await Promise.all([
-        db.get(`SELECT COUNT(*) as total FROM "TestSession" WHERE "deletedAt" IS NULL${andWhere}${searchClause}`, [...qParams, ...searchParams]) as Promise<{ total?: number } | undefined>,
-        selectAll(`SELECT "id", "uuid", "company", "publicToken", "project", "date", "tester", "scope", "totalCases", "passed", "failed", "blocked", "result", "notes", "createdAt", "updatedAt", "deletedAt" FROM "TestSession" WHERE 1=1${andWhere}${searchClause}${orderClause}${limitClause}`, [...qParams, ...searchParams]),
+        db.get(`SELECT COUNT(*) as total FROM "TestSession" WHERE "deletedAt" IS NULL${andWhere}${combinedWhere}`, [...qParams, ...combinedFilterParams]) as Promise<{ total?: number } | undefined>,
+        selectAll(`SELECT "id", "uuid", "company", "publicToken", "project", "date", "tester", "scope", "totalCases", "passed", "failed", "blocked", "result", "notes", "createdAt", "updatedAt", "deletedAt" FROM "TestSession" WHERE "deletedAt" IS NULL${andWhere}${combinedWhere}${orderClause}${limitClause}`, [...qParams, ...combinedFilterParams]),
       ]);
       return { rows, total: Number(totalRow?.total ?? 0) };
     }
     case "test-cases": {
       const [totalRow, rawRows] = await Promise.all([
-        db.get(`SELECT COUNT(*) as total FROM "TestCase" WHERE "deletedAt" IS NULL${andWhere}${searchClause}`, [...qParams, ...searchParams]) as Promise<{ total?: number } | undefined>,
-        selectAll(`SELECT "id", "uuid", "company", "publicToken", "testSuiteId", "tcId", "typeCase", "preCondition", "caseName", "assignee", "testStep", "expectedResult", "actualResult", "status", "evidence", "priority", "sortOrder", "createdAt", "updatedAt", "deletedAt" FROM "TestCase" WHERE "deletedAt" IS NULL ${andWhere}${searchClause}${orderClause}${limitClause}`, [...qParams, ...searchParams]),
+        db.get(`SELECT COUNT(*) as total FROM "TestCase" WHERE "deletedAt" IS NULL${andWhere}${combinedWhere}`, [...qParams, ...combinedFilterParams]) as Promise<{ total?: number } | undefined>,
+        selectAll(`SELECT "id", "uuid", "company", "publicToken", "testSuiteId", "tcId", "typeCase", "preCondition", "caseName", "assignee", "testStep", "expectedResult", "actualResult", "status", "evidence", "priority", "sortOrder", "createdAt", "updatedAt", "deletedAt" FROM "TestCase" WHERE "deletedAt" IS NULL ${andWhere}${combinedWhere}${orderClause}${limitClause}`, [...qParams, ...combinedFilterParams]),
       ]);
       const rows = rawRows.map((item) => normalizeTestCaseRow(item));
       return { rows, total: Number(totalRow?.total ?? 0) };
     }
     case "bugs": {
       const [totalRow, rows] = await Promise.all([
-        db.get(`SELECT COUNT(*) as total FROM "Bug" WHERE "deletedAt" IS NULL${andWhere}${searchClause}`, [...qParams, ...searchParams]) as Promise<{ total?: number } | undefined>,
-        selectAll(`SELECT "id", "uuid", "company", "publicToken", "project", "module", "bugType", "title", "preconditions", "stepsToReproduce", "expectedResult", "actualResult", "severity", "priority", "status", "evidence", "relatedItems", "suggestedDev", "triageTier", "triageConfidence", "externalTicket", "sortOrder", "createdAt", "updatedAt", "deletedAt" FROM "Bug" WHERE "deletedAt" IS NULL${andWhere}${searchClause}${orderClause}${limitClause}`, [...qParams, ...searchParams]),
+        db.get(`SELECT COUNT(*) as total FROM "Bug" WHERE "deletedAt" IS NULL${andWhere}${combinedWhere}`, [...qParams, ...combinedFilterParams]) as Promise<{ total?: number } | undefined>,
+        selectAll(`SELECT "id", "uuid", "company", "publicToken", "project", "module", "bugType", "title", "preconditions", "stepsToReproduce", "expectedResult", "actualResult", "severity", "priority", "status", "evidence", "relatedItems", "suggestedDev", "triageTier", "triageConfidence", "externalTicket", "sortOrder", "createdAt", "updatedAt", "deletedAt" FROM "Bug" WHERE "deletedAt" IS NULL${andWhere}${combinedWhere}${orderClause}${limitClause}`, [...qParams, ...combinedFilterParams]),
       ]);
       return { rows, total: Number(totalRow?.total ?? 0) };
     }
     case "tasks": {
       const [totalRow, rows] = await Promise.all([
-        db.get(`SELECT COUNT(*) as total FROM "Task" WHERE "deletedAt" IS NULL${andWhere}${searchClause}`, [...qParams, ...searchParams]) as Promise<{ total?: number } | undefined>,
-        selectAll(`SELECT "id", "uuid", "company", "publicToken", "title", "project", "relatedFeature", "category", "status", "priority", "durationMinutes", "startDate", "endDate", "description", "acceptanceCriteria", "assignee", "evidence", "sortOrder", "createdAt", "updatedAt", "deletedAt" FROM "Task" WHERE "deletedAt" IS NULL${andWhere}${searchClause}${orderClause}${limitClause}`, [...qParams, ...searchParams]),
+        db.get(`SELECT COUNT(*) as total FROM "Task" WHERE "deletedAt" IS NULL${andWhere}${combinedWhere}`, [...qParams, ...combinedFilterParams]) as Promise<{ total?: number } | undefined>,
+        selectAll(`SELECT "id", "uuid", "company", "publicToken", "title", "project", "relatedFeature", "category", "status", "priority", "durationMinutes", "startDate", "endDate", "description", "acceptanceCriteria", "assignee", "evidence", "sortOrder", "createdAt", "updatedAt", "deletedAt" FROM "Task" WHERE "deletedAt" IS NULL${andWhere}${combinedWhere}${orderClause}${limitClause}`, [...qParams, ...combinedFilterParams]),
       ]);
       return { rows, total: Number(totalRow?.total ?? 0) };
     }
@@ -237,7 +250,7 @@ export async function getModuleRowsPage(module: ModuleKey, page: number, pageSiz
       const suiteCompanyWhere = scope.getScopedAndClause("ts");
       const tcCompanyWhere = scope.getScopedAndClause("tc");
       const [totalRow, rawRows] = await Promise.all([
-        db.get(`SELECT COUNT(*) as total FROM "TestSuite" ts WHERE ts."deletedAt" IS NULL${suiteCompanyWhere}${searchClause}`, [...(isAdmin ? [] : qParams), ...searchParams]) as Promise<{ total?: number } | undefined>,
+        db.get(`SELECT COUNT(*) as total FROM "TestSuite" ts WHERE ts."deletedAt" IS NULL${suiteCompanyWhere}${combinedWhere}`, [...(isAdmin ? [] : qParams), ...combinedFilterParams]) as Promise<{ total?: number } | undefined>,
         selectAll(
           `WITH case_stats AS (
             SELECT tc."testSuiteId" as suiteId,
@@ -251,8 +264,8 @@ export async function getModuleRowsPage(module: ModuleKey, page: number, pageSiz
           SELECT ts.*, COALESCE(cs.passed, 0) as passed, COALESCE(cs.failed, 0) as failed, COALESCE(cs.blocked, 0) as blocked
            FROM "TestSuite" ts
             LEFT JOIN case_stats cs ON CAST(cs.suiteId AS INTEGER) = ts.id
-           WHERE ts."deletedAt" IS NULL${suiteCompanyWhere}${searchClause}${orderClause}${limitClause}`,
-          isAdmin ? [...searchParams] : [...qParams, ...qParams, ...searchParams]
+           WHERE ts."deletedAt" IS NULL${suiteCompanyWhere}${combinedWhere}${orderClause}${limitClause}`,
+          isAdmin ? [...combinedFilterParams] : [...qParams, ...qParams, ...combinedFilterParams]
         ),
       ]);
       const rows = rawRows.map((item) => ({
@@ -266,16 +279,16 @@ export async function getModuleRowsPage(module: ModuleKey, page: number, pageSiz
     }
     case "assignees": {
       const [totalRow, rows] = await Promise.all([
-        db.get(`SELECT COUNT(*) as total FROM "User" WHERE "deletedAt" IS NULL${andWhere}${searchClause}`, [...qParams, ...searchParams]) as Promise<{ total?: number } | undefined>,
+        db.get(`SELECT COUNT(*) as total FROM "User" WHERE "deletedAt" IS NULL${andWhere}${combinedWhere}`, [...qParams, ...combinedFilterParams]) as Promise<{ total?: number } | undefined>,
         selectAll(`SELECT id, name, role, email, '' as skills, 'active' as status, "createdAt", "updatedAt"
-          FROM "User" WHERE "deletedAt" IS NULL ${andWhere}${searchClause}${orderClause}${limitClause}`, [...qParams, ...searchParams]),
+          FROM "User" WHERE "deletedAt" IS NULL ${andWhere}${combinedWhere}${orderClause}${limitClause}`, [...qParams, ...combinedFilterParams]),
       ]);
       return { rows, total: Number(totalRow?.total ?? 0) };
     }
     case "meeting-notes": {
       const [totalRow, rawRows] = await Promise.all([
-        db.get(`SELECT COUNT(*) as total FROM "MeetingNote" WHERE "deletedAt" IS NULL${andWhere}${searchClause}`, [...qParams, ...searchParams]) as Promise<{ total?: number } | undefined>,
-        selectAll(`SELECT "id", "uuid", "company", "title", "date", "project", "relatedItems", "summary", "actionItems", "publicToken", "createdAt", "updatedAt", "deletedAt" FROM "MeetingNote" WHERE "deletedAt" IS NULL ${andWhere}${searchClause}${orderClause}${limitClause}`, [...qParams, ...searchParams]),
+        db.get(`SELECT COUNT(*) as total FROM "MeetingNote" WHERE "deletedAt" IS NULL${andWhere}${combinedWhere}`, [...qParams, ...combinedFilterParams]) as Promise<{ total?: number } | undefined>,
+        selectAll(`SELECT "id", "uuid", "company", "title", "date", "project", "relatedItems", "summary", "actionItems", "publicToken", "createdAt", "updatedAt", "deletedAt" FROM "MeetingNote" WHERE "deletedAt" IS NULL ${andWhere}${combinedWhere}${orderClause}${limitClause}`, [...qParams, ...combinedFilterParams]),
       ]);
       const rows = rawRows.map((item) => ({
         ...item,
@@ -285,8 +298,8 @@ export async function getModuleRowsPage(module: ModuleKey, page: number, pageSiz
     }
     case "users": {
       const [totalRow, rows] = await Promise.all([
-        db.get(`SELECT COUNT(*) as total FROM "User" WHERE 1=1${andWhere}${searchClause}`, [...qParams, ...searchParams]) as Promise<{ total?: number } | undefined>,
-        selectAll(`SELECT id, uuid, name, email, role, company, "createdAt" FROM "User" WHERE 1=1${andWhere}${searchClause}${orderClause}${limitClause}`, [...qParams, ...searchParams]),
+        db.get(`SELECT COUNT(*) as total FROM "User" WHERE 1=1${andWhere}${combinedWhere}`, [...qParams, ...combinedFilterParams]) as Promise<{ total?: number } | undefined>,
+        selectAll(`SELECT id, uuid, name, email, role, company, "createdAt" FROM "User" WHERE 1=1${andWhere}${combinedWhere}${orderClause}${limitClause}`, [...qParams, ...combinedFilterParams]),
       ]);
       return { rows, total: Number(totalRow?.total ?? 0) };
     }
@@ -295,7 +308,7 @@ export async function getModuleRowsPage(module: ModuleKey, page: number, pageSiz
       const sprintAndWhere = scope.getScopedAndClause("s");
       const tpCompanyFilter = scope.getScopedAndClause("tp2");
       const [totalRow, sprintRows] = await Promise.all([
-        db.get(`SELECT COUNT(*) as total FROM "Sprint" s WHERE s."deletedAt" IS NULL${sprintAndWhere}${searchClause}`, [...(isAdmin ? [] : qParams), ...searchParams]) as Promise<{ total?: number } | undefined>,
+        db.get(`SELECT COUNT(*) as total FROM "Sprint" s WHERE s."deletedAt" IS NULL${sprintAndWhere}${combinedWhere}`, [...(isAdmin ? [] : qParams), ...combinedFilterParams]) as Promise<{ total?: number } | undefined>,
         selectAll(`
           SELECT s.*,
             (SELECT tp2."title" || '|||' || tp2."project" FROM "TestPlan" tp2
@@ -306,9 +319,9 @@ export async function getModuleRowsPage(module: ModuleKey, page: number, pageSiz
               AND tp2."deletedAt" IS NULL
               ORDER BY tp2."updatedAt" DESC LIMIT 1) AS "_planInfo"
           FROM "Sprint" s
-          ${sprintWhere}${isAdmin ? ' WHERE s."deletedAt" IS NULL' : ' AND s."deletedAt" IS NULL'}${searchClause}
+          ${sprintWhere}${isAdmin ? ' WHERE s."deletedAt" IS NULL' : ' AND s."deletedAt" IS NULL'}${combinedWhere}
           ${sortBy ? orderClause : ' ORDER BY s."createdAt" DESC, s."id" DESC'}${limitClause}
-        `, [...(isAdmin ? [] : [...qParams, ...qParams]), ...searchParams]),
+        `, [...(isAdmin ? [] : [...qParams, ...qParams]), ...combinedFilterParams]),
       ]);
       const rows = sprintRows.map((row) => {
         const info = String(row._planInfo ?? "");
@@ -325,8 +338,8 @@ export async function getModuleRowsPage(module: ModuleKey, page: number, pageSiz
     }
     case "deployments": {
       const [totalRow, rawRows] = await Promise.all([
-        db.get(`SELECT COUNT(*) as total FROM "Deployment" WHERE "deletedAt" IS NULL${andWhere}${searchClause}`, [...qParams, ...searchParams]) as Promise<{ total?: number } | undefined>,
-        selectAll(`SELECT "id", "uuid", "company", "publicToken", "project", "date", "version", "environment", "developer", "changelog", "status", "notes", "createdAt", "updatedAt", "deletedAt" FROM "Deployment" WHERE "deletedAt" IS NULL ${andWhere}${searchClause}${orderClause}${limitClause}`, [...qParams, ...searchParams]),
+        db.get(`SELECT COUNT(*) as total FROM "Deployment" WHERE "deletedAt" IS NULL${andWhere}${combinedWhere}`, [...qParams, ...combinedFilterParams]) as Promise<{ total?: number } | undefined>,
+        selectAll(`SELECT "id", "uuid", "company", "publicToken", "project", "date", "version", "environment", "developer", "changelog", "status", "notes", "createdAt", "updatedAt", "deletedAt" FROM "Deployment" WHERE "deletedAt" IS NULL ${andWhere}${combinedWhere}${orderClause}${limitClause}`, [...qParams, ...combinedFilterParams]),
       ]);
       const rows = rawRows.map(hydrateDeploymentNotes);
       return { rows, total: Number(totalRow?.total ?? 0) };
@@ -337,8 +350,8 @@ export async function getModuleRowsPage(module: ModuleKey, page: number, pageSiz
       const userFilter = isAdmin || isWsAdmin ? "" : ' AND "assignee" = ?';
       const userParams = isAdmin || isWsAdmin ? [] : [String(currentUser?.name ?? "").trim()];
       const [totalRow, rows] = await Promise.all([
-        db.get(`SELECT COUNT(*) as total FROM "WorkLog" WHERE "deletedAt" IS NULL${andWhere}${userFilter}${searchClause}`, [...qParams, ...userParams, ...searchParams]) as Promise<{ total?: number } | undefined>,
-        selectAll(`SELECT "id", "uuid", "company", "publicToken", "date", "startTime", "endTime", "durationMinutes", "category", "project", "description", "output", "notes", "assignee", "sortOrder", "createdAt", "updatedAt", "deletedAt" FROM "WorkLog" WHERE "deletedAt" IS NULL ${andWhere}${userFilter}${searchClause}${orderClause}${limitClause}`, [...qParams, ...userParams, ...searchParams]),
+        db.get(`SELECT COUNT(*) as total FROM "WorkLog" WHERE "deletedAt" IS NULL${andWhere}${userFilter}${combinedWhere}`, [...qParams, ...userParams, ...combinedFilterParams]) as Promise<{ total?: number } | undefined>,
+        selectAll(`SELECT "id", "uuid", "company", "publicToken", "date", "startTime", "endTime", "durationMinutes", "category", "project", "description", "output", "notes", "assignee", "sortOrder", "createdAt", "updatedAt", "deletedAt" FROM "WorkLog" WHERE "deletedAt" IS NULL ${andWhere}${userFilter}${combinedWhere}${orderClause}${limitClause}`, [...qParams, ...userParams, ...combinedFilterParams]),
       ]);
       return { rows, total: Number(totalRow?.total ?? 0) };
     }

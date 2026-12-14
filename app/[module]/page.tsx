@@ -11,6 +11,7 @@ import { getItemTitleField, buildOgDescription } from "@/lib/og-helpers";
 import { ProjectRequirementBanner } from "@/components/test-management/project-requirement-banner";
 import { formatDate } from "@/lib/utils";
 import { applyWorkLogsDateRowSpan } from "@/components/module/module-workspace-content-helpers";
+import { extractModuleFiltersFromSearchParams, isModuleFilterKey } from "@/lib/module-filters";
 
 export const dynamic = "force-dynamic";
 
@@ -181,6 +182,8 @@ export default async function ModulePage({
   const searchQuery = String(Array.isArray(query.q) ? query.q[0] : query.q ?? "").trim();
   const sortBy = String(Array.isArray(query.sortBy) ? query.sortBy[0] : query.sortBy ?? "").trim() || undefined;
   const sortDir = String(Array.isArray(query.sortDir) ? query.sortDir[0] : query.sortDir ?? "").trim() as "asc" | "desc" | undefined;
+  const activeFilters = extractModuleFiltersFromSearchParams(query);
+  const isNewAction = (Array.isArray(query.action) ? query.action[0] : query.action) === "new";
 
   let rows: RowData[] = [];
   let kanbanRows: RowData[] = [];
@@ -190,6 +193,9 @@ export default async function ModulePage({
   
   if (query) {
     for (const [k, v] of Object.entries(query)) {
+      if (!isNewAction && isModuleFilterKey(k) && k !== "project" && k !== "sprint") {
+        continue;
+      }
       if (typeof v === "string") initialFormValues[k] = v;
       else if (Array.isArray(v) && v.length > 0) initialFormValues[k] = v[0];
     }
@@ -201,7 +207,7 @@ export default async function ModulePage({
     const needsProjects = ["test-plans", "test-sessions", "meeting-notes", "tasks", "bugs", "deployments", "work-logs"].includes(moduleKey);
 
     const [firstPageData, preloadedKanbanRows, preloadedProjects, teamOptionsRaw] = await Promise.all([
-      getModuleRowsPage(moduleKey as ModuleKey, currentPage, PAGE_SIZE, searchQuery, sortBy, sortDir),
+      getModuleRowsPage(moduleKey as ModuleKey, currentPage, PAGE_SIZE, searchQuery, sortBy, sortDir, activeFilters),
       needsKanban ? getModuleRows(moduleKey as ModuleKey, 500) : Promise.resolve(null),
       needsProjects ? getProjectOptions() : Promise.resolve(null),
       getAssigneeOptions() as Promise<AssigneeOption[]>,
@@ -213,7 +219,7 @@ export default async function ModulePage({
     const safePage = Math.min(currentPage, totalPages);
     const resolvedPageData =
       safePage !== currentPage
-        ? await getModuleRowsPage(moduleKey as ModuleKey, safePage, PAGE_SIZE, searchQuery, sortBy, sortDir)
+        ? await getModuleRowsPage(moduleKey as ModuleKey, safePage, PAGE_SIZE, searchQuery, sortBy, sortDir, activeFilters)
         : firstPageData;
 
     rows = resolvedPageData.rows as Record<string, unknown>[];

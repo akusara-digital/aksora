@@ -83,7 +83,9 @@ function FilterDropdown({
     };
   }, [open, updatePosition]);
 
-  const selectedOption = filter.options.find((o) => o.value === activeValue);
+  const selectedOption = activeValue
+    ? filter.options.find((o) => o.value.toLowerCase() === activeValue.toLowerCase())
+    : undefined;
 
   return (
     <div className="relative">
@@ -134,7 +136,7 @@ function FilterDropdown({
               {!activeValue && <Check size={12} weight="bold" className="text-blue-600 shrink-0 ml-1.5" />}
             </button>
             {filter.options.map((option) => {
-              const isSelected = activeValue === option.value;
+              const isSelected = Boolean(activeValue && activeValue.toLowerCase() === option.value.toLowerCase());
               return (
                 <button
                   key={option.value}

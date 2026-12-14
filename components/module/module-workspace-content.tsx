@@ -17,6 +17,8 @@ import { getUserRoleOptions } from "@/lib/roles";
 import { getLatestVersion, getNextVersion, applyWorkLogsDateRowSpan } from "@/components/module/module-workspace-content-helpers";
 import { useWorkspaceRowHandlers, useColumnVisibility } from "@/components/module/module-workspace-content-handlers";
 import type { TableRow } from "@/components/module/module-workspace-table-row";
+import type { FilterValue } from "@/components/module/module-filter-bar";
+import { MODULE_FILTER_KEYS } from "@/lib/module-filters";
 import { saveFormDraft } from "@/lib/form-draft-cache";
 
 
@@ -205,8 +207,10 @@ export function ModuleWorkspace({
       const s = String(r.sprint ?? "").trim();
       if (s) set.add(s);
     });
+    const activeSprint = searchParams.get("sprint")?.trim();
+    if (activeSprint) set.add(activeSprint);
     return Array.from(set).sort().map((s) => ({ value: s, label: s }));
-  }, [localRows, module]);
+  }, [localRows, module, searchParams]);
 
   const environmentOptions = useMemo(() => {
     const f = resolvedConfig.fields.find((f) => f.name === "environment");
@@ -316,8 +320,19 @@ export function ModuleWorkspace({
     roleOptions,
   ]);
 
-  // Active filters state
-  const [activeFilters, setActiveFilters] = useState<Array<{ key: string; value: string; label: string }>>([]);
+  // Active filters synced with URL searchParams so server pagination & counts stay accurate
+  const activeFilters = useMemo<FilterValue[]>(() => {
+    if (searchParams.get("action") === "new") return [];
+    const list: FilterValue[] = [];
+    for (const key of MODULE_FILTER_KEYS) {
+      const value = searchParams.get(key)?.trim();
+      if (!value) continue;
+      const filterDef = filterOptions.find((f) => f.key === key);
+      const opt = filterDef?.options.find((o) => o.value.toLowerCase() === value.toLowerCase());
+      list.push({ key, value: opt?.value ?? value, label: opt?.label ?? value });
+    }
+    return list;
+  }, [searchParams, filterOptions]);
 
   const fieldIcons = useMemo(() => getFieldIcons(), []);
 
@@ -328,6 +343,22 @@ export function ModuleWorkspace({
   const replaceWorkspaceUrl = useCallback((params: URLSearchParams) => {
     nextRouter.replace(buildWorkspaceUrl(pathname, params));
   }, [nextRouter, pathname]);
+
+  const handleFilterChange = useCallback((nextFilters: FilterValue[]) => {
+    const params = withUpdatedWorkspaceParams(currentSearch, (p) => {
+      for (const key of MODULE_FILTER_KEYS) {
+        p.delete(key);
+      }
+      for (const f of nextFilters) {
+        const trimmed = f.value.trim();
+        if (trimmed) {
+          p.set(f.key, trimmed);
+        }
+      }
+      p.delete("page");
+    });
+    replaceWorkspaceUrl(params);
+  }, [currentSearch, replaceWorkspaceUrl]);
 
   const handleSearchChange = (value: string) => {
     setSearch(value);
@@ -399,15 +430,24 @@ export function ModuleWorkspace({
   );
 
   const filteredKanbanRows = useMemo(() => {
-    if (activeFilters.length === 0) return localKanbanRows;
-    return localKanbanRows.filter((row) => activeFilters.every((f) => filterRow(row, f)));
-  }, [localKanbanRows, activeFilters, filterRow]);
+    const q = search.trim().toLowerCase();
+    return localKanbanRows.filter((row) => {
+      if (activeFilters.length > 0 && !activeFilters.every((f) => filterRow(row, f))) {
+        return false;
+      }
+      if (q) {
+        const haystack = [row.title, row.project, row.module, row.assignee, row.suggestedDev, row.status, row.priority, row.severity]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+        if (!haystack.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [localKanbanRows, activeFilters, filterRow, search]);
 
   const visibleRows = useMemo(() => {
-    let result = localRows;
-    if (activeFilters.length > 0) {
-      result = localRows.filter((row) => activeFilters.every((f) => filterRow(row, f)));
-    }
+    const result = localRows;
 
     if (module === "tasks") {
       const isCustomSort = Boolean(searchParams.get("sortBy") && searchParams.get("sortBy") !== "date" && searchParams.get("sortBy") !== "startDate");
@@ -454,7 +494,7 @@ export function ModuleWorkspace({
 
     return result;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [localRows, activeFilters, module, searchParams]);
+  }, [localRows, module, searchParams]);
   const preferredColumnOrder = useMemo(() => getPreferredColumnOrder(module), [module]);
   const defaultVisibleColumns = useMemo(
     () =>
@@ -675,7 +715,7 @@ export function ModuleWorkspace({
         onSearchChange={handleSearchChange}
         filterOptions={filterOptions}
         activeFilters={activeFilters}
-        onFilterChange={setActiveFilters}
+        onFilterChange={handleFilterChange}
         allColumns={config.columns}
         visibleColumnKeys={visibleColumnKeys}
         onToggleColumn={handleToggleColumn}
