@@ -24,6 +24,7 @@ export default async function TestPlansPage({
 
   const query = searchParams ? await searchParams : {};
   const initialSearch = typeof query.q === "string" ? query.q : Array.isArray(query.q) ? query.q[0] : "";
+  const initialProject = typeof query.project === "string" ? query.project : Array.isArray(query.project) ? query.project[0] : "";
 
   return (
     <PageShell
@@ -41,10 +42,10 @@ export default async function TestPlansPage({
       }
     >
       <TestPlanLibrary
-        key={initialSearch}
         plans={plans}
         projectOptions={projectOptions}
         initialSearch={initialSearch}
+        initialProject={initialProject}
         hideToolbarAction={true}
       />
     </PageShell>

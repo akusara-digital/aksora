@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { MagnifyingGlass, Plus, FolderPlus } from "@phosphor-icons/react";
 import { toast } from "@/components/ui/toast";
 import { ImportErrorsModal, type ImportRowError } from "@/components/shared/import-errors-modal";
@@ -25,28 +25,30 @@ export function SuitesHeaderActions({
  const router = useRouter();
  const pathname = usePathname();
  const [value, setValue] = useState(initialSearch);
- const [locationSearch, setLocationSearch] = useState(() =>
-   typeof window !== "undefined" ? window.location.search : ""
- );
  const [, startTransition] = useTransition();
+ const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
  const [importErrors, setImportErrors] = useState<ImportRowError[] | null>(null);
 
  useEffect(() => {
- const syncSearch = () => {
- setLocationSearch(window.location.search);
- };
+ setValue(initialSearch);
+ }, [initialSearch]);
 
- window.addEventListener("popstate", syncSearch);
- return () => window.removeEventListener("popstate", syncSearch);
+ useEffect(() => {
+ return () => {
+ if (debounceRef.current) clearTimeout(debounceRef.current);
+ };
  }, []);
 
  function updateQuery(nextValue: string) {
- const params = new URLSearchParams(locationSearch);
+ if (debounceRef.current) clearTimeout(debounceRef.current);
+ debounceRef.current = setTimeout(() => {
+ const currentSearch = typeof window !== "undefined" ? window.location.search : "";
+ const params = new URLSearchParams(currentSearch);
  if (nextValue.trim()) params.set("q", nextValue.trim());
  else params.delete("q");
  const query = params.toString();
- setLocationSearch(`?${query}`);
  startTransition(() => router.replace(query ?`${pathname}?${query}` : pathname));
+ }, 250);
  }
 
  async function handleUpload(file: File | undefined) {

@@ -24,6 +24,7 @@ export interface TestPlanLibraryProps {
   plans: TestPlanItem[];
   projectOptions?: string[];
   initialSearch?: string;
+  initialProject?: string;
   hideToolbarAction?: boolean;
 }
 
@@ -33,11 +34,12 @@ export function TestPlanLibrary({
   plans,
   projectOptions = [],
   initialSearch = "",
+  initialProject = "",
   hideToolbarAction = false,
 }: TestPlanLibraryProps) {
   const router = useRouter();
-  const [search] = useState(initialSearch);
-  const [filterProject, setFilterProject] = useState(ALL);
+  const search = initialSearch;
+  const [filterProject, setFilterProject] = useState(initialProject || ALL);
   const [filterStatus, setFilterStatus] = useState(ALL);
   const [viewMode, setViewMode] = useState<"table" | "kanban">("table");
 

@@ -33,6 +33,7 @@ export default async function TestCasesPage({
   const projectOptions = (rawProjectOptions || []).map((p: { label: string; value: string }) => p.value || p.label);
   const query = searchParams ? await searchParams : {};
   const initialSearch = typeof query.q === "string" ? query.q : Array.isArray(query.q) ? query.q[0] : "";
+  const initialProject = typeof query.project === "string" ? query.project : Array.isArray(query.project) ? query.project[0] : "";
 
   return (
     <PageShell
@@ -50,12 +51,12 @@ export default async function TestCasesPage({
       }
     >
       <TestCaseLibrary
-        key={initialSearch}
         cases={cases}
         suites={suites}
         plans={plans}
         workspaceProjects={projectOptions}
         initialSearch={initialSearch}
+        initialProject={initialProject}
       />
     </PageShell>
   );

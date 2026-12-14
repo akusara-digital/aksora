@@ -365,7 +365,8 @@ export function ModuleWorkspace({
     if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
     searchTimerRef.current = setTimeout(() => {
       const params = withUpdatedWorkspaceParams(currentSearch, (p) => {
-        if (value.trim()) { p.set("q", value.trim()); p.set("page", "1"); } else { p.delete("q"); }
+        if (value.trim()) { p.set("q", value.trim()); } else { p.delete("q"); }
+        p.delete("page");
       });
       replaceWorkspaceUrl(params);
     }, 400);

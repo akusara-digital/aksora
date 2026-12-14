@@ -46,17 +46,19 @@ export function TestCaseLibrary({
   plans = [],
   workspaceProjects = [],
   initialSearch = "",
+  initialProject = "",
 }: {
   cases: TestCase[];
   suites?: SuiteItem[];
   plans?: PlanOption[];
   workspaceProjects?: string[];
   initialSearch?: string;
+  initialProject?: string;
 }) {
   const router = useRouter();
-  const [search] = useState(initialSearch);
+  const search = initialSearch;
   const [filterStatus, setFilterStatus] = useState(ALL);
-  const [filterProject, setFilterProject] = useState(ALL);
+  const [filterProject, setFilterProject] = useState(initialProject || ALL);
   const [filterAssignee] = useState(ALL);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [showNewSuiteModal, setShowNewSuiteModal] = useState(false);

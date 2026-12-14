@@ -15,7 +15,7 @@ import {
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
-import { useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { toast } from "@/components/ui/toast";
 import { InProgressCard, ReadyCard } from "./execution-run-card-items";
 import { ExecutionSuiteTable } from "./execution-suite-table";
@@ -79,6 +79,10 @@ export function ExecutionSuiteCards({
   const [statusTab, setStatusTab] = useState<"all" | "in-progress" | "ready" | "completed">("all");
   const [viewMode, setViewMode] = useState<"table" | "kanban" | "cards">("table");
 
+  useEffect(() => {
+    setSearch(initialSearch);
+  }, [initialSearch]);
+
   const allSuites = useMemo(() => {
     if (rawSuites && rawSuites.length > 0) return rawSuites;
     const combined: SuiteWithRun[] = [];
@@ -125,7 +129,7 @@ export function ExecutionSuiteCards({
     return Array.from(map.values());
   }, [plans, allSuites, selectedProject]);
 
-  const filteredSuites = useMemo(() => {
+  const baseFilteredSuites = useMemo(() => {
     return allSuites.filter((suite) => {
       if (selectedProject !== "all" && suite.project !== selectedProject) return false;
       if (selectedPlan !== "all") {
@@ -144,12 +148,18 @@ export function ExecutionSuiteCards({
         ].some((v) => v.toLowerCase().includes(term));
         if (!matches) return false;
       }
+      return true;
+    });
+  }, [allSuites, selectedProject, selectedPlan, search]);
+
+  const filteredSuites = useMemo(() => {
+    return baseFilteredSuites.filter((suite) => {
       if (statusTab === "in-progress") return suite.lastRun?.status === "in-progress";
       if (statusTab === "ready") return !suite.lastRun || suite.lastRun.status !== "in-progress";
       if (statusTab === "completed") return suite.lastRun?.status === "completed";
       return true;
     });
-  }, [allSuites, selectedProject, selectedPlan, search, statusTab]);
+  }, [baseFilteredSuites, statusTab]);
 
   const inProgressList = useMemo(
     () => filteredSuites.filter((s) => s.lastRun?.status === "in-progress"),
@@ -162,12 +172,12 @@ export function ExecutionSuiteCards({
 
   const counts = useMemo(() => {
     return {
-      all: allSuites.length,
-      inProgress: allSuites.filter((s) => s.lastRun?.status === "in-progress").length,
-      ready: allSuites.filter((s) => !s.lastRun || s.lastRun.status !== "in-progress").length,
-      completed: allSuites.filter((s) => s.lastRun?.status === "completed").length,
+      all: baseFilteredSuites.length,
+      inProgress: baseFilteredSuites.filter((s) => s.lastRun?.status === "in-progress").length,
+      ready: baseFilteredSuites.filter((s) => !s.lastRun || s.lastRun.status !== "in-progress").length,
+      completed: baseFilteredSuites.filter((s) => s.lastRun?.status === "completed").length,
     };
-  }, [allSuites]);
+  }, [baseFilteredSuites]);
 
   if (allSuites.length === 0) {
     return (
@@ -400,7 +410,10 @@ export function ExecutionSuiteCards({
             <CustomSelect
               aria-label="Filter by project"
               value={selectedProject}
-              onChange={setSelectedProject}
+              onChange={(nextProject) => {
+                setSelectedProject(nextProject);
+                setSelectedPlan("all");
+              }}
               options={[{ value: "all", label: "All Projects" }, ...projects.map((p) => ({ value: p, label: p }))]}
               className={cn("h-8 w-auto min-w-[130px] rounded-md px-2.5 py-1 text-xs font-semibold", selectedProject !== "all" ? "border-blue-300 bg-blue-50 text-blue-700 font-bold" : "border-gray-200 bg-white text-gray-700")}
             />
@@ -448,7 +461,16 @@ export function ExecutionSuiteCards({
             onClick={() => {
               setSearch("");
               setSelectedProject("all");
+              setSelectedPlan("all");
               setStatusTab("all");
+              if (typeof window !== "undefined") {
+                const params = new URLSearchParams(window.location.search);
+                if (params.has("q")) {
+                  params.delete("q");
+                  const qs = params.toString();
+                  router.replace(qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
+                }
+              }
             }}
             className="mt-4 inline-flex h-8 items-center rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-700 hover:bg-slate-100"
           >

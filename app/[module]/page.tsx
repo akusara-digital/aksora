@@ -204,7 +204,7 @@ export default async function ModulePage({
   const hiddenFields: string[] = [];
   try {
     const needsKanban = moduleKey === "tasks" || moduleKey === "bugs" || moduleKey === "test-cases" || moduleKey === "sprints";
-    const needsProjects = ["test-plans", "test-sessions", "meeting-notes", "tasks", "bugs", "deployments", "work-logs"].includes(moduleKey);
+    const needsProjects = ["test-plans", "test-suites", "test-sessions", "meeting-notes", "tasks", "bugs", "deployments", "work-logs"].includes(moduleKey);
 
     const [firstPageData, preloadedKanbanRows, preloadedProjects, teamOptionsRaw] = await Promise.all([
       getModuleRowsPage(moduleKey as ModuleKey, currentPage, PAGE_SIZE, searchQuery, sortBy, sortDir, activeFilters),
