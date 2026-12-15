@@ -104,7 +104,9 @@ export interface CallLLMOptions {
   publicBaseUrl?: string;
   imageBase64?: string;
   mimeType?: string;
-  images?: Array<{ base64: string; mimeType?: string }>;
+  images?: Array<string | { base64: string; mimeType?: string }>;
+  /** Optional raw evidence string (data URLs, /uploads/*, or https:// image URLs) to extract images from. */
+  evidence?: string;
   /** Optional usage attribution; when set the call is logged to AiUsageLog. */
   usage?: { feature: string; workspaceId?: number | null; userId?: number | null };
 }

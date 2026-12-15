@@ -1,5 +1,6 @@
 import { callLLM } from "@/lib/ai-service";
 import { parseJsonSafe, type ActionAiContext } from "@/lib/ai-qa-actions";
+import { collectImageInputs } from "@/lib/ai-images";
 import { extractEvidenceUrls } from "@/lib/utils";
 
 export interface IssueAgentChatMessage {
@@ -126,7 +127,32 @@ export async function actionIssueAgent(
       : [{ role: "user", content: prompt || "", imageBase64: singleImageBase64, mimeType: singleMimeType, images: payloadImages }];
 
   const lastMsg = chatHistory[chatHistory.length - 1];
-  const hasAnyImage = Boolean(lastMsg?.imageBase64 || (lastMsg?.images && lastMsg.images.length > 0));
+  const collectedImages: Array<{ base64: string; mimeType?: string }> = [];
+  const seenImageSet = new Set<string>();
+  const addCollectedImage = (value?: string, mime?: string) => {
+    const trimmed = typeof value === "string" ? value.trim() : "";
+    if (!trimmed || seenImageSet.has(trimmed)) return;
+    seenImageSet.add(trimmed);
+    collectedImages.push({ base64: trimmed, mimeType: mime });
+  };
+  for (const m of chatHistory) {
+    if (m.imageBase64) addCollectedImage(m.imageBase64, m.mimeType);
+    if (Array.isArray(m.images)) {
+      for (const img of m.images) {
+        if (typeof img === "string") addCollectedImage(img, m.mimeType);
+        else if (img?.base64) addCollectedImage(img.base64, img.mimeType || m.mimeType);
+      }
+    }
+  }
+  for (const item of collectImageInputs({
+    imageBase64: singleImageBase64,
+    mimeType: singleMimeType,
+    images: payloadImages,
+    evidence: activeDraft?.evidence,
+  })) {
+    addCollectedImage(item.value, item.mimeType);
+  }
+  const hasAnyImage = collectedImages.length > 0;
   if (!lastMsg || (!lastMsg.content?.trim() && !hasAnyImage && !errorLog.trim())) {
     throw new Error("Message content, error log, or screenshot is required");
   }
@@ -269,9 +295,6 @@ Return ONLY a valid JSON object (no markdown code blocks, no \`\`\`json):
   "suggestedScope": "Matched label from available labels or null"
 }`;
 
-  let latestImageBase64: string | undefined = undefined;
-  let latestMimeType = "image/png";
-
   const conversationLines: string[] = [];
   if (activeDraft?.title) {
     conversationLines.push(
@@ -279,22 +302,11 @@ Return ONLY a valid JSON object (no markdown code blocks, no \`\`\`json):
     );
   }
 
-  let latestImages: Array<{ base64: string; mimeType?: string }> | undefined;
   for (let i = 0; i < chatHistory.length; i++) {
     const m = chatHistory[i];
     const rolePrefix = m.role === "assistant" ? "Assistant" : "User";
     const textPart = m.content ? `${rolePrefix}: ${m.content}` : "";
     if (textPart) conversationLines.push(textPart);
-
-    if (i === chatHistory.length - 1) {
-      if (m.imageBase64) {
-        latestImageBase64 = m.imageBase64;
-        if (m.mimeType) latestMimeType = m.mimeType;
-      }
-      if (Array.isArray(m.images) && m.images.length > 0) {
-        latestImages = m.images;
-      }
-    }
   }
 
   if (errorLog.trim()) {
@@ -314,9 +326,7 @@ Return ONLY a valid JSON object (no markdown code blocks, no \`\`\`json):
     usage: ai.usage || { feature: "qa-agent:issue_agent" },
     systemPrompt,
     userPrompt,
-    imageBase64: latestImageBase64,
-    mimeType: latestMimeType,
-    images: latestImages,
+    images: collectedImages.length > 0 ? collectedImages : undefined,
     jsonMode: true,
     maxTokens: 2500,
   });
@@ -360,7 +370,7 @@ Return ONLY a valid JSON object (no markdown code blocks, no \`\`\`json):
   const normalizedEvidence =
     evidenceUrls.length > 1
       ? JSON.stringify(evidenceUrls)
-      : evidenceUrls[0] || validParsedEvidence || (latestImageBase64 ? "Attached screenshot" : "");
+      : evidenceUrls[0] || validParsedEvidence || (collectedImages.length > 0 ? "Attached screenshot" : "");
 
   const rawDesc = sanitizeIssueDescription(String(parsed.description || "").trim().replace(/^Description:\s*/i, ""));
   let rawSteps = sanitizeIssueDescription(

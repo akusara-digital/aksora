@@ -140,7 +140,6 @@ Respond ONLY with valid JSON in this exact structure with no extra prose or mark
       systemPrompt,
       userPrompt,
       imageBase64,
-      mimeType: "image/png",
       jsonMode: true,
       maxTokens: 2000,
       usage: params.usage,

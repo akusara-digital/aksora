@@ -1,5 +1,6 @@
 import { callLLM, DEFAULT_AI_MODELS, type SupportedProvider } from "@/lib/ai-service";
 import { parseJsonSafe } from "@/lib/ai-qa-actions";
+import { parseEvidenceValue } from "@/lib/utils";
 
 export const TRIAGE_TIERS = ["P0", "P1", "P2", "P3"] as const;
 export type TriageTier = (typeof TRIAGE_TIERS)[number];
@@ -44,6 +45,8 @@ export async function triageBug(
 ): Promise<TriageResult> {
   const provider = (ai.provider || "google").toLowerCase().trim();
   const model = ai.model || DEFAULT_AI_MODELS[provider as SupportedProvider]?.[0] || "gemini-2.0-flash";
+  const parsedEvidence = parseEvidenceValue(bug.evidence);
+  const evidenceTextNotes = parsedEvidence.links.join("\n").slice(0, 4000);
   const userPrompt = [
     `Title: ${bug.title}`,
     `Project: ${bug.project || "-"}`,
@@ -51,7 +54,8 @@ export async function triageBug(
     `Steps to reproduce:\n${bug.stepsToReproduce || "-"}`,
     `Expected result:\n${bug.expectedResult || "-"}`,
     `Actual result:\n${bug.actualResult || "-"}`,
-    bug.evidence ? `Evidence notes:\n${String(bug.evidence).slice(0, 4000)}` : "",
+    evidenceTextNotes ? `Evidence notes:\n${evidenceTextNotes}` : "",
+    parsedEvidence.images.length > 0 ? `Attached screenshots: ${parsedEvidence.images.length} image(s) provided for visual context.` : "",
   ].filter(Boolean).join("\n\n");
 
   const res = await callLLM({
@@ -61,6 +65,7 @@ export async function triageBug(
     publicBaseUrl: ai.publicUrl || "",
     systemPrompt: SYSTEM_PROMPT,
     userPrompt,
+    images: parsedEvidence.images.length > 0 ? parsedEvidence.images : undefined,
     jsonMode: true,
     usage: { feature: "bug_triage", workspaceId: usage.workspaceId, userId: usage.userId },
   });

@@ -98,8 +98,9 @@ export function QuickBugModal({
     }
 
     const textToAnalyze = (textOverride ?? (rawText.trim() || failureContext)).trim();
-    if (!textToAnalyze) {
-      toast("Please enter bug notes or error text first", "warning");
+    const attachedEvidence = (evidenceImage || initialEvidence || "").trim();
+    if (!textToAnalyze && !attachedEvidence) {
+      toast("Please enter bug notes or attach a screenshot first", "warning");
       return;
     }
 
@@ -113,7 +114,11 @@ export function QuickBugModal({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "enhance_bug",
-          payload: { title: textToAnalyze.slice(0, 80), rawText: textToAnalyze },
+          payload: {
+            title: textToAnalyze.slice(0, 80),
+            rawText: textToAnalyze,
+            evidence: attachedEvidence || undefined,
+          },
           ai: credentials,
         }),
       });
@@ -289,7 +294,11 @@ export function QuickBugModal({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "analyze_screenshot",
-          payload: { imageBase64: compressed.dataUrl, mimeType: compressed.mimeType },
+          payload: {
+            imageBase64: compressed.dataUrl,
+            mimeType: compressed.mimeType,
+            additionalContext: rawText.trim() || undefined,
+          },
           ai: getActiveAiCredentials(),
         }),
       });

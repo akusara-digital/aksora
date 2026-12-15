@@ -129,9 +129,13 @@ export async function POST(req: Request) {
       const story = String(body.payload?.story || "").trim();
       const featureName = String(body.payload?.featureName || "").trim();
       const imageBase64 = typeof body.payload?.imageBase64 === "string" ? body.payload.imageBase64.trim() : "";
-      const mimeType = typeof body.payload?.mimeType === "string" ? body.payload.mimeType : "image/png";
+      const mimeType = typeof body.payload?.mimeType === "string" ? body.payload.mimeType : undefined;
+      const images = Array.isArray(body.payload?.images)
+        ? (body.payload.images as Array<string | { base64: string; mimeType?: string }>)
+        : undefined;
+      const hasImages = Boolean(imageBase64 || (images && images.length > 0));
 
-      if (!story && !imageBase64) {
+      if (!story && !hasImages) {
         return NextResponse.json({ error: "User story, specification, or UI screenshot image is required" }, { status: 400 });
       }
 
@@ -177,6 +181,7 @@ Respond ONLY with valid JSON in this exact structure with no extra prose or mark
         userPrompt,
         imageBase64: imageBase64 || undefined,
         mimeType,
+        images,
         jsonMode: true,
         maxTokens: 5000,
         usage: { feature: "generate_cases", workspaceId: user.activeWorkspaceId ?? null, userId: user.id },
@@ -209,9 +214,14 @@ Respond ONLY with valid JSON in this exact structure with no extra prose or mark
       const rawText = String(body.payload?.rawText || "").trim();
       const currentTitle = String(body.payload?.title || "").trim();
       const imageBase64 = typeof body.payload?.imageBase64 === "string" ? body.payload.imageBase64.trim() : "";
-      const mimeType = typeof body.payload?.mimeType === "string" ? body.payload.mimeType : "image/png";
+      const mimeType = typeof body.payload?.mimeType === "string" ? body.payload.mimeType : undefined;
+      const images = Array.isArray(body.payload?.images)
+        ? (body.payload.images as Array<string | { base64: string; mimeType?: string }>)
+        : undefined;
+      const evidence = typeof body.payload?.evidence === "string" ? body.payload.evidence.trim() : "";
+      const hasAnyImage = Boolean(imageBase64 || (images && images.length > 0) || evidence);
 
-      if (!rawText && !currentTitle && !imageBase64) {
+      if (!rawText && !currentTitle && !hasAnyImage) {
         return NextResponse.json({ error: "Bug description, title, or screenshot image is required" }, { status: 400 });
       }
 
@@ -243,7 +253,7 @@ Respond ONLY with valid JSON in this exact structure with no extra markdown. sug
   "suggestedScope": "Matched label from available labels or null"
 }`;
 
-      const userPrompt = `${currentTitle ? `Title draft: ${currentTitle}\n\n` : ""}${rawText ? `Notes from QA:\n${rawText}\n\n` : ""}${imageBase64 ? "Attached screenshot (supporting evidence only; the QA notes above define the defect)." : ""}`;
+      const userPrompt = `${currentTitle ? `Title draft: ${currentTitle}\n\n` : ""}${rawText ? `Notes from QA:\n${rawText}\n\n` : ""}${hasAnyImage ? "Attached screenshot(s) (supporting visual context; the QA notes above define the defect)." : ""}`;
 
       const res = await callLLM({
         provider,
@@ -254,6 +264,8 @@ Respond ONLY with valid JSON in this exact structure with no extra markdown. sug
         userPrompt,
         imageBase64: imageBase64 || undefined,
         mimeType,
+        images,
+        evidence: evidence || undefined,
         jsonMode: true,
         maxTokens: 1500,
         usage,
@@ -370,13 +382,19 @@ Respond ONLY with valid JSON in this exact structure with no extra markdown. sug
       const actualResult = String(body.payload?.actualResult || "").trim();
       const expectedResult = String(body.payload?.expectedResult || "").trim();
       const fixSummary = String(body.payload?.fixSummary || "").trim();
+      const imageBase64 = typeof body.payload?.imageBase64 === "string" ? body.payload.imageBase64.trim() : undefined;
+      const mimeType = typeof body.payload?.mimeType === "string" ? body.payload.mimeType : undefined;
+      const images = Array.isArray(body.payload?.images)
+        ? (body.payload.images as Array<string | { base64: string; mimeType?: string }>)
+        : undefined;
+      const evidence = typeof body.payload?.evidence === "string" ? body.payload.evidence.trim() : undefined;
 
       if (!bugTitle) {
         return NextResponse.json({ error: "Bug title is required" }, { status: 400 });
       }
 
       const systemPrompt = `You are a QA Automation & Regression engineer.
-Given a resolved bug and its fix context, design a regression test case to verify that this bug never recurs in future releases.
+Given a resolved bug, its fix context, and any attached screenshots, design a regression test case to verify that this bug never recurs in future releases.
 
 Respond ONLY with valid JSON in this exact structure with no extra prose:
 {
@@ -397,6 +415,10 @@ Respond ONLY with valid JSON in this exact structure with no extra prose:
         publicBaseUrl,
         systemPrompt,
         userPrompt,
+        imageBase64,
+        mimeType,
+        images,
+        evidence,
         jsonMode: true,
         maxTokens: 1200,
         usage,

@@ -224,14 +224,24 @@ Respond ONLY with valid JSON:
 
 // 4. Developer Root Cause & Code Hint Assistant
 export async function actionAnalyzeRootCause(
-  payload: { title: string; steps?: string; actualResult?: string; errorLog?: string; project?: string },
+  payload: {
+    title: string;
+    steps?: string;
+    actualResult?: string;
+    errorLog?: string;
+    project?: string;
+    imageBase64?: string;
+    mimeType?: string;
+    images?: Array<string | { base64: string; mimeType?: string }>;
+    evidence?: string;
+  },
   ai: ActionAiContext
 ) {
-  const { title, steps, actualResult, errorLog, project } = payload;
+  const { title, steps, actualResult, errorLog, project, imageBase64, mimeType, images, evidence } = payload;
   if (!title && !errorLog) throw new Error("Bug title or error log is required");
 
   const systemPrompt = `You are a Senior Fullstack Architect assisting developers and QA in triaging bugs.
-Analyze the defect, logs, and symptoms. Provide a structured technical hypothesis to accelerate debugging.
+Analyze the defect, logs, symptoms, and any attached screenshots. Provide a structured technical hypothesis to accelerate debugging.
 Respond ONLY with valid JSON:
 {
   "hypothesis": "Clear explanation of what likely failed in the stack",
@@ -250,6 +260,10 @@ Respond ONLY with valid JSON:
     usage: ai.usage,
     systemPrompt,
     userPrompt,
+    imageBase64,
+    mimeType,
+    images,
+    evidence,
     jsonMode: true,
     maxTokens: 1800,
   });
@@ -308,11 +322,18 @@ Respond ONLY with valid JSON:
 
 // 6. Screenshot & Error Image Analyzer (OCR + Visual Bug)
 export async function actionAnalyzeScreenshot(
-  payload: { imageBase64: string; mimeType?: string; additionalContext?: string },
+  payload: {
+    imageBase64?: string;
+    mimeType?: string;
+    images?: Array<string | { base64: string; mimeType?: string }>;
+    additionalContext?: string;
+  },
   ai: ActionAiContext
 ) {
-  const { imageBase64, mimeType = "image/png", additionalContext = "" } = payload;
-  if (!imageBase64) throw new Error("Screenshot image is required");
+  const { imageBase64, mimeType, images, additionalContext = "" } = payload;
+  if (!imageBase64 && (!Array.isArray(images) || images.length === 0)) {
+    throw new Error("Screenshot image is required");
+  }
 
   const { BUG_WRITING_CLARITY_RULES, sanitizeIssueDescription } = await import("@/lib/ai-issue-agent");
 
@@ -345,6 +366,7 @@ Respond ONLY with valid JSON:
     userPrompt,
     imageBase64,
     mimeType,
+    images,
     jsonMode: true,
     maxTokens: 1500,
   });

@@ -138,6 +138,51 @@ describe("QA AI Agent API (/api/ai/qa-agent)", () => {
     );
   });
 
+  it("forwards multiple images in generate_cases and evidence images in enhance_bug", async () => {
+    vi.mocked(getCurrentUser).mockResolvedValue(mockUser);
+    vi.mocked(callLLM).mockResolvedValue({
+      content: JSON.stringify({ testCases: [], title: "[UI] - Broken icon", stepsToReproduce: "Open page", expectedResult: "Icon renders", actualResult: "Broken icon", suggestedSeverity: "Minor" }),
+      provider: "google",
+      model: "gemini-2.0-flash",
+    });
+
+    const genReq = new Request("http://localhost/api/ai/qa-agent", {
+      method: "POST",
+      body: JSON.stringify({
+        action: "generate_cases",
+        payload: {
+          featureName: "Checkout",
+          images: ["data:image/webp;base64,AAA", "data:image/webp;base64,BBB"],
+        },
+      }),
+    });
+    const genRes = await POST(genReq);
+    expect(genRes.status).toBe(200);
+    expect(callLLM).toHaveBeenCalledWith(
+      expect.objectContaining({
+        images: ["data:image/webp;base64,AAA", "data:image/webp;base64,BBB"],
+      })
+    );
+
+    const enhReq = new Request("http://localhost/api/ai/qa-agent", {
+      method: "POST",
+      body: JSON.stringify({
+        action: "enhance_bug",
+        payload: {
+          rawText: "icon rusak di header",
+          evidence: "https://cdn.example.com/header-bug.webp",
+        },
+      }),
+    });
+    const enhRes = await POST(enhReq);
+    expect(enhRes.status).toBe(200);
+    expect(callLLM).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        evidence: "https://cdn.example.com/header-bug.webp",
+      })
+    );
+  });
+
   it("handles action: enhance_bug successfully", async () => {
     vi.mocked(getCurrentUser).mockResolvedValue(mockUser);
     vi.mocked(callLLM).mockResolvedValue({

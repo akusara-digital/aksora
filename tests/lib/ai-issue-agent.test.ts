@@ -252,4 +252,46 @@ describe("actionIssueAgent", () => {
 
     callLLMSpy.mockRestore();
   });
+
+  it("preserves screenshots from earlier turns in multi-turn chat history", async () => {
+    const mockLlmResponse = {
+      content: JSON.stringify({
+        has_ticket_data: true,
+        chat_title: "Header Overlap",
+        assistant_reply: "Updated severity to critical.",
+        project: "VanApp",
+        module: "Header",
+        bugType: "UI/UX",
+        workType: "Bug",
+        title: "[Header] - Overlap on mobile",
+        description: "Header menu overlaps search bar on mobile.",
+        expectedResult: "Header elements do not overlap.",
+        actualResult: "Menu overlaps search bar.",
+        severity: "critical",
+        priority: "P0",
+      }),
+      provider: "google" as const,
+      model: "gemini-2.0-flash",
+    };
+
+    const callLLMSpy = vi.spyOn(aiService, "callLLM").mockResolvedValue(mockLlmResponse as unknown as aiService.CallLLMResult);
+
+    await actionIssueAgent(
+      {
+        project: "VanApp",
+        messages: [
+          { role: "user", content: "header overlap di mobile", imageBase64: "data:image/webp;base64,UklGRh4AAABXRUJQ" },
+          { role: "assistant", content: "Drafted bug." },
+          { role: "user", content: "naikkan severity jadi critical" },
+        ],
+      },
+      { provider: "google", model: "gemini-2.0-flash", apiKey: "test" }
+    );
+
+    const llmArgs = callLLMSpy.mock.calls[0][0];
+    expect(llmArgs.images).toEqual([
+      { base64: "data:image/webp;base64,UklGRh4AAABXRUJQ", mimeType: undefined },
+    ]);
+    callLLMSpy.mockRestore();
+  });
 });

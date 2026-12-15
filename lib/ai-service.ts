@@ -14,6 +14,7 @@ import {
 } from "./ai-types";
 import { formatProviderErrorResponse } from "./error-utils";
 import { validateOutboundUrlAsync } from "./ssrf-guard";
+import { resolveLLMImages } from "./ai-images";
 
 export {
   SUPPORTED_PROVIDERS,
@@ -304,6 +305,13 @@ async function callProvider(opts: CallLLMOptions): Promise<CallLLMResult> {
   const apiKey = (opts.apiKey || "").trim();
   const maxTokens = opts.maxTokens || 2048;
 
+  const resolvedImages = await resolveLLMImages({
+    imageBase64: opts.imageBase64,
+    mimeType: opts.mimeType,
+    images: opts.images,
+    evidence: opts.evidence,
+  });
+
   // 1. Google Gemini
   if (p === "google") {
     if (!apiKey) throw new Error("Google Gemini API key is required");
@@ -311,18 +319,11 @@ async function callProvider(opts: CallLLMOptions): Promise<CallLLMResult> {
     const fullText = opts.systemPrompt ? `${opts.systemPrompt}\n\n${opts.userPrompt}` : opts.userPrompt;
 
     const parts: Array<Record<string, unknown>> = [{ text: fullText }];
-    const allImages = [
-      ...(opts.imageBase64 ? [{ base64: opts.imageBase64, mimeType: opts.mimeType }] : []),
-      ...(opts.images ?? []),
-    ];
-    for (const img of allImages) {
-      const b64 = typeof img === "string" ? img : img?.base64;
-      if (!b64) continue;
-      const rawBase64 = b64.replace(/^data:image\/[a-z]+;base64,/, "");
+    for (const img of resolvedImages) {
       parts.push({
         inline_data: {
-          mime_type: (typeof img === "string" ? undefined : img?.mimeType) || "image/png",
-          data: rawBase64,
+          mime_type: img.mimeType,
+          data: img.base64,
         },
       });
     }
@@ -372,26 +373,16 @@ async function callProvider(opts: CallLLMOptions): Promise<CallLLMResult> {
     }
 
     let userContent: unknown = opts.userPrompt;
-    const allImages = [
-      ...(opts.imageBase64 ? [{ base64: opts.imageBase64, mimeType: opts.mimeType }] : []),
-      ...(opts.images ?? []),
-    ];
-    if (allImages.length > 0) {
+    if (resolvedImages.length > 0) {
       userContent = [
-        ...allImages
-          .map((img) => {
-            const b64 = typeof img === "string" ? img : img?.base64;
-            if (!b64) return null;
-            return {
-              type: "image",
-              source: {
-                type: "base64",
-                media_type: (typeof img === "string" ? undefined : img?.mimeType) || "image/png",
-                data: b64.replace(/^data:image\/[a-z]+;base64,/, ""),
-              },
-            };
-          })
-          .filter(Boolean),
+        ...resolvedImages.map((img) => ({
+          type: "image",
+          source: {
+            type: "base64",
+            media_type: img.mimeType,
+            data: img.base64,
+          },
+        })),
         { type: "text", text: opts.userPrompt },
       ];
     }
@@ -467,28 +458,17 @@ async function callProvider(opts: CallLLMOptions): Promise<CallLLMResult> {
     messages.push({ role: "system", content: opts.systemPrompt });
   }
 
-  const allImages = [
-    ...(opts.imageBase64 ? [{ base64: opts.imageBase64, mimeType: opts.mimeType }] : []),
-    ...(opts.images ?? []),
-  ];
-  if (allImages.length > 0) {
+  if (resolvedImages.length > 0) {
     messages.push({
       role: "user",
       content: [
         { type: "text", text: opts.userPrompt },
-        ...allImages
-          .map((img) => {
-            const b64 = typeof img === "string" ? img : img?.base64;
-            if (!b64) return null;
-            const mime = (typeof img === "string" ? undefined : img?.mimeType) || "image/png";
-            return {
-              type: "image_url",
-              image_url: {
-                url: b64.startsWith("data:") ? b64 : `data:${mime};base64,${b64}`,
-              },
-            };
-          })
-          .filter(Boolean),
+        ...resolvedImages.map((img) => ({
+          type: "image_url",
+          image_url: {
+            url: `data:${img.mimeType};base64,${img.base64}`,
+          },
+        })),
       ],
     });
   } else {
