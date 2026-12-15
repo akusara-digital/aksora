@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
-import { GearSix, WifiHigh, CircleNotch } from "@phosphor-icons/react";
+import { GearSix, WifiHigh, CircleNotch, Warning } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import {
   AI_CONFIG_CHANGED_EVENT,
@@ -14,7 +14,7 @@ import {
   setStoredProviderModels,
   set9RouterPublicConfig,
 } from "@/lib/ai-keys";
-import { AI_PROVIDER_LABELS, DEFAULT_AI_MODELS, type SupportedProvider } from "@/lib/ai-types";
+import { AI_PROVIDER_LABELS, DEFAULT_AI_MODELS, isVisionCapableModel, type SupportedProvider } from "@/lib/ai-types";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { toast } from "@/components/ui/toast";
 
@@ -22,9 +22,10 @@ interface AiEngineControlsProps {
   onNavigateToSettings?: () => void;
   leadingSlot?: React.ReactNode;
   memoryTooltip?: string;
+  hasAttachedImages?: boolean;
 }
 
-export function AiEngineControls({ onNavigateToSettings, leadingSlot, memoryTooltip }: AiEngineControlsProps) {
+export function AiEngineControls({ onNavigateToSettings, leadingSlot, memoryTooltip, hasAttachedImages = false }: AiEngineControlsProps) {
   const [engine, setEngine] = useState<{ provider: string; model: string }>({ provider: "", model: "" });
   const [models, setModels] = useState<string[]>([]);
   const [pinging, setPinging] = useState(false);
@@ -158,10 +159,24 @@ export function AiEngineControls({ onNavigateToSettings, leadingSlot, memoryTool
     : "";
 
   const statusDot = pingOk === false ? "bg-rose-500" : engine.provider ? "bg-emerald-500" : "bg-amber-400";
+  const showNonVisionWarning =
+    hasAttachedImages && Boolean(engine.provider) && !isVisionCapableModel(engine.provider, engine.model);
 
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-[11px] font-medium text-slate-500">
       {leadingSlot}
+
+      {showNonVisionWarning && (
+        <Link
+          href="/settings/ai"
+          onClick={() => onNavigateToSettings?.()}
+          title={`"${engine.model || providerLabel}" is text-only and cannot read attached screenshots. Switch to a vision model (e.g. Gemini Flash/Pro, GPT-4o, Claude 3.5+).`}
+          className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2 text-[10px] font-semibold text-amber-800 hover:bg-amber-100 transition whitespace-nowrap"
+        >
+          <Warning size={12} weight="bold" className="text-amber-600 shrink-0" />
+          <span>Model cannot read images</span>
+        </Link>
+      )}
 
       {memoryTooltip && (
         <span

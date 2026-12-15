@@ -378,6 +378,7 @@ const MAX_IMAGES = 10;
             {/* Right: Active AI Engine & Workspace Memory from settings */}
             <AiEngineControls
               onNavigateToSettings={() => onCancel?.()}
+              hasAttachedImages={images.length > 0}
               memoryTooltip="Uses workspace AI memory, custom rules, and past bug history (modules & assignees) to auto-fill and structure reports."
             />
           </div>

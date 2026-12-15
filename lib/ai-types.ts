@@ -117,3 +117,41 @@ export interface CallLLMResult {
   model: string;
   totalTokens?: number;
 }
+
+const KNOWN_TEXT_ONLY_MODEL_RE =
+  /(deepseek-(chat|reasoner|coder|r1)|llama-3\.[13]|llama-3\.2-(1b|3b)|gpt-3\.5|^o[13]-mini|mixtral|gemma2|claude-2|claude-instant|text-embedding)/i;
+const KNOWN_VISION_MODEL_RE =
+  /(vision|vl|llava|pixtral|gemini|gpt-4o|gpt-4\.1|gpt-4\.5|gpt-5|gpt-4-turbo|chatgpt-4o|claude-3|claude-4|claude-(sonnet|opus|haiku)-4|llama-4|maverick|scout|janus|^o[134]($|-(?!mini)))/i;
+
+/**
+ * Returns false when the selected provider/model is known to be text-only
+ * (cannot read attached screenshots/images). Conservative for custom/proxy models.
+ */
+export function isVisionCapableModel(provider?: string, model?: string): boolean {
+  const p = (provider || "").toLowerCase().trim();
+  const m = (model || "").toLowerCase().trim();
+  if (!p) return true;
+
+  if (p === "deepseek") {
+    return /vl|janus/i.test(m);
+  }
+  if (p === "groq") {
+    return /(vision|llama-4|maverick|scout|llava|pixtral|vl)/i.test(m);
+  }
+  if (p === "google") {
+    return !m || !/embedding|aqa/i.test(m);
+  }
+  if (p === "anthropic") {
+    return !m || !/claude-2|claude-instant/i.test(m);
+  }
+  if (p === "openai") {
+    if (!m) return true;
+    if (KNOWN_TEXT_ONLY_MODEL_RE.test(m)) return false;
+    return KNOWN_VISION_MODEL_RE.test(m);
+  }
+  // 9router-public or custom provider: only warn on known text-only model names
+  if (m && KNOWN_TEXT_ONLY_MODEL_RE.test(m) && !/(vision|vl)/i.test(m)) {
+    return false;
+  }
+  return true;
+}

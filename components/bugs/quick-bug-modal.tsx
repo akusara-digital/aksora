@@ -514,7 +514,7 @@ export function QuickBugModal({
             </div>
             <span className="text-[11px] font-bold text-slate-700">AI Engine:</span>
           </div>
-          <AiEngineControls onNavigateToSettings={onClose} />
+          <AiEngineControls onNavigateToSettings={onClose} hasAttachedImages={Boolean(evidenceImage)} />
         </div>
 
         <QuickBugFormContent

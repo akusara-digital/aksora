@@ -382,6 +382,7 @@ export function AiTestCaseAgentContent({
             {/* Right: Active AI Engine & Workspace Memory */}
             <AiEngineControls
               onNavigateToSettings={() => onCancel?.()}
+              hasAttachedImages={images.length > 0}
               memoryTooltip="Uses workspace AI memory and project context to generate structured test cases."
             />
           </div>

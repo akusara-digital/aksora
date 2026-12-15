@@ -6,6 +6,7 @@ vi.mock("@/lib/ssrf-guard", () => ({
 
 import { resolveLLMImages, collectImageInputs } from "@/lib/ai-images";
 import { callLLM } from "@/lib/ai-service";
+import { isVisionCapableModel } from "@/lib/ai-types";
 import { triageBug } from "@/lib/bug-triage";
 
 const PNG_B64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
@@ -131,5 +132,20 @@ describe("callLLM vision payload formatting across providers", () => {
         data: "UklGRh4AAABXRUJQVlA4TBEAAAAvAAAAAAfQ//73v/+BiOh/AAA=",
       },
     });
+  });
+});
+
+describe("isVisionCapableModel", () => {
+  it("flags known text-only models and allows vision-capable models", () => {
+    expect(isVisionCapableModel("google", "gemini-2.0-flash")).toBe(true);
+    expect(isVisionCapableModel("openai", "gpt-4o-mini")).toBe(true);
+    expect(isVisionCapableModel("openai", "o3-mini")).toBe(false);
+    expect(isVisionCapableModel("anthropic", "claude-3-5-sonnet-20241022")).toBe(true);
+    expect(isVisionCapableModel("deepseek", "deepseek-chat")).toBe(false);
+    expect(isVisionCapableModel("deepseek", "deepseek-reasoner")).toBe(false);
+    expect(isVisionCapableModel("groq", "llama-3.3-70b-versatile")).toBe(false);
+    expect(isVisionCapableModel("groq", "llama-3.2-11b-vision-preview")).toBe(true);
+    expect(isVisionCapableModel("9router-public", "deepseek-chat")).toBe(false);
+    expect(isVisionCapableModel("9router-public", "custom-router-model")).toBe(true);
   });
 });
