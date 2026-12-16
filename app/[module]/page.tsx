@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { ModuleWorkspace } from "@/components/module/module-workspace";
-import { getAssigneeOptions, getModuleRows, getModuleRowsPage, getProjectOptions, getTestCaseStatsBySuiteIds, getTestPlanReferenceRows, getTestSuitesByPlanIds } from "@/lib/data";
+import { getAssigneeOptions, getModuleKanbanRows, getModuleRows, getModuleRowsPage, getProjectOptions, getTestCaseStatsBySuiteIds, getTestPlanReferenceRows, getTestSuitesByPlanIds } from "@/lib/data";
 import { moduleOrder, moduleConfigs, type ModuleKey } from "@/lib/modules";
 import { getCurrentUser } from "@/lib/auth";
 import { PAGE_SIZE } from "@/lib/pagination";
@@ -208,7 +208,7 @@ export default async function ModulePage({
 
     const [firstPageData, preloadedKanbanRows, preloadedProjects, teamOptionsRaw] = await Promise.all([
       getModuleRowsPage(moduleKey as ModuleKey, currentPage, PAGE_SIZE, searchQuery, sortBy, sortDir, activeFilters),
-      needsKanban ? getModuleRows(moduleKey as ModuleKey, 500) : Promise.resolve(null),
+      needsKanban ? getModuleKanbanRows(moduleKey as ModuleKey, 150) : Promise.resolve(null),
       needsProjects ? getProjectOptions() : Promise.resolve(null),
       getAssigneeOptions() as Promise<AssigneeOption[]>,
     ]);

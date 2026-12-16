@@ -133,6 +133,44 @@ export async function getModuleRows(module: ModuleKey, limit?: number) {
   }
 }
 
+/**
+ * Lightweight projection for Kanban boards: omits heavy text/base64 `evidence` columns
+ * so RSC payloads stay tiny (<20 KB) instead of shipping megabytes of base64 screenshots.
+ * Rows include `_lightweight: true` so opening the detail modal fetches the full record on demand.
+ */
+export async function getModuleKanbanRows(module: ModuleKey, limit = 150) {
+  const currentUser = await getCurrentUser();
+  const { andWhere, params: qParams } = getAccessScope(currentUser);
+  const safeLimit = Math.max(1, Math.min(500, Math.floor(limit)));
+  const limitClause = ` LIMIT ${safeLimit}`;
+
+  switch (module) {
+    case "bugs": {
+      const rows = await selectAll(
+        `SELECT "id", "uuid", "company", "publicToken", "project", "module", "bugType", "title", "severity", "priority", "status", "suggestedDev", "triageTier", "triageConfidence", "externalTicket", "sortOrder", "createdAt", "updatedAt" FROM "Bug" WHERE "deletedAt" IS NULL ${andWhere} ORDER BY "createdAt" DESC, "id" DESC${limitClause}`,
+        qParams,
+      );
+      return rows.map((r) => ({ ...r, _lightweight: true }));
+    }
+    case "tasks": {
+      const rows = await selectAll(
+        `SELECT "id", "uuid", "company", "publicToken", "project", "relatedFeature", "title", "category", "status", "priority", "durationMinutes", "startDate", "endDate", "assignee", "sortOrder", "createdAt", "updatedAt" FROM "Task" WHERE "deletedAt" IS NULL ${andWhere} ORDER BY "createdAt" DESC, "id" DESC${limitClause}`,
+        qParams,
+      );
+      return rows.map((r) => ({ ...r, _lightweight: true }));
+    }
+    case "test-cases": {
+      const rows = await selectAll(
+        `SELECT "id", "uuid", "company", "publicToken", "testSuiteId", "tcId", "typeCase", "caseName", "assignee", "status", "priority", "sortOrder", "createdAt", "updatedAt" FROM "TestCase" WHERE "deletedAt" IS NULL ${andWhere} ORDER BY "createdAt" DESC, "id" DESC${limitClause}`,
+        qParams,
+      );
+      return rows.map((r) => ({ ...normalizeTestCaseRow(r), _lightweight: true }));
+    }
+    default:
+      return getModuleRows(module, safeLimit);
+  }
+}
+
 // Allowed sort columns per module (whitelist to prevent SQL injection)
 const SORTABLE_COLUMNS: Record<string, string[]> = {
   "test-plans": ["title", "project", "sprint", "status", "startDate", "endDate", "updatedAt", "createdAt"],

@@ -51,7 +51,7 @@ export {
   checkFilterNameUnique,
 } from "@/lib/data/data-dashboard-collaboration";
 
-export { getModuleRows, getModuleRowsPage } from "@/lib/data-module-read";
+export { getModuleRows, getModuleRowsPage, getModuleKanbanRows } from "@/lib/data-module-read";
 
 export { createModuleRecord } from "@/lib/data/data-crud-create";
 export { updateModuleRecord } from "@/lib/data/data-crud-update";

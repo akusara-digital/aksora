@@ -85,6 +85,7 @@ vi.mock("@/components/module/module-workspace", () => ({
 
 vi.mock("@/lib/data", () => ({
   getModuleRows: mocks.getModuleRows,
+  getModuleKanbanRows: mocks.getModuleRows,
   getModuleRowsPage: mocks.getModuleRowsPage,
   getAssigneeOptions: mocks.getAssigneeOptions,
   getProjectOptions: mocks.getProjectOptions,

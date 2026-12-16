@@ -625,7 +625,21 @@ export function ModuleWorkspace({
   }, [onImport]);
 
   const handleEditRow = useCallback((row: TableRow) => openFormEditor(row), [openFormEditor]);
-  const handleViewRow = useCallback((row: TableRow) => setViewingRow(row), []);
+  const handleViewRow = useCallback((row: TableRow) => {
+    setViewingRow(row);
+    if ((row as Record<string, unknown>)._lightweight) {
+      const token = String((row as Record<string, unknown>).publicToken || row.id || "").trim();
+      if (!token) return;
+      fetch(`/api/items/${module}/${encodeURIComponent(token)}`)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data?.item) {
+            setViewingRow((curr) => (curr && String(curr.id) === String(row.id) ? (data.item as TableRow) : curr));
+          }
+        })
+        .catch(() => {});
+    }
+  }, [module]);
   const handleDeleteRow = useCallback((row: TableRow) => setDeleteId(row.id as string | number), []);
   const handleReopenRow = useCallback((row: TableRow) => {
     setReopenId(Number(row.id as string | number));
