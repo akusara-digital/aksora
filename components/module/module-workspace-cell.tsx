@@ -96,7 +96,7 @@ export function ModuleWorkspaceCell({ module, row, column, value: rawValue, onIn
         rowSpan={rowSpan}
         className={cn(
           "max-w-64 border-b border-gray-200/60 px-4 py-3 text-sm text-gray-700 align-top whitespace-pre-wrap break-words",
-          (module === "tasks" || module === "work-logs") && column.key === "date" && "font-medium text-slate-800 bg-slate-50/60 border-r border-gray-200/70",
+          (module === "tasks" || module === "work-logs") && column.key === "date" && "font-medium text-slate-800",
         )}
       >
         {column.internalLink && value ? (
@@ -258,11 +258,11 @@ export function ModuleWorkspaceCell({ module, row, column, value: rawValue, onIn
           )}
         </div>
       ) : column.key === "notes" && typeof value === "string" ? (
-        <div className={cn("max-w-[280px] rounded-sm bg-gray-50 p-2 text-xs leading-relaxed break-words cursor-default whitespace-normal", module === "test-suites" ? "min-h-12" : "h-24 overflow-y-auto")} title={value}>
+        <div className="max-w-[280px] max-h-24 overflow-y-auto text-sm leading-relaxed text-gray-700 break-words whitespace-normal" title={value}>
           {renderNotesValue(value)}
         </div>
       ) : column.multiline ? (
-        <div className={cn("max-w-[240px] rounded-sm bg-gray-50 p-2 text-xs leading-relaxed break-words whitespace-pre-wrap cursor-default", module === "test-suites" ? "min-h-12" : "h-24 overflow-y-auto")} title={String(value || "")}> 
+        <div className="max-w-[260px] max-h-24 overflow-y-auto text-sm leading-relaxed text-gray-700 break-words whitespace-pre-wrap" title={String(value || "")}>
           <HighlightText text={String(value || "-")} query="" />
         </div>
       ) : (
