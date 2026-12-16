@@ -237,6 +237,75 @@ export async function createSicmundusTask(
   return (await res.json()) as SicmundusTaskItem;
 }
 
+const CANONICAL_SICMUNDUS_TASK_ALIASES: Record<string, { titles: string[]; projects: string[] }> = {
+  "vanapp": {
+    titles: ["vanapp testing", "vanapp"],
+    projects: ["vanapp revamp", "vanapp"],
+  },
+  "cimb cdp": {
+    titles: ["cimb cdp", "diskusi cimb cdp"],
+    projects: [],
+  },
+  "cimb dpd": {
+    titles: ["enhancement - dpd & sftp", "cimb dpd"],
+    projects: ["cdp insider"],
+  },
+  "auracheck": {
+    titles: ["auracheck"],
+    projects: ["auracheck"],
+  },
+  "indonesia travel asset (website maintenance)": {
+    titles: ["daily checking indonesia travel", "mot - asset"],
+    projects: ["website maintenance", "website asset"],
+  },
+};
+
+export function matchSicmundusTaskForProject(
+  existingTasks: SicmundusTaskItem[],
+  projectName?: string,
+  taskTitle?: string,
+): SicmundusTaskItem | undefined {
+  if (projectName) {
+    const pTarget = projectName.trim().toLowerCase();
+    const alias = CANONICAL_SICMUNDUS_TASK_ALIASES[pTarget];
+    if (alias) {
+      const byAliasTitle = existingTasks.find((t) => {
+        const tTitle = (t.title || "").trim().toLowerCase();
+        return alias.titles.some((a) => tTitle === a || tTitle.includes(a));
+      });
+      if (byAliasTitle) return byAliasTitle;
+
+      if (alias.projects.length > 0) {
+        const byAliasProj = existingTasks.find((t) => {
+          const pName = (t.project_name || "").trim().toLowerCase();
+          return alias.projects.some((a) => pName === a || pName.includes(a));
+        });
+        if (byAliasProj) return byAliasProj;
+      }
+    }
+
+    const byProject = existingTasks.find((t) => {
+      const pName = (t.project_name || "").trim().toLowerCase();
+      const tTitle = (t.title || "").trim().toLowerCase();
+      return (
+        pName === pTarget ||
+        tTitle === pTarget ||
+        (Boolean(pName) && pName.includes(pTarget)) ||
+        (Boolean(pTarget) && Boolean(pName) && pTarget.includes(pName))
+      );
+    });
+    if (byProject) return byProject;
+  }
+
+  if (taskTitle) {
+    const tTarget = taskTitle.trim().toLowerCase();
+    const byTitle = existingTasks.find((t) => (t.title || "").trim().toLowerCase() === tTarget);
+    if (byTitle) return byTitle;
+  }
+
+  return undefined;
+}
+
 /**
  * Find an existing parent task in Sicmundus matching ID, title, or project,
  * or automatically create a new task if none exists.
@@ -259,30 +328,11 @@ export async function findOrCreateSicmundusTask(
     if (exact) return exact;
   }
 
-  // 2. Match by project name
-  if (payload.project) {
-    const pTarget = payload.project.trim().toLowerCase();
-    const byProject = existingTasks.find((t) => {
-      const pName = (t.project_name || "").trim().toLowerCase();
-      const tTitle = (t.title || "").trim().toLowerCase();
-      return (
-        pName === pTarget ||
-        tTitle === pTarget ||
-        (pName && pName.includes(pTarget)) ||
-        (pTarget && pName.includes(pTarget))
-      );
-    });
-    if (byProject) return byProject;
-  }
+  // 2. Match by canonical alias, project name, or task title
+  const matched = matchSicmundusTaskForProject(existingTasks, payload.project, payload.title);
+  if (matched) return matched;
 
-  // 3. Match by task title
-  if (payload.title) {
-    const tTarget = payload.title.trim().toLowerCase();
-    const byTitle = existingTasks.find((t) => (t.title || "").trim().toLowerCase() === tTarget);
-    if (byTitle) return byTitle;
-  }
-
-  // 4. Auto-create if not found in Sicmundus
+  // 3. Auto-create if not found in Sicmundus (new project)
   const taskTitle = payload.project || payload.title || "Aksora Engineering Task";
   return createSicmundusTask(token, {
     title: taskTitle,
@@ -651,9 +701,20 @@ export async function autoUpdateWorkLogToSicmundus(payload: {
       return false;
     }
 
-    // If entry ID already exists, update in place
+    // If entry ID already exists, check whether project/parent task changed
     if (payload.sicmundusEntryId) {
       const auth = await loginSicmundus();
+
+      if (payload.project && payload.sicmundusTaskId) {
+        const existingTasks = await getSicmundusTasks(auth.token);
+        const matchedTask = matchSicmundusTaskForProject(existingTasks, payload.project, payload.project);
+        if (!matchedTask || matchedTask.id !== payload.sicmundusTaskId) {
+          await deleteSicmundusTimeEntry(auth.token, payload.sicmundusEntryId).catch(() => {});
+          const res = await autoSyncWorkLogToSicmundus(payload);
+          return res.success;
+        }
+      }
+
       const duration = Math.max(1, payload.durationMinutes || 240);
       const dateStr = payload.date || new Date().toISOString().slice(0, 10);
 
