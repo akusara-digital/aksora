@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { SicmundusSyncModal } from "@/components/tasks/sicmundus-sync-modal";
 import { workLogToSicmundusProp } from "@/components/tasks/sicmundus-sync-parts";
+import { UI_FLAGS } from "@/lib/ui-feature-flags";
 
 type Row = Record<string, string | number | unknown>;
 
@@ -39,7 +40,7 @@ export function ModuleRowActions({
   return (
     <>
       <div className="flex items-center gap-2">
-        {module === "work-logs" && (
+        {module === "work-logs" && UI_FLAGS.WORK_LOG_ROW_SYNC_BUTTON && (
           <div className="flex items-center gap-1.5">
             {row.sicmundusEntryId ? (
               <span

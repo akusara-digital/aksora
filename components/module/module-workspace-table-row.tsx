@@ -4,6 +4,7 @@ import { memo } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { ModuleRowActions } from "@/components/module/module-row-actions";
+import { UI_FLAGS } from "@/lib/ui-feature-flags";
 import { ModuleWorkspaceCell } from "@/components/module/module-workspace-cell";
 import { PAGE_SIZE } from "@/lib/pagination";
 import { cn } from "@/lib/utils";
@@ -119,7 +120,7 @@ export const SortableRow = memo(function SortableRow({
       {...attributes}
     >
       {/* Drag handle */}
-      {reorderable && onReorder && (
+      {UI_FLAGS.TABLE_ROW_DRAG_HANDLE && reorderable && onReorder && (
         <td className="border-b border-gray-100 px-1 py-3 text-center align-top">
           <span
             {...listeners}
@@ -148,7 +149,7 @@ export const SortableRow = memo(function SortableRow({
       <td className="border-b border-gray-100 px-4 py-3 text-center text-xs font-bold text-gray-400 align-top">
         <div className="flex flex-col items-center gap-1">
           <span>{(safePage - 1) * PAGE_SIZE + index + 1}</span>
-          {module === "bugs" && row.status !== "fixed" && row.status !== "closed" && row.createdAt && !isNaN(new Date(String(row.createdAt)).getTime()) && (() => {
+          {UI_FLAGS.BUG_TABLE_STALE_AGE_BADGE && module === "bugs" && row.status !== "fixed" && row.status !== "closed" && row.createdAt && !isNaN(new Date(String(row.createdAt)).getTime()) && (() => {
             const days = Math.floor((new Date().getTime() - new Date(String(row.createdAt)).getTime()) / (24 * 60 * 60 * 1000));
             return days > 3 ? (
               <span

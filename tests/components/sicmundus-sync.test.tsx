@@ -173,7 +173,7 @@ describe("ModuleRowActions with Sicmundus Sync", () => {
     vi.restoreAllMocks();
   });
 
-  it("renders Sync button when module is work-logs", () => {
+  it("hides per-row Sync button on work-logs when WORK_LOG_ROW_SYNC_BUTTON flag is disabled", () => {
     render(
       <ModuleRowActions
         module="work-logs"
@@ -187,8 +187,8 @@ describe("ModuleRowActions with Sicmundus Sync", () => {
       />
     );
 
-    const syncBtn = screen.getByRole("button", { name: "Sync" });
-    expect(syncBtn).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Sync" })).toBeNull();
+    expect(screen.getByRole("button", { name: "View" })).toBeDefined();
   });
 
   it("does not render Sync button when module is bugs", () => {

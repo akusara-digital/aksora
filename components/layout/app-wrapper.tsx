@@ -22,6 +22,7 @@ import { toast } from "@/components/ui/toast";
 import { clearMenuDraftsExcept } from "@/lib/form-draft-cache";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { GlobalCreateModal } from "@/components/shared/global-create-modal";
+import { UI_FLAGS } from "@/lib/ui-feature-flags";
 
 const CommandPalette = dynamic(() => import("@/components/shared/search/command-palette").then((m) => m.CommandPalette), { ssr: false });
 const OnboardingTour = dynamic(() => import("@/components/layout/onboarding-tour").then((m) => m.OnboardingTour), { ssr: false });
@@ -292,16 +293,18 @@ export function AppWrapper({ children }: AppWrapperProps) {
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setCreateModalOpen(true)}
-                title="Create Task or Bug (C)"
-                aria-label="Create Task or Bug"
-                className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-1.5 rounded flex items-center gap-1.5 shadow-sm transition"
-              >
-                <Plus size={14} weight="bold" />
-                <span>Create</span>
-              </button>
+              {UI_FLAGS.TOPBAR_GLOBAL_CREATE_BUTTON && (
+                <button
+                  type="button"
+                  onClick={() => setCreateModalOpen(true)}
+                  title="Create Task or Bug (C)"
+                  aria-label="Create Task or Bug"
+                  className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-1.5 rounded flex items-center gap-1.5 shadow-sm transition"
+                >
+                  <Plus size={14} weight="bold" />
+                  <span>Create</span>
+                </button>
+              )}
               <div ref={notifRef} className="relative">
                 {notifOpen && <NotificationPanel anchorRef={notifRef} onClose={() => setNotifOpen(false)} />}
                 <button

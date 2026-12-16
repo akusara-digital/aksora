@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { codeFromId, formatDuration, calculateDurationFromTime } from "@/lib/utils";
 import { getRoleExportLabel, getUserRoleOptions } from "@/lib/roles";
+import { UI_FLAGS } from "@/lib/ui-feature-flags";
 
 /**
  * Feature flag: toggle Start Time & End Time fields/columns in Daily Work (work-logs).
@@ -588,7 +589,7 @@ export const moduleConfigs: Record<ModuleKey, ModuleConfig> = {
       { key: "category", label: "Category" },
       { key: "project", label: "Project" },
       { key: "description", label: "Description", multiline: true },
-      { key: "output", label: "Output", multiline: true },
+      ...(UI_FLAGS.WORK_LOG_OUTPUT_COLUMN ? [{ key: "output", label: "Output", multiline: true }] : []),
       { key: "assignee", label: "Person" },
     ],
   },

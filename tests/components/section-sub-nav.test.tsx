@@ -64,22 +64,17 @@ describe("SectionSubNav", () => {
     expect(html).not.toContain("Sprints Backlog");
   });
 
-  it("renders Daily Work tabs including Personal Notes, Meeting Notes, and Password Vault when on /notes, /meeting-notes, or /work-logs", () => {
+  it("hides extra Daily Work sub-tabs on /work-logs when DAILY_WORK_EXTRA_SUB_TABS is disabled", () => {
     currentPathname = "/meeting-notes";
     let html = renderToStaticMarkup(<SectionSubNav />);
     expect(html).toContain('href="/work-logs"');
-    expect(html).toContain('href="/notes"');
-    expect(html).toContain('href="/meeting-notes"');
-    expect(html).toContain('href="/vault"');
     expect(html).toContain("Daily Work");
-    expect(html).toContain("Personal Notes");
-    expect(html).toContain("Meeting Notes");
-    expect(html).toContain("Password Vault");
+    expect(html).not.toContain('href="/notes"');
+    expect(html).not.toContain('href="/vault"');
 
     currentPathname = "/work-logs";
     html = renderToStaticMarkup(<SectionSubNav />);
-    expect(html).toContain('href="/work-logs"');
-    expect(html).toContain("Daily Work");
+    expect(html).toBe("");
   });
 
   it("renders consolidated 3-hub Reports navigation tabs", () => {

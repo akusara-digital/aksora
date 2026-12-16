@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
+import { UI_FLAGS } from "@/lib/ui-feature-flags";
 import {
   Checks,
   ClipboardText,
@@ -119,12 +120,19 @@ const SUB_NAV_GROUPS: SubNavGroup[] = [
   },
   // 5. Daily Work (Work Logs, Personal Notes, Meeting Notes, Password Vault)
   {
-    match: (p) => p.startsWith("/notes") || p.startsWith("/vault") || p.startsWith("/meeting-notes") || p.startsWith("/work-logs"),
+    match: (p) =>
+      UI_FLAGS.DAILY_WORK_EXTRA_SUB_TABS
+        ? p.startsWith("/notes") || p.startsWith("/vault") || p.startsWith("/meeting-notes") || p.startsWith("/work-logs")
+        : p.startsWith("/notes") || p.startsWith("/vault") || p.startsWith("/meeting-notes"),
     tabs: [
       { href: "/work-logs", label: "Daily Work", icon: ClockCountdown },
-      { href: "/notes", label: "Personal Notes", icon: NotePencil },
-      { href: "/meeting-notes", label: "Meeting Notes", icon: Note },
-      { href: "/vault", label: "Password Vault", icon: LockKey },
+      ...(UI_FLAGS.DAILY_WORK_EXTRA_SUB_TABS
+        ? [
+            { href: "/notes", label: "Personal Notes", icon: NotePencil },
+            { href: "/meeting-notes", label: "Meeting Notes", icon: Note },
+            { href: "/vault", label: "Password Vault", icon: LockKey },
+          ]
+        : []),
     ],
   },
 ];

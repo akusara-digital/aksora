@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { ENABLE_WORK_LOG_TIME_RANGE } from "@/lib/module-config-definitions";
+import { UI_FLAGS } from "@/lib/ui-feature-flags";
 import {
   Bug,
   Calendar,
@@ -183,7 +184,7 @@ export function getPreferredColumnOrder(module: ModuleKey) {
       "category",
       "project",
       "description",
-      "output",
+      ...(UI_FLAGS.WORK_LOG_OUTPUT_COLUMN ? ["output"] : []),
       "assignee",
     ];
   }

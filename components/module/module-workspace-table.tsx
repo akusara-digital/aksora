@@ -21,6 +21,7 @@ import {
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { ModuleEmptyState } from "@/components/module/module-empty-state";
 import { ModulePagination } from "@/components/module/module-pagination";
+import { UI_FLAGS } from "@/lib/ui-feature-flags";
 import { PAGE_SIZE } from "@/lib/pagination";
 import { CheckSquare, Square, MinusSquare, Trash, ArrowsClockwise } from "@phosphor-icons/react";
 import { toast } from "@/components/ui/toast";
@@ -245,7 +246,7 @@ export function ModuleWorkspaceTable({
       <thead className="sticky top-0 z-10 bg-gray-50">
         <tr>
           {/* Drag handle column */}
-          {reorderable && onReorder && (
+          {UI_FLAGS.TABLE_ROW_DRAG_HANDLE && reorderable && onReorder && (
             <th className="border-b border-gray-200 w-8" />
           )}
           {/* Checkbox column */}

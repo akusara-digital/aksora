@@ -26,6 +26,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { readUrlPage, readUrlParam, useSyncUrlParams } from "@/hooks/use-url-query-sync";
 import { downloadCsvFile } from "@/lib/csv-export";
 import { PAGE_SIZE } from "@/lib/pagination";
+import { UI_FLAGS } from "@/lib/ui-feature-flags";
 
 export type SuiteWithRun = {
   id: number;
@@ -311,6 +312,7 @@ export function ExecutionSuiteCards({
   return (
     <div className="space-y-6">
       {/* 0. Execution Scopes Indicator Banner */}
+      {UI_FLAGS.TEST_RUNS_KPI_HEADER && (
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-bold uppercase tracking-wider text-[10px] text-blue-700 bg-blue-100/90 px-2 py-0.5 rounded-md">
@@ -333,9 +335,10 @@ export function ExecutionSuiteCards({
           </span>
         </div>
       </div>
+      )}
 
       {/* 1. KPI Metric Overview Cards */}
-      {metrics && (
+      {UI_FLAGS.TEST_RUNS_KPI_HEADER && metrics && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
           <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             <div className="flex items-center justify-between">

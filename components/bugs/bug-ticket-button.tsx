@@ -6,6 +6,7 @@ import { ArrowSquareOut, Ticket, Check, ArrowsClockwise, CircleNotch } from "@ph
 import { toast } from "@/components/ui/toast";
 import { PushToJiraModal } from "./push-to-jira-modal";
 import { cn } from "@/lib/utils";
+import { UI_FLAGS } from "@/lib/ui-feature-flags";
 
 interface TrackerOption {
   id: number;
@@ -299,26 +300,28 @@ export function BugTicketButton({
             </span>
           )}
 
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={handleSyncStatus}
-              disabled={syncing}
-              className="inline-flex items-center gap-1 rounded-sm border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition cursor-pointer shadow-2xs disabled:opacity-50 whitespace-nowrap"
-              title="Sync status from Jira"
-            >
-              <ArrowsClockwise size={11} weight="bold" className={cn("text-slate-500", syncing && "animate-spin text-blue-600")} />
-              <span>{jiraStatus ? `Sync · ${jiraStatus}` : "Sync"}</span>
-            </button>
-            {syncMissing && (
-              <span
-                className="inline-flex items-center rounded-sm border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 whitespace-nowrap"
-                title="Ticket may have been deleted or moved in Jira"
+          {UI_FLAGS.BUG_TABLE_INLINE_JIRA_SYNC && (
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={handleSyncStatus}
+                disabled={syncing}
+                className="inline-flex items-center gap-1 rounded-sm border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition cursor-pointer shadow-2xs disabled:opacity-50 whitespace-nowrap"
+                title="Sync status from Jira"
               >
-                Missing in Jira
-              </span>
-            )}
-          </div>
+                <ArrowsClockwise size={11} weight="bold" className={cn("text-slate-500", syncing && "animate-spin text-blue-600")} />
+                <span>{jiraStatus ? `Sync · ${jiraStatus}` : "Sync"}</span>
+              </button>
+              {syncMissing && (
+                <span
+                  className="inline-flex items-center rounded-sm border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 whitespace-nowrap"
+                  title="Ticket may have been deleted or moved in Jira"
+                >
+                  Missing in Jira
+                </span>
+              )}
+            </div>
+          )}
         </div>
       ) : (
         <button

@@ -14,6 +14,7 @@ import { buildWorkspaceUrl, withUpdatedWorkspaceParams } from "@/components/modu
 import { useDetailViewUrl } from "@/hooks/use-detail-view-url";
 import { useKeyboardShortcuts } from "@/hooks/use-keyboard-shortcuts";
 import { getUserRoleOptions } from "@/lib/roles";
+import { UI_FLAGS } from "@/lib/ui-feature-flags";
 import { getLatestVersion, getNextVersion, applyWorkLogsDateRowSpan } from "@/components/module/module-workspace-content-helpers";
 import { useWorkspaceRowHandlers, useColumnVisibility } from "@/components/module/module-workspace-content-handlers";
 import type { TableRow } from "@/components/module/module-workspace-table-row";
@@ -538,7 +539,14 @@ export function ModuleWorkspace({
   } = useColumnVisibility(module, defaultColumnKeys);
 
   const visibleColumns = useMemo(() => {
-    const filtered = config.columns.filter((col) => visibleColumnKeys.includes(col.key));
+    const isAdminUser = user?.role === "admin" || user?.role === "superadmin";
+    const filtered = config.columns.filter((col) => {
+      if (!visibleColumnKeys.includes(col.key)) return false;
+      if (module === "work-logs" && col.key === "assignee" && !isAdminUser && !UI_FLAGS.WORK_LOG_PERSON_COLUMN_FOR_NON_ADMIN) {
+        return false;
+      }
+      return true;
+    });
     return filtered.sort((a, b) => {
       const idxA = preferredColumnOrder.indexOf(a.key);
       const idxB = preferredColumnOrder.indexOf(b.key);
@@ -547,7 +555,7 @@ export function ModuleWorkspace({
       if (idxB !== -1) return 1;
       return 0;
     });
-  }, [config.columns, visibleColumnKeys, preferredColumnOrder]);
+  }, [config.columns, visibleColumnKeys, preferredColumnOrder, module, user?.role]);
   const versionSequenceField = resolvedConfig.fields.find((field) => field.helperKind === "version-sequence");
   const versionSequenceDefault = useMemo(() => getNextVersion(getLatestVersion(localRows)), [localRows]);
   const versionSequenceLabel =
