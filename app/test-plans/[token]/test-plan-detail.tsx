@@ -159,6 +159,7 @@ export function TestPlanDetail({
    setEditError(null);
 
    const updates = {
+     project: currentPlan.project || "",
      title: editTitle.trim(),
      sprint: editSprint.trim(),
      status: editStatus,

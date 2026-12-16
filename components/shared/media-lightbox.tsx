@@ -46,7 +46,7 @@ export function MediaLightbox({ url, name, title, onClose }: MediaLightboxProps)
   const isTxt = isTextOrLogMedia(url);
 
   useEffect(() => {
-    if (isTxt) {
+    if (isTxt && !url.startsWith("data:")) {
       setTextLoading(true);
       fetch(url)
         .then((res) => {

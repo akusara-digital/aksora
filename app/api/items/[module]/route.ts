@@ -280,6 +280,7 @@ export async function PATCH(
 
       return NextResponse.json({
         message: `${moduleConfigs[moduleKey].shortTitle} updated successfully.`,
+        data,
       });
     }
 

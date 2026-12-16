@@ -93,6 +93,7 @@ export function useWorkspaceRowHandlers({
     if (selectedIds.size === 0) return;
     const ids = Array.from(selectedIds);
     setLocalRows((prev) => prev.map((row) => ids.includes(row.id) ? { ...row, assignee } : row));
+    setLocalKanbanRows((prev) => prev.map((row) => ids.includes(String(row.id)) || ids.includes(row.id) ? { ...row, assignee } : row));
     try {
       const res = await fetch(`/api/items/${module}`, {
         method: "PATCH",
@@ -111,7 +112,7 @@ export function useWorkspaceRowHandlers({
       toast("Failed to assign items", "error");
       router.refresh();
     }
-  }, [selectedIds, module, router, setLocalRows]);
+  }, [selectedIds, module, router, setLocalRows, setLocalKanbanRows]);
 
   // Inline cell update (status, priority, etc.) — optimistic with instant rollback (no full RSC reload)
   const handleInlineUpdate = useCallback(async (rowId: string | number, field: string, value: string) => {

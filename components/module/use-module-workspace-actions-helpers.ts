@@ -5,6 +5,7 @@ export type ApiPayload = {
   error?: string;
   errors?: { row: number; message: string }[];
   item?: Record<string, unknown>;
+  data?: Record<string, unknown>;
 };
 
 export async function requestModuleJson<T>(input: string, init: RequestInit): Promise<{ ok: boolean; data: T }> {

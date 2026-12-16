@@ -160,6 +160,7 @@ export function SuiteDetail({
    setEditError(null);
 
    const updates = {
+     testPlanId: currentSuite.testPlanId || "",
      title: editTitle.trim(),
      assignee: editAssignee.trim(),
      status: editStatus,

@@ -144,8 +144,9 @@ export function createCrudActions(args: CrudArgs) {
     }
 
     // Optimistic: add new row to local state if server returns the created item
-    if (data.item) {
-      const newRow = data.item as Row;
+    const createdItem = data.item ?? data.data;
+    if (createdItem) {
+      const newRow = createdItem as Row;
       setRows((prev) => [newRow, ...prev]);
       setKanbanRows((prev) => [newRow, ...prev]);
     }
@@ -189,8 +190,9 @@ export function createCrudActions(args: CrudArgs) {
       return;
     }
 
-    if (data.item) {
-      patchRow(editingRow.id, data.item as Record<string, unknown>);
+    const updatedItem = data.item ?? data.data;
+    if (updatedItem) {
+      patchRow(editingRow.id, updatedItem as Record<string, unknown>);
     }
 
     finishUpdateSuccess(data.message);
