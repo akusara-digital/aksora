@@ -179,6 +179,7 @@ export function getPreferredColumnOrder(module: ModuleKey) {
       "date",
       ...(ENABLE_WORK_LOG_TIME_RANGE ? ["startTime", "endTime"] : []),
       "durationMinutes",
+      "dailyTotalMinutes",
       "category",
       "project",
       "description",

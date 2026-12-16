@@ -55,6 +55,9 @@ export const SortableRow = memo(function SortableRow({
   statusOptions,
   priorityOptions,
   isDragOverlay = false,
+  isDateGroupHovered = false,
+  onRowMouseEnter,
+  onRowMouseLeave,
 }: {
   row: TableRow;
   index: number;
@@ -77,6 +80,9 @@ export const SortableRow = memo(function SortableRow({
   statusOptions?: Array<{ value: string; label: string }>;
   priorityOptions?: Array<{ value: string; label: string }>;
   isDragOverlay?: boolean;
+  isDateGroupHovered?: boolean;
+  onRowMouseEnter?: () => void;
+  onRowMouseLeave?: () => void;
 }) {
   const {
     attributes,
@@ -99,10 +105,12 @@ export const SortableRow = memo(function SortableRow({
     <tr
       ref={setNodeRef}
       style={style}
+      onMouseEnter={onRowMouseEnter}
+      onMouseLeave={onRowMouseLeave}
       className={cn(
         "align-top transition-colors duration-150",
         index % 2 === 0 ? "bg-transparent" : "bg-gray-50/50",
-        "hover:bg-blue-50/40",
+        "hover:bg-slate-100/80",
         pendingDeleteId === row.id && "opacity-40 pointer-events-none",
         selectedIds?.has(row.id) && "bg-blue-50/60",
         isDragging && "opacity-30 bg-gray-100",
@@ -164,6 +172,7 @@ export const SortableRow = memo(function SortableRow({
           statusOptions={statusOptions}
           priorityOptions={priorityOptions}
           canEdit={canEdit}
+          isDateGroupHovered={isDateGroupHovered}
         />
       ))}
       <td className="border-b border-gray-100 px-4 py-3 align-top">

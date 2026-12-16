@@ -1,5 +1,5 @@
 import type { TableRow } from "@/components/module/module-workspace-table-row";
-import { parseTimeToMinutes } from "@/lib/utils";
+import { calculateDurationFromTime, parseTimeToMinutes } from "@/lib/utils";
 
 export function compareVersions(left: string, right: string) {
   const matchLeft = String(left ?? "").trim().match(/^(v\.?|)(\d+)\.(\d+)\.(\d+)$/i);
@@ -62,19 +62,40 @@ export function applyWorkLogsDateRowSpan<T extends Record<string, unknown>>(
   rows: T[],
   isCustomSort: boolean,
   sortDir?: string | null,
-): (T & { dateRowSpan: number })[] {
+): (T & { dateRowSpan: number; dailyTotalMinutes: number })[] {
+  const rowMinutes = (row: T) => {
+    const direct = Number(row.durationMinutes);
+    if (Number.isFinite(direct) && direct > 0) return direct;
+    const calc = row.startTime && row.endTime ? calculateDurationFromTime(row.startTime, row.endTime) : 0;
+    return Number(calc) || 0;
+  };
+
   if (isCustomSort) {
-    return rows.map((row) => ({ ...row, dateRowSpan: 1 }));
+    const totalsByDate = new Map<string, number>();
+    for (const row of rows) {
+      const rawDate = String(row.date || "");
+      const key = rawDate ? rawDate.slice(0, 10) : "no-date";
+      totalsByDate.set(key, (totalsByDate.get(key) ?? 0) + rowMinutes(row));
+    }
+    return rows.map((row) => {
+      const rawDate = String(row.date || "");
+      const key = rawDate ? rawDate.slice(0, 10) : "no-date";
+      return { ...row, dateRowSpan: 1, dailyTotalMinutes: totalsByDate.get(key) ?? 0 };
+    });
   }
 
   const sorted = sortWorkLogs(rows, sortDir);
-  const groupedDate = new Map<string, { start: number; count: number }>();
+  const groupedDate = new Map<string, { start: number; count: number; totalMinutes: number }>();
   sorted.forEach((row, index) => {
     const rawDate = String(row.date || "");
     const key = rawDate ? rawDate.slice(0, 10) : "no-date";
+    const mins = rowMinutes(row);
     const current = groupedDate.get(key);
-    if (!current) groupedDate.set(key, { start: index, count: 1 });
-    else current.count += 1;
+    if (!current) groupedDate.set(key, { start: index, count: 1, totalMinutes: mins });
+    else {
+      current.count += 1;
+      current.totalMinutes += mins;
+    }
   });
 
   return sorted.map((row, index) => {
@@ -84,6 +105,7 @@ export function applyWorkLogsDateRowSpan<T extends Record<string, unknown>>(
     return {
       ...row,
       dateRowSpan: group && group.start === index ? group.count : 0,
+      dailyTotalMinutes: group?.totalMinutes ?? 0,
     };
   });
 }

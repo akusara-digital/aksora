@@ -584,6 +584,7 @@ export const moduleConfigs: Record<ModuleKey, ModuleConfig> = {
           ]
         : []),
       { key: "durationMinutes", label: "Duration" },
+      { key: "dailyTotalMinutes", label: "Daily Total" },
       { key: "category", label: "Category" },
       { key: "project", label: "Project" },
       { key: "description", label: "Description", multiline: true },

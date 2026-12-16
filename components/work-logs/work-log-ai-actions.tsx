@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle, WarningCircle } from "@phosphor-icons/react";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { isAiConfigured, getActiveAiCredentials } from "@/lib/ai-keys";
@@ -101,15 +100,9 @@ export function WorkLogAiActions({ actionButtons }: WorkLogAiActionsProps = {}) 
             title={`Today: ${todayHoursFormatted}h recorded. Daily minimum target is 8 hours.`}
           >
             {isTodayTargetMet ? (
-              <>
-                <CheckCircle size={14} weight="bold" className="text-emerald-600 shrink-0" />
-                <span>Today: <strong>{todayHoursFormatted}h</strong> / 8h (Goal met ✓)</span>
-              </>
+              <span>Today: <strong>{todayHoursFormatted}h</strong> / 8h (Goal met)</span>
             ) : (
-              <>
-                <WarningCircle size={14} weight="bold" className="text-amber-600 shrink-0" />
-                <span>Today: <strong>{todayHoursFormatted}h</strong> / 8h ({todayRemainingHours}h remaining)</span>
-              </>
+              <span>Today: <strong>{todayHoursFormatted}h</strong> / 8h ({todayRemainingHours}h remaining)</span>
             )}
           </div>
         )}

@@ -105,6 +105,9 @@ export function ModuleWorkspaceTable({
   const someSelected = selectedIds && selectedIds.size > 0 && !allSelected;
   const [activeRow, setActiveRow] = useState<TableRow | null>(null);
   const [activeIndex, setActiveIndex] = useState<number>(-1);
+  const [hoveredDateKey, setHoveredDateKey] = useState<string | null>(null);
+  const getRowDateKey = (row: TableRow) =>
+    module === "work-logs" ? String(row.date || "").slice(0, 10) || "no-date" : null;
 
   const [bulkJiraModalOpen, setBulkJiraModalOpen] = useState(false);
   const [bulkJiraPushing, setBulkJiraPushing] = useState(false);
@@ -339,7 +342,9 @@ export function ModuleWorkspaceTable({
                 })()}
               </>
             ) : (
-              visibleRows.map((row, index) => (
+              visibleRows.map((row, index) => {
+                const rowDateKey = getRowDateKey(row);
+                return (
                 <SortableRow
                   key={row.id}
                   row={row}
@@ -362,8 +367,12 @@ export function ModuleWorkspaceTable({
                   onInlineUpdate={onInlineUpdate}
                   statusOptions={statusOptions}
                   priorityOptions={priorityOptions}
+                  isDateGroupHovered={Boolean(rowDateKey && hoveredDateKey === rowDateKey)}
+                  onRowMouseEnter={rowDateKey ? () => setHoveredDateKey(rowDateKey) : undefined}
+                  onRowMouseLeave={rowDateKey ? () => setHoveredDateKey((curr) => (curr === rowDateKey ? null : curr)) : undefined}
                 />
-              ))
+                );
+              })
             )}
           </SortableContext>
         )}
