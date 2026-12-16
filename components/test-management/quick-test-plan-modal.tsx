@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
 import { usePortalDropdown } from "@/hooks/use-portal-dropdown";
 import { useRouter } from "next/navigation";
 import {

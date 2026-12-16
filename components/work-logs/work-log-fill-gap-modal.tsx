@@ -7,7 +7,6 @@ import {
   Clock,
   ArrowsClockwise,
   Plus,
-  Briefcase,
   Tag,
   NotePencil,
   Sparkle,

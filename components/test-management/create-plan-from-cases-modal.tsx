@@ -7,7 +7,6 @@ import {
   FolderSimple,
   CheckSquare,
   Square,
-  Tag,
   CircleNotch,
 } from "@phosphor-icons/react";
 import { ModalShell } from "@/components/ui/modal-shell";

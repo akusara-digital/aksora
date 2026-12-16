@@ -80,14 +80,14 @@ export function resolveWorkType(rawWorkType: string, allowedWorkTypes: string[])
   return allowedWorkTypes[0] || "Bug";
 }
 
-export const BUG_WRITING_CLARITY_RULES = `BUG TICKET FIELD CLARITY RULES (STRICT — CONCISE & TO THE POINT):
+export const BUG_WRITING_CLARITY_RULES = `BUG TICKET FIELD CLARITY RULES (STRICT — CONCISE, UNAMBIGUOUS & VISUALLY GROUNDED):
 - Title: "[ModuleName] - [Specific trigger/action] [concrete failure]" (for Bug) or "[ModuleName] - [Specific proposed change/validation]" (for Improvement/Feature). Must be immediately clear on first read.
-- Description: 1 direct, factual sentence (max ~20 words) naming where in the app this occurs and the core issue or requested change. Active voice, zero speculation, ZERO generic impact filler (NEVER pad with phrases like "agar pengguna dapat...", "sehingga menghambat...", "menurunkan kepercayaan...", "so users can easily...", or "to improve user experience").
-- Expected Result: 1 short, verifiable sentence (max ~15 words). If there are 2+ points, use short "- " bullet lines (one point per line, max ~12 words each).
-- Actual Result: 1 short sentence (max ~15 words) stating the exact current state or observed symptom. If there are 2+ points, use short "- " bullet lines (one point per line, max ~12 words each). Put hypotheses only in suspectedCause, never in Description or Actual Result.
+- Description: 1-2 direct, factual sentences naming the exact page/panel/tab and the core issue or requested change. NEVER just repeat Actual Result, and ZERO generic impact filler (NEVER pad with "agar pengguna dapat...", "sehingga menghambat...", "menurunkan kepercayaan...", "so users can easily...", or "to improve user experience").
+- Actual Result: 1-2 short factual sentences (or "- " bullets for 2+ points) describing the exact current UI/system state or symptom, naming the exact element label and visual position (anchor) seen in the screenshot. Put hypotheses only in suspectedCause, never here.
+- Expected Result: 1-2 short verifiable sentences (or "- " bullets for 2+ points) stating the observable target state that QA can verify — NEVER write imperative/to-do commands ("Hapus X dan tampilkan Y" / "Remove X and show Y"). Instead state the observable outcome (e.g., "Section Advanced settings tidak lagi ditampilkan; field Negative prompt langsung tampil terbuka di panel konfigurasi kiri tanpa perlu klik toggle.").
 - ACTUAL vs EXPECTED DIRECTION (CRITICAL — NEVER INVERT):
-  * Change/target-state phrasing — e.g. Indonesian "untuk X jadi Y", "ubah/buat/jadikan Y", "biar Y", "harusnya/seharusnya Y", "minta Y", "tambahin Y" or English "make X into Y", "change/update/set X to Y", "X should be Y" — describes the EXPECTED RESULT (desired target state), NOT the Actual Result. Contrast with bug/symptom phrasing like "malah jadi Y", "tiba-tiba jadi Y", "error", "tidak bisa", "gagal", "hilang", which describes the ACTUAL RESULT.
-  * When the user writes a desired target state and attaches a screenshot of the current app, the attached screenshot shows the CURRENT / ACTUAL state (e.g., currently showing 4 cards), while the user's target specification (e.g., "untuk inspiration jadi 8 card dan image selalu berubah ketika di refresh") is the EXPECTED RESULT. NEVER treat an attached app screenshot as a "reference design" ("tampilan referensi") unless the user explicitly says it is a design/Figma reference.`;
+  * Change/target-state phrasing — e.g. Indonesian "untuk X jadi Y", "ubah/buat/jadikan Y", "biar Y", "harusnya/seharusnya Y", "minta Y", "tambahin Y", "hapus X langsung tampilin Y" or English "make X into Y", "change/update/set X to Y", "X should be Y" — describes the EXPECTED RESULT (desired target state), NOT the Actual Result. Contrast with bug/symptom phrasing like "malah jadi Y", "tiba-tiba jadi Y", "error", "tidak bisa", "gagal", "hilang", which describes the ACTUAL RESULT.
+  * When the user writes a desired target state and attaches a screenshot of the current app, the attached screenshot shows the CURRENT / ACTUAL state (e.g., currently showing 4 cards or a collapsed Advanced settings section), while the user's target specification is the EXPECTED RESULT. NEVER treat an attached app screenshot as a "reference design" ("tampilan referensi") unless the user explicitly says it is a design/Figma reference.`;
 
 export function sanitizeIssueDescription(text: string): string {
   const cleaned = text
@@ -263,11 +263,13 @@ ${
 ${BUG_WRITING_CLARITY_RULES}
 Also write "assistant_reply" in the same language as the user's notes.
 
-MULTIMODAL (IMAGE / SCREENSHOT):
+MULTIMODAL (IMAGE / SCREENSHOT — VISUAL GROUNDING):
 When a screenshot or error image is provided:
 1. The user's notes are the primary source of truth for intent: determine whether the notes describe a defect/symptom (Actual Result) or a requested change/target state (Expected Result).
-2. By default, an attached screenshot shows the CURRENT live app state (Actual Result) — e.g. current card count, current layout, error banners, crash traces, HTTP 4xx/5xx status codes, broken alignment, or missing assets. Only treat a screenshot as Expected Result / design reference if the user explicitly calls it a design, mockup, Figma, or reference.
-3. Never copy unrelated user-generated content visible in the screenshot (sample prompts, generated text, captions, names) into the ticket unless the user's notes explicitly reference it.
+2. Inspect visual annotations FIRST: if the screenshot has red boxes, arrows, circles, or highlights drawn by QA, focus on the exact UI element(s) inside or pointed to by those annotations.
+3. Use concrete visual anchors from the screenshot: identify the active page/tab/sidebar item, exact on-screen labels (buttons, fields, headers, section titles), and relative position (e.g., "di panel konfigurasi kiri di bawah field Prompt" / "in the top-right header bar") instead of vague phrases like "di luar" or "secara langsung". Never guess a module name from examples if the screenshot shows a different active page/tab.
+4. By default, an attached screenshot shows the CURRENT live app state (Actual Result) — e.g. current card count, current layout, error banners, crash traces, HTTP 4xx/5xx status codes, broken alignment, or missing assets. Only treat a screenshot as Expected Result / design reference if the user explicitly calls it a design, mockup, Figma, or reference.
+5. Never copy unrelated user-generated content visible in the screenshot (sample prompts, generated text, captions, names) into the ticket unless the user's notes explicitly reference it.
 
 ${customRules ? `USER CUSTOM RULES:\n${customRules}\n` : ""}
 

@@ -54,7 +54,6 @@ export function QuickBugModal({
   const [analyzing, setAnalyzing] = useState(false);
   const [saving, startSaving] = useTransition();
   const [activeModel, setActiveModel] = useState("");
-  const [aiConfigured, setAiConfigured] = useState(false);
   const autoAnalyzedRef = useRef(false);
 
   const [project, setProject] = useState(defaultProject);
@@ -215,7 +214,6 @@ export function QuickBugModal({
     const configured = isAiConfigured();
     const creds = getActiveAiCredentials();
     setActiveModel(creds.model || "Active AI");
-    setAiConfigured(configured);
 
     const initialRaw = rawText.trim() || failureContext;
     if (!rawText.trim() && failureContext) setRawText(failureContext);
@@ -245,7 +243,7 @@ export function QuickBugModal({
           }))
           .filter((o: { value: string }) => Boolean(o.value));
         setProjectOptions(opts);
-        if (!project && opts.length > 0) setProject(opts[0].value);
+        if (opts.length > 0) setProject((prev) => prev || opts[0].value);
       })
       .catch(() => {});
   }, [isOpen]);
@@ -272,7 +270,7 @@ export function QuickBugModal({
   const handleAnalyzeImage = async (file: File) => {
     setAnalyzingImage(true);
     try {
-      const compressed = await compressImageToWebp(file, { maxDimension: 1440, quality: 0.8 });
+      const compressed = await compressImageToWebp(file, { maxDimension: 1600, quality: 0.82 });
       const uploadedUrl = await uploadCompressedDataUrl(compressed.dataUrl, file.name);
       setEvidenceImage((prev) =>
         mergeEvidenceValue({

@@ -42,7 +42,7 @@ export function ExploratoryCharterModal({
           }))
           .filter((o: { value: string }) => Boolean(o.value));
         setProjectOptions(opts);
-        if (!newProject && opts.length > 0) setNewProject(opts[0].value);
+        if (opts.length > 0) setNewProject((prev) => prev || opts[0].value);
       })
       .catch(() => {});
   }, [isOpen]);

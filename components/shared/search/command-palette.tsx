@@ -5,7 +5,6 @@ import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
-  Sparkle,
   Bug,
   Checks,
   ChartLineUp,

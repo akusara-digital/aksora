@@ -183,6 +183,7 @@ export function StreamlinedBugForm({
     return () => {
       active = false;
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Sync initialData changes (e.g. when switched from AI draft)
@@ -257,6 +258,7 @@ export function StreamlinedBugForm({
         }
       }
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialData]);
 
   // Auto-save draft on input

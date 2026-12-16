@@ -17,7 +17,7 @@ import {
   TestPlanKanbanBoard,
   type TestPlanItem,
 } from "@/components/test-management/test-plan-kanban-board";
-import { TestPlanTable } from "@/components/test-management/test-plan-table";
+import { TestPlanTable, type TestPlanSortKey } from "@/components/test-management/test-plan-table";
 import { QuickTestPlanModal } from "@/components/test-management/quick-test-plan-modal";
 import { ModulePagination } from "@/components/module/module-pagination";
 import { readUrlPage, readUrlParam, useSyncUrlParams } from "@/hooks/use-url-query-sync";
@@ -46,6 +46,8 @@ export function TestPlanLibrary({
   const [filterStatus, setFilterStatus] = useState(ALL);
   const [viewMode, setViewMode] = useState<"table" | "kanban">("table");
   const [page, setPage] = useState(1);
+  const [sortBy, setSortBy] = useState<TestPlanSortKey | null>(null);
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
   const hydratedRef = useRef(false);
 
   useEffect(() => {
@@ -53,12 +55,30 @@ export function TestPlanLibrary({
     if (urlProject && !initialProject) setFilterProject(urlProject);
     const urlStatus = readUrlParam("status", ALL);
     if (urlStatus !== ALL) setFilterStatus(urlStatus);
-    const urlView = readUrlParam("view", "table");
-    if (urlView === "kanban") setViewMode("kanban");
+    const urlView = readUrlParam("view", "");
+    if (urlView === "kanban" || urlView === "table") {
+      setViewMode(urlView);
+    } else {
+      try {
+        const saved = window.localStorage.getItem("aksora-view-test-plans");
+        if (saved === "kanban" || saved === "table") setViewMode(saved);
+      } catch {
+        // ignore storage errors
+      }
+    }
     setPage(readUrlPage());
     hydratedRef.current = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (!hydratedRef.current) return;
+    try {
+      window.localStorage.setItem("aksora-view-test-plans", viewMode);
+    } catch {
+      // ignore storage errors
+    }
+  }, [viewMode]);
 
   // Modal states
   const [showModal, setShowModal] = useState(false);
@@ -87,11 +107,31 @@ export function TestPlanLibrary({
     });
   }, [plans, filterProject, filterStatus, search]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredPlans.length / PAGE_SIZE));
+  const sortedPlans = useMemo(() => {
+    if (!sortBy) return filteredPlans;
+    const dir = sortDir === "asc" ? 1 : -1;
+    const getRate = (p: TestPlanItem) => (p.caseCount > 0 ? p.passedCount / p.caseCount : -1);
+    return [...filteredPlans].sort((a, b) => {
+      if (sortBy === "caseCount") return (a.caseCount - b.caseCount) * dir;
+      if (sortBy === "passRate") return (getRate(a) - getRate(b)) * dir;
+      return String(a[sortBy] || "").localeCompare(String(b[sortBy] || "")) * dir;
+    });
+  }, [filteredPlans, sortBy, sortDir]);
+
+  const handleSort = (key: TestPlanSortKey) => {
+    if (sortBy === key) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    else {
+      setSortBy(key);
+      setSortDir("asc");
+    }
+    setPage(1);
+  };
+
+  const totalPages = Math.max(1, Math.ceil(sortedPlans.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
   const paginatedPlans = useMemo(
-    () => filteredPlans.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
-    [filteredPlans, safePage],
+    () => sortedPlans.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
+    [sortedPlans, safePage],
   );
 
   useEffect(() => {
@@ -346,6 +386,9 @@ export function TestPlanLibrary({
           <TestPlanTable
             plans={paginatedPlans}
             pageOffset={(safePage - 1) * PAGE_SIZE}
+            sortBy={sortBy}
+            sortDir={sortDir}
+            onSort={handleSort}
             onSelectPlan={(plan) => router.push(`/test-plans/${plan.publicToken || plan.id}`)}
             onEditPlan={(plan) => handleOpenPlanModal(plan)}
             onDeletePlan={handleDeletePlan}

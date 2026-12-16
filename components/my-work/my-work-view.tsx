@@ -9,10 +9,14 @@ import {
   Plus,
   CheckCircle,
   X,
+  DownloadSimple,
+  CaretUp,
+  CaretDown,
 } from "@phosphor-icons/react";
 import { ModulePagination } from "@/components/module/module-pagination";
 import { EmptyState } from "@/components/shared/empty-state";
 import { readUrlPage, readUrlParam, useSyncUrlParams } from "@/hooks/use-url-query-sync";
+import { downloadCsvFile } from "@/lib/csv-export";
 import { PAGE_SIZE } from "@/lib/pagination";
 import { cn } from "@/lib/utils";
 import type { MyWorkItem } from "@/lib/my-work";
@@ -52,6 +56,8 @@ export function MyWorkView({ items, todayMinutes, userName: _userName }: MyWorkV
   const [activeTab, setActiveTab] = useState<"all" | "tasks" | "bugs">("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(1);
+  const [sortBy, setSortBy] = useState<"project" | "title" | "type" | "priority" | "status" | "workspace" | null>(null);
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
   const hydratedRef = useRef(false);
 
   useEffect(() => {
@@ -83,9 +89,33 @@ export function MyWorkView({ items, todayMinutes, userName: _userName }: MyWorkV
     });
   }, [items, activeTab, searchQuery]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredItems.length / PAGE_SIZE));
+  const sortedItems = useMemo(() => {
+    if (!sortBy) return filteredItems;
+    const dir = sortDir === "asc" ? 1 : -1;
+    return [...filteredItems].sort((a, b) => String(a[sortBy] || "").localeCompare(String(b[sortBy] || "")) * dir);
+  }, [filteredItems, sortBy, sortDir]);
+
+  const handleSort = (col: "project" | "title" | "type" | "priority" | "status" | "workspace") => {
+    if (sortBy === col) {
+      setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    } else {
+      setSortBy(col);
+      setSortDir("asc");
+    }
+    setPage(1);
+  };
+
+  const handleExportCsv = () => {
+    downloadCsvFile(
+      `my-work-${new Date().toISOString().slice(0, 10)}.csv`,
+      ["Code", "Type", "Project", "Title", "Priority", "Status", "Workspace"],
+      sortedItems.map((i) => [i.code, i.type, i.project, i.title, i.priority, i.status, i.workspace]),
+    );
+  };
+
+  const totalPages = Math.max(1, Math.ceil(sortedItems.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
-  const paginatedItems = filteredItems.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const paginatedItems = sortedItems.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   useEffect(() => {
     if (!hydratedRef.current) return;
@@ -201,29 +231,41 @@ export function MyWorkView({ items, todayMinutes, userName: _userName }: MyWorkV
             </button>
           </div>
 
-          <div className="relative w-full sm:w-64">
-            <MagnifyingGlass
-              size={14}
-              weight="bold"
-              className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400"
-            />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by title, code, or project..."
-              className="h-8 w-full border border-gray-200 bg-white pl-8 pr-7 text-xs font-medium text-gray-900 placeholder:text-gray-400 outline-none focus:border-blue-500"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
-                aria-label="Clear search"
-              >
-                <X size={12} weight="bold" />
-              </button>
-            )}
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <div className="relative flex-1 sm:w-64">
+              <MagnifyingGlass
+                size={14}
+                weight="bold"
+                className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400"
+              />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search by title, code, or project..."
+                className="h-8 w-full border border-gray-200 bg-white pl-8 pr-7 text-xs font-medium text-gray-900 placeholder:text-gray-400 outline-none focus:border-blue-500"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
+                  aria-label="Clear search"
+                >
+                  <X size={12} weight="bold" />
+                </button>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              disabled={sortedItems.length === 0}
+              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-gray-200 bg-white px-2.5 text-xs font-semibold text-gray-700 transition hover:bg-gray-50 disabled:opacity-40 cursor-pointer"
+              title="Export filtered work items to CSV"
+            >
+              <DownloadSimple size={13} weight="bold" />
+              <span className="hidden sm:inline">Export CSV</span>
+            </button>
           </div>
         </div>
 
@@ -256,12 +298,27 @@ export function MyWorkView({ items, todayMinutes, userName: _userName }: MyWorkV
               <thead>
                 <tr className="border-b border-gray-200 bg-gray-50/70 text-[11px] font-bold uppercase tracking-wider text-gray-500">
                   <th className="w-12 px-4 py-3 text-center">No.</th>
-                  <th className="px-4 py-3">Project</th>
-                  <th className="px-4 py-3">Title</th>
-                  <th className="px-4 py-3">Type</th>
-                  <th className="px-4 py-3">Priority</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Workspace</th>
+                  {(
+                    [
+                      ["project", "Project"],
+                      ["title", "Title"],
+                      ["type", "Type"],
+                      ["priority", "Priority"],
+                      ["status", "Status"],
+                      ["workspace", "Workspace"],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <th key={key} className="px-4 py-3">
+                      <button
+                        type="button"
+                        onClick={() => handleSort(key)}
+                        className="inline-flex items-center gap-1 uppercase hover:text-gray-800 cursor-pointer"
+                      >
+                        <span>{label}</span>
+                        {sortBy === key && (sortDir === "asc" ? <CaretUp size={11} weight="bold" /> : <CaretDown size={11} weight="bold" />)}
+                      </button>
+                    </th>
+                  ))}
                   <th className="px-4 py-3 text-right">Action</th>
                 </tr>
               </thead>

@@ -145,7 +145,7 @@ export function AiTestCaseAgentContent({
     }
     try {
       const compressedList = await Promise.all(
-        accepted.map((file) => compressImageToWebp(file, { maxDimension: 1280, quality: 0.72 })),
+        accepted.map((file) => compressImageToWebp(file, { maxDimension: 1600, quality: 0.82 })),
       );
       const next = [...images, ...compressedList.map((c) => c.dataUrl)].slice(0, MAX_IMAGES);
       setImages(next);

@@ -82,11 +82,29 @@ export function TestCaseLibrary({
     const urlSuite = readUrlParam("suite", "");
     if (urlSuite) setSelectedKey(urlSuite);
     const urlView = readUrlParam("view", "");
-    if (urlView === "kanban") setViewMode("kanban");
+    if (urlView === "kanban" || urlView === "table") {
+      setViewMode(urlView);
+    } else {
+      try {
+        const saved = window.localStorage.getItem("aksora-view-test-cases");
+        if (saved === "kanban" || saved === "table") setViewMode(saved);
+      } catch {
+        // ignore storage errors
+      }
+    }
     setPage(readUrlPage());
     hydratedRef.current = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (!hydratedRef.current) return;
+    try {
+      window.localStorage.setItem("aksora-view-test-cases", viewMode);
+    } catch {
+      // ignore storage errors
+    }
+  }, [viewMode]);
 
   useEffect(() => {
     try {

@@ -12,17 +12,19 @@ import {
   Table as TableIcon,
   Kanban as KanbanIcon,
   SquaresFour,
+  DownloadSimple,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useMemo } from "react";
 import { toast } from "@/components/ui/toast";
 import { InProgressCard, ReadyCard } from "./execution-run-card-items";
-import { ExecutionSuiteTable } from "./execution-suite-table";
+import { ExecutionSuiteTable, type ExecutionSuiteSortKey } from "./execution-suite-table";
 import { ExecutionSuiteKanban } from "./execution-suite-kanban";
 import { ModulePagination } from "@/components/module/module-pagination";
 import { EmptyState } from "@/components/shared/empty-state";
 import { readUrlPage, readUrlParam, useSyncUrlParams } from "@/hooks/use-url-query-sync";
+import { downloadCsvFile } from "@/lib/csv-export";
 import { PAGE_SIZE } from "@/lib/pagination";
 
 export type SuiteWithRun = {
@@ -83,6 +85,8 @@ export function ExecutionSuiteCards({
   const [statusTab, setStatusTab] = useState<"all" | "in-progress" | "ready" | "completed">("all");
   const [viewMode, setViewMode] = useState<"table" | "kanban" | "cards">("table");
   const [page, setPage] = useState(1);
+  const [sortBy, setSortBy] = useState<ExecutionSuiteSortKey | null>(null);
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
   const hydratedRef = useRef(false);
 
   useEffect(() => {
@@ -94,11 +98,29 @@ export function ExecutionSuiteCards({
     if (urlStatus === "in-progress" || urlStatus === "ready" || urlStatus === "completed") {
       setStatusTab(urlStatus);
     }
-    const urlView = readUrlParam("view", "table");
-    if (urlView === "kanban" || urlView === "cards") setViewMode(urlView);
+    const urlView = readUrlParam("view", "");
+    if (urlView === "table" || urlView === "kanban" || urlView === "cards") {
+      setViewMode(urlView);
+    } else {
+      try {
+        const saved = window.localStorage.getItem("aksora-view-test-runs");
+        if (saved === "table" || saved === "kanban" || saved === "cards") setViewMode(saved);
+      } catch {
+        // ignore storage errors
+      }
+    }
     setPage(readUrlPage());
     hydratedRef.current = true;
   }, []);
+
+  useEffect(() => {
+    if (!hydratedRef.current) return;
+    try {
+      window.localStorage.setItem("aksora-view-test-runs", viewMode);
+    } catch {
+      // ignore storage errors
+    }
+  }, [viewMode]);
 
   useEffect(() => {
     setSearch(initialSearch);
@@ -182,11 +204,56 @@ export function ExecutionSuiteCards({
     });
   }, [baseFilteredSuites, statusTab]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredSuites.length / PAGE_SIZE));
+  const sortedSuites = useMemo(() => {
+    if (!sortBy) return filteredSuites;
+    const dir = sortDir === "asc" ? 1 : -1;
+    const getPassRate = (s: SuiteWithRun) => {
+      const total = s.lastRun?.totalCases || s.caseCount || 0;
+      return total > 0 ? Math.round(((s.lastRun?.passed || 0) / total) * 100) : -1;
+    };
+    return [...filteredSuites].sort((a, b) => {
+      if (sortBy === "caseCount") return (a.caseCount - b.caseCount) * dir;
+      if (sortBy === "passRate") return (getPassRate(a) - getPassRate(b)) * dir;
+      if (sortBy === "status") return String(a.lastRun?.status || "ready").localeCompare(String(b.lastRun?.status || "ready")) * dir;
+      if (sortBy === "assignee") return String(a.lastRun?.tester || a.assignee || "").localeCompare(String(b.lastRun?.tester || b.assignee || "")) * dir;
+      return String(a[sortBy] || "").localeCompare(String(b[sortBy] || "")) * dir;
+    });
+  }, [filteredSuites, sortBy, sortDir]);
+
+  const handleSort = (key: ExecutionSuiteSortKey) => {
+    if (sortBy === key) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    else {
+      setSortBy(key);
+      setSortDir("asc");
+    }
+    setPage(1);
+  };
+
+  const handleExportCsv = () => {
+    downloadCsvFile(
+      `test-runs-${new Date().toISOString().slice(0, 10)}.csv`,
+      ["Suite", "Project", "Test Plan", "Cases", "Latest Run Status", "Pass Rate (%)", "Assignee / Tester"],
+      sortedSuites.map((s) => {
+        const total = s.lastRun?.totalCases || s.caseCount || 0;
+        const passRate = total > 0 ? Math.round(((s.lastRun?.passed || 0) / total) * 100) : "";
+        return [
+          s.title,
+          s.project,
+          s.planName,
+          s.caseCount,
+          s.lastRun?.status || "ready",
+          passRate,
+          s.lastRun?.tester || s.assignee || "Unassigned",
+        ];
+      }),
+    );
+  };
+
+  const totalPages = Math.max(1, Math.ceil(sortedSuites.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
   const paginatedSuites = useMemo(
-    () => filteredSuites.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
-    [filteredSuites, safePage],
+    () => sortedSuites.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
+    [sortedSuites, safePage],
   );
 
   useEffect(() => {
@@ -489,6 +556,17 @@ export function ExecutionSuiteCards({
               Clear
             </button>
           )}
+
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            disabled={sortedSuites.length === 0}
+            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-gray-200 bg-white px-2.5 text-xs font-semibold text-gray-700 transition hover:bg-gray-50 disabled:opacity-40 cursor-pointer"
+            title="Export filtered test runs to CSV"
+          >
+            <DownloadSimple size={13} weight="bold" />
+            <span className="hidden sm:inline">Export CSV</span>
+          </button>
         </div>
       </div>
 
@@ -528,6 +606,9 @@ export function ExecutionSuiteCards({
             creating={creating}
             onStartRun={startNewRun}
             pageOffset={(safePage - 1) * PAGE_SIZE}
+            sortBy={sortBy}
+            sortDir={sortDir}
+            onSort={handleSort}
           />
           <ModulePagination
             page={safePage}

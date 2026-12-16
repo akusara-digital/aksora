@@ -50,11 +50,11 @@ export function BugCollapsibleDetails({
   setEnvironment,
   scopeLabel = "",
   setScopeLabel,
-  workType = "",
-  setWorkType,
+  workType: _workType = "",
+  setWorkType: _setWorkType,
   environmentOptions = [],
   scopeOptions = [],
-  workTypeOptions = [],
+  workTypeOptions: _workTypeOptions = [],
 }: BugCollapsibleDetailsProps) {
   const [jiraDevs, setJiraDevs] = useState<Array<{ label: string; value: string; source: "Jira" }>>([]);
   const [devOpen, setDevOpen] = useState(false);

@@ -22,7 +22,6 @@ import { ProjectRequiredBanner } from "@/components/projects/project-required-ba
 import {
   saveAiSession,
   getAiSession,
-  clearAiSession,
   runAiBackgroundProcess,
   isAiDomainProcessing,
 } from "@/lib/ai-session-cache";
@@ -52,7 +51,7 @@ export function AiIssueAgentContent({
 }: AiIssueAgentContentProps) {
   const [showUnconfigured, setShowUnconfigured] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [restoredDraft, setRestoredDraft] = useState<IssueAgentTicketDraft | null>(null);
+  const [_restoredDraft, setRestoredDraft] = useState<IssueAgentTicketDraft | null>(null);
 
   // Prompt & Options
   const [inputNotes, setInputNotes] = useState("");
@@ -139,7 +138,7 @@ const MAX_IMAGES = 10;
     }
     try {
       const compressedList = await Promise.all(
-        accepted.map((file) => compressImageToWebp(file, { maxDimension: 1280, quality: 0.72 })),
+        accepted.map((file) => compressImageToWebp(file, { maxDimension: 1600, quality: 0.82 })),
       );
       const next = [...images, ...compressedList.map((c) => c.dataUrl)].slice(0, MAX_IMAGES);
       setImages(next);

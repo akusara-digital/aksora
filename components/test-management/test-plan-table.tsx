@@ -10,10 +10,14 @@ import {
   Calendar,
   User,
   Checks,
+  CaretUp,
+  CaretDown,
 } from "@phosphor-icons/react";
 import { cn, formatDate } from "@/lib/utils";
 import { EmptyState } from "@/components/shared/empty-state";
 import type { TestPlanItem } from "./test-plan-kanban-board";
+
+export type TestPlanSortKey = "title" | "project" | "sprint" | "caseCount" | "passRate" | "status" | "assignee";
 
 export interface TestPlanTableProps {
   plans: TestPlanItem[];
@@ -22,6 +26,9 @@ export interface TestPlanTableProps {
   onDeletePlan?: (plan: TestPlanItem) => void;
   onRunPlan?: (plan: TestPlanItem) => void;
   pageOffset?: number;
+  sortBy?: TestPlanSortKey | null;
+  sortDir?: "asc" | "desc";
+  onSort?: (key: TestPlanSortKey) => void;
 }
 
 const STATUS_BADGES: Record<string, string> = {
@@ -39,6 +46,9 @@ export function TestPlanTable({
   onDeletePlan,
   onRunPlan,
   pageOffset = 0,
+  sortBy = null,
+  sortDir = "asc",
+  onSort,
 }: TestPlanTableProps) {
   if (plans.length === 0) {
     return (
@@ -56,14 +66,40 @@ export function TestPlanTable({
         <thead>
           <tr className="border-b border-gray-200 bg-gray-50/70 text-[11px] font-bold uppercase tracking-wider text-gray-500">
             <th className="w-12 py-3 px-4 text-center">No.</th>
-            <th className="py-3 px-4">Test Plan</th>
-            <th className="py-3 px-3">Project</th>
-            <th className="py-3 px-3">Sprint</th>
+            {(
+              [
+                ["title", "Test Plan", "py-3 px-4"],
+                ["project", "Project", "py-3 px-3"],
+                ["sprint", "Sprint", "py-3 px-3"],
+              ] as const
+            ).map(([key, label, cls]) => (
+              <th key={key} className={cls}>
+                {onSort ? (
+                  <button type="button" onClick={() => onSort(key)} className="inline-flex items-center gap-1 uppercase hover:text-gray-800 cursor-pointer">
+                    <span>{label}</span>
+                    {sortBy === key && (sortDir === "asc" ? <CaretUp size={11} weight="bold" /> : <CaretDown size={11} weight="bold" />)}
+                  </button>
+                ) : label}
+              </th>
+            ))}
             <th className="py-3 px-3">Schedule</th>
-            <th className="py-3 px-3">Suites & Cases</th>
-            <th className="py-3 px-3">Progress</th>
-            <th className="py-3 px-3">Status</th>
-            <th className="py-3 px-3">Assignee</th>
+            {(
+              [
+                ["caseCount", "Suites & Cases"],
+                ["passRate", "Progress"],
+                ["status", "Status"],
+                ["assignee", "Assignee"],
+              ] as const
+            ).map(([key, label]) => (
+              <th key={key} className="py-3 px-3">
+                {onSort ? (
+                  <button type="button" onClick={() => onSort(key)} className="inline-flex items-center gap-1 uppercase hover:text-gray-800 cursor-pointer">
+                    <span>{label}</span>
+                    {sortBy === key && (sortDir === "asc" ? <CaretUp size={11} weight="bold" /> : <CaretDown size={11} weight="bold" />)}
+                  </button>
+                ) : label}
+              </th>
+            ))}
             <th className="py-3 px-4 text-right">Actions</th>
           </tr>
         </thead>

@@ -35,8 +35,8 @@ interface QuickBugFormContentProps {
 }
 
 export function QuickBugFormContent({
-  project,
-  setProject,
+  project: _project,
+  setProject: _setProject,
   rawText,
   setRawText,
   title,

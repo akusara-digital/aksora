@@ -84,6 +84,28 @@ export function ModuleWorkspace({
   const [localKanbanRows, setLocalKanbanRows] = useState(kanbanRows);
   const [showForm, setShowForm] = useState(false);
   const [viewMode, setViewMode] = useState<"table" | "kanban">("table");
+  const viewHydratedRef = useRef(false);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(`aksora-view-${module}`);
+      if (saved === "table" || saved === "kanban") {
+        setViewMode(saved);
+      }
+    } catch {
+      // ignore storage errors
+    }
+    viewHydratedRef.current = true;
+  }, [module]);
+
+  useEffect(() => {
+    if (!viewHydratedRef.current) return;
+    try {
+      window.localStorage.setItem(`aksora-view-${module}`, viewMode);
+    } catch {
+      // ignore storage errors
+    }
+  }, [module, viewMode]);
   const [editingRow, setEditingRow] = useState<TableRow | null>(null);
   const [deleteId, setDeleteId] = useState<string | number | null>(null);
   const [duplicates, setDuplicates] = useState<{ id: number; code: string; title: string; status: string }[]>([]);
@@ -494,7 +516,6 @@ export function ModuleWorkspace({
     }
 
     return result;
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [localRows, module, searchParams]);
   const preferredColumnOrder = useMemo(() => getPreferredColumnOrder(module), [module]);
   const defaultVisibleColumns = useMemo(

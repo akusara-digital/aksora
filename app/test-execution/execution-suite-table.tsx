@@ -7,15 +7,22 @@ import {
   ArrowRight,
   User,
   Checks,
+  CaretUp,
+  CaretDown,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import type { SuiteWithRun } from "./execution-suite-cards";
+
+export type ExecutionSuiteSortKey = "title" | "project" | "caseCount" | "status" | "passRate" | "assignee";
 
 export interface ExecutionSuiteTableProps {
   suites: SuiteWithRun[];
   creating: number | null;
   onStartRun: (suite: SuiteWithRun) => void;
   pageOffset?: number;
+  sortBy?: ExecutionSuiteSortKey | null;
+  sortDir?: "asc" | "desc";
+  onSort?: (key: ExecutionSuiteSortKey) => void;
 }
 
 export function ExecutionSuiteTable({
@@ -23,6 +30,9 @@ export function ExecutionSuiteTable({
   creating,
   onStartRun,
   pageOffset = 0,
+  sortBy = null,
+  sortDir = "asc",
+  onSort,
 }: ExecutionSuiteTableProps) {
   if (suites.length === 0) {
     return null;
@@ -35,12 +45,31 @@ export function ExecutionSuiteTable({
           <thead className="border-b border-gray-200 bg-gray-50/70 text-[11px] font-bold uppercase tracking-wider text-gray-500">
             <tr>
               <th scope="col" className="w-12 px-4 py-3 text-center">No.</th>
-              <th scope="col" className="px-4 py-3">Suite Name</th>
-              <th scope="col" className="px-4 py-3">Project / Plan</th>
-              <th scope="col" className="px-3 py-3 text-center">Cases</th>
-              <th scope="col" className="px-4 py-3">Latest Run Status</th>
-              <th scope="col" className="px-4 py-3">Pass Rate</th>
-              <th scope="col" className="px-4 py-3">Assignee / Tester</th>
+              {(
+                [
+                  ["title", "Suite Name", "px-4 py-3"],
+                  ["project", "Project / Plan", "px-4 py-3"],
+                  ["caseCount", "Cases", "px-3 py-3 text-center"],
+                  ["status", "Latest Run Status", "px-4 py-3"],
+                  ["passRate", "Pass Rate", "px-4 py-3"],
+                  ["assignee", "Assignee / Tester", "px-4 py-3"],
+                ] as const
+              ).map(([key, label, cls]) => (
+                <th key={key} scope="col" className={cls}>
+                  {onSort ? (
+                    <button
+                      type="button"
+                      onClick={() => onSort(key)}
+                      className="inline-flex items-center gap-1 uppercase hover:text-gray-800 cursor-pointer"
+                    >
+                      <span>{label}</span>
+                      {sortBy === key && (sortDir === "asc" ? <CaretUp size={11} weight="bold" /> : <CaretDown size={11} weight="bold" />)}
+                    </button>
+                  ) : (
+                    label
+                  )}
+                </th>
+              ))}
               <th scope="col" className="px-4 py-3 text-right">Actions</th>
             </tr>
           </thead>
