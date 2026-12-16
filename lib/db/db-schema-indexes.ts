@@ -195,4 +195,9 @@ CREATE INDEX IF NOT EXISTS "idx_extensiondeviceconnection_user" ON "ExtensionDev
 CREATE INDEX IF NOT EXISTS "idx_extensionpairingcode_user" ON "ExtensionPairingCode"("userId");
 CREATE INDEX IF NOT EXISTS "idx_itemcomment_entity" ON "ItemComment"("workspaceId", "entityType", "entityId");
 CREATE INDEX IF NOT EXISTS "idx_itemcomment_parent" ON "ItemComment"("parentId");
+CREATE INDEX IF NOT EXISTS "idx_task_workspace_active_created" ON "Task"("workspaceId", "createdAt" DESC, "id" DESC) WHERE "deletedAt" IS NULL;
+CREATE INDEX IF NOT EXISTS "idx_project_workspace_active_created" ON "Project"("workspaceId", "createdAt" DESC, "id" DESC) WHERE "deletedAt" IS NULL;
+CREATE INDEX IF NOT EXISTS "idx_testcase_workspace_active_created" ON "TestCase"("workspaceId", "createdAt" DESC, "id" DESC) WHERE "deletedAt" IS NULL;
+CREATE INDEX IF NOT EXISTS "idx_testsuite_workspace_active_created" ON "TestSuite"("workspaceId", "createdAt" DESC, "id" DESC) WHERE "deletedAt" IS NULL;
+CREATE INDEX IF NOT EXISTS "idx_testplan_workspace_active_created" ON "TestPlan"("workspaceId", "createdAt" DESC, "id" DESC) WHERE "deletedAt" IS NULL;
 `;

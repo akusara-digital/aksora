@@ -80,7 +80,9 @@ export function applyWorkLogsDateRowSpan<T extends Record<string, unknown>>(
     return rows.map((row) => {
       const rawDate = String(row.date || "");
       const key = rawDate ? rawDate.slice(0, 10) : "no-date";
-      return { ...row, dateRowSpan: 1, dailyTotalMinutes: totalsByDate.get(key) ?? 0 };
+      const pageSum = totalsByDate.get(key) ?? 0;
+      const serverSum = Number(row.dailyTotalMinutes ?? 0) || 0;
+      return { ...row, dateRowSpan: 1, dailyTotalMinutes: Math.max(pageSum, serverSum) };
     });
   }
 
@@ -102,10 +104,12 @@ export function applyWorkLogsDateRowSpan<T extends Record<string, unknown>>(
     const rawDate = String(row.date || "");
     const key = rawDate ? rawDate.slice(0, 10) : "no-date";
     const group = groupedDate.get(key);
+    const pageSum = group?.totalMinutes ?? 0;
+    const serverSum = Number(row.dailyTotalMinutes ?? 0) || 0;
     return {
       ...row,
       dateRowSpan: group && group.start === index ? group.count : 0,
-      dailyTotalMinutes: group?.totalMinutes ?? 0,
+      dailyTotalMinutes: Math.max(pageSum, serverSum),
     };
   });
 }

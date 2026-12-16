@@ -113,15 +113,43 @@ export function useWorkspaceRowHandlers({
     }
   }, [selectedIds, module, router, setLocalRows]);
 
-  // Inline cell update (status, priority, etc.)
+  // Inline cell update (status, priority, etc.) — optimistic with instant rollback (no full RSC reload)
   const handleInlineUpdate = useCallback(async (rowId: string | number, field: string, value: string) => {
-    // Optimistic update both views
+    let prevRowValue: unknown = undefined;
+    let prevKanbanValue: unknown = undefined;
+    let hadRow = false;
+    let hadKanban = false;
+
     setLocalRows((prev) =>
-      prev.map((row) => (row.id === rowId ? { ...row, [field]: value } : row)),
+      prev.map((row) => {
+        if (row.id !== rowId) return row;
+        hadRow = true;
+        prevRowValue = row[field];
+        return { ...row, [field]: value };
+      }),
     );
     setLocalKanbanRows((prev) =>
-      prev.map((row) => (String(row.id) === String(rowId) ? { ...row, [field]: value } : row)),
+      prev.map((row) => {
+        if (String(row.id) !== String(rowId)) return row;
+        hadKanban = true;
+        prevKanbanValue = row[field];
+        return { ...row, [field]: value };
+      }),
     );
+
+    const rollback = () => {
+      if (hadRow) {
+        setLocalRows((prev) =>
+          prev.map((row) => (row.id === rowId ? { ...row, [field]: prevRowValue } : row)),
+        );
+      }
+      if (hadKanban) {
+        setLocalKanbanRows((prev) =>
+          prev.map((row) => (String(row.id) === String(rowId) ? { ...row, [field]: prevKanbanValue } : row)),
+        );
+      }
+    };
+
     try {
       const res = await fetch(`/api/items/${module}`, {
         method: "PATCH",
@@ -129,17 +157,16 @@ export function useWorkspaceRowHandlers({
         body: JSON.stringify({ id: rowId, [field]: value }),
       });
       if (!res.ok) {
+        rollback();
         toast("Failed to update", "error");
-        router.refresh();
       } else {
         toast("Updated", "success");
-        router.refresh();
       }
     } catch {
+      rollback();
       toast("Failed to update", "error");
-      router.refresh();
     }
-  }, [module, router, setLocalRows, setLocalKanbanRows]);
+  }, [module, setLocalRows, setLocalKanbanRows]);
 
   // Drag-to-reorder handler
   const handleReorder = useCallback(async (rowId: string | number, newIndex: number) => {

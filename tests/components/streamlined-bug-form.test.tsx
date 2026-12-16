@@ -38,20 +38,44 @@ describe("StreamlinedBugForm", () => {
     expect(submittedPayload.severity).toBe("medium");
   });
 
-  it("renders Push Jira button and opens Push to Jira modal on click", () => {
-    render(<StreamlinedBugForm {...defaultProps} />);
+  it("renders Push to Jira button when a Jira tracker is enabled and submits with pushToJira config", async () => {
+    const handleSubmit = vi.fn();
+    const fetchMock = vi.fn().mockImplementation(async (url: string) => {
+      if (String(url) === "/api/issue-trackers") {
+        return {
+          ok: true,
+          json: async () => ({
+            data: [{ id: 1, name: "Jira", kind: "jira", enabled: true, defaultProject: "VANA" }],
+          }),
+        };
+      }
+      return { ok: true, json: async () => ({ data: [] }) };
+    });
+    vi.stubGlobal("fetch", fetchMock);
 
-    const pushJiraBtn = screen.getByRole("button", { name: /push jira/i });
-    expect(pushJiraBtn).toBeDefined();
+    try {
+      render(<StreamlinedBugForm {...defaultProps} onSubmit={handleSubmit} />);
 
-    // Enter title so validation passes
-    const titleInput = screen.getByPlaceholderText(/e\.g\. checkout button unresponsive/i);
-    fireEvent.change(titleInput, { target: { value: "Jira upload bug" } });
+      const pushJiraBtn = await screen.findByRole("button", { name: /push to jira/i });
+      expect(pushJiraBtn).toBeDefined();
 
-    fireEvent.click(pushJiraBtn);
+      // Enter title so validation passes
+      const titleInput = screen.getByPlaceholderText(/e\.g\. checkout button unresponsive/i);
+      fireEvent.change(titleInput, { target: { value: "Jira upload bug" } });
 
-    // Push to Jira modal should open
-    expect(screen.getByText("Push to Jira Confirmation")).toBeDefined();
+      fireEvent.click(pushJiraBtn);
+
+      expect(handleSubmit).toHaveBeenCalledTimes(1);
+      expect(handleSubmit.mock.calls[0][0].title).toBe("Jira upload bug");
+      expect(handleSubmit.mock.calls[0][1]).toEqual(
+        expect.objectContaining({
+          pushToJira: true,
+          jiraConfig: expect.objectContaining({ trackerId: 1 }),
+        }),
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("allows toggling optional details accordion", () => {
@@ -64,7 +88,7 @@ describe("StreamlinedBugForm", () => {
     fireEvent.click(optionalTrigger);
 
     // After clicking, the field should be present
-    const devInput = screen.getByPlaceholderText(/e\.g\. dev@company\.com/i);
+    const devInput = screen.getByPlaceholderText(/type name or email/i);
     expect(devInput).toBeDefined();
   });
 

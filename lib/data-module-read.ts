@@ -391,7 +391,26 @@ export async function getModuleRowsPage(
         db.get(`SELECT COUNT(*) as total FROM "WorkLog" WHERE "deletedAt" IS NULL${andWhere}${userFilter}${combinedWhere}`, [...qParams, ...userParams, ...combinedFilterParams]) as Promise<{ total?: number } | undefined>,
         selectAll(`SELECT "id", "uuid", "company", "publicToken", "date", "startTime", "endTime", "durationMinutes", "category", "project", "description", "output", "notes", "assignee", "sortOrder", "createdAt", "updatedAt", "deletedAt" FROM "WorkLog" WHERE "deletedAt" IS NULL ${andWhere}${userFilter}${combinedWhere}${orderClause}${limitClause}`, [...qParams, ...userParams, ...combinedFilterParams]),
       ]);
-      return { rows, total: Number(totalRow?.total ?? 0) };
+      const pageDates = Array.from(
+        new Set(rows.map((r) => String(r.date ?? "").trim()).filter(Boolean)),
+      );
+      let totalsByDate = new Map<string, number>();
+      if (pageDates.length > 0) {
+        const placeholders = pageDates.map(() => "?").join(", ");
+        const sumRows = await db.query<{ date?: string; total?: number | string }>(
+          `SELECT "date", COALESCE(SUM(COALESCE("durationMinutes", 0)), 0) as total FROM "WorkLog" WHERE "deletedAt" IS NULL ${andWhere}${userFilter}${combinedWhere} AND "date" IN (${placeholders}) GROUP BY "date"`,
+          [...qParams, ...userParams, ...combinedFilterParams, ...pageDates],
+        );
+        totalsByDate = new Map(
+          sumRows.map((s) => [String(s.date ?? "").slice(0, 10), Number(s.total ?? 0) || 0]),
+        );
+      }
+      const enrichedRows = rows.map((r) => {
+        const dateKey = String(r.date ?? "").slice(0, 10);
+        const serverTotal = totalsByDate.get(dateKey);
+        return serverTotal && serverTotal > 0 ? { ...r, dailyTotalMinutes: serverTotal } : r;
+      });
+      return { rows: enrichedRows, total: Number(totalRow?.total ?? 0) };
     }
     default:
       return { rows: [], total: 0 };
