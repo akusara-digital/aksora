@@ -1,6 +1,12 @@
 import { z } from "zod";
 import { codeFromId, formatDuration, calculateDurationFromTime } from "@/lib/utils";
 import { getRoleExportLabel, getUserRoleOptions } from "@/lib/roles";
+
+/**
+ * Feature flag: toggle Start Time & End Time fields/columns in Daily Work (work-logs).
+ * Set to `true` to re-enable time range tracking without losing any stored data.
+ */
+export const ENABLE_WORK_LOG_TIME_RANGE = false;
 import {
   type ModuleConfig,
   type ModuleKey,
@@ -539,8 +545,12 @@ export const moduleConfigs: Record<ModuleKey, ModuleConfig> = {
       return {
         ID: codeFromId("WL", Number(item.id)),
         Date: String(item.date ?? ""),
-        "Start Time": String(item.startTime ?? ""),
-        "End Time": String(item.endTime ?? ""),
+        ...(ENABLE_WORK_LOG_TIME_RANGE
+          ? {
+              "Start Time": String(item.startTime ?? ""),
+              "End Time": String(item.endTime ?? ""),
+            }
+          : {}),
         Duration: dur ? formatDuration(dur) : "",
         Category: String(item.category ?? ""),
         Project: String(item.project ?? ""),
@@ -554,8 +564,12 @@ export const moduleConfigs: Record<ModuleKey, ModuleConfig> = {
       { name: "date", label: "Date", kind: "date", required: true },
       { name: "category", label: "Category", kind: "select", options: workLogCategoryOptions },
       { name: "project", label: "Project", kind: "select", options: [], required: true },
-      { name: "startTime", label: "Start Time", kind: "text", placeholder: "e.g. 08:00" },
-      { name: "endTime", label: "End Time", kind: "text", placeholder: "e.g. 12:00" },
+      ...(ENABLE_WORK_LOG_TIME_RANGE
+        ? [
+            { name: "startTime", label: "Start Time", kind: "text" as const, placeholder: "e.g. 08:00" },
+            { name: "endTime", label: "End Time", kind: "text" as const, placeholder: "e.g. 12:00" },
+          ]
+        : []),
       { name: "durationMinutes", label: "Duration", kind: "text", placeholder: "Hours / Minutes" },
       { name: "description", label: "Description", kind: "textarea", placeholder: "What did you work on?", required: true, rows: 3, span: 3 },
       { name: "output", label: "Output / Deliverable", kind: "textarea", placeholder: "What was produced or completed?", rows: 2, span: 3 },
@@ -563,8 +577,12 @@ export const moduleConfigs: Record<ModuleKey, ModuleConfig> = {
     ],
     columns: [
       { key: "date", label: "Date" },
-      { key: "startTime", label: "Start" },
-      { key: "endTime", label: "End" },
+      ...(ENABLE_WORK_LOG_TIME_RANGE
+        ? [
+            { key: "startTime", label: "Start" },
+            { key: "endTime", label: "End" },
+          ]
+        : []),
       { key: "durationMinutes", label: "Duration" },
       { key: "category", label: "Category" },
       { key: "project", label: "Project" },

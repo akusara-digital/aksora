@@ -4,6 +4,7 @@ import { useState, type Dispatch, type ReactNode, type SetStateAction } from "re
 import { cn } from "@/lib/utils";
 import { ModuleWorkspaceFormField, type FieldOption, type FormField } from "@/components/module/module-workspace-form-field";
 import type { ModuleKey } from "@/lib/modules";
+import { ENABLE_WORK_LOG_TIME_RANGE } from "@/lib/module-config-definitions";
 import { getRequiredFieldErrors } from "@/lib/form-validation";
 import { validateProjectSelection } from "@/lib/project-utils";
 import { ProjectRequiredBanner } from "@/components/projects/project-required-banner";
@@ -297,31 +298,35 @@ export function ModuleWorkspaceForm({
             {/* Time & Duration Tracking */}
             <div className="space-y-2.5">
               <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                Time & Duration
+                {ENABLE_WORK_LOG_TIME_RANGE ? "Time & Duration" : "Duration"}
               </div>
               <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-4 sm:p-5 dark:border-zinc-800 dark:bg-zinc-900/40">
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-                  {/* Left: Time Range */}
-                  <div className="space-y-3 lg:col-span-5">
-                    <div className="grid grid-cols-2 gap-3">
-                      {renderField("startTime", "w-full")}
-                      {renderField("endTime", "w-full")}
+                {ENABLE_WORK_LOG_TIME_RANGE ? (
+                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+                    {/* Left: Time Range */}
+                    <div className="space-y-3 lg:col-span-5">
+                      <div className="grid grid-cols-2 gap-3">
+                        {renderField("startTime", "w-full")}
+                        {renderField("endTime", "w-full")}
+                      </div>
+                      <div className="rounded-lg border border-slate-200/70 bg-white/80 px-3 py-2 text-[11px] text-slate-500 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-400">
+                        <strong>Smart Sync:</strong> Setting start & end times calculates duration. Picking a preset calculates end time.
+                      </div>
                     </div>
-                    <div className="rounded-lg border border-slate-200/70 bg-white/80 px-3 py-2 text-[11px] text-slate-500 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-400">
-                      <strong>Smart Sync:</strong> Setting start & end times calculates duration. Picking a preset calculates end time.
+
+                    {/* Vertical Divider on Desktop */}
+                    <div className="hidden lg:flex lg:col-span-1 lg:justify-center lg:self-stretch">
+                      <div className="w-px h-full min-h-[120px] bg-slate-200 dark:bg-zinc-800" />
+                    </div>
+
+                    {/* Right: Duration Widget */}
+                    <div className="lg:col-span-6">
+                      {renderField("durationMinutes", "w-full")}
                     </div>
                   </div>
-
-                  {/* Vertical Divider on Desktop */}
-                  <div className="hidden lg:flex lg:col-span-1 lg:justify-center lg:self-stretch">
-                    <div className="w-px h-full min-h-[120px] bg-slate-200 dark:bg-zinc-800" />
-                  </div>
-
-                  {/* Right: Duration Widget */}
-                  <div className="lg:col-span-6">
-                    {renderField("durationMinutes", "w-full")}
-                  </div>
-                </div>
+                ) : (
+                  <div>{renderField("durationMinutes", "w-full")}</div>
+                )}
               </div>
             </div>
 

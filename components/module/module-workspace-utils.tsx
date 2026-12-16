@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ENABLE_WORK_LOG_TIME_RANGE } from "@/lib/module-config-definitions";
 import {
   Bug,
   Calendar,
@@ -174,7 +175,16 @@ export function getPreferredColumnOrder(module: ModuleKey) {
     return ["date", "version", "project", "environment", "developer", "status", "changelog", "notes"];
   }
   if (module === "work-logs") {
-    return ["date", "startTime", "endTime", "durationMinutes", "category", "project", "description", "output", "assignee"];
+    return [
+      "date",
+      ...(ENABLE_WORK_LOG_TIME_RANGE ? ["startTime", "endTime"] : []),
+      "durationMinutes",
+      "category",
+      "project",
+      "description",
+      "output",
+      "assignee",
+    ];
   }
   if (module === "bugs") {
     return ["project", "title", "priority", "status", "externalTicket"];
