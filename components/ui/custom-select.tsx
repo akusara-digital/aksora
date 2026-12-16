@@ -264,7 +264,7 @@ export function CustomSelect({
           "hover:border-slate-300 hover:bg-slate-50/70 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500",
           "dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800/70",
           "flex items-center justify-between gap-2 text-left select-none",
-          disabled && "cursor-not-allowed opacity-60 hover:border-slate-200 hover:bg-white",
+          disabled && "cursor-default opacity-60 hover:border-slate-200 hover:bg-white",
           open && "border-blue-500 ring-2 ring-blue-500/20",
           className
         )}
@@ -378,7 +378,7 @@ export function CustomSelect({
                           ? "bg-blue-50 text-blue-700 font-medium dark:bg-blue-950/60 dark:text-blue-300"
                           : "text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80",
                         isActive && !isSelected && "bg-slate-100/80 dark:bg-slate-800/60",
-                        opt.disabled && "opacity-40 cursor-not-allowed"
+                        opt.disabled && "opacity-40 cursor-default"
                       )}
                     >
                       <span className="flex items-center gap-2 truncate">

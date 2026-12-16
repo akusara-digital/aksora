@@ -22,7 +22,7 @@ export function ModuleWorkspaceFormDate({ field, editingRow, fieldError, dateWar
 
  if (isLocked) {
  return (
- <div className="flex min-h-10 w-full items-center rounded-lg border border-blue-200/80 bg-blue-50/60 px-4 py-2.5 text-sm font-medium text-blue-900 cursor-not-allowed select-none transition dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-300">
+ <div className="flex min-h-10 w-full items-center rounded-lg border border-blue-200/80 bg-blue-50/60 px-4 py-2.5 text-sm font-medium text-blue-900 cursor-default select-none transition dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-300">
  {value ||"-"}
  <input type="hidden" name={field.name} value={value} />
  </div>

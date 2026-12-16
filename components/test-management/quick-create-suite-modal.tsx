@@ -641,7 +641,7 @@ export function QuickCreateSuiteModal({
                     type="button"
                     disabled={isAiProcessing || saving}
                     onClick={handleAiStructureAndReview}
-                    className="h-9 cursor-pointer rounded-lg border border-blue-200 bg-blue-50/70 px-4 text-xs font-bold text-blue-700 transition hover:bg-blue-100/70 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
+                    className="h-9 cursor-pointer rounded-lg border border-blue-200 bg-blue-50/70 px-4 text-xs font-bold text-blue-700 transition hover:bg-blue-100/70 disabled:opacity-50 disabled:cursor-default flex items-center gap-1.5"
                   >
                     {isAiProcessing ? (
                       <CircleNotch size={14} className="animate-spin" />
@@ -655,7 +655,7 @@ export function QuickCreateSuiteModal({
                     type="button"
                     disabled={isAiProcessing || saving}
                     onClick={handleAiAutoCreate}
-                    className="h-9 cursor-pointer rounded-lg bg-blue-600 px-5 text-xs font-bold text-white transition hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 shadow-xs"
+                    className="h-9 cursor-pointer rounded-lg bg-blue-600 px-5 text-xs font-bold text-white transition hover:bg-blue-700 disabled:opacity-50 disabled:cursor-default flex items-center gap-1.5 shadow-xs"
                   >
                     {isAiProcessing || saving ? (
                       <CircleNotch size={14} className="animate-spin" />
@@ -858,7 +858,7 @@ export function QuickCreateSuiteModal({
                   <button
                     type="submit"
                     disabled={saving}
-                    className="h-9 cursor-pointer rounded-lg bg-blue-600 px-5 text-xs font-bold text-white transition hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 shadow-xs"
+                    className="h-9 cursor-pointer rounded-lg bg-blue-600 px-5 text-xs font-bold text-white transition hover:bg-blue-700 disabled:opacity-50 disabled:cursor-default flex items-center gap-1.5 shadow-xs"
                   >
                     {saving && <CircleNotch size={14} className="animate-spin" />}
                     {saving ? "Creating..." : "Create Suite"}

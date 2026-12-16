@@ -281,7 +281,7 @@ export function AIProviderCard({
                 ? "bg-blue-50 text-blue-700 border border-blue-200 cursor-default"
                 : isConfigured
                 ? "bg-blue-600 text-white hover:bg-blue-700"
-                : "border border-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed"
+                : "border border-slate-200 bg-slate-50 text-slate-400 cursor-default"
             }`}
             disabled={!isConfigured || isCardActive}
           >

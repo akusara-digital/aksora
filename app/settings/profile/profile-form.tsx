@@ -248,7 +248,7 @@ export function ProfileForm({ user }: { user: UserProfile }) {
               type="email"
               disabled
               value={user.email}
-              className="w-full h-11 px-4 bg-gray-100 border border-gray-200 text-gray-400 font-bold text-sm cursor-not-allowed select-none"
+              className="w-full h-11 px-4 bg-gray-100 border border-gray-200 text-gray-400 font-bold text-sm cursor-default select-none"
             />
             <div className="absolute right-3 top-3 text-emerald-500 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider bg-emerald-50 px-2 py-0.5 border border-emerald-200">
               <CheckCircle size={12} weight="bold" /> Verified
@@ -268,7 +268,7 @@ export function ProfileForm({ user }: { user: UserProfile }) {
               type="text"
               disabled
               value={getRoleLabel(user.role)}
-              className="w-full h-11 px-4 bg-gray-100 border border-gray-200 text-gray-500 font-bold text-sm cursor-not-allowed select-none"
+              className="w-full h-11 px-4 bg-gray-100 border border-gray-200 text-gray-500 font-bold text-sm cursor-default select-none"
             />
             <div className="absolute right-3 top-3 text-gray-400 text-[10px] font-bold uppercase tracking-wider bg-gray-200 px-2 py-0.5">
               Fixed

@@ -328,7 +328,7 @@ function FlakyTestRow({
             quarantinedIds.has(test.testCaseId)
               ? "border-violet-200 bg-violet-50 text-violet-700 hover:bg-violet-100"
               : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-violet-700 hover:border-violet-200",
-            quarantining === test.testCaseId && "opacity-50 cursor-not-allowed",
+            quarantining === test.testCaseId && "opacity-50 cursor-default",
           )}
           title={quarantinedIds.has(test.testCaseId) ? "Click to reactivate" : "Click to quarantine"}
         >

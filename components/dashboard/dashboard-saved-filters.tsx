@@ -230,7 +230,7 @@ function FilterChip({
       className={cn(
         "group inline-flex h-6 items-center gap-1  border px-2.5 text-[11px] font-semibold transition",
         disabled
-          ? "border-gray-200 bg-gray-50 text-gray-400 cursor-not-allowed"
+          ? "border-gray-200 bg-gray-50 text-gray-400 cursor-default"
           : "border-gray-200 bg-white text-gray-700 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 cursor-pointer"
       )}
       title={disabled ? `Project "${filter.project}" is no longer available` : `Apply filter: ${filter.name}`}

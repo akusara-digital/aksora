@@ -91,7 +91,7 @@ export function DashboardFilterForm({ onSave, onClose }: DashboardFilterFormProp
         type="button"
         onClick={handleSave}
         disabled={saving || saveName.trim().length === 0}
-        className="h-7  bg-sky-600 px-3 text-[11px] font-bold text-white transition hover:bg-sky-700 disabled:opacity-40 disabled:cursor-not-allowed"
+        className="h-7  bg-sky-600 px-3 text-[11px] font-bold text-white transition hover:bg-sky-700 disabled:opacity-40 disabled:cursor-default"
         data-testid="save-filter-confirm"
       >
         {saving ? "Saving…" : "Save"}

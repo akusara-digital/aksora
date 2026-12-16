@@ -228,7 +228,7 @@ export function AiEngineControls({ onNavigateToSettings, leadingSlot, memoryTool
           onClick={handlePing}
           disabled={pinging}
           title="Test AI connection & refresh models"
-          className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 cursor-pointer disabled:cursor-default disabled:opacity-60"
         >
           {pinging ? (
             <CircleNotch size={12} weight="bold" className="animate-spin text-blue-600" />

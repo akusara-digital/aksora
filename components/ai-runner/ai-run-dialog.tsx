@@ -92,7 +92,7 @@ export function AiRunDialog({ runId, open, onClose, onQueued }: { runId: number;
             type="button"
             onClick={submit}
             disabled={saving || !provider || !model || !visionOk}
-            className="inline-flex h-9 items-center gap-1.5 bg-blue-600 px-4 text-xs font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-9 items-center gap-1.5 bg-blue-600 px-4 text-xs font-bold text-white hover:bg-blue-700 disabled:cursor-default disabled:opacity-50"
           >
             {saving && <SpinnerGap size={14} weight="bold" className="animate-spin" />}
             Queue run

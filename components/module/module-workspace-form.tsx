@@ -485,7 +485,7 @@ export function ModuleWorkspaceForm({
  type="submit"
  disabled={pending}
  className={cn(
-"inline-flex items-center justify-center gap-2 h-10 rounded-lg px-8 text-sm font-bold text-white shadow-md transition-all duration-150 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer",
+"inline-flex items-center justify-center gap-2 h-10 rounded-lg px-8 text-sm font-bold text-white shadow-md transition-all duration-150 hover:shadow-lg disabled:cursor-default disabled:opacity-60 cursor-pointer",
 "bg-blue-600 hover:bg-blue-700",
  )}
  >
@@ -500,7 +500,7 @@ export function ModuleWorkspaceForm({
  type="button"
  disabled={pending}
  onClick={onCancel}
- className="h-10 rounded-lg bg-white border border-gray-200 px-5 text-sm font-bold text-gray-700 transition-all duration-150 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+ className="h-10 rounded-lg bg-white border border-gray-200 px-5 text-sm font-bold text-gray-700 transition-all duration-150 hover:bg-gray-50 disabled:cursor-default disabled:opacity-50"
  >
  Cancel
  </button>

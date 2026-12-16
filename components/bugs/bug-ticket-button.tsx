@@ -258,7 +258,7 @@ export function BugTicketButton({
               type="button"
               onClick={handleOpenClick}
               disabled={creating}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 transition hover:bg-gray-50 hover:text-gray-900 cursor-pointer shadow-2xs disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 transition hover:bg-gray-50 hover:text-gray-900 cursor-pointer shadow-2xs disabled:cursor-default disabled:opacity-60"
               title="Create Jira ticket"
             >
               {creating ? (
@@ -328,7 +328,7 @@ export function BugTicketButton({
           type="button"
           onClick={handleOpenClick}
           disabled={creating}
-          className="inline-flex items-center gap-1.5 rounded-sm border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-600 transition hover:bg-gray-100 hover:text-gray-900 cursor-pointer shadow-2xs whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 rounded-sm border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-600 transition hover:bg-gray-100 hover:text-gray-900 cursor-pointer shadow-2xs whitespace-nowrap disabled:cursor-default disabled:opacity-60"
           title="Create Jira ticket"
         >
           {creating ? (

@@ -7,6 +7,33 @@ import { normalizeTimeString } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
+function normalizeSyncedProjectName(rawProject: string, taskTitle: string): string {
+  const projLow = rawProject.trim().toLowerCase();
+  const titleLow = taskTitle.trim().toLowerCase();
+  if (projLow === "vanapp testing" || projLow === "vanapp" || projLow === "vanapp revamp" || titleLow.includes("vanapp")) {
+    return "VANAPP";
+  }
+  if (projLow === "auracheck" || titleLow.includes("auracheck")) {
+    return "AURACHECK";
+  }
+  if (projLow === "cimb cdp" || titleLow.includes("cimb cdp")) {
+    return "CIMB CDP";
+  }
+  if (projLow === "cimb dpd" || projLow === "cdp insider" || titleLow.includes("dpd")) {
+    return "CIMB DPD";
+  }
+  if (
+    projLow === "website asset" ||
+    projLow === "website maintenance" ||
+    projLow === "indonesia travel asset (website maintenance)" ||
+    titleLow.includes("indonesia travel") ||
+    titleLow.includes("mot - asset")
+  ) {
+    return "INDONESIA TRAVEL ASSET (Website Maintenance)";
+  }
+  return rawProject.trim() || "Sicmundus";
+}
+
 export async function POST(req: Request) {
   const user = await getCurrentUser();
   if (!user) {
@@ -39,6 +66,15 @@ export async function POST(req: Request) {
         project_name: t.project_name || t.title || "Sicmundus",
         category: t.category || "Testing",
       });
+    }
+
+    const workspaceProjects = await db.query<{ id: number; name: string }>(
+      'SELECT "id", "name" FROM "Project" WHERE "deletedAt" IS NULL AND "workspaceId" = CAST(? AS INTEGER)',
+      [targetWorkspaceId]
+    );
+    const projectIdByLowerName = new Map<string, number>();
+    for (const p of workspaceProjects) {
+      if (p.name) projectIdByLowerName.set(p.name.trim().toLowerCase(), p.id);
     }
 
     const existingRows = await db.query<{ id: number; sicmundusEntryId: string; durationMinutes: number }>(
@@ -76,8 +112,10 @@ export async function POST(req: Request) {
       // New entry from Sicmundus -> insert into Aksora
       const parentTask = taskMap.get(entry.task_id);
       const dateStr = entry.start_time ? entry.start_time.slice(0, 10) : new Date().toISOString().slice(0, 10);
-      const proj = parentTask?.project_name || parentTask?.title || "Sicmundus";
       const desc = parentTask?.title || "Daily QA & Engineering Work";
+      const rawProj = parentTask?.project_name || parentTask?.title || "Sicmundus";
+      const proj = normalizeSyncedProjectName(rawProj, desc);
+      const matchedProjectId = projectIdByLowerName.get(proj.toLowerCase()) ?? null;
       const cat = parentTask?.category || "Testing";
       const notes = entry.notes || "";
       const publicToken = makePublicToken();
@@ -86,9 +124,9 @@ export async function POST(req: Request) {
         `INSERT INTO "WorkLog" (
           "company", "workspaceId", "publicToken", "date",
           "startTime", "endTime", "durationMinutes",
-          "category", "project", "description", "output", "notes",
+          "category", "project", "projectId", "description", "output", "notes",
           "assignee", "sicmundusTaskId", "sicmundusSubtaskId", "sicmundusEntryId"
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           targetCompany,
           targetWorkspaceId,
@@ -99,6 +137,7 @@ export async function POST(req: Request) {
           dur,
           cat,
           proj,
+          matchedProjectId,
           desc,
           notes,
           notes,

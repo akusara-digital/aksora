@@ -164,7 +164,7 @@ export function QuickCreateSuiteAiSection({
             type="button"
             onClick={handleGenerate}
             disabled={isGenerating || !suiteTitle.trim()}
-            className="inline-flex h-8 items-center gap-1.5 rounded-md bg-blue-600 px-3.5 text-xs font-bold text-white shadow-xs transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+            className="inline-flex h-8 items-center gap-1.5 rounded-md bg-blue-600 px-3.5 text-xs font-bold text-white shadow-xs transition hover:bg-blue-700 disabled:cursor-default disabled:opacity-50 cursor-pointer"
           >
             {isGenerating ? (
               <>

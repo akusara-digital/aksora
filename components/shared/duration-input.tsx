@@ -109,7 +109,7 @@ export function DurationInput({
               value={hoursDraft}
               onChange={(e) => handleHoursChange(e.target.value)}
               className={cn(
-                "h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 pr-10 outline-none transition-[border-color,box-shadow,background-color] hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 disabled:border-blue-200/80 disabled:bg-blue-50/60 disabled:text-blue-900 disabled:cursor-not-allowed dark:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-100",
+                "h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 pr-10 outline-none transition-[border-color,box-shadow,background-color] hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 disabled:border-blue-200/80 disabled:bg-blue-50/60 disabled:text-blue-900 disabled:cursor-default dark:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-100",
                 error && "border-rose-400 focus:border-rose-400 focus:ring-2 focus:ring-rose-500/15"
               )}
             />
@@ -134,7 +134,7 @@ export function DurationInput({
               value={minutesDraft}
               onChange={(e) => handleMinutesChange(e.target.value)}
               className={cn(
-                "h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 pr-11 outline-none transition-[border-color,box-shadow,background-color] hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 disabled:border-blue-200/80 disabled:bg-blue-50/60 disabled:text-blue-900 disabled:cursor-not-allowed dark:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-100",
+                "h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 pr-11 outline-none transition-[border-color,box-shadow,background-color] hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 disabled:border-blue-200/80 disabled:bg-blue-50/60 disabled:text-blue-900 disabled:cursor-default dark:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-100",
                 error && "border-rose-400 focus:border-rose-400 focus:ring-2 focus:ring-rose-500/15"
               )}
             />

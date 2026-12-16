@@ -55,7 +55,7 @@ export function ModulePagination({
           type="button"
           disabled={page <= 1}
           onClick={onPrev}
-          className="h-8 rounded-md border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-600 transition hover:border-blue-400 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+          className="h-8 rounded-md border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-600 transition hover:border-blue-400 hover:text-blue-700 disabled:cursor-default disabled:opacity-40"
         >
           ←
         </button>
@@ -89,7 +89,7 @@ export function ModulePagination({
           type="button"
           disabled={page >= totalPages}
           onClick={onNext}
-          className="h-8 rounded-md border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-600 transition hover:border-blue-400 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+          className="h-8 rounded-md border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-600 transition hover:border-blue-400 hover:text-blue-700 disabled:cursor-default disabled:opacity-40"
         >
           →
         </button>

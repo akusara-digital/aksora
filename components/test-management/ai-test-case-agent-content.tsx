@@ -375,7 +375,7 @@ export function AiTestCaseAgentContent({
                 type="button"
                 disabled={images.length >= MAX_IMAGES}
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex h-7 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-slate-700 hover:border-slate-300 hover:bg-slate-50 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                className="inline-flex h-7 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-slate-700 hover:border-slate-300 hover:bg-slate-50 transition cursor-pointer disabled:opacity-40 disabled:cursor-default"
               >
                 <ImageIcon size={13} weight="bold" className="text-slate-500" />
                 <span>{images.length >= MAX_IMAGES ? `Max ${MAX_IMAGES}/${MAX_IMAGES}` : "Attach Screenshot"}</span>

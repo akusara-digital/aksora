@@ -221,7 +221,7 @@ export function TestCaseGridRow({
               type="button"
               onClick={onSave}
               disabled={!canSave}
-              className="inline-flex h-8 items-center justify-center  bg-blue-600 px-3 text-xs font-bold uppercase tracking-wide text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-8 items-center justify-center  bg-blue-600 px-3 text-xs font-bold uppercase tracking-wide text-white transition hover:bg-blue-700 disabled:cursor-default disabled:opacity-50"
             >
               Save
             </button>

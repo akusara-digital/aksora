@@ -258,7 +258,7 @@ export function JoinOrCreateWorkspaceModal({
                 type="button"
                 onClick={() => void handleCreate()}
                 disabled={!name.trim() || loading}
-                className="w-full inline-flex items-center justify-center whitespace-nowrap px-3.5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#1E40AF] text-white text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer shadow-xs select-none"
+                className="w-full inline-flex items-center justify-center whitespace-nowrap px-3.5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#1E40AF] text-white text-xs font-semibold disabled:opacity-50 disabled:cursor-default transition-colors cursor-pointer shadow-xs select-none"
               >
                 {loading ? "Creating..." : "Create workspace"}
               </button>
@@ -311,7 +311,7 @@ export function JoinOrCreateWorkspaceModal({
                 type="button"
                 onClick={() => void handleJoin()}
                 disabled={!inviteToken.trim() || loading}
-                className="w-full inline-flex items-center justify-center whitespace-nowrap px-3.5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#1E40AF] text-white text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer shadow-xs select-none"
+                className="w-full inline-flex items-center justify-center whitespace-nowrap px-3.5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#1E40AF] text-white text-xs font-semibold disabled:opacity-50 disabled:cursor-default transition-colors cursor-pointer shadow-xs select-none"
               >
                 {loading ? "Joining..." : "Join workspace"}
               </button>

@@ -80,7 +80,7 @@ export function FixWithAiDialog({
             type="button"
             onClick={apply}
             disabled={!proposal?.proposedScript || applying || Boolean(proposal?.warning)}
-            className="inline-flex h-9 items-center gap-1.5 bg-blue-600 px-4 text-xs font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-9 items-center gap-1.5 bg-blue-600 px-4 text-xs font-bold text-white hover:bg-blue-700 disabled:cursor-default disabled:opacity-50"
           >
             {applying && <SpinnerGap size={14} weight="bold" className="animate-spin" />}
             Apply to test case

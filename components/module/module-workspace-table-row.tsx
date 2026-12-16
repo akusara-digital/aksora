@@ -117,7 +117,7 @@ export const SortableRow = memo(function SortableRow({
         isDragging && "opacity-30 bg-gray-100",
         isDragOverlay && "shadow-md bg-white opacity-100 ring-2 ring-blue-400/50",
       )}
-      {...attributes}
+      {...(reorderable && onReorder ? attributes : {})}
     >
       {/* Drag handle */}
       {UI_FLAGS.TABLE_ROW_DRAG_HANDLE && reorderable && onReorder && (

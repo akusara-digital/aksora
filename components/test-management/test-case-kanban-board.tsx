@@ -214,7 +214,7 @@ export function TestCaseKanbanBoard({
                                       className={cn(
                                         "flex w-full items-center gap-1.5 rounded px-2 py-1 text-left text-xs font-semibold transition cursor-pointer",
                                         tc.status === c.key
-                                          ? "opacity-40 cursor-not-allowed bg-gray-50"
+                                          ? "opacity-40 cursor-default bg-gray-50"
                                           : "hover:bg-blue-50 hover:text-blue-700",
                                       )}
                                     >

@@ -200,7 +200,7 @@ export function ModuleWorkspaceFormText({
 
  if (isLocked) {
  return (
- <div className="flex min-h-10 w-full items-center rounded-lg border border-blue-200/80 bg-blue-50/60 px-4 py-2.5 text-sm font-medium text-blue-900 cursor-not-allowed select-none transition dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-300">
+ <div className="flex min-h-10 w-full items-center rounded-lg border border-blue-200/80 bg-blue-50/60 px-4 py-2.5 text-sm font-medium text-blue-900 cursor-default select-none transition dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-300">
  {value || "-"}
  <input type="hidden" name={field.name} value={value} />
  </div>
@@ -244,7 +244,7 @@ export function ModuleWorkspaceFormText({
              "w-full flex-1",
              module === "test-plans" &&
                field.name === "scope" &&
-               "border-blue-200/80 bg-blue-50/60 text-blue-900 cursor-not-allowed select-none",
+               "border-blue-200/80 bg-blue-50/60 text-blue-900 cursor-default select-none",
            )}
          />
        </div>
@@ -285,11 +285,11 @@ export function ModuleWorkspaceFormText({
  }
  }}
  className={cn(
-   "w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition-[border-color,box-shadow,background-color] hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 disabled:border-blue-200/80 disabled:bg-blue-50/60 disabled:text-blue-900 disabled:cursor-not-allowed dark:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-100",
+   "w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition-[border-color,box-shadow,background-color] hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 disabled:border-blue-200/80 disabled:bg-blue-50/60 disabled:text-blue-900 disabled:cursor-default dark:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-100",
    field.helperKind === "version-sequence" && "pr-10",
    module === "test-plans" &&
      field.name === "scope" &&
-     "border-blue-200/80 bg-blue-50/60 text-blue-900 cursor-not-allowed select-none",
+     "border-blue-200/80 bg-blue-50/60 text-blue-900 cursor-default select-none",
    fieldError && "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15",
  )}
  />

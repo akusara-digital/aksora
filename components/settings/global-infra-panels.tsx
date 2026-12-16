@@ -127,7 +127,7 @@ export function GlobalInfraExtraPanels({
               type="button"
               disabled={purging || !cleanupSummary?.softDeletedOver30d}
               onClick={handlePurge}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-rose-200 bg-rose-50 px-3 text-xs font-bold text-rose-700 hover:bg-rose-100 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-rose-200 bg-rose-50 px-3 text-xs font-bold text-rose-700 hover:bg-rose-100 transition cursor-pointer disabled:opacity-40 disabled:cursor-default"
             >
               <Trash size={13} weight="bold" />
               <span>{purging ? "Purging..." : `Purge ${cleanupSummary?.softDeletedOver30d ?? 0} Expired Rows`}</span>

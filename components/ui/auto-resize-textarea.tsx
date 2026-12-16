@@ -179,7 +179,7 @@ export const AutoResizeTextarea = forwardRef<
           ? "border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/15"
           : "border-slate-200 hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 dark:border-zinc-800 dark:hover:border-zinc-700 dark:focus:border-blue-400 dark:focus:ring-blue-400/20",
         props.disabled &&
-          "border-blue-200/80 bg-blue-50/60 text-blue-900 cursor-not-allowed placeholder:text-blue-400 select-none dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-300",
+          "border-blue-200/80 bg-blue-50/60 text-blue-900 cursor-default placeholder:text-blue-400 select-none dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-300",
         className,
       )}
       style={{

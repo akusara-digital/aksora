@@ -693,7 +693,7 @@ export function StreamlinedBugForm({
               type="button"
               onClick={handlePushToJiraClick}
               disabled={pending}
-              className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-700 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-700 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition cursor-pointer disabled:cursor-default disabled:opacity-60"
               title={`Save bug in Aksora and push directly to ${jiraTracker.kind === "github" ? "GitHub" : jiraTracker.kind.charAt(0).toUpperCase() + jiraTracker.kind.slice(1)}`}
             >
               {pending ? (
@@ -714,7 +714,7 @@ export function StreamlinedBugForm({
           <button
             type="submit"
             disabled={pending}
-            className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-4 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-blue-700 transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-4 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-blue-700 transition cursor-pointer disabled:cursor-default disabled:opacity-60"
           >
             {pending ? (
               <>

@@ -49,7 +49,7 @@ export function GanttEditModal({ editModal, setEditModal, refresh }: GanttEditMo
                   toast("Failed to save changes", "error");
                 }
               }}
-              className="h-9 rounded-lg bg-blue-600 px-4 text-xs font-bold text-white shadow-sm hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+              className="h-9 rounded-lg bg-blue-600 px-4 text-xs font-bold text-white shadow-sm hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-default"
             >
               Save Changes
             </button>

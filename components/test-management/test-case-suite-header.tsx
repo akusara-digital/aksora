@@ -184,7 +184,7 @@ export function TestCaseSuiteHeader({
           type="button"
           onClick={onRunSuite}
           disabled={startingRun}
-          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md bg-emerald-600 px-3 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60 shadow-sm"
+          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md bg-emerald-600 px-3 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-default disabled:opacity-60 shadow-sm"
           title="Start execution run for this suite immediately"
         >
           <Play size={14} weight="bold" />
