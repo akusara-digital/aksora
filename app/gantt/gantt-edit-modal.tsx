@@ -80,8 +80,8 @@ export function GanttEditModal({ editModal, setEditModal, refresh }: GanttEditMo
           <div className=" border border-gray-200/80 bg-gray-50 p-4">
             <p className="text-xs font-bold uppercase tracking-widest text-gray-400">Progress</p>
             <p className="mt-2 text-sm font-bold text-gray-900">{editModal.progress}%</p>
-            <div className="mt-1 h-1.5 w-full overflow-hidden  bg-gray-200">
-              <div className="h-full  bg-indigo-500" style={{ width: `${editModal.progress}%` }} />
+            <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-gray-200">
+              <div className="h-full rounded-full bg-blue-600" style={{ width: `${editModal.progress}%` }} />
             </div>
           </div>
           <div className=" border border-gray-200/80 bg-gray-50 p-4">

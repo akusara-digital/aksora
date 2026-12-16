@@ -71,7 +71,7 @@ export default function GanttPage() {
   const [periodPickerOpen, setPeriodPickerOpen] = useState(false);
   const [periodPickerYear, setPeriodPickerYear] = useState(() => focusDate.getFullYear());
   const [periodPickerAnchor, setPeriodPickerAnchor] = useState<{ x: number; y: number } | null>(null);
-  const [sectionCollapse, setSectionCollapse] = useState<SectionCollapseState>({ sprints: true, plans: true, tasks: false });
+  const [sectionCollapse, setSectionCollapse] = useState<SectionCollapseState>({ sprints: true, plans: true, tasks: true });
   const [hideCompleted, setHideCompleted] = useState(false);
   const [myItemsOnly, setMyItemsOnly] = useState(false);
   const [userEmail, setUserEmail] = useState("");
@@ -317,9 +317,27 @@ export default function GanttPage() {
   }, [dayPx, timelineViewportWidth, viewStart]);
 
   useLayoutEffect(() => {
-    if (loading || displayItems.length === 0 || !timelineViewportWidth) return;
+    if (loading || !timelineViewportWidth) return;
     window.requestAnimationFrame(() => { scrollToDate(yearScrollTarget, "auto", viewMode === "year" ? "center" : "start"); });
-  }, [displayItems.length, loading, scrollToDate, timelineViewportWidth, viewMode, yearScrollTarget]);
+  }, [loading, scrollToDate, timelineViewportWidth, viewMode, yearScrollTarget]);
+
+  const handleStepPeriod = useCallback((delta: -1 | 1) => {
+    setFocusDate((prev) =>
+      viewMode === "year"
+        ? new Date(prev.getFullYear() + delta, prev.getMonth(), 1)
+        : new Date(prev.getFullYear(), prev.getMonth() + delta, 1)
+    );
+  }, [viewMode]);
+
+  const handleJumpToday = useCallback(() => {
+    const today = getJakartaNow();
+    today.setHours(0, 0, 0, 0);
+    setFocusDate(today);
+    setPeriodPickerYear(today.getFullYear());
+    window.requestAnimationFrame(() => {
+      scrollToDate(today, "smooth", "center");
+    });
+  }, [scrollToDate]);
 
   return (
     <PageShell
@@ -334,6 +352,8 @@ export default function GanttPage() {
           myItemsOnly={myItemsOnly} setMyItemsOnly={setMyItemsOnly}
           viewMode={viewMode} setViewMode={setViewMode}
           focusDate={focusDate} setFocusDate={setFocusDate}
+          onStepPeriod={handleStepPeriod}
+          onJumpToday={handleJumpToday}
           periodLabel={periodLabel}
           periodPickerOpen={periodPickerOpen} setPeriodPickerOpen={setPeriodPickerOpen}
           periodPickerAnchor={periodPickerAnchor} setPeriodPickerAnchor={setPeriodPickerAnchor}

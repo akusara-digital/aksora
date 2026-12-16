@@ -60,27 +60,44 @@ export type ZoomLevel = "tight" | "normal" | "wide";
 export type Holidays = Record<string, string>;
 
 export const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+// Solid semantic palette (4 colors total — no rainbow/pastel bloat)
+export const SOLID_BAR_PALETTE = {
+  planned: "#475569",   // Slate 600 — backlog, draft, planning, todo, archived
+  active: "#2563EB",    // Blue 600 — active, in_progress
+  review: "#D97706",    // Amber 600 — need_to_test, hold
+  completed: "#059669", // Emerald 600 — completed, closed, done
+} as const;
+
+export const GANTT_LEGEND_ITEMS = [
+  { key: "planned", label: "Planned", color: SOLID_BAR_PALETTE.planned },
+  { key: "active", label: "In Progress", color: SOLID_BAR_PALETTE.active },
+  { key: "review", label: "Review / Hold", color: SOLID_BAR_PALETTE.review },
+  { key: "completed", label: "Completed", color: SOLID_BAR_PALETTE.completed },
+] as const;
+
 export const STATUS_COLORS: Record<string, string> = {
   // Sprint statuses
-  planning: "#4f46e5",
-  active: "#2563eb",
-  completed: "#059669",
+  planning: SOLID_BAR_PALETTE.planned,
+  active: SOLID_BAR_PALETTE.active,
+  completed: SOLID_BAR_PALETTE.completed,
   // Test Plan statuses
-  draft: "#6b7280",
-  closed: "#059669",
-  archived: "#6b7280",
+  draft: SOLID_BAR_PALETTE.planned,
+  closed: SOLID_BAR_PALETTE.completed,
+  archived: SOLID_BAR_PALETTE.planned,
   // Task statuses
-  backlog: "#475569",
-  todo: "#b45309",
-  in_progress: "#2563eb",
-  need_to_test: "#ea580c",
-  hold: "#9333ea",
+  backlog: SOLID_BAR_PALETTE.planned,
+  todo: SOLID_BAR_PALETTE.planned,
+  in_progress: SOLID_BAR_PALETTE.active,
+  need_to_test: SOLID_BAR_PALETTE.review,
+  hold: SOLID_BAR_PALETTE.review,
+  done: SOLID_BAR_PALETTE.completed,
 };
-export const DAY_PX: Record<ViewMode, number> = { month: 48, year: 8 };
+export const DAY_PX: Record<ViewMode, number> = { month: 44, year: 8 };
 export const ZOOM_SCALE: Record<ZoomLevel, number> = { tight: 0.8, normal: 1, wide: 1.35 };
 export const TIMELINE_PREFS_KEY = "aksora_gantt_prefs_v1";
-export const LABEL_W = 240;
-export const ROW_H = 36;
+export const LABEL_W = 260;
+export const ROW_H = 44;
 export const JAKARTA_TIME_ZONE = "Asia/Jakarta";
 
 export type HeaderCell = { label: string; colStart: number; colSpan: number; isToday?: boolean; isWeekend?: boolean; nonWorkLabel?: string; sublabel?: string };
@@ -269,9 +286,9 @@ export type EnhancedEditModalState = {
 };
 
 export const SECTION_ACCENT_COLORS = {
-  sprint: "#2563eb",
-  plan: "#7c3aed",
-  task: "#059669",
+  sprint: "#334155",
+  plan: "#334155",
+  task: "#334155",
 } as const;
 
 // New helper functions
@@ -323,7 +340,7 @@ export function groupItemsByType(
 
 /** Determine if a role can drag/edit timeline */
 export function canEditTimeline(role: string): boolean {
-  return role === "admin" || role === "fullstack" || role === "pm";
+  return role === "superadmin" || role === "admin" || role === "fullstack" || role === "pm";
 }
 
 /** Validate date range (startDate <= endDate) */

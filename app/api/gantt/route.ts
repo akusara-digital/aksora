@@ -2,12 +2,9 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { updateModuleRecord } from "@/lib/data";
-import { isPlatformSuperAdmin } from "@/lib/auth-core";
+import { getAccessScope } from "@/lib/data-helpers";
 
 type TimelineType = "sprint" | "plan" | "task";
-function getCompanyFilter(company: string, isAdmin: boolean) {
-  return isAdmin ? { clause: "", params: [] as string[] } : { clause: ` AND "company" = ?`, params: [company] };
-}
 
 export async function GET(request: Request) {
   const user = await getCurrentUser();
@@ -25,9 +22,9 @@ export async function GET(request: Request) {
   // "My items" filter
   const assigneeFilter = searchParams.get("assignee") || "";
 
-  const company = user.company || "";
-  const isAdmin = isPlatformSuperAdmin(user.role, company);
-  const { clause: andCompany, params: cp } = getCompanyFilter(company, isAdmin);
+  const scope = getAccessScope(user);
+  const andScope = scope.andWhere;
+  const cp = scope.params;
 
   // Use date range overlap if both start/end provided, otherwise fall back to year
   const useDateRange = rangeStart.length === 10 && rangeEnd.length === 10;
@@ -44,11 +41,11 @@ export async function GET(request: Request) {
     : `AND SUBSTR("startDate", 1, 4) = ?`;
   const planDateParams = useDateRange ? [rangeEnd, rangeStart] : [yearText];
 
-  // Task date filter (uses startDate/endDate)
+  // Task date filter (overlap with fallback endDate = startDate)
   const taskDateClause = useDateRange
-    ? `AND "startDate" >= ? AND "endDate" <= ?`
+    ? `AND "startDate" <= ? AND COALESCE(NULLIF("endDate", ''), "startDate") >= ?`
     : `AND SUBSTR("startDate", 1, 4) = ?`;
-  const taskDateParams = useDateRange ? [rangeStart, rangeEnd] : [yearText];
+  const taskDateParams = useDateRange ? [rangeEnd, rangeStart] : [yearText];
 
   // Assignee filter clauses
   const planAssigneeClause = assigneeFilter ? ` AND "assignee" = ?` : "";
@@ -63,7 +60,7 @@ export async function GET(request: Request) {
        WHERE COALESCE("startDate", '') != ''
          AND COALESCE("endDate", '') != ''
          ${sprintDateClause}
-         ${andCompany}
+         ${andScope}
        ORDER BY "startDate" ASC`,
       [...sprintDateParams, ...cp]
     ) as Promise<Array<Record<string, unknown>>>,
@@ -75,7 +72,7 @@ export async function GET(request: Request) {
          AND "deletedAt" IS NULL
          ${planDateClause}
          ${planAssigneeClause}
-         ${andCompany}
+         ${andScope}
        ORDER BY "startDate" ASC`,
       [...planDateParams, ...planAssigneeParams, ...cp]
     ) as Promise<Array<Record<string, unknown>>>,
@@ -86,7 +83,7 @@ export async function GET(request: Request) {
          AND "deletedAt" IS NULL
          ${taskDateClause}
          ${taskAssigneeClause}
-         ${andCompany}
+         ${andScope}
        ORDER BY "startDate" ASC`,
       [...taskDateParams, ...taskAssigneeParams, ...cp]
     ) as Promise<Array<Record<string, unknown>>>,
@@ -115,14 +112,14 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Start date must be on or before end date" }, { status: 400 });
   }
 
-  const company = user.company || "";
-  const isAdmin = isPlatformSuperAdmin(user.role, company);
-  const { clause: andCompany, params: cp } = getCompanyFilter(company, isAdmin);
+  const scope = getAccessScope(user);
+  const andScope = scope.andWhere;
+  const cp = scope.params;
   const table = type === "sprint" ? "Sprint" : type === "plan" ? "TestPlan" : "Task";
 
   try {
     const row = await db.get(
-      `SELECT * FROM "${table}" WHERE "id" = CAST(? AS INTEGER)${andCompany} LIMIT 1`,
+      `SELECT * FROM "${table}" WHERE "id" = CAST(? AS INTEGER)${andScope} LIMIT 1`,
       [id, ...cp]
     ) as Record<string, unknown> | undefined;
 

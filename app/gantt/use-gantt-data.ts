@@ -49,13 +49,13 @@ export function useGanttDerivedData({
     if (!data) return [];
     const result: GanttItem[] = [];
     if (filter !== "plan" && filter !== "task") {
-      for (const s of data.sprints) { if (!s.startDate || !s.endDate) continue; result.push({ id: s.id, label: s.name, sublabel: s.goal, startDate: s.startDate, endDate: s.endDate, status: s.status, type: "sprint", color: STATUS_COLORS[s.status] ?? "#94a3b8" }); }
+      for (const s of data.sprints) { if (!s.startDate || !s.endDate) continue; result.push({ id: s.id, label: s.name, sublabel: s.goal, startDate: s.startDate, endDate: s.endDate, status: s.status, type: "sprint", color: STATUS_COLORS[s.status] ?? "#475569" }); }
     }
     if (filter !== "sprint" && filter !== "task") {
-      for (const p of data.plans) { if (!p.startDate || !p.endDate) continue; result.push({ id: p.id, label: p.title, sublabel: p.project, relatedSprint: p.sprint, owner: p.assignee, startDate: p.startDate, endDate: p.endDate, status: p.status, type: "plan", color: STATUS_COLORS[p.status] ?? "#94a3b8" }); }
+      for (const p of data.plans) { if (!p.startDate || !p.endDate) continue; result.push({ id: p.id, label: p.title, sublabel: p.project, relatedSprint: p.sprint, owner: p.assignee, startDate: p.startDate, endDate: p.endDate, status: p.status, type: "plan", color: STATUS_COLORS[p.status] ?? "#475569" }); }
     }
     if (filter !== "sprint" && filter !== "plan") {
-      for (const t of data.tasks) { if (!t.startDate) continue; result.push({ id: t.id, label: t.title, sublabel: t.project, owner: t.assignee, startDate: t.startDate, endDate: t.endDate || t.startDate, status: t.status, type: "task", color: STATUS_COLORS[t.status] ?? "#94a3b8" }); }
+      for (const t of data.tasks) { if (!t.startDate) continue; result.push({ id: t.id, label: t.title, sublabel: t.project, owner: t.assignee, startDate: t.startDate, endDate: t.endDate || t.startDate, status: t.status, type: "task", color: STATUS_COLORS[t.status] ?? "#475569" }); }
     }
     return result.sort((a, b) => a.startDate.localeCompare(b.startDate));
   }, [data, filter]);
@@ -148,7 +148,7 @@ export function useGanttDerivedData({
       const right = Math.min(totalCols * 2, e + 1) * dayPx;
       const width = Math.max(dayPx, right - left);
       const actualRow = itemRowOffsets[idx] ?? idx;
-      return { item, idx, left, right, width, top: actualRow * ROW_H + 10, centerY: actualRow * ROW_H + ROW_H / 2 };
+      return { item, idx, left, right, width, top: actualRow * ROW_H + 9, centerY: actualRow * ROW_H + ROW_H / 2 };
     });
   }, [dayPx, timelineRows, totalCols, viewStart, itemRowOffsets, dragPreview]);
 
