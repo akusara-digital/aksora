@@ -126,7 +126,7 @@ export async function getModuleRows(module: ModuleKey, limit?: number) {
       // Admin sees all company data, regular user sees only their own
       const userFilter = isAdmin || isWsAdmin ? "" : ' AND "assignee" = ?';
       const userParams = isAdmin || isWsAdmin ? [] : [String(currentUser?.name ?? "").trim()];
-      return await selectAll(`SELECT "id", "uuid", "company", "publicToken", "date", "startTime", "endTime", "durationMinutes", "category", "project", "description", "output", "notes", "assignee", "sortOrder", "createdAt", "updatedAt", "deletedAt" FROM "WorkLog" WHERE "deletedAt" IS NULL ${andWhere}${userFilter} ORDER BY "createdAt" DESC, "id" DESC`, [...qParams, ...userParams]);
+      return await selectAll(`SELECT "id", "uuid", "company", "publicToken", "date", "startTime", "endTime", "durationMinutes", "category", "project", "description", "output", "notes", "assignee", "sortOrder", "createdAt", "updatedAt", "deletedAt" FROM "WorkLog" WHERE "deletedAt" IS NULL ${andWhere}${userFilter} ORDER BY "date" DESC, CASE WHEN "startTime" IS NULL OR "startTime" = '' THEN 1 ELSE 0 END, "startTime" ASC, "createdAt" DESC, "id" DESC`, [...qParams, ...userParams]);
     }
     default:
       return [];
@@ -151,17 +151,17 @@ const SORTABLE_COLUMNS: Record<string, string[]> = {
 
 const DEFAULT_ORDER: Record<string, string> = {
   "test-plans": '"createdAt" DESC, "id" DESC',
-  "test-sessions": '"createdAt" DESC, "id" DESC',
+  "test-sessions": '"date" DESC, "createdAt" DESC, "id" DESC',
   "test-cases": '"createdAt" DESC, "id" DESC',
   "bugs": '"createdAt" DESC, "id" DESC',
   "tasks": '"createdAt" DESC, "id" DESC',
   "test-suites": '"createdAt" DESC, "id" DESC',
   "assignees": '"createdAt" DESC, "id" DESC',
-  "meeting-notes": '"createdAt" DESC, "id" DESC',
+  "meeting-notes": '"date" DESC, "createdAt" DESC, "id" DESC',
   "users": '"createdAt" DESC, "id" DESC',
   "sprints": '"createdAt" DESC, "id" DESC',
-  "deployments": '"createdAt" DESC, "id" DESC',
-  "work-logs": '"createdAt" DESC, "id" DESC',
+  "deployments": '"date" DESC, "createdAt" DESC, "id" DESC',
+  "work-logs": '"date" DESC, CASE WHEN "startTime" IS NULL OR "startTime" = \'\' THEN 1 ELSE 0 END, "startTime" ASC, "createdAt" DESC, "id" DESC',
 };
 
 function buildOrderClause(module: string, sortBy?: string, sortDir?: "asc" | "desc"): string {
