@@ -13,6 +13,8 @@ import {
   PlayCircle,
   Gear,
   ClockCountdown,
+  NotePencil,
+  LockKey,
   ChartLineUp,
   ShieldCheck,
   Database,
@@ -56,6 +58,8 @@ export function getGroups(t: Dictionary["sidebar"]): SidebarGroup[] {
         { href: "/tasks", label: t.tasks || t.tasksAndSprints || "Tasks", icon: Kanban },
         { href: "/bugs", label: t.bugs || t.bugsAndIssues || "Bugs", icon: Bug },
         { href: "/work-logs", label: t.dailyWork || t.workLog || "Daily Work", icon: ClockCountdown },
+        { href: "/notes", label: t.notes || "Notes", icon: NotePencil },
+        { href: "/vault", label: "Password Vault", icon: LockKey },
       ],
     },
     {
@@ -89,6 +93,8 @@ const FULL_ROLE_MENU = [
   "/tasks",
   "/bugs",
   "/work-logs",
+  "/notes",
+  "/vault",
   "/reports",
   "/weekly-report",
   "/settings",
@@ -102,6 +108,8 @@ const DEV_ROLE_MENU = [
   "/tasks",
   "/bugs",
   "/work-logs",
+  "/notes",
+  "/vault",
   "/reports",
   "/weekly-report",
   "/settings",
@@ -226,12 +234,8 @@ export function SidebarNavItem({
     item.href === "/work-logs" &&
     (pathname === "/work-logs" ||
       pathname.startsWith("/work-logs/") ||
-      pathname === "/notes" ||
-      pathname.startsWith("/notes/") ||
       pathname === "/meeting-notes" ||
-      pathname.startsWith("/meeting-notes/") ||
-      pathname === "/vault" ||
-      pathname.startsWith("/vault/"));
+      pathname.startsWith("/meeting-notes/"));
 
   const isSettingsGroup =
     item.href === "/settings" &&

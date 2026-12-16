@@ -111,18 +111,31 @@ describe("Sidebar", () => {
     expect(html).not.toMatch(/href="\/my-work"[^>]*bg-sky-50/);
   });
 
-  it("highlights Daily Work when on child routes /notes, /meeting-notes, or /vault", () => {
-    for (const path of ["/notes", "/meeting-notes", "/vault"]) {
-      mocks.pathname = path;
-      const html = renderToStaticMarkup(
-        <Sidebar collapsed={false} onToggle={() => {}} userRole="admin" />,
-      );
-      expect(html).toMatch(/href="\/work-logs"[^>]*bg-sky-50/);
-    }
+  it("highlights Daily Work on /meeting-notes, Notes on /notes, and Password Vault on /vault", () => {
+    mocks.pathname = "/meeting-notes";
+    let html = renderToStaticMarkup(
+      <Sidebar collapsed={false} onToggle={() => {}} userRole="admin" />,
+    );
+    expect(html).toMatch(/href="\/work-logs"[^>]*bg-sky-50/);
+
+    mocks.pathname = "/notes";
+    html = renderToStaticMarkup(
+      <Sidebar collapsed={false} onToggle={() => {}} userRole="admin" />,
+    );
+    expect(html).toMatch(/href="\/notes"[^>]*bg-sky-50/);
+    expect(html).not.toMatch(/href="\/work-logs"[^>]*bg-sky-50/);
+
+    mocks.pathname = "/vault";
+    html = renderToStaticMarkup(
+      <Sidebar collapsed={false} onToggle={() => {}} userRole="admin" />,
+    );
+    expect(html).toMatch(/href="\/vault"[^>]*bg-sky-50/);
+    expect(html).not.toMatch(/href="\/work-logs"[^>]*bg-sky-50/);
+
     mocks.pathname = "/test-execution/session-1";
   });
 
-  it("organizes main nav into a Dashboard shortcut + 5 structured groups (10 items)", () => {
+  it("organizes main nav into a Dashboard shortcut + 5 structured groups (12 items)", () => {
     const mockDict = {
       dashboard: "Dashboard",
       mySpace: "MY SPACE",
@@ -164,6 +177,8 @@ describe("Sidebar", () => {
       "/tasks",
       "/bugs",
       "/work-logs",
+      "/notes",
+      "/vault",
     ]);
 
     // Group 4: Reports
@@ -187,7 +202,7 @@ describe("Sidebar", () => {
       ...footerItems.map((i) => i.href),
     ];
     expect(allHrefs.length).toBe(new Set(allHrefs).size);
-    expect(allHrefs.length).toBe(10);
+    expect(allHrefs.length).toBe(12);
   });
 
   it("exposes Settings group to all roles (including non-admin QA/FE)", () => {
