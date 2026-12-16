@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { Sparkle, UploadSimple, CheckCircle, XCircle, WarningCircle, DeviceMobile, DeviceTablet, Desktop } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { toast } from "@/components/ui/toast";
+import { compressImageToWebp, uploadCompressedDataUrl } from "@/lib/image-compress";
 import type { VisionTestResult } from "@/lib/ai-vision-test";
 
 type AiVisionInspectorProps = {
@@ -41,6 +42,19 @@ export function AiVisionInspector({
     return null;
   });
 
+  const attachImageFile = async (file: File, source: "paste" | "upload") => {
+    try {
+      const compressed = await compressImageToWebp(file, { maxDimension: 1600, quality: 0.82 });
+      const uploadedUrl = await uploadCompressedDataUrl(compressed.dataUrl, file.name);
+      setImageBase64(uploadedUrl);
+      if (source === "paste") {
+        toast("Screenshot pasted from clipboard", "info");
+      }
+    } catch {
+      toast("Failed to process screenshot", "error");
+    }
+  };
+
   // Support paste from clipboard (Ctrl+V) anywhere while this component is visible
   useEffect(() => {
     const handlePaste = (e: ClipboardEvent) => {
@@ -50,13 +64,7 @@ export function AiVisionInspector({
         if (item.type.startsWith("image/")) {
           const file = item.getAsFile();
           if (file) {
-            const reader = new FileReader();
-            reader.onload = (event) => {
-              const b64 = event.target?.result as string;
-              if (b64) setImageBase64(b64);
-            };
-            reader.readAsDataURL(file);
-            toast("Screenshot pasted from clipboard", "info");
+            void attachImageFile(file, "paste");
             break;
           }
         }
@@ -69,12 +77,8 @@ export function AiVisionInspector({
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const b64 = event.target?.result as string;
-      if (b64) setImageBase64(b64);
-    };
-    reader.readAsDataURL(file);
+    void attachImageFile(file, "upload");
+    e.target.value = "";
   };
 
   const runAnalysis = async () => {

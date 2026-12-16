@@ -14,7 +14,7 @@ import { isAiConfigured, getActiveAiCredentials } from "@/lib/ai-keys";
 import { AiUnconfiguredModal } from "@/components/shared/ai-unconfigured-modal";
 import { toast } from "@/components/ui/toast";
 import { humanizeErrorMessage } from "@/lib/error-utils";
-import { compressImageToWebp } from "@/lib/image-compress";
+import { compressImageToWebp, uploadCompressedDataUrl } from "@/lib/image-compress";
 import { validateProjectSelection } from "@/lib/project-utils";
 import { ProjectRequiredBanner } from "@/components/projects/project-required-banner";
 import { AiDraftRestoredBanner } from "@/components/shared/ai-draft-restored-banner";
@@ -144,14 +144,17 @@ export function AiTestCaseAgentContent({
       toast(`Maximum ${MAX_IMAGES} images allowed. Extra images were skipped.`, "warning");
     }
     try {
-      const compressedList = await Promise.all(
-        accepted.map((file) => compressImageToWebp(file, { maxDimension: 1600, quality: 0.82 })),
+      const uploadedUrls = await Promise.all(
+        accepted.map(async (file) => {
+          const compressed = await compressImageToWebp(file, { maxDimension: 1600, quality: 0.82 });
+          return uploadCompressedDataUrl(compressed.dataUrl, file.name);
+        }),
       );
-      const next = [...images, ...compressedList.map((c) => c.dataUrl)].slice(0, MAX_IMAGES);
+      const next = [...images, ...uploadedUrls].slice(0, MAX_IMAGES);
       setImages(next);
       syncSessionImages(next);
       toast(
-        compressedList.length === 1 ? "Screenshot attached" : `${compressedList.length} screenshots attached`,
+        uploadedUrls.length === 1 ? "Screenshot attached" : `${uploadedUrls.length} screenshots attached`,
         "success",
       );
     } catch {
