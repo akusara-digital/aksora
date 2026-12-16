@@ -36,7 +36,7 @@ export async function getMyWorkItems(userId: number, userName: string, userEmail
      WHERE "deletedAt" IS NULL
        AND ("assignee" = ? OR "assignee" = ?)
        AND "workspaceId" = ANY(?::int[])
-     ORDER BY "updatedAt" DESC
+     ORDER BY "createdAt" DESC, "id" DESC
      LIMIT 50`,
     [assigneeName, userEmail || assigneeName, workspaceIds],
   );
@@ -56,7 +56,7 @@ export async function getMyWorkItems(userId: number, userName: string, userEmail
      WHERE "deletedAt" IS NULL
        AND ("suggestedDev" = ? OR "suggestedDev" = ?)
        AND "workspaceId" = ANY(?::int[])
-     ORDER BY "updatedAt" DESC
+     ORDER BY "createdAt" DESC, "id" DESC
      LIMIT 50`,
     [assigneeName, userEmail || assigneeName, workspaceIds],
   );
@@ -86,7 +86,12 @@ export async function getMyWorkItems(userId: number, userName: string, userEmail
       href: `/api/auth/workspace/redirect?workspaceName=${encodeURIComponent(row.company)}&to=${encodeURIComponent(`/bugs?view=${row.publicToken || row.id}`)}`,
       createdAt: row.createdAt ? String(row.createdAt) : undefined,
     })),
-  ].sort((a, b) => a.workspace.localeCompare(b.workspace) || a.type.localeCompare(b.type));
+  ].sort((a, b) => {
+    const timeA = a.createdAt ? Date.parse(a.createdAt) || 0 : 0;
+    const timeB = b.createdAt ? Date.parse(b.createdAt) || 0 : 0;
+    if (timeB !== timeA) return timeB - timeA;
+    return b.id - a.id;
+  });
 }
 
 export async function getTodayWorkLogStats(

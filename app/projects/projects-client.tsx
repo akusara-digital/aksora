@@ -26,6 +26,8 @@ import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { InlineAlert } from "@/components/ui/inline-alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
+import { ModulePagination } from "@/components/module/module-pagination";
+import { PAGE_SIZE } from "@/lib/pagination";
 import { formatDate, cn } from "@/lib/utils";
 
 interface ProjectItem {
@@ -50,6 +52,7 @@ export function ProjectsClient() {
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState<TabFilter>("active");
+  const [page, setPage] = useState(1);
   const [modalOpen, setModalOpen] = useState(false);
   const [membersProject, setMembersProject] = useState<ProjectItem | null>(null);
   const [editTarget, setEditTarget] = useState<ProjectItem | null>(null);
@@ -139,6 +142,13 @@ export function ProjectsClient() {
 
   const activeCount = projects.filter((p) => p.status !== "archived").length;
   const archivedCount = projects.filter((p) => p.status === "archived").length;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const paginatedProjects = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, tab]);
 
   return (
     <>
@@ -303,8 +313,9 @@ export function ProjectsClient() {
           </div>
         )
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((project) => {
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {paginatedProjects.map((project) => {
             const isArchived = project.status === "archived";
 
             return (
@@ -451,7 +462,17 @@ export function ProjectsClient() {
               </div>
             );
           })}
-        </div>
+          </div>
+          <ModulePagination
+            page={safePage}
+            totalPages={totalPages}
+            totalItems={filtered.length}
+            pageSize={PAGE_SIZE}
+            onPrev={() => setPage((p) => Math.max(1, p - 1))}
+            onNext={() => setPage((p) => Math.min(totalPages, p + 1))}
+            onGoToPage={(p) => setPage(p)}
+          />
+        </>
       )}
         </div>
       </section>

@@ -20,6 +20,8 @@ import { toast } from "@/components/ui/toast";
 import { InProgressCard, ReadyCard } from "./execution-run-card-items";
 import { ExecutionSuiteTable } from "./execution-suite-table";
 import { ExecutionSuiteKanban } from "./execution-suite-kanban";
+import { ModulePagination } from "@/components/module/module-pagination";
+import { PAGE_SIZE } from "@/lib/pagination";
 
 export type SuiteWithRun = {
   id: number;
@@ -78,6 +80,7 @@ export function ExecutionSuiteCards({
   const [selectedPlan, setSelectedPlan] = useState<string>("all");
   const [statusTab, setStatusTab] = useState<"all" | "in-progress" | "ready" | "completed">("all");
   const [viewMode, setViewMode] = useState<"table" | "kanban" | "cards">("table");
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     setSearch(initialSearch);
@@ -161,13 +164,24 @@ export function ExecutionSuiteCards({
     });
   }, [baseFilteredSuites, statusTab]);
 
+  const totalPages = Math.max(1, Math.ceil(filteredSuites.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const paginatedSuites = useMemo(
+    () => filteredSuites.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
+    [filteredSuites, safePage],
+  );
+
+  useEffect(() => {
+    setPage(1);
+  }, [selectedProject, selectedPlan, statusTab, search, viewMode]);
+
   const inProgressList = useMemo(
-    () => filteredSuites.filter((s) => s.lastRun?.status === "in-progress"),
-    [filteredSuites],
+    () => paginatedSuites.filter((s) => s.lastRun?.status === "in-progress"),
+    [paginatedSuites],
   );
   const readyList = useMemo(
-    () => filteredSuites.filter((s) => !s.lastRun || s.lastRun.status !== "in-progress"),
-    [filteredSuites],
+    () => paginatedSuites.filter((s) => !s.lastRun || s.lastRun.status !== "in-progress"),
+    [paginatedSuites],
   );
 
   const counts = useMemo(() => {
@@ -478,11 +492,22 @@ export function ExecutionSuiteCards({
           </button>
         </div>
       ) : viewMode === "table" ? (
-        <ExecutionSuiteTable
-          suites={filteredSuites}
-          creating={creating}
-          onStartRun={startNewRun}
-        />
+        <>
+          <ExecutionSuiteTable
+            suites={paginatedSuites}
+            creating={creating}
+            onStartRun={startNewRun}
+          />
+          <ModulePagination
+            page={safePage}
+            totalPages={totalPages}
+            totalItems={filteredSuites.length}
+            pageSize={PAGE_SIZE}
+            onPrev={() => setPage((p) => Math.max(1, p - 1))}
+            onNext={() => setPage((p) => Math.min(totalPages, p + 1))}
+            onGoToPage={(p) => setPage(p)}
+          />
+        </>
       ) : viewMode === "kanban" ? (
         <ExecutionSuiteKanban
           suites={filteredSuites}
@@ -528,6 +553,15 @@ export function ExecutionSuiteCards({
               </div>
             </section>
           )}
+          <ModulePagination
+            page={safePage}
+            totalPages={totalPages}
+            totalItems={filteredSuites.length}
+            pageSize={PAGE_SIZE}
+            onPrev={() => setPage((p) => Math.max(1, p - 1))}
+            onNext={() => setPage((p) => Math.min(totalPages, p + 1))}
+            onGoToPage={(p) => setPage(p)}
+          />
         </>
       )}
     </div>

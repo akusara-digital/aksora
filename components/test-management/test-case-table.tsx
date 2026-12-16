@@ -93,13 +93,17 @@ export function getCaseSortValue(value: string) {
 }
 
 export function compareTestCases(a: TestCase, b: TestCase) {
+  const idDiff = (Number(b.id) || 0) - (Number(a.id) || 0);
+  if (idDiff !== 0) return idDiff;
   const aValue = getCaseSortValue(a.tcId);
   const bValue = getCaseSortValue(b.tcId);
-  if (aValue !== bValue) return aValue - bValue;
-  return String(a.tcId ?? "").localeCompare(String(b.tcId ?? ""), undefined, { numeric: true, sensitivity: "base" });
+  if (aValue !== bValue) return bValue - aValue;
+  return String(b.tcId ?? "").localeCompare(String(a.tcId ?? ""), undefined, { numeric: true, sensitivity: "base" });
 }
 
 export function compareSuiteGroups(a: SuiteGroup, b: SuiteGroup) {
+  const suiteIdDiff = (Number(b.suiteId) || 0) - (Number(a.suiteId) || 0);
+  if (suiteIdDiff !== 0) return suiteIdDiff;
   const aCase = a.cases[0];
   const bCase = b.cases[0];
   if (!aCase && !bCase) return a.suiteTitle.localeCompare(b.suiteTitle);

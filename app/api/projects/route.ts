@@ -34,7 +34,7 @@ export async function GET() {
         (SELECT COUNT(*) FROM "Task" t WHERE t."project" = p."name" AND t."deletedAt" IS NULL) as "taskCount"
        FROM "Project" p
        WHERE p."deletedAt" IS NULL${andWhere}
-       ORDER BY p."name" ASC`,
+       ORDER BY p."createdAt" DESC, p."id" DESC`,
       params,
     );
 

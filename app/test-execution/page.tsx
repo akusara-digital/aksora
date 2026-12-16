@@ -35,7 +35,7 @@ export default async function TestExecutionPage({
               (SELECT COUNT(*) FROM "TestCase" tc WHERE tc."testSuiteId" = CAST(s."id" AS TEXT) AND tc."deletedAt" IS NULL) as "caseCount"
        FROM "TestSuite" s
        WHERE s."status" != 'archived' AND s."deletedAt" IS NULL${companyFilter}
-       ORDER BY s."updatedAt" DESC`,
+       ORDER BY s."createdAt" DESC, s."id" DESC`,
       [...companyParams]
     ),
     db.query<Record<string, unknown>>(

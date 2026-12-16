@@ -1,7 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { ModulePagination } from "@/components/module/module-pagination";
+import { PAGE_SIZE } from "@/lib/pagination";
 import {
   Kanban,
   Bug,
@@ -49,6 +51,7 @@ function getStatusBadge(status: string) {
 export function MyWorkView({ items, todayMinutes, userName: _userName }: MyWorkViewProps) {
   const [activeTab, setActiveTab] = useState<"all" | "tasks" | "bugs">("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [page, setPage] = useState(1);
 
   const taskCount = items.filter((item) => item.type === "Task").length;
   const bugCount = items.filter((item) => item.type === "Bug").length;
@@ -69,6 +72,14 @@ export function MyWorkView({ items, todayMinutes, userName: _userName }: MyWorkV
       );
     });
   }, [items, activeTab, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const paginatedItems = filteredItems.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
+  useEffect(() => {
+    setPage(1);
+  }, [activeTab, searchQuery]);
 
   const targetMinutes = 480; // 8 hours daily target
   const targetPct = Math.min(100, Math.round((todayMinutes / targetMinutes) * 100));
@@ -239,7 +250,7 @@ export function MyWorkView({ items, todayMinutes, userName: _userName }: MyWorkV
             )}
           </div>
         ) : (
-          filteredItems.map((item) => (
+          paginatedItems.map((item) => (
             <div
               key={`${item.type}-${item.id}`}
               className="group bg-white border border-slate-200 hover:border-slate-300 rounded-lg p-4 shadow-sm transition hover:shadow-md flex items-center justify-between gap-4"
@@ -318,6 +329,16 @@ export function MyWorkView({ items, todayMinutes, userName: _userName }: MyWorkV
           ))
         )}
       </div>
+
+      <ModulePagination
+        page={safePage}
+        totalPages={totalPages}
+        totalItems={filteredItems.length}
+        pageSize={PAGE_SIZE}
+        onPrev={() => setPage((p) => Math.max(1, p - 1))}
+        onNext={() => setPage((p) => Math.min(totalPages, p + 1))}
+        onGoToPage={(p) => setPage(p)}
+      />
     </div>
   );
 }

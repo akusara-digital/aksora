@@ -19,6 +19,8 @@ import {
 } from "@/components/test-management/test-plan-kanban-board";
 import { TestPlanTable } from "@/components/test-management/test-plan-table";
 import { QuickTestPlanModal } from "@/components/test-management/quick-test-plan-modal";
+import { ModulePagination } from "@/components/module/module-pagination";
+import { PAGE_SIZE } from "@/lib/pagination";
 
 export interface TestPlanLibraryProps {
   plans: TestPlanItem[];
@@ -42,6 +44,7 @@ export function TestPlanLibrary({
   const [filterProject, setFilterProject] = useState(initialProject || ALL);
   const [filterStatus, setFilterStatus] = useState(ALL);
   const [viewMode, setViewMode] = useState<"table" | "kanban">("table");
+  const [page, setPage] = useState(1);
 
   // Modal states
   const [showModal, setShowModal] = useState(false);
@@ -69,6 +72,17 @@ export function TestPlanLibrary({
       return true;
     });
   }, [plans, filterProject, filterStatus, search]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredPlans.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const paginatedPlans = useMemo(
+    () => filteredPlans.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
+    [filteredPlans, safePage],
+  );
+
+  useEffect(() => {
+    setPage(1);
+  }, [filterProject, filterStatus, search]);
 
   const allProjects = useMemo(() => {
     const set = new Set<string>(projectOptions);
@@ -303,13 +317,24 @@ export function TestPlanLibrary({
           />
         </div>
       ) : (
-        <TestPlanTable
-          plans={filteredPlans}
-          onSelectPlan={(plan) => router.push(`/test-plans/${plan.publicToken || plan.id}`)}
-          onEditPlan={(plan) => handleOpenPlanModal(plan)}
-          onDeletePlan={handleDeletePlan}
-          onRunPlan={handleRunPlan}
-        />
+        <>
+          <TestPlanTable
+            plans={paginatedPlans}
+            onSelectPlan={(plan) => router.push(`/test-plans/${plan.publicToken || plan.id}`)}
+            onEditPlan={(plan) => handleOpenPlanModal(plan)}
+            onDeletePlan={handleDeletePlan}
+            onRunPlan={handleRunPlan}
+          />
+          <ModulePagination
+            page={safePage}
+            totalPages={totalPages}
+            totalItems={filteredPlans.length}
+            pageSize={PAGE_SIZE}
+            onPrev={() => setPage((p) => Math.max(1, p - 1))}
+            onNext={() => setPage((p) => Math.min(totalPages, p + 1))}
+            onGoToPage={(p) => setPage(p)}
+          />
+        </>
       )}
 
       {/* Quick Test Plan Modal (Dual-Mode: AI / Manual) */}

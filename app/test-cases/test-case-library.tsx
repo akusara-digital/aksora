@@ -27,6 +27,8 @@ import {
 import { SuiteSidebarList } from "@/components/test-management/suite-sidebar-list";
 import { TestCaseFilters } from "@/components/test-management/test-case-filters";
 import { TestCaseSuiteHeader } from "@/components/test-management/test-case-suite-header";
+import { ModulePagination } from "@/components/module/module-pagination";
+import { PAGE_SIZE } from "@/lib/pagination";
 
 type SuiteItem = {
   id: number;
@@ -68,6 +70,7 @@ export function TestCaseLibrary({
   const [planCases, setPlanCases] = useState<TestCase[] | null>(null);
   const [startingRun, setStartingRun] = useState(false);
   const [showSidebar, setShowSidebar] = useState(true);
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     try {
@@ -245,6 +248,14 @@ export function TestCaseLibrary({
       ? selected.filteredCases ?? selected.cases
       : selected.cases) ?? []
     : [];
+  const totalPages = Math.max(1, Math.ceil(displayCases.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const paginatedCases = displayCases.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
+  useEffect(() => {
+    setPage(1);
+  }, [selected?.key, filterProject, filterStatus, filterAssignee, search]);
+
   const suggestedTcId = `TC-${String((selected?.cases.length ?? 0) + 1).padStart(3, "0")}`;
 
   const allVisibleCases = useMemo(() => {
@@ -443,14 +454,25 @@ export function TestCaseLibrary({
                   ) : (
                     <div className="flex flex-1 flex-col overflow-hidden">
                       <TestCaseMobileCards
-                        displayCases={displayCases}
+                        displayCases={paginatedCases}
                         suiteAssignee={selected.suiteAssignee}
                       />
                       <div className="hidden flex-1 overflow-auto md:block">
                         <TestCaseTable
-                          displayCases={displayCases}
+                          displayCases={paginatedCases}
                           suiteAssignee={selected.suiteAssignee}
                           onCreateTestPlan={(selectedCases) => setPlanCases(selectedCases)}
+                        />
+                      </div>
+                      <div className="px-4 pb-4">
+                        <ModulePagination
+                          page={safePage}
+                          totalPages={totalPages}
+                          totalItems={displayCases.length}
+                          pageSize={PAGE_SIZE}
+                          onPrev={() => setPage((p) => Math.max(1, p - 1))}
+                          onNext={() => setPage((p) => Math.min(totalPages, p + 1))}
+                          onGoToPage={(p) => setPage(p)}
                         />
                       </div>
                     </div>

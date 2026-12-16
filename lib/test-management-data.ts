@@ -430,7 +430,7 @@ export async function getAllTestCasesWithSuite() {
       LEFT JOIN "TestSuite" ts ON (CAST(ts.id AS TEXT) = tc."testSuiteId" OR (ts."publicToken" != '' AND ts."publicToken" = tc."testSuiteId")) AND ts."deletedAt" IS NULL
       LEFT JOIN "TestPlan" tp ON (CAST(tp.id AS TEXT) = ts."testPlanId" OR (tp."publicToken" != '' AND tp."publicToken" = ts."testPlanId")) AND tp."deletedAt" IS NULL
      WHERE tc."deletedAt" IS NULL${tcWhere}
-     ORDER BY tc."testSuiteId" ASC, tc.id ASC`,
+     ORDER BY tc."createdAt" DESC, tc.id DESC`,
     scope.params,
   );
 
@@ -457,7 +457,7 @@ export async function getAllTestSuitesWithPlan() {
      FROM "TestSuite" ts
       LEFT JOIN "TestPlan" tp ON (CAST(tp.id AS TEXT) = ts."testPlanId" OR (tp."publicToken" != '' AND tp."publicToken" = ts."testPlanId")) AND tp."deletedAt" IS NULL
      WHERE ts."deletedAt" IS NULL${tsWhere}
-     ORDER BY ts.id DESC`,
+     ORDER BY ts."createdAt" DESC, ts.id DESC`,
     scope.params,
   );
 
@@ -483,7 +483,7 @@ export async function getTestPlansSummary() {
     `SELECT tp.id, tp.title, tp.project
      FROM "TestPlan" tp
      WHERE tp."deletedAt" IS NULL${tpWhere}
-     ORDER BY tp.id DESC`,
+     ORDER BY tp."createdAt" DESC, tp.id DESC`,
     scope.params,
   );
 
@@ -505,7 +505,7 @@ export async function getAllTestPlansWithStats() {
     `SELECT tp.id, tp.company, tp."publicToken", tp.title, tp.project, tp.sprint, tp.scope, tp.status, tp."startDate", tp."endDate", tp.assignee, tp.notes, tp."createdAt", tp."updatedAt"
      FROM "TestPlan" tp
      WHERE tp."deletedAt" IS NULL${tpWhere}
-     ORDER BY tp."updatedAt" DESC`,
+     ORDER BY tp."createdAt" DESC, tp.id DESC`,
     scope.params,
   );
 
