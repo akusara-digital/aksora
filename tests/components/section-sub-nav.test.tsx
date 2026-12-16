@@ -77,36 +77,12 @@ describe("SectionSubNav", () => {
     expect(html).toBe("");
   });
 
-  it("renders consolidated 3-hub Reports navigation tabs", () => {
+  it("hides Reports sub-tabs when REPORTS_EXTRA_SUB_TABS is disabled (single-page Reports)", () => {
+    currentPathname = "/weekly-report";
+    expect(renderToStaticMarkup(<SectionSubNav />)).toBe("");
+
     currentPathname = "/reports/test-coverage";
-    let html = renderToStaticMarkup(<SectionSubNav />);
-    expect(html).toContain("Weekly Report");
-    expect(html).toContain("Quality &amp; Coverage");
-    expect(html).toContain("Delivery &amp; Team");
-    expect(html).toContain('href="/weekly-report"');
-    expect(html).toContain('href="/reports/test-coverage"');
-    expect(html).toContain('href="/reports/sprint-burndown"');
-
-    // Consolidated tabs: sub-views and non-report items must not clutter top nav
-    expect(html).not.toContain('href="/deployments"');
-    expect(html).not.toContain('href="/reports/test-gap"');
-    expect(html).not.toContain('href="/reports/flaky-tests"');
-    expect(html).not.toContain('href="/reports/workload"');
-
-    // Test on another reports page (e.g. /reports/flaky-tests still renders the 3 hubs with Quality active)
-    currentPathname = "/reports/flaky-tests";
-    html = renderToStaticMarkup(<SectionSubNav />);
-    expect(html).toContain("Quality &amp; Coverage");
-    expect(html).toContain("Weekly Report");
-    expect(html).toContain("Delivery &amp; Team");
-
-    // Specifically test that Delivery & Team is solely active on /reports/sprint-burndown without dual-active bug
-    currentPathname = "/reports/sprint-burndown";
-    html = renderToStaticMarkup(<SectionSubNav />);
-    // Quality & Coverage should be inactive
-    expect(html).toContain('href="/reports/test-coverage" class="group flex cursor-pointer items-center gap-2 whitespace-nowrap rounded px-3 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 text-slate-600 hover:bg-slate-100 hover:text-slate-900"');
-    // Delivery & Team MUST be active
-    expect(html).toContain('href="/reports/sprint-burndown" class="group flex cursor-pointer items-center gap-2 whitespace-nowrap rounded px-3 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 bg-sky-50 font-semibold text-sky-700 shadow-xs"');
+    expect(renderToStaticMarkup(<SectionSubNav />)).toBe("");
   });
 
   it("returns null on standalone pages like /dashboard or /projects", () => {

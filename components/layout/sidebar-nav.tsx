@@ -65,7 +65,7 @@ export function getGroups(t: Dictionary["sidebar"]): SidebarGroup[] {
     {
       title: t.groupReportsAnalytics || t.groupReports || "Reports",
       items: [
-        { href: "/weekly-report", label: t.weeklyReport || t.report || "Weekly Report", icon: ChartLineUp },
+        { href: "/weekly-report", label: "Reports", icon: ChartLineUp },
       ],
     },
     {

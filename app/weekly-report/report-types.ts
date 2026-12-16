@@ -1,6 +1,20 @@
+export type WorkLogProjectSummary = {
+  project: string;
+  totalMinutes: number;
+  entriesCount: number;
+  daysCount: number;
+  sharePercent: number;
+  highlights: string[];
+};
+
 export type WeeklyReportData = {
   period: { from: string; to: string };
+  projectFilter?: string;
+  availableProjects?: string[];
   summary: {
+    totalWorkMinutes?: number;
+    totalWorkEntries?: number;
+    workingDays?: number;
     newBugs: number;
     closedBugs: number;
     openBugs: number;
@@ -8,9 +22,11 @@ export type WeeklyReportData = {
     doneTasks: number;
     openTasks: number;
     sessions: number;
+    testCasesCreated?: number;
     testCasesRun: number;
     passRate: number | null;
   };
+  workLogByProject?: WorkLogProjectSummary[];
   newBugs: Array<{
     id: number;
     code: string;
@@ -19,6 +35,7 @@ export type WeeklyReportData = {
     priority: string;
     project: string;
     status: string;
+    externalTicket?: string;
   }>;
   closedBugs: Array<{
     id: number;
@@ -33,6 +50,7 @@ export type WeeklyReportData = {
     priority: string;
     status: string;
     project: string;
+    assignee?: string;
   }>;
   bugsBySeverity: Array<{ name: string; count: number }>;
   bugsByProject: Array<{ name: string; count: number }>;

@@ -82,11 +82,11 @@ const SUB_NAV_GROUPS: SubNavGroup[] = [
       { href: "/gantt", label: "Gantt Timeline", icon: Rows },
     ],
   },
-  // 4. Reports (Consolidated to 3 focused hubs: Weekly Report, Quality & Coverage, Delivery & Team)
+  // 4. Reports (Single unified page by default; sub-tabs gated behind UI_FLAGS.REPORTS_EXTRA_SUB_TABS)
   {
     match: (p) =>
-      p.startsWith("/reports") ||
-      p.startsWith("/weekly-report"),
+      UI_FLAGS.REPORTS_EXTRA_SUB_TABS &&
+      (p.startsWith("/reports") || p.startsWith("/weekly-report")),
     tabs: [
       {
         href: "/weekly-report",

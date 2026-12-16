@@ -24,4 +24,6 @@ export const UI_FLAGS = {
   TEST_RUNS_KPI_HEADER: false,
   /** #10 Show "Try Other Apps" (BugSnap) & Language switcher in sidebar footer */
   SIDEBAR_SISTER_APPS_AND_LANG: false,
+  /** #11 Show extra Reports sub-tabs (Quality & Coverage, Delivery & Team) */
+  REPORTS_EXTRA_SUB_TABS: false,
 } as const;
