@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { CustomSelect } from "@/components/ui/custom-select";
 import {
@@ -20,6 +20,7 @@ import {
 import { TestPlanTable } from "@/components/test-management/test-plan-table";
 import { QuickTestPlanModal } from "@/components/test-management/quick-test-plan-modal";
 import { ModulePagination } from "@/components/module/module-pagination";
+import { readUrlPage, readUrlParam, useSyncUrlParams } from "@/hooks/use-url-query-sync";
 import { PAGE_SIZE } from "@/lib/pagination";
 
 export interface TestPlanLibraryProps {
@@ -45,6 +46,19 @@ export function TestPlanLibrary({
   const [filterStatus, setFilterStatus] = useState(ALL);
   const [viewMode, setViewMode] = useState<"table" | "kanban">("table");
   const [page, setPage] = useState(1);
+  const hydratedRef = useRef(false);
+
+  useEffect(() => {
+    const urlProject = readUrlParam("project", "");
+    if (urlProject && !initialProject) setFilterProject(urlProject);
+    const urlStatus = readUrlParam("status", ALL);
+    if (urlStatus !== ALL) setFilterStatus(urlStatus);
+    const urlView = readUrlParam("view", "table");
+    if (urlView === "kanban") setViewMode("kanban");
+    setPage(readUrlPage());
+    hydratedRef.current = true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Modal states
   const [showModal, setShowModal] = useState(false);
@@ -81,8 +95,19 @@ export function TestPlanLibrary({
   );
 
   useEffect(() => {
+    if (!hydratedRef.current) return;
     setPage(1);
   }, [filterProject, filterStatus, search]);
+
+  useSyncUrlParams(
+    {
+      project: filterProject,
+      status: filterStatus,
+      view: viewMode,
+      page: safePage,
+    },
+    { project: ALL, status: ALL, view: "table", page: 1 },
+  );
 
   const allProjects = useMemo(() => {
     const set = new Set<string>(projectOptions);
@@ -320,6 +345,7 @@ export function TestPlanLibrary({
         <>
           <TestPlanTable
             plans={paginatedPlans}
+            pageOffset={(safePage - 1) * PAGE_SIZE}
             onSelectPlan={(plan) => router.push(`/test-plans/${plan.publicToken || plan.id}`)}
             onEditPlan={(plan) => handleOpenPlanModal(plan)}
             onDeletePlan={handleDeletePlan}

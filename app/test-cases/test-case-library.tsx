@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useRef, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
   Checks,
@@ -28,6 +28,7 @@ import { SuiteSidebarList } from "@/components/test-management/suite-sidebar-lis
 import { TestCaseFilters } from "@/components/test-management/test-case-filters";
 import { TestCaseSuiteHeader } from "@/components/test-management/test-case-suite-header";
 import { ModulePagination } from "@/components/module/module-pagination";
+import { readUrlPage, readUrlParam, useSyncUrlParams } from "@/hooks/use-url-query-sync";
 import { PAGE_SIZE } from "@/lib/pagination";
 
 type SuiteItem = {
@@ -71,6 +72,21 @@ export function TestCaseLibrary({
   const [startingRun, setStartingRun] = useState(false);
   const [showSidebar, setShowSidebar] = useState(true);
   const [page, setPage] = useState(1);
+  const hydratedRef = useRef(false);
+
+  useEffect(() => {
+    const urlStatus = readUrlParam("status", ALL);
+    if (urlStatus !== ALL) setFilterStatus(urlStatus);
+    const urlProject = readUrlParam("project", "");
+    if (urlProject && !initialProject) setFilterProject(urlProject);
+    const urlSuite = readUrlParam("suite", "");
+    if (urlSuite) setSelectedKey(urlSuite);
+    const urlView = readUrlParam("view", "");
+    if (urlView === "kanban") setViewMode("kanban");
+    setPage(readUrlPage());
+    hydratedRef.current = true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     try {
@@ -253,8 +269,20 @@ export function TestCaseLibrary({
   const paginatedCases = displayCases.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   useEffect(() => {
+    if (!hydratedRef.current) return;
     setPage(1);
   }, [selected?.key, filterProject, filterStatus, filterAssignee, search]);
+
+  useSyncUrlParams(
+    {
+      project: filterProject,
+      status: filterStatus,
+      suite: selectedKey || "",
+      view: viewMode,
+      page: safePage,
+    },
+    { project: ALL, status: ALL, suite: "", view: "table", page: 1 },
+  );
 
   const suggestedTcId = `TC-${String((selected?.cases.length ?? 0) + 1).padStart(3, "0")}`;
 

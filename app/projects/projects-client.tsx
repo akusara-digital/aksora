@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   FolderSimple,
@@ -27,6 +27,8 @@ import { InlineAlert } from "@/components/ui/inline-alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { ModulePagination } from "@/components/module/module-pagination";
+import { EmptyState } from "@/components/shared/empty-state";
+import { readUrlPage, readUrlParam, useSyncUrlParams } from "@/hooks/use-url-query-sync";
 import { PAGE_SIZE } from "@/lib/pagination";
 import { formatDate, cn } from "@/lib/utils";
 
@@ -53,6 +55,16 @@ export function ProjectsClient() {
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState<TabFilter>("active");
   const [page, setPage] = useState(1);
+  const hydratedRef = useRef(false);
+
+  useEffect(() => {
+    const urlTab = readUrlParam("tab", "active");
+    if (urlTab === "archived" || urlTab === "all") setTab(urlTab);
+    const urlQ = readUrlParam("q", "");
+    if (urlQ) setSearch(urlQ);
+    setPage(readUrlPage());
+    hydratedRef.current = true;
+  }, []);
   const [modalOpen, setModalOpen] = useState(false);
   const [membersProject, setMembersProject] = useState<ProjectItem | null>(null);
   const [editTarget, setEditTarget] = useState<ProjectItem | null>(null);
@@ -147,8 +159,14 @@ export function ProjectsClient() {
   const paginatedProjects = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   useEffect(() => {
+    if (!hydratedRef.current) return;
     setPage(1);
   }, [search, tab]);
+
+  useSyncUrlParams(
+    { tab, q: search.trim(), page: safePage },
+    { tab: "active", q: "", page: 1 },
+  );
 
   return (
     <>
@@ -279,38 +297,37 @@ export function ProjectsClient() {
         </div>
       ) : filtered.length === 0 ? (
         projects.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 bg-white p-12 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 mb-4">
-              <FolderSimplePlus size={28} weight="bold" />
-            </div>
-            <h3 className="text-base font-bold text-slate-900">No projects yet</h3>
-            <p className="mt-1.5 max-w-sm text-xs text-slate-500">
-              Projects are the root parent for everything: test plans, test suites, sprint tasks, and bugs. Create your first project to get started.
-            </p>
-            <button
-              type="button"
-              onClick={() => setModalOpen(true)}
-              className="mt-6 inline-flex h-9 items-center gap-1.5 rounded-md bg-blue-600 px-4 text-xs font-bold text-white shadow-xs transition hover:bg-blue-700"
-            >
-              <Plus size={14} weight="bold" />
-              Create First Project
-            </button>
-          </div>
-        ) : (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white p-8 text-center">
-            <p className="text-xs font-medium text-slate-600">
-              No {tab !== "all" ? tab : ""} projects found {search ? `matching "${search}"` : ""}.
-            </p>
-            {search && (
+          <EmptyState
+            icon={<FolderSimplePlus size={24} weight="bold" />}
+            title="No projects yet"
+            description="Projects are the root parent for everything: test plans, test suites, sprint tasks, and bugs. Create your first project to get started."
+            action={
               <button
                 type="button"
-                onClick={() => setSearch("")}
-                className="mt-2 text-xs font-semibold text-blue-600 hover:underline"
+                onClick={() => setModalOpen(true)}
+                className="inline-flex h-8 items-center gap-1.5 rounded-md bg-blue-600 px-3.5 text-xs font-bold text-white shadow-xs transition hover:bg-blue-700 cursor-pointer"
               >
-                Clear search
+                <Plus size={14} weight="bold" />
+                Create First Project
               </button>
-            )}
-          </div>
+            }
+          />
+        ) : (
+          <EmptyState
+            icon={<FolderSimple size={24} weight="bold" />}
+            title={`No ${tab !== "all" ? tab : ""} projects found${search ? ` matching "${search}"` : ""}`}
+            action={
+              search ? (
+                <button
+                  type="button"
+                  onClick={() => setSearch("")}
+                  className="inline-flex h-8 items-center rounded-md border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
+                >
+                  Clear search
+                </button>
+              ) : undefined
+            }
+          />
         )
       ) : (
         <>

@@ -15,23 +15,26 @@ export interface ExecutionSuiteTableProps {
   suites: SuiteWithRun[];
   creating: number | null;
   onStartRun: (suite: SuiteWithRun) => void;
+  pageOffset?: number;
 }
 
 export function ExecutionSuiteTable({
   suites,
   creating,
   onStartRun,
+  pageOffset = 0,
 }: ExecutionSuiteTableProps) {
   if (suites.length === 0) {
     return null;
   }
 
   return (
-    <div className="overflow-hidden rounded-lg border border-gray-200/80 bg-white shadow-2xs">
+    <div className="overflow-hidden border border-gray-200 bg-white">
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs text-gray-700">
-          <thead className="border-b border-gray-200/80 bg-gray-50/75 text-[11px] font-bold uppercase tracking-wider text-gray-500">
+        <table className="w-full text-left text-sm text-gray-700">
+          <thead className="border-b border-gray-200 bg-gray-50/70 text-[11px] font-bold uppercase tracking-wider text-gray-500">
             <tr>
+              <th scope="col" className="w-12 px-4 py-3 text-center">No.</th>
               <th scope="col" className="px-4 py-3">Suite Name</th>
               <th scope="col" className="px-4 py-3">Project / Plan</th>
               <th scope="col" className="px-3 py-3 text-center">Cases</th>
@@ -42,7 +45,7 @@ export function ExecutionSuiteTable({
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
-            {suites.map((suite) => {
+            {suites.map((suite, idx) => {
               const run = suite.lastRun;
               const isRunning = run?.status === "in-progress";
               const isCompleted = run?.status === "completed";
@@ -57,6 +60,9 @@ export function ExecutionSuiteTable({
                   key={suite.id}
                   className="transition-colors hover:bg-gray-50/60"
                 >
+                  <td className="px-4 py-3.5 text-center text-xs font-medium text-gray-500">
+                    {pageOffset + idx + 1}
+                  </td>
                   {/* Suite Name */}
                   <td className="px-4 py-3.5">
                     <Link

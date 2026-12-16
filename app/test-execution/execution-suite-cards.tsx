@@ -15,12 +15,14 @@ import {
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import { toast } from "@/components/ui/toast";
 import { InProgressCard, ReadyCard } from "./execution-run-card-items";
 import { ExecutionSuiteTable } from "./execution-suite-table";
 import { ExecutionSuiteKanban } from "./execution-suite-kanban";
 import { ModulePagination } from "@/components/module/module-pagination";
+import { EmptyState } from "@/components/shared/empty-state";
+import { readUrlPage, readUrlParam, useSyncUrlParams } from "@/hooks/use-url-query-sync";
 import { PAGE_SIZE } from "@/lib/pagination";
 
 export type SuiteWithRun = {
@@ -81,6 +83,22 @@ export function ExecutionSuiteCards({
   const [statusTab, setStatusTab] = useState<"all" | "in-progress" | "ready" | "completed">("all");
   const [viewMode, setViewMode] = useState<"table" | "kanban" | "cards">("table");
   const [page, setPage] = useState(1);
+  const hydratedRef = useRef(false);
+
+  useEffect(() => {
+    const urlProject = readUrlParam("project", "all");
+    if (urlProject !== "all") setSelectedProject(urlProject);
+    const urlPlan = readUrlParam("plan", "all");
+    if (urlPlan !== "all") setSelectedPlan(urlPlan);
+    const urlStatus = readUrlParam("status", "all");
+    if (urlStatus === "in-progress" || urlStatus === "ready" || urlStatus === "completed") {
+      setStatusTab(urlStatus);
+    }
+    const urlView = readUrlParam("view", "table");
+    if (urlView === "kanban" || urlView === "cards") setViewMode(urlView);
+    setPage(readUrlPage());
+    hydratedRef.current = true;
+  }, []);
 
   useEffect(() => {
     setSearch(initialSearch);
@@ -172,8 +190,20 @@ export function ExecutionSuiteCards({
   );
 
   useEffect(() => {
+    if (!hydratedRef.current) return;
     setPage(1);
   }, [selectedProject, selectedPlan, statusTab, search, viewMode]);
+
+  useSyncUrlParams(
+    {
+      project: selectedProject,
+      plan: selectedPlan,
+      status: statusTab,
+      view: viewMode,
+      page: safePage,
+    },
+    { project: "all", plan: "all", status: "all", view: "table", page: 1 },
+  );
 
   const inProgressList = useMemo(
     () => paginatedSuites.filter((s) => s.lastRun?.status === "in-progress"),
@@ -195,21 +225,19 @@ export function ExecutionSuiteCards({
 
   if (allSuites.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 p-16 text-center">
-        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
-          <Play size={32} weight="bold" />
-        </div>
-        <h3 className="text-xl font-bold text-slate-900">No active test suites</h3>
-        <p className="mt-2 text-sm text-slate-500 max-w-sm mx-auto">
-          Create a test suite in Test Cases and set its status to Active or Draft to begin executing test runs.
-        </p>
-        <Link
-          href="/test-cases"
-          className="mt-6 inline-flex items-center gap-2 rounded-md bg-blue-600 px-6 py-2.5 text-sm font-bold text-white transition hover:bg-blue-700 shadow-sm"
-        >
-          Manage Test Cases
-        </Link>
-      </div>
+      <EmptyState
+        icon={<Play size={24} weight="bold" />}
+        title="No active test suites"
+        description="Create a test suite in Test Cases and set its status to Active or Draft to begin executing test runs."
+        action={
+          <Link
+            href="/test-cases"
+            className="inline-flex h-8 items-center gap-1.5 rounded-md bg-blue-600 px-4 text-xs font-bold text-white transition hover:bg-blue-700 shadow-xs"
+          >
+            Manage Test Cases
+          </Link>
+        }
+      />
     );
   }
 
@@ -466,37 +494,40 @@ export function ExecutionSuiteCards({
 
       {/* 3. Filter Result Empty State */}
       {filteredSuites.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-12 text-center">
-          <Funnel size={28} weight="bold" className="mx-auto text-slate-300" />
-          <p className="mt-2 text-sm font-bold text-slate-700">No test suites match your filters</p>
-          <p className="mt-1 text-xs text-slate-500">Try adjusting the project, status tab, or search query.</p>
-          <button
-            type="button"
-            onClick={() => {
-              setSearch("");
-              setSelectedProject("all");
-              setSelectedPlan("all");
-              setStatusTab("all");
-              if (typeof window !== "undefined") {
-                const params = new URLSearchParams(window.location.search);
-                if (params.has("q")) {
-                  params.delete("q");
-                  const qs = params.toString();
-                  router.replace(qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
+        <EmptyState
+          icon={<Funnel size={24} weight="bold" />}
+          title="No test suites match your filters"
+          description="Try adjusting the project, status tab, or search query."
+          action={
+            <button
+              type="button"
+              onClick={() => {
+                setSearch("");
+                setSelectedProject("all");
+                setSelectedPlan("all");
+                setStatusTab("all");
+                if (typeof window !== "undefined") {
+                  const params = new URLSearchParams(window.location.search);
+                  if (params.has("q")) {
+                    params.delete("q");
+                    const qs = params.toString();
+                    router.replace(qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
+                  }
                 }
-              }
-            }}
-            className="mt-4 inline-flex h-8 items-center rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-700 hover:bg-slate-100"
-          >
-            Reset Filters
-          </button>
-        </div>
+              }}
+              className="inline-flex h-8 items-center rounded-md border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
+            >
+              Reset Filters
+            </button>
+          }
+        />
       ) : viewMode === "table" ? (
         <>
           <ExecutionSuiteTable
             suites={paginatedSuites}
             creating={creating}
             onStartRun={startNewRun}
+            pageOffset={(safePage - 1) * PAGE_SIZE}
           />
           <ModulePagination
             page={safePage}

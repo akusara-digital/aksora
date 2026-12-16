@@ -12,6 +12,7 @@ import {
   Checks,
 } from "@phosphor-icons/react";
 import { cn, formatDate } from "@/lib/utils";
+import { EmptyState } from "@/components/shared/empty-state";
 import type { TestPlanItem } from "./test-plan-kanban-board";
 
 export interface TestPlanTableProps {
@@ -20,6 +21,7 @@ export interface TestPlanTableProps {
   onEditPlan?: (plan: TestPlanItem) => void;
   onDeletePlan?: (plan: TestPlanItem) => void;
   onRunPlan?: (plan: TestPlanItem) => void;
+  pageOffset?: number;
 }
 
 const STATUS_BADGES: Record<string, string> = {
@@ -36,24 +38,24 @@ export function TestPlanTable({
   onEditPlan,
   onDeletePlan,
   onRunPlan,
+  pageOffset = 0,
 }: TestPlanTableProps) {
   if (plans.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center p-12 text-center text-gray-400 bg-white rounded-lg border border-gray-200">
-        <Checks size={36} weight="bold" className="text-gray-300 mb-2" />
-        <p className="text-sm font-semibold text-gray-700">No test plans found</p>
-        <p className="text-xs text-gray-500 max-w-sm mt-1">
-          Create a test plan or change your filters to see plans.
-        </p>
-      </div>
+      <EmptyState
+        icon={<Checks size={24} weight="bold" />}
+        title="No test plans found"
+        description="Create a test plan or change your filters to see plans."
+      />
     );
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-2xs">
-      <table className="w-full min-w-[950px] border-collapse text-left text-xs">
+    <div className="overflow-x-auto border border-gray-200 bg-white">
+      <table className="w-full min-w-[950px] border-collapse text-left text-sm">
         <thead>
-          <tr className="border-b border-gray-200 bg-gray-50/70 text-gray-600 font-bold uppercase tracking-wider text-[11px]">
+          <tr className="border-b border-gray-200 bg-gray-50/70 text-[11px] font-bold uppercase tracking-wider text-gray-500">
+            <th className="w-12 py-3 px-4 text-center">No.</th>
             <th className="py-3 px-4">Test Plan</th>
             <th className="py-3 px-3">Project</th>
             <th className="py-3 px-3">Sprint</th>
@@ -66,7 +68,7 @@ export function TestPlanTable({
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-100">
-          {plans.map((plan) => {
+          {plans.map((plan, idx) => {
             const statusKey = String(plan.status || "draft").toLowerCase().replace(/\s+/g, "_");
             const badgeClass = STATUS_BADGES[statusKey] || STATUS_BADGES.draft;
             const passRate =
@@ -80,6 +82,9 @@ export function TestPlanTable({
                 className="group hover:bg-blue-50/30 transition-colors cursor-pointer"
                 onClick={() => onSelectPlan?.(plan)}
               >
+                <td className="py-3.5 px-4 text-center text-xs font-medium text-gray-500">
+                  {pageOffset + idx + 1}
+                </td>
                 {/* Plan Name */}
                 <td className="py-3.5 px-4 font-semibold text-gray-900 group-hover:text-blue-600 transition">
                   <div className="flex items-center gap-2">
