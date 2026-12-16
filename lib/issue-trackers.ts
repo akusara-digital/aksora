@@ -450,7 +450,11 @@ async function rankJiraIssueToTop(
 
 export async function createTicket(tracker: TrackerRow, bug: TicketBug, opts: CreateTicketOptions = {}): Promise<TicketResult> {
   const secret = secretOf(tracker);
-  const summary = String(bug.title || "Bug").trim().slice(0, 250);
+  const summary = String(bug.title || "Bug")
+    .replace(/[\r\n]+/g, " ")
+    .replace(/\s{2,}/g, " ")
+    .trim()
+    .slice(0, 250) || "Bug";
 
   if (tracker.kind === "jira") {
     const cfg = parseConfig(tracker, "jira");

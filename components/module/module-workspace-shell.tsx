@@ -250,6 +250,12 @@ export function ModuleWorkspaceShell({
    }
  }, [showForm]);
 
+ useEffect(() => {
+   if (editingRow && typeof editingRow.project === "string" && editingRow.project.trim()) {
+     setSelectedBugProject(editingRow.project.trim());
+   }
+ }, [editingRow]);
+
  const handleSwitchToManual = (draft: IssueAgentTicketDraft) => {
    setManualBugDraft({
      title: draft.title,

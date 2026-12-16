@@ -31,6 +31,7 @@ export type CrudArgs = {
   setRows: Dispatch<SetStateAction<Row[]>>;
   setShowForm: Dispatch<SetStateAction<boolean>>;
   setEditingRow: Dispatch<SetStateAction<Row | null>>;
+  setViewingRow?: Dispatch<SetStateAction<Row | null>>;
   setFieldErrors: Dispatch<SetStateAction<Record<string, string>>>;
   setDuplicates: Dispatch<SetStateAction<Array<{ id: number; code: string; title: string; status: string }>>>;
   setSprintDuplicate: Dispatch<SetStateAction<boolean>>;
@@ -59,6 +60,7 @@ export function createCrudActions(args: CrudArgs) {
     setRows,
     setShowForm,
     setEditingRow,
+    setViewingRow,
     setFieldErrors,
     setDuplicates,
     setSprintDuplicate,
@@ -107,9 +109,15 @@ export function createCrudActions(args: CrudArgs) {
     refreshPage();
   }
 
-  function patchRow(id: string | number, patch: Record<string, string | number>) {
+  function patchRow(id: string | number, patch: Record<string, unknown>) {
     setRows((current) =>
       current.map((row) => (String(row.id) === String(id) ? { ...row, ...patch } : row)),
+    );
+    setKanbanRows((current) =>
+      current.map((row) => (String(row.id) === String(id) ? { ...row, ...patch } : row)),
+    );
+    setViewingRow?.((current) =>
+      current && String(current.id) === String(id) ? { ...current, ...patch } : current,
     );
   }
 
@@ -179,6 +187,10 @@ export function createCrudActions(args: CrudArgs) {
       // Revert optimistic update on failure
       router.refresh();
       return;
+    }
+
+    if (data.item) {
+      patchRow(editingRow.id, data.item as Record<string, unknown>);
     }
 
     finishUpdateSuccess(data.message);

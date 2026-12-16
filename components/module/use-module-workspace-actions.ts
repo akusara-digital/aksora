@@ -101,6 +101,7 @@ export function useModuleWorkspaceActions(args: ActionArgs) {
     setRows,
     setShowForm,
     setEditingRow,
+    setViewingRow,
     setFieldErrors,
     setDuplicates,
     setSprintDuplicate,

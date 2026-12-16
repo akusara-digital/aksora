@@ -306,14 +306,15 @@ export function StreamlinedBugForm({
       toast(projectValidation.message, "error");
       return;
     }
-    if (!title.trim()) {
+    const cleanTitle = title.replace(/[\r\n]+/g, " ").replace(/\s{2,}/g, " ").trim();
+    if (!cleanTitle) {
       toast("Please enter a Bug Title.", "error");
       return;
     }
 
     const payload: Record<string, unknown> = {
       project: effectiveProject.trim(),
-      title: title.trim(),
+      title: cleanTitle,
       severity,
       priority,
       bugType,
@@ -323,11 +324,11 @@ export function StreamlinedBugForm({
       status: String(initialData?.status || "open"),
     };
 
-    if (suggestedDev.trim()) payload.suggestedDev = suggestedDev.trim();
-    if (moduleName.trim()) payload.module = moduleName.trim();
-    if (preconditions.trim()) payload.preconditions = preconditions.trim();
-    if (evidence.trim()) payload.evidence = evidence.trim();
-    if (relatedItems.trim()) payload.relatedItems = relatedItems.trim();
+    if (isEditing || suggestedDev.trim()) payload.suggestedDev = suggestedDev.trim();
+    if (isEditing || moduleName.trim()) payload.module = moduleName.trim();
+    if (isEditing || preconditions.trim()) payload.preconditions = preconditions.trim();
+    if (isEditing || evidence.trim()) payload.evidence = evidence.trim();
+    if (isEditing || relatedItems.trim()) payload.relatedItems = relatedItems.trim();
 
     saveJiraScopeHistory({
       project: effectiveProject,
@@ -345,7 +346,7 @@ export function StreamlinedBugForm({
             scope: jiraScope,
             issueType: jiraWorkType || undefined,
             evidence: evidence.trim(),
-            title: title.trim(),
+            title: cleanTitle,
           }
         : undefined,
     });
@@ -358,14 +359,15 @@ export function StreamlinedBugForm({
       toast("Please specify a project before proceeding. Create a project first if none exist.", "warning");
       return;
     }
-    if (!title.trim()) {
+    const cleanTitle = title.replace(/[\r\n]+/g, " ").replace(/\s{2,}/g, " ").trim();
+    if (!cleanTitle) {
       toast("Bug title is required.", "warning");
       return;
     }
 
     const payload: Record<string, unknown> = {
       project: effectiveProject.trim(),
-      title: title.trim(),
+      title: cleanTitle,
       severity,
       priority,
       bugType,

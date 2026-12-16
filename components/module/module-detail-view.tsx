@@ -122,7 +122,7 @@ export function ModuleDetailView({
 
       {lightboxSrc && <ImageLightbox src={lightboxSrc} title={title} onClose={() => setLightboxSrc(null)} />}
 
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
           onClick={onClose}
@@ -132,7 +132,7 @@ export function ModuleDetailView({
           Back
         </button>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <CollaborationIndicator editors={editors} className="mr-2" />
           <CopyLinkButton module={module} itemId={row.id} publicToken={row.publicToken as string} activeTab="details" />
           {canDelete && onDelete && (

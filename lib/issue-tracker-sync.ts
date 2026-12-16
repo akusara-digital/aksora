@@ -155,8 +155,13 @@ export async function syncBugChangesToTracker(
       const key = match ? match[1].toUpperCase() : externalTicket;
 
       if (!options?.statusOnly) {
+        const cleanSummary = bug.title
+          .replace(/[\r\n]+/g, " ")
+          .replace(/\s{2,}/g, " ")
+          .trim()
+          .slice(0, 250) || "Bug";
         const fields: Record<string, unknown> = {
-          summary: bug.title.trim().slice(0, 250),
+          summary: cleanSummary,
           priority: { name: mapJiraPriority(bug.priority, bug.severity) },
           description: bugAdf(bug),
         };

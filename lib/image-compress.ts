@@ -159,6 +159,23 @@ export async function compressImage(file: File): Promise<File> {
   }
 }
 
+function dataUrlToBlob(dataUrl: string): Blob {
+  const commaIdx = dataUrl.indexOf(",");
+  if (commaIdx === -1) {
+    throw new Error("Invalid data URL");
+  }
+  const header = dataUrl.slice(0, commaIdx);
+  const base64 = dataUrl.slice(commaIdx + 1);
+  const mimeMatch = header.match(/data:([^;]+)/i);
+  const mime = mimeMatch ? mimeMatch[1] : "image/webp";
+  const bstr = atob(base64);
+  const u8arr = new Uint8Array(bstr.length);
+  for (let i = 0; i < bstr.length; i++) {
+    u8arr[i] = bstr.charCodeAt(i);
+  }
+  return new Blob([u8arr], { type: mime });
+}
+
 /**
  * Upload a compressed data URL to /api/upload (Vercel Blob in prod, local disk in dev)
  * and return the resulting URL. Falls back to the original dataUrl if upload is unavailable.
@@ -168,10 +185,10 @@ export async function uploadCompressedDataUrl(
   fileName = "evidence.webp",
 ): Promise<string> {
   try {
-    const blob = await fetch(dataUrl).then((res) => res.blob());
+    const blob = dataUrlToBlob(dataUrl);
     const baseName = fileName.replace(/\.[^.]+$/, "") || "evidence";
     const fd = new FormData();
-    fd.append("file", new File([blob], `${baseName}.webp`, { type: "image/webp" }));
+    fd.append("file", new File([blob], `${baseName}.webp`, { type: blob.type || "image/webp" }));
     const res = await fetch("/api/upload", { method: "POST", body: fd });
     const json = (await res.json().catch(() => null)) as { url?: string } | null;
     if (res.ok && json?.url) return json.url;
