@@ -10,6 +10,57 @@ import { WorkLogFillGapModal } from "./work-log-fill-gap-modal";
 import { WorkLogToolsMenu } from "./work-log-tools-menu";
 import { getSicmundusAuthPayload } from "@/lib/sicmundus-client";
 
+const WORK_LOG_STATUS_EVENT = "aksora:work-log-status-refresh";
+
+export function WorkLogTodayGoalPill() {
+  const [todayMinutes, setTodayMinutes] = useState<number | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const fetchStatus = async () => {
+      try {
+        const res = await fetch("/api/dashboard/timesheet-status");
+        if (res.ok && active) {
+          const json = await res.json();
+          setTodayMinutes(json.data?.todayMinutes ?? 0);
+        }
+      } catch {
+        // Non-blocking
+      }
+    };
+    fetchStatus();
+    window.addEventListener(WORK_LOG_STATUS_EVENT, fetchStatus);
+    return () => {
+      active = false;
+      window.removeEventListener(WORK_LOG_STATUS_EVENT, fetchStatus);
+    };
+  }, []);
+
+  if (todayMinutes === null) return null;
+
+  const todayHoursFormatted = (todayMinutes / 60).toFixed(1);
+  const isTodayTargetMet = todayMinutes >= 480;
+  const todayRemainingHours = (Math.max(0, 480 - todayMinutes) / 60).toFixed(1);
+
+  return (
+    <div
+      className={cn(
+        "inline-flex h-7 items-center gap-1.5 rounded-md border px-2.5 text-xs font-semibold transition shrink-0 shadow-2xs select-none",
+        isTodayTargetMet
+          ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+          : "border-amber-200 bg-amber-50 text-amber-800"
+      )}
+      title={`Today: ${todayHoursFormatted}h recorded. Daily minimum target is 8 hours.`}
+    >
+      {isTodayTargetMet ? (
+        <span>Today: <strong>{todayHoursFormatted}h</strong> / 8h (Goal met)</span>
+      ) : (
+        <span>Today: <strong>{todayHoursFormatted}h</strong> / 8h ({todayRemainingHours}h remaining)</span>
+      )}
+    </div>
+  );
+}
+
 export interface WorkLogAiActionsProps {
   actionButtons?: React.ReactNode;
 }
@@ -27,6 +78,7 @@ export function WorkLogAiActions({ actionButtons }: WorkLogAiActionsProps = {}) 
   const [activeModel, setActiveModel] = useState<string>("");
 
   const fetchTodayStatus = async () => {
+    window.dispatchEvent(new Event(WORK_LOG_STATUS_EVENT));
     try {
       const res = await fetch("/api/dashboard/timesheet-status");
       if (res.ok) {
@@ -69,43 +121,17 @@ export function WorkLogAiActions({ actionButtons }: WorkLogAiActionsProps = {}) 
     }
   };
 
-  const todayHoursFormatted = todayMinutes !== null ? (todayMinutes / 60).toFixed(1) : "0.0";
-  const isTodayTargetMet = todayMinutes !== null && todayMinutes >= 480;
-  const todayRemainingMinutes = todayMinutes !== null ? Math.max(0, 480 - todayMinutes) : 480;
-  const todayRemainingHours = (todayRemainingMinutes / 60).toFixed(1);
-
   return (
     <>
-      <div className={cn(actionButtons ? "flex flex-col items-end gap-1.5" : "flex flex-wrap items-center gap-2")}>
-        <div className="flex items-center gap-2 shrink-0">
-          {/* Unified Tools Dropdown Menu */}
-          <WorkLogToolsMenu
-            onOpenAudit={() => setIsAuditOpen(true)}
-            onSyncSicmundus={handleSyncSicmundus}
-            syncingSicmundus={syncingSicmundus}
-            activeModel={activeModel}
-          />
-          {actionButtons}
-        </div>
-
-        {/* Today's Daily 8h Target Indicator */}
-        {todayMinutes !== null && (
-          <div
-            className={cn(
-              "inline-flex h-7 items-center gap-1.5 rounded-md border px-2.5 text-xs font-semibold transition shrink-0 shadow-2xs select-none",
-              isTodayTargetMet
-                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                : "border-amber-200 bg-amber-50 text-amber-800"
-            )}
-            title={`Today: ${todayHoursFormatted}h recorded. Daily minimum target is 8 hours.`}
-          >
-            {isTodayTargetMet ? (
-              <span>Today: <strong>{todayHoursFormatted}h</strong> / 8h (Goal met)</span>
-            ) : (
-              <span>Today: <strong>{todayHoursFormatted}h</strong> / 8h ({todayRemainingHours}h remaining)</span>
-            )}
-          </div>
-        )}
+      <div className="flex items-center gap-2 shrink-0">
+        {/* Unified Tools Dropdown Menu */}
+        <WorkLogToolsMenu
+          onOpenAudit={() => setIsAuditOpen(true)}
+          onSyncSicmundus={handleSyncSicmundus}
+          syncingSicmundus={syncingSicmundus}
+          activeModel={activeModel}
+        />
+        {actionButtons}
       </div>
 
       {/* Monthly Timesheet Audit */}

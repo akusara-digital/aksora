@@ -4,7 +4,7 @@ import { Plus, MagnifyingGlass, Table, Kanban } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { ModuleFilterBar, type FilterValue } from "@/components/module/module-filter-bar";
 import { TestSessionsToolsMenu } from "@/components/test-sessions/test-sessions-tools-menu";
-import { WorkLogAiActions } from "@/components/work-logs/work-log-ai-actions";
+import { WorkLogAiActions, WorkLogTodayGoalPill } from "@/components/work-logs/work-log-ai-actions";
 import { ModuleMoreActionsMenu } from "@/components/module/module-more-actions-menu";
 
 type FilterOption = {
@@ -158,6 +158,7 @@ export function ModuleWorkspaceHeader({
         <div className="sticky top-0 z-[var(--z-sticky)] border-b border-gray-200 bg-white px-4 sm:px-5 py-2.5 text-sm text-gray-600">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
+              {module === "work-logs" && <WorkLogTodayGoalPill />}
               {hasKanban ? (
                 <div className="flex h-8 items-center border border-gray-200 overflow-hidden shrink-0">
                   <button
