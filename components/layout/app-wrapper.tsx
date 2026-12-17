@@ -53,8 +53,8 @@ export function AppWrapper({ children }: AppWrapperProps) {
 
   const isStandalone = isStandaloneRoute(pathname);
 
-  // Real-time assignment notifications via SSE (only when logged in)
-  useAssignmentNotifications(!isStandalone && !!user);
+  // Real-time assignment notifications via SSE (gated by UI_FLAGS to avoid tying up Vercel Free serverless functions)
+  useAssignmentNotifications(UI_FLAGS.REALTIME_SSE_NOTIFICATIONS && !isStandalone && !!user);
 
   const refreshUser = useCallback(async () => {
     try {
@@ -143,19 +143,24 @@ export function AppWrapper({ children }: AppWrapperProps) {
     window.localStorage.setItem("qa-sidebar-collapsed", collapsed ? "1" : "0");
   }, [collapsed, mounted]);
 
+  const notifFetchedRef = useRef(false);
+
   useEffect(() => {
     if (isStandalone) return;
     if (!user) {
       void refreshUser();
+      return;
     }
+    if (notifFetchedRef.current) return;
+    notifFetchedRef.current = true;
     const t = setTimeout(() => {
       fetch("/api/notifications")
         .then((r) => r.json())
         .then((d) => setNotifCount((d.notifications || []).length))
         .catch(() => {});
-    }, 5000);
+    }, 3000);
     return () => clearTimeout(t);
-  }, [isStandalone, pathname, user, refreshUser]);
+  }, [isStandalone, user, refreshUser]);
 
   useEffect(() => {
     const handler = () => {

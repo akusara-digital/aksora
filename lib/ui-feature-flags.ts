@@ -26,4 +26,6 @@ export const UI_FLAGS = {
   SIDEBAR_SISTER_APPS_AND_LANG: false,
   /** #11 Show extra Reports sub-tabs (Quality & Coverage, Delivery & Team) */
   REPORTS_EXTRA_SUB_TABS: false,
+  /** #12 Keep persistent SSE /api/notifications/stream open (disabled by default to keep Vercel Free snappy) */
+  REALTIME_SSE_NOTIFICATIONS: false,
 } as const;

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useEffect } from "react";
 import {
   Briefcase,
@@ -176,6 +176,8 @@ export function filterFooterItems(role: string, t: Dictionary["sidebar"]) {
   return getFooterItems(t).filter((item) => canSeeHref(role, item.href));
 }
 
+const prefetchedSidebarRoutes = new Set<string>();
+
 export function SidebarNavItem({
   item,
   pathname,
@@ -275,6 +277,7 @@ export function SidebarNavItem({
     return () => window.clearTimeout(timer);
   }, [active, pathname]);
 
+  const router = useRouter();
   const searchParams = useSearchParams();
   const ws = searchParams?.get("ws");
   const targetHref = ws
@@ -285,6 +288,10 @@ export function SidebarNavItem({
 
   const handleMouseEnter = (e: React.MouseEvent<HTMLElement>) => {
     showTooltip(e, item.label);
+    if (!prefetchedSidebarRoutes.has(targetHref)) {
+      prefetchedSidebarRoutes.add(targetHref);
+      router.prefetch(targetHref);
+    }
   };
 
   return (

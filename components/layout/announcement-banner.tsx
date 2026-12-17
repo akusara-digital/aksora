@@ -30,9 +30,24 @@ export function AnnouncementBanner() {
   });
 
   useEffect(() => {
+    const CACHE_KEY = "aksora_announcements_cache_v1";
+    try {
+      const raw = sessionStorage.getItem(CACHE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { ts: number; data: Announcement[] };
+        if (Date.now() - parsed.ts < 5 * 60 * 1000 && Array.isArray(parsed.data)) {
+          setAnnouncements(parsed.data);
+          return;
+        }
+      }
+    } catch {}
     fetch("/api/announcements")
       .then((r) => r.json())
-      .then((d) => setAnnouncements(d.data || []))
+      .then((d) => {
+        const list = d.data || [];
+        setAnnouncements(list);
+        try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: list })); } catch {}
+      })
       .catch(() => {});
   }, []);
 

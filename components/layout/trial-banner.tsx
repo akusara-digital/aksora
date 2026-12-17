@@ -18,12 +18,24 @@ export function TrialBanner() {
   const [showExpiredModal, setShowExpiredModal] = useState(false);
 
   useEffect(() => {
+    const CACHE_KEY = "aksora_plan_status_cache_v1";
+    try {
+      const raw = sessionStorage.getItem(CACHE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { ts: number; status: PlanStatus };
+        if (Date.now() - parsed.ts < 5 * 60 * 1000 && parsed.status) {
+          setStatus(parsed.status);
+          if (parsed.status.expired || parsed.status.suspended) setShowExpiredModal(true);
+          return;
+        }
+      }
+    } catch {}
     fetch("/api/auth/plan-status")
       .then((r) => r.json())
       .then((d) => {
         if (d.status) {
           setStatus(d.status);
-          // Show blocking modal if expired or suspended
+          try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), status: d.status })); } catch {}
           if (d.status.expired || d.status.suspended) {
             setShowExpiredModal(true);
           }
