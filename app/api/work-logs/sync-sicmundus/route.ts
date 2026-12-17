@@ -78,8 +78,8 @@ export async function POST(req: Request) {
     }
 
     const existingRows = await db.query<{ id: number; sicmundusEntryId: string; durationMinutes: number }>(
-      'SELECT "id", "sicmundusEntryId", "durationMinutes" FROM "WorkLog" WHERE "deletedAt" IS NULL AND "sicmundusEntryId" IS NOT NULL AND "company" = ?',
-      [targetCompany]
+      'SELECT "id", "sicmundusEntryId", "durationMinutes" FROM "WorkLog" WHERE "deletedAt" IS NULL AND "sicmundusEntryId" IS NOT NULL AND "company" = ? AND "workspaceId" = CAST(? AS INTEGER)',
+      [targetCompany, targetWorkspaceId]
     );
     const existingMap = new Map<string, { id: number; durationMinutes: number }>();
     for (const row of existingRows) {
@@ -88,8 +88,14 @@ export async function POST(req: Request) {
       }
     }
 
+    const liveEntryIds = new Set<string>();
+    for (const entry of entries) {
+      if (entry.id) liveEntryIds.add(entry.id);
+    }
+
     let newlyImported = 0;
     let updatedCount = 0;
+    let prunedCount = 0;
 
     for (const entry of entries) {
       const entryId = entry.id;
@@ -101,8 +107,8 @@ export async function POST(req: Request) {
       if (existing) {
         if (existing.durationMinutes !== dur) {
           await db.run(
-            'UPDATE "WorkLog" SET "durationMinutes" = ?, "updatedAt" = CURRENT_TIMESTAMP WHERE "id" = CAST(? AS INTEGER) AND "company" = ?',
-            [dur, existing.id, targetCompany]
+            'UPDATE "WorkLog" SET "durationMinutes" = ?, "updatedAt" = CURRENT_TIMESTAMP WHERE "id" = CAST(? AS INTEGER) AND "company" = ? AND "workspaceId" = CAST(? AS INTEGER)',
+            [dur, existing.id, targetCompany, targetWorkspaceId]
           );
           updatedCount++;
         }
@@ -150,12 +156,30 @@ export async function POST(req: Request) {
       newlyImported++;
     }
 
+    // Auto-prune synced Aksora entries that no longer exist in Sicmundus.
+    // Guarded by liveEntryIds.size > 0 so a transient empty API response never wipes local logs.
+    if (liveEntryIds.size > 0) {
+      for (const row of existingRows) {
+        if (row.sicmundusEntryId && !liveEntryIds.has(row.sicmundusEntryId)) {
+          await db.run(
+            'UPDATE "WorkLog" SET "deletedAt" = CURRENT_TIMESTAMP, "updatedAt" = CURRENT_TIMESTAMP WHERE "id" = CAST(? AS INTEGER) AND "company" = ? AND "workspaceId" = CAST(? AS INTEGER)',
+            [row.id, targetCompany, targetWorkspaceId]
+          );
+          prunedCount++;
+        }
+      }
+    }
+
+    const parts = [`${newlyImported} imported`, `${updatedCount} updated`];
+    if (prunedCount > 0) parts.push(`${prunedCount} removed`);
+
     return NextResponse.json({
       success: true,
       totalInSicmundus: entries.length,
       newlyImported,
       updatedCount,
-      message: `Sinkronisasi selesai! ${newlyImported} entri baru dimasukkan, ${updatedCount} entri diperbarui.`,
+      prunedCount,
+      message: `Sync completed! ${parts.join(", ")}.`,
     });
   } catch (err) {
     const errorMsg = err instanceof Error ? err.message : String(err);
