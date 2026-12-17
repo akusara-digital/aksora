@@ -1,6 +1,6 @@
 "use client";
 
-import { FolderOpen, Plus, MagnifyingGlass, Funnel, Lightning, ArrowRight } from "@phosphor-icons/react";
+import { FolderOpen, Plus, MagnifyingGlass, Funnel, ArrowRight } from "@phosphor-icons/react";
 
 type ModuleEmptyStateProps = {
   shortTitle: string;
@@ -102,15 +102,6 @@ export function ModuleEmptyState({ shortTitle, canAdd, colSpan = 2, onAdd, hasAc
               Create your first {shortTitle.toLowerCase().replace(/s$/, "")}
               <ArrowRight size={14} weight="bold" />
             </button>
-          )}
-
-          {!hasActiveFilters && canAdd && (
-            <p className="text-[11px] text-gray-400">
-              <span className="inline-flex items-center gap-1">
-                <Lightning size={10} weight="bold" />
-                Pro tip: Press <kbd className="border border-gray-200 bg-gray-100 px-1 py-0.5 text-[10px] font-bold">N</kbd> to create quickly
-              </span>
-            </p>
           )}
 
           {hasActiveFilters && (

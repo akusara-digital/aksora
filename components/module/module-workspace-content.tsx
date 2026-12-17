@@ -12,7 +12,6 @@ import { ModuleWorkspaceShell } from "@/components/module/module-workspace-shell
 import { ImportErrorsModal } from "@/components/shared/import-errors-modal";
 import { buildWorkspaceUrl, withUpdatedWorkspaceParams } from "@/components/module/module-workspace-url";
 import { useDetailViewUrl } from "@/hooks/use-detail-view-url";
-import { useKeyboardShortcuts } from "@/hooks/use-keyboard-shortcuts";
 import { getUserRoleOptions } from "@/lib/roles";
 import { UI_FLAGS } from "@/lib/ui-feature-flags";
 import { getLatestVersion, getNextVersion, applyWorkLogsDateRowSpan } from "@/components/module/module-workspace-content-helpers";
@@ -609,17 +608,6 @@ export function ModuleWorkspace({
     checkDuplicates,
     checkSprintDuplicate,
   } = useModuleWorkspaceActions(actionArgs);
-
-  // Keyboard shortcuts
-  useKeyboardShortcuts(
-    useMemo(() => [
-      { key: "n", description: "New item", action: () => { if (effectiveCanAdd && !showForm) openFormEditor(); } },
-      { key: "Escape", description: "Close form/modal", action: () => { if (showForm) closeFormEditor(); else if (viewingRow) { setViewingRow(null); setActiveTab(null); } } },
-      { key: "ArrowLeft", description: "Previous page", action: () => { if (safePage > 1) goToPage(safePage - 1); } },
-      { key: "ArrowRight", description: "Next page", action: () => { if (safePage < totalPages) goToPage(safePage + 1); } },
-    ], [closeFormEditor, effectiveCanAdd, goToPage, openFormEditor, showForm, viewingRow, safePage, totalPages]),
-    !showForm || true,
-  );
 
   const handleToggleForm = useCallback(() => {
     if (showForm) closeFormEditor();

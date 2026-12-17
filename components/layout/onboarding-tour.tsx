@@ -89,7 +89,7 @@ const tourSteps: TourStep[] = [
   {
     id: "shortcuts",
     title: "Pro Tips",
-    description: "Use Ctrl+K to open the Command Palette for quick navigation and actions. Press N on any module page to create a new entry instantly.",
+    description: "Use Ctrl+K to open the Command Palette for quick navigation and actions.",
     icon: <Lightning size={20} weight="bold" />,
   },
 ];

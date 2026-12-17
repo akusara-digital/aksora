@@ -175,40 +175,6 @@ export function AppWrapper({ children }: AppWrapperProps) {
     clearMenuDraftsExcept(pathname);
   }, [pathname]);
 
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      const mod = e.ctrlKey || e.metaKey;
-      if (!mod) return;
-      if (e.key === "k") return;
-      if (e.key === "n") {
-        e.preventDefault();
-        window.dispatchEvent(new Event("qa:open-form"));
-      }
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, []);
-
-  // Global shortcut: pressing 'c' or 'C' opens the Create Modal (Linear/Jira style)
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === "c" || e.key === "C") {
-        const target = e.target as HTMLElement | null;
-        if (!target) return;
-        const tagName = target.tagName?.toLowerCase();
-        const isEditable = target.isContentEditable || target.getAttribute("contenteditable") === "true";
-        if (tagName === "input" || tagName === "textarea" || tagName === "select" || isEditable) {
-          return;
-        }
-        e.preventDefault();
-        setCreateModalOpen(true);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
-
   const handleLogout = async () => {
     if (loggingOut) return;
     setLoggingOut(true);

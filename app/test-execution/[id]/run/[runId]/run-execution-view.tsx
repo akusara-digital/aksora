@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
   CheckCircle, XCircle, Warning, CaretLeft, CaretRight, Play, ArrowLeft,
-  Keyboard, Lightning, Timer, Bug, Sparkle, SquaresFour, Columns, SidebarSimple
+  Lightning, Timer, Bug, Sparkle, SquaresFour, Columns, SidebarSimple
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
@@ -70,7 +70,6 @@ export function RunExecutionView({
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [finishing, setFinishing] = useState(false);
   const [showFinish, setShowFinish] = useState(false);
-  const [showShortcuts, setShowShortcuts] = useState(false);
   const [showBugModal, setShowBugModal] = useState(false);
   const [isPlayMode, setIsPlayMode] = useState(false);
   const [viewMode, setViewMode] = useState<"split" | "matrix">("split");
@@ -315,24 +314,6 @@ export function RunExecutionView({
     });
   }, [isCompleted, run.id]);
 
-  // Keyboard shortcuts
-  useEffect(() => {
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      if (isCompleted) return;
-      switch (e.key.toLowerCase()) {
-        case "p": updateVerdict(selectedIdx, "Passed", true); break;
-        case "f": updateVerdict(selectedIdx, "Failed", true); break;
-        case "b": updateVerdict(selectedIdx, "Blocked", true); break;
-        case "arrowdown": case "j": e.preventDefault(); setSelectedIdx(i => Math.min(total - 1, i + 1)); setCaseStartTime(Date.now()); break;
-        case "arrowup": case "k": e.preventDefault(); setSelectedIdx(i => Math.max(0, i - 1)); setCaseStartTime(Date.now()); break;
-        case "?": setShowShortcuts(p => !p); break;
-      }
-    };
-    window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
-  }, [selectedIdx, updateVerdict, isCompleted, total]);
-
   // Finish run
   const finishRun = async () => {
     if (!tester.trim()) { toast("Tester name is required.", "error"); return; }
@@ -372,32 +353,6 @@ export function RunExecutionView({
           onClose={(updated) => { setItems(updated); setIsPlayMode(false); }}
           onSaveVerdict={persistVerdict}
         />
-      )}
-
-      {/* Shortcuts modal */}
-      {showShortcuts && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" onClick={() => setShowShortcuts(false)}>
-          <div className="w-full max-w-xs rounded-xl bg-white border border-slate-200 shadow-2xl p-5" onClick={e => e.stopPropagation()}>
-            <h3 className="text-sm font-black text-slate-900 mb-3 flex items-center gap-2">
-              <Keyboard size={16} weight="bold" /> Keyboard Shortcuts
-            </h3>
-            <div className="space-y-2 text-xs">
-              {[
-                { key: "P", desc: "Pass current case" },
-                { key: "F", desc: "Fail current case" },
-                { key: "B", desc: "Block current case" },
-                { key: "J / ↓", desc: "Next case" },
-                { key: "K / ↑", desc: "Previous case" },
-                { key: "?", desc: "Toggle shortcuts" },
-              ].map(s => (
-                <div key={s.key} className="flex items-center justify-between">
-                  <span className="text-slate-500">{s.desc}</span>
-                  <kbd className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-mono font-bold text-slate-600 border border-slate-200">{s.key}</kbd>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
       )}
 
       {/* Finish modal */}
@@ -468,9 +423,6 @@ export function RunExecutionView({
                 <span className="text-sm font-mono font-bold">{formatTime(elapsed)}</span>
               </div>
             )}
-            <button onClick={() => setShowShortcuts(true)} title="Keyboard shortcuts (?)" className="flex h-10 w-10 items-center justify-center rounded-md border border-slate-200 text-slate-400 hover:bg-slate-50 hover:text-blue-600 transition">
-              <Keyboard size={18} weight="bold" />
-            </button>
             {!isCompleted && (
               <button
                 type="button"
