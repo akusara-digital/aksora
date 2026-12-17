@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/components/ui/toast";
-import { cn } from "@/lib/utils";
+import { cn, formatDuration } from "@/lib/utils";
 import { isAiConfigured, getActiveAiCredentials } from "@/lib/ai-keys";
 import { WorkLogTimesheetAuditModal } from "./work-log-timesheet-audit-modal";
 import { WorkLogFillGapModal } from "./work-log-fill-gap-modal";
@@ -38,9 +38,10 @@ export function WorkLogTodayGoalPill() {
 
   if (todayMinutes === null) return null;
 
-  const todayHoursFormatted = (todayMinutes / 60).toFixed(1);
+  const todayFormatted = todayMinutes > 0 ? formatDuration(todayMinutes) : "0h";
   const isTodayTargetMet = todayMinutes >= 480;
-  const todayRemainingHours = (Math.max(0, 480 - todayMinutes) / 60).toFixed(1);
+  const remainingMinutes = Math.max(0, 480 - todayMinutes);
+  const todayRemainingFormatted = remainingMinutes > 0 ? formatDuration(remainingMinutes) : "0m";
 
   return (
     <div
@@ -50,12 +51,12 @@ export function WorkLogTodayGoalPill() {
           ? "border-emerald-200 bg-emerald-50 text-emerald-800"
           : "border-amber-200 bg-amber-50 text-amber-800"
       )}
-      title={`Today: ${todayHoursFormatted}h recorded. Daily minimum target is 8 hours.`}
+      title={`Today: ${todayFormatted} recorded. Daily minimum target is 8 hours.`}
     >
       {isTodayTargetMet ? (
-        <span>Today: <strong>{todayHoursFormatted}h</strong> / 8h (Goal met)</span>
+        <span>Today: <strong>{todayFormatted}</strong> / 8h (Goal met)</span>
       ) : (
-        <span>Today: <strong>{todayHoursFormatted}h</strong> / 8h ({todayRemainingHours}h remaining)</span>
+        <span>Today: <strong>{todayFormatted}</strong> / 8h ({todayRemainingFormatted} remaining)</span>
       )}
     </div>
   );
