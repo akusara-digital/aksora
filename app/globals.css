@@ -603,6 +603,18 @@ select {
   border-radius: 0 !important;
 }
 
+/* Remove native spinner arrows on all number inputs */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
 /* Keep CTAs and interactive controls stationary on click (disable active:scale-* jitter) */
 button:active,
 a:active,

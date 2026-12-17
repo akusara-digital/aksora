@@ -175,6 +175,18 @@ export function AppWrapper({ children }: AppWrapperProps) {
     clearMenuDraftsExcept(pathname);
   }, [pathname]);
 
+  // Prevent mouse-wheel scrolling from changing focused number inputs across all pages
+  useEffect(() => {
+    const preventNumberScroll = () => {
+      const active = document.activeElement;
+      if (active instanceof HTMLInputElement && active.type === "number") {
+        active.blur();
+      }
+    };
+    document.addEventListener("wheel", preventNumberScroll, { passive: true });
+    return () => document.removeEventListener("wheel", preventNumberScroll);
+  }, []);
+
   const handleLogout = async () => {
     if (loggingOut) return;
     setLoggingOut(true);
