@@ -29,8 +29,7 @@ function getMonthBounds(anchor: Date): { from: Date; to: Date } {
 
 function formatHoursShort(minutes: number): string {
   if (!minutes || minutes <= 0) return "0h";
-  const hrs = minutes / 60;
-  return Number.isInteger(hrs) ? `${hrs}h` : `${hrs.toFixed(1)}h`;
+  return formatDuration(minutes);
 }
 
 export function WeeklyReportClient({ initialReport }: { initialReport: WeeklyReportData | null }) {

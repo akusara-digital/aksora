@@ -18,7 +18,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { readUrlPage, readUrlParam, useSyncUrlParams } from "@/hooks/use-url-query-sync";
 import { downloadCsvFile } from "@/lib/csv-export";
 import { PAGE_SIZE } from "@/lib/pagination";
-import { cn } from "@/lib/utils";
+import { cn, formatDuration } from "@/lib/utils";
 import type { MyWorkItem } from "@/lib/my-work";
 
 interface MyWorkViewProps {
@@ -146,10 +146,7 @@ export function MyWorkView({ items, todayMinutes, userName: _userName }: MyWorkV
             </div>
             <div className="mt-1 flex items-baseline gap-2">
               <span className="text-xl font-bold tracking-tight text-gray-900">
-                {(todayMinutes / 60).toFixed(1)} hrs logged today
-              </span>
-              <span className="text-xs font-medium text-gray-500">
-                ({todayMinutes} mins)
+                {todayMinutes > 0 ? formatDuration(todayMinutes) : "0h"} logged today
               </span>
             </div>
           </div>
@@ -166,10 +163,12 @@ export function MyWorkView({ items, todayMinutes, userName: _userName }: MyWorkV
         <div className="mt-3 border-t border-gray-100 pt-3">
           <div className="flex items-center justify-between text-xs">
             <span className="text-gray-500">
-              Daily target progress: <strong className="text-gray-800">{targetPct}%</strong> of 8.0 hrs
+              Daily target progress: <strong className="text-gray-800">{targetPct}%</strong> of 8h
             </span>
             <span className="text-gray-400">
-              {todayMinutes >= targetMinutes ? "Target achieved!" : `${Math.max(0, 8 - todayMinutes / 60).toFixed(1)} hrs remaining`}
+              {todayMinutes >= targetMinutes
+                ? "Target achieved!"
+                : `${formatDuration(Math.max(0, targetMinutes - todayMinutes))} remaining`}
             </span>
           </div>
           <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-gray-100">

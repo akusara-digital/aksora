@@ -15,7 +15,7 @@ import {
 import { ModalShell } from "@/components/ui/modal-shell";
 import { ModalProjectSelector } from "@/components/projects/modal-project-selector";
 import { toast } from "@/components/ui/toast";
-import { cn } from "@/lib/utils";
+import { cn, formatDuration } from "@/lib/utils";
 
 interface WorkLogFillGapModalProps {
   isOpen: boolean;
@@ -78,8 +78,8 @@ export function WorkLogFillGapModal({
 
   const targetMinutes = Math.round(targetHours * 60);
   const missingMinutes = Math.max(0, targetMinutes - currentMinutes);
-  const missingHoursFormatted = (missingMinutes / 60).toFixed(1);
-  const currentHoursFormatted = (currentMinutes / 60).toFixed(1);
+  const missingFormatted = missingMinutes > 0 ? formatDuration(missingMinutes) : "0h";
+  const currentFormatted = currentMinutes > 0 ? formatDuration(currentMinutes) : "0h";
   const progressPercent = Math.min(100, Math.round((currentMinutes / targetMinutes) * 100));
 
   const handleFillGap = async () => {
@@ -109,7 +109,7 @@ export function WorkLogFillGapModal({
         throw new Error(json.error || "Failed to complete daily work hours");
       }
 
-      toast(`Added ${missingHoursFormatted}h to timesheet and synced successfully!`, "success");
+      toast(`Added ${missingFormatted} to timesheet and synced successfully!`, "success");
       onClose();
       router.refresh();
     } catch (err) {
@@ -148,7 +148,7 @@ export function WorkLogFillGapModal({
           <div className="text-xs text-slate-500 dark:text-slate-400">
             Entry to create:{" "}
             <span className="font-bold text-slate-900 dark:text-white">
-              +{missingHoursFormatted}h ({missingMinutes}m)
+              +{missingFormatted}
             </span>
           </div>
           <div className="flex items-center justify-end gap-2">
@@ -174,7 +174,7 @@ export function WorkLogFillGapModal({
               ) : (
                 <>
                   <Plus size={14} weight="bold" />
-                  <span>Fill +{missingHoursFormatted}h & Sync</span>
+                  <span>Fill +{missingFormatted} & Sync</span>
                 </>
               )}
             </button>
@@ -191,8 +191,7 @@ export function WorkLogFillGapModal({
                 Logged So Far
               </span>
               <div className="text-base font-bold text-slate-900 dark:text-white">
-                {currentHoursFormatted}h{" "}
-                <span className="text-xs font-normal text-slate-500">({currentMinutes} mins)</span>
+                {currentFormatted}
               </div>
             </div>
             <div className="text-right space-y-0.5">
@@ -201,8 +200,7 @@ export function WorkLogFillGapModal({
               </span>
               <div className="text-base font-bold text-amber-600 dark:text-amber-400 flex items-center justify-end gap-1">
                 <TrendUp size={14} weight="bold" />
-                <span>+{missingHoursFormatted}h</span>
-                <span className="text-xs font-normal text-slate-500">({missingMinutes} mins)</span>
+                <span>+{missingFormatted}</span>
               </div>
             </div>
           </div>

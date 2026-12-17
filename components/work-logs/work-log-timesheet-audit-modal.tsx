@@ -11,7 +11,7 @@ import {
 } from "@phosphor-icons/react";
 import { ModalShell } from "@/components/ui/modal-shell";
 import { WorkLogFillGapModal } from "./work-log-fill-gap-modal";
-import { cn } from "@/lib/utils";
+import { cn, formatDuration } from "@/lib/utils";
 
 interface AuditEntry {
   id: number | string;
@@ -197,7 +197,7 @@ export function WorkLogTimesheetAuditModal({ isOpen, onClose }: WorkLogTimesheet
           {summary && (
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
               <span className="text-gray-600">
-                Total: <strong className="text-gray-900">{summary.totalHoursLogged}h</strong> / {summary.minTargetHours}h min
+                Total: <strong className="text-gray-900">{summary.totalHoursLogged > 0 ? formatDuration(Math.round(summary.totalHoursLogged * 60)) : "0h"}</strong> / {summary.minTargetHours}h min
                 <span className="text-gray-400"> ({summary.completionRate}%)</span>
               </span>
               <span className="text-gray-600">
@@ -292,7 +292,7 @@ export function WorkLogTimesheetAuditModal({ isOpen, onClose }: WorkLogTimesheet
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
-                      <span className="text-sm font-bold text-gray-900">{selectedDay.totalHours}h</span>
+                      <span className="text-sm font-bold text-gray-900">{selectedDay.totalMinutes > 0 ? formatDuration(selectedDay.totalMinutes) : "0h"}</span>
                       {(selectedDay.status === "under_target" || selectedDay.status === "missing") && (
                         <button
                           type="button"
