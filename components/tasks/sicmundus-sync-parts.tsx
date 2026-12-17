@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckCircle, ArrowSquareOut, CaretDown, CaretUp, PaperPlaneTilt, X } from "@phosphor-icons/react";
-import { cn, formatDuration, calculateDurationFromTime } from "@/lib/utils";
+import { formatDuration, calculateDurationFromTime } from "@/lib/utils";
 import { toast } from "@/components/ui/toast";
 import { setStoredSicmundusCreds } from "@/lib/sicmundus-client";
 
@@ -91,48 +91,6 @@ export const DEFAULT_PRESET_TASKS: SicmundusParentTask[] = [
   { id: "8a6c7128-d8a1-457e-801b-96527bedd949", title: "Create K6 Performance Test", category: "Research & Development", project_name: "R&D" },
   { id: "a889e502-aa7d-4cae-8a46-cec1fb05f3f0", title: "Laravel Testing Environment (TST/UAT/PRD)", category: "Testing", project_name: "Core Platform" },
 ];
-
-export const DURATION_PRESETS = [
-  { label: "30m", minutes: 30 },
-  { label: "60m / 1h", minutes: 60 },
-  { label: "120m / 2h", minutes: 120 },
-  { label: "240m / 4h", minutes: 240 },
-  { label: "480m / 8h", minutes: 480 },
-];
-
-export function DurationPresetChips({
-  currentMinutes,
-  onSelect,
-}: {
-  currentMinutes: number;
-  onSelect: (minutes: number) => void;
-}) {
-  return (
-    <div>
-      <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1.5 block">Quick Presets</span>
-      <div className="flex flex-wrap gap-1.5">
-        {DURATION_PRESETS.map((preset) => {
-          const active = currentMinutes === preset.minutes;
-          return (
-            <button
-              key={preset.minutes}
-              type="button"
-              onClick={() => onSelect(preset.minutes)}
-              className={cn(
-                "px-2 py-0.5 text-[11px] font-semibold transition border",
-                active
-                  ? "border-sky-600 bg-sky-50 text-sky-700"
-                  : "border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:bg-gray-50"
-              )}
-            >
-              {preset.label}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
 
 export function SicmundusTaskPreview({ task }: { task: SicmundusTaskProp }) {
   return (

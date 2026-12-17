@@ -112,11 +112,13 @@ describe("SicmundusSyncModal", () => {
     });
   });
 
-  it("allows setting duration via quick preset chips and converts to hours and minutes", () => {
+  it("allows setting duration via hours and minutes inputs without quick presets", () => {
     render(<SicmundusSyncModal isOpen={true} onClose={vi.fn()} task={defaultTask} />);
 
-    const chip1h = screen.getByRole("button", { name: "1h (60m)" });
-    fireEvent.click(chip1h);
+    expect(screen.queryByRole("button", { name: "1h (60m)" })).toBeNull();
+    const [hoursInput, minutesInput] = screen.getAllByRole("spinbutton");
+    fireEvent.change(hoursInput, { target: { value: "1" } });
+    fireEvent.change(minutesInput, { target: { value: "0" } });
 
     expect(screen.getByDisplayValue("1")).toBeDefined();
     expect(screen.getByDisplayValue("0")).toBeDefined();

@@ -76,16 +76,11 @@ describe("DurationInput Component", () => {
     expect(screen.getByText("90 min")).toBeDefined();
   });
 
-  it("updates hours, minutes, and total when clicking a quick preset", () => {
-    const handleChange = vi.fn();
-    render(<DurationInput name="durationMinutes" value={0} onChange={handleChange} />);
+  it("does not render quick preset buttons", () => {
+    render(<DurationInput name="durationMinutes" value={0} />);
 
-    const presetBtn = screen.getByRole("button", { name: "4h (240m)" });
-    fireEvent.click(presetBtn);
-
-    expect(handleChange).toHaveBeenCalledWith(240);
-    expect(screen.getByDisplayValue("4")).toBeDefined();
-    expect(screen.getByDisplayValue("0")).toBeDefined();
-    expect(screen.getByText("240 min")).toBeDefined();
+    expect(screen.queryByText(/Quick:/i)).toBeNull();
+    expect(screen.queryByRole("button", { name: "30m" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "4h (240m)" })).toBeNull();
   });
 });

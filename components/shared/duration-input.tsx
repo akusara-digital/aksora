@@ -4,28 +4,12 @@ import { useState } from "react";
 import { Clock } from "@phosphor-icons/react";
 import { cn, decomposeDuration, composeDuration, formatDuration } from "@/lib/utils";
 
-export const DURATION_PRESETS = [
-  { label: "30m", minutes: 30 },
-  { label: "1h (60m)", minutes: 60 },
-  { label: "2h (120m)", minutes: 120 },
-  { label: "4h (240m)", minutes: 240 },
-  { label: "8h (480m)", minutes: 480 },
-];
-
-export interface DurationExtraPreset {
-  label: string;
-  minutes: number;
-  onSelect?: () => void;
-}
-
 export interface DurationInputProps {
   name?: string;
   value?: number | string;
   onChange?: (totalMinutes: number) => void;
   disabled?: boolean;
   error?: boolean;
-  showPresets?: boolean;
-  extraPreset?: DurationExtraPreset | null;
   className?: string;
 }
 
@@ -35,8 +19,6 @@ export function DurationInput({
   onChange,
   disabled,
   error,
-  showPresets = true,
-  extraPreset,
   className,
 }: DurationInputProps) {
   const [prevValue, setPrevValue] = useState(value);
@@ -48,7 +30,7 @@ export function DurationInput({
     initial.minutes > 0 ? String(initial.minutes) : initial.totalMinutes > 0 ? "0" : ""
   );
 
-  // Sync state if external value changes (e.g. row loaded, preset applied, or start/end time changed)
+  // Sync state if external value changes (e.g. row loaded or start/end time changed)
   if (value !== prevValue) {
     setPrevValue(value);
     const dec = decomposeDuration(value);
@@ -68,19 +50,6 @@ export function DurationInput({
     setMinutesDraft(val);
     const newTotal = composeDuration(hoursDraft, val);
     onChange?.(newTotal);
-  };
-
-  const handlePresetSelect = (presetMinutes: number) => {
-    if (presetMinutes === currentTotal) {
-      setHoursDraft("");
-      setMinutesDraft("");
-      onChange?.(0);
-      return;
-    }
-    const dec = decomposeDuration(presetMinutes);
-    setHoursDraft(dec.hours > 0 ? String(dec.hours) : "0");
-    setMinutesDraft(String(dec.minutes));
-    onChange?.(presetMinutes);
   };
 
   return (
@@ -158,55 +127,6 @@ export function DurationInput({
           )}
         </div>
       </div>
-
-      {/* Quick Presets */}
-      {showPresets && (
-        <div className="pt-0.5">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-0.5 dark:text-zinc-500">
-              Quick:
-            </span>
-            {DURATION_PRESETS.map((preset) => {
-              const isSelected = preset.minutes === currentTotal;
-              return (
-                <button
-                  key={preset.minutes}
-                  type="button"
-                  disabled={disabled}
-                  onClick={() => handlePresetSelect(preset.minutes)}
-                  className={cn(
-                    "rounded-md border px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer disabled:opacity-50",
-                    isSelected
-                      ? "border-amber-500 bg-amber-50 text-amber-800 font-bold dark:border-amber-400 dark:bg-amber-950/40 dark:text-amber-300"
-                      : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
-                  )}
-                >
-                  {preset.label}
-                </button>
-              );
-            })}
-            {extraPreset && extraPreset.minutes > 0 && (
-              <button
-                type="button"
-                disabled={disabled}
-                onClick={() => {
-                  const wasSelected = extraPreset.minutes === currentTotal;
-                  handlePresetSelect(extraPreset.minutes);
-                  if (!wasSelected) extraPreset.onSelect?.();
-                }}
-                className={cn(
-                  "rounded-md border px-2.5 py-1 text-[11px] font-bold transition cursor-pointer disabled:opacity-50",
-                  extraPreset.minutes === currentTotal
-                    ? "border-blue-600 bg-blue-600 text-white"
-                    : "border-blue-200 bg-blue-50 text-blue-700 hover:border-blue-300 hover:bg-blue-100"
-                )}
-              >
-                {extraPreset.label}
-              </button>
-            )}
-          </div>
-        </div>
-      )}
     </div>
   );
 }
