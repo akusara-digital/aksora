@@ -107,6 +107,6 @@ describe("WorkLogDescriptionField", () => {
       "/api/ai/polish-work-log",
       expect.objectContaining({ method: "POST" }),
     );
-    expect(mockToast).toHaveBeenCalledWith("Description polished with AI", "success");
+    expect(mockToast).toHaveBeenCalledWith("Description polished with AI (Ctrl+Z to undo)", "success");
   });
 });

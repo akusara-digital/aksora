@@ -75,8 +75,16 @@ export function WorkLogDescriptionField({
         throw new Error(json?.error || "Failed to polish description with AI");
       }
 
-      setText(json.data.text);
-      toast("Description polished with AI", "success");
+      const polished = String(json.data.text);
+      const el = textareaRef.current;
+      if (el && typeof document.execCommand === "function") {
+        el.readOnly = false;
+        el.focus();
+        el.setSelectionRange(0, el.value.length);
+        document.execCommand("insertText", false, polished);
+      }
+      setText(polished);
+      toast("Description polished with AI (Ctrl+Z to undo)", "success");
     } catch (err) {
       toast(
         err instanceof Error ? err.message : "Failed to polish description with AI",
@@ -99,10 +107,11 @@ export function WorkLogDescriptionField({
           minHeight={104}
           maxHeight={280}
           required={required}
-          disabled={disabled || polishing}
+          disabled={disabled}
+          readOnly={polishing}
           placeholder={placeholder ?? "What did you work on?"}
           error={error}
-          className="w-full flex-1 pb-10"
+          className={cn("w-full flex-1 pb-10", polishing && "opacity-70")}
         />
         {!disabled && (
           <button
