@@ -6,6 +6,7 @@ import { Badge } from "@/components/shared/badge";
 import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
 import { FormFieldError } from "@/components/shared/form-field-error";
 import { DurationInput } from "@/components/shared/duration-input";
+import { WorkLogDescriptionField } from "@/components/work-logs/work-log-description-field";
 import { InlineAlert } from "@/components/ui/inline-alert";
 import { cn, calculateDurationFromTime, addMinutesToTime } from "@/lib/utils";
 import { Info } from "@phosphor-icons/react";
@@ -179,6 +180,23 @@ export function ModuleWorkspaceFormText({
          defaultValue={initialValue}
          placeholder={field.placeholder}
          disabled={isLocked}
+       />
+       <FormFieldError message={fieldError} />
+     </div>
+   );
+ }
+
+ if (module === "work-logs" && field.name === "description") {
+   return (
+     <div className="space-y-0 h-full flex flex-col">
+       <WorkLogDescriptionField
+         name={field.name}
+         initialValue={initialValue}
+         placeholder={field.placeholder}
+         required={field.required}
+         disabled={isLocked}
+         error={!!fieldError}
+         rows={field.rows ?? 3}
        />
        <FormFieldError message={fieldError} />
      </div>
