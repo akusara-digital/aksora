@@ -239,6 +239,14 @@ export function ModuleWorkspaceShell({
  const [isBugAiBusy, setIsBugAiBusy] = useState(false);
  const [directSubmitting, setDirectSubmitting] = useState(false);
  const effectivePending = pending || directSubmitting;
+ const LAST_PROJECT_STORAGE_KEY = "aksora-last-selected-project";
+ const saveLastProject = (val: string) => {
+   if (!val.trim()) return;
+   try {
+     window.localStorage.setItem(LAST_PROJECT_STORAGE_KEY, val.trim());
+   } catch {}
+ };
+
  const [selectedBugProject, setSelectedBugProject] = useState<string>(
    () => selectValues.project || relatedOptions.project?.[0]?.value || "",
  );
@@ -247,8 +255,18 @@ export function ModuleWorkspaceShell({
    if (!showForm) {
      setBugCreateMode("ai");
      setManualBugDraft(null);
+     return;
    }
- }, [showForm]);
+   if (editingRow) return;
+   try {
+     const saved = window.localStorage.getItem(LAST_PROJECT_STORAGE_KEY)?.trim();
+     const options = relatedOptions.project || [];
+     if (saved && options.some((opt) => opt.value === saved)) {
+       setSelectedBugProject(saved);
+       setSelectValues((prev) => (prev.project === saved ? prev : { ...prev, project: saved }));
+     }
+   } catch {}
+ }, [showForm, editingRow, relatedOptions.project, setSelectValues]);
 
  useEffect(() => {
    if (editingRow && typeof editingRow.project === "string" && editingRow.project.trim()) {
@@ -532,7 +550,10 @@ export function ModuleWorkspaceShell({
    module !== "bugs" && hasProjectField ? (
      <ModalProjectSelector
        project={selectValues.project || relatedOptions.project?.[0]?.value || ""}
-       onProjectChange={(val) => setSelectValues((prev) => ({ ...prev, project: val }))}
+       onProjectChange={(val) => {
+         saveLastProject(val);
+         setSelectValues((prev) => ({ ...prev, project: val }));
+       }}
        projectOptions={relatedOptions.project || []}
      />
    ) : undefined
@@ -543,6 +564,7 @@ export function ModuleWorkspaceShell({
       title={editingRow ? "Edit Bug" : "New Bug"}
       project={selectedBugProject || selectValues.project || relatedOptions.project?.[0]?.value || ""}
       onProjectChange={(p) => {
+        saveLastProject(p);
         setSelectedBugProject(p);
         setSelectValues((prev) => ({ ...prev, project: p }));
       }}
