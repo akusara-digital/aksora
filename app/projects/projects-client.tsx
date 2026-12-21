@@ -338,52 +338,47 @@ export function ProjectsClient() {
             return (
               <div
                 key={project.id}
-                className={`group flex flex-col justify-between rounded-xl border bg-white p-5 shadow-xs transition hover:shadow-sm ${
-                  isArchived ? "border-slate-200/70 bg-slate-50/50 opacity-80" : "border-slate-200 hover:border-slate-300"
-                }`}
+                className={cn(
+                  "group flex h-full flex-col justify-between rounded-xl border bg-white p-5 shadow-xs transition hover:shadow-sm",
+                  isArchived
+                    ? "border-slate-200/70 bg-slate-50/50 opacity-80"
+                    : "border-slate-200 hover:border-slate-300",
+                )}
               >
-                <div>
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
+                <div className="flex flex-1 flex-col">
+                  {/* Top bar: Key badge + status on left, actions on right */}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
                       <div
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-bold ${
-                          isArchived ? "bg-slate-200 text-slate-600" : "bg-blue-50 text-blue-600"
-                        }`}
+                        className={cn(
+                          "flex h-9 min-w-9 shrink-0 items-center justify-center rounded-lg px-2 font-mono text-[11px] font-bold tracking-tight",
+                          isArchived
+                            ? "bg-slate-200 text-slate-600"
+                            : "bg-blue-50 text-blue-600",
+                        )}
                       >
                         {project.key || <FolderSimple size={18} weight="bold" />}
                       </div>
-                      <div>
-                        <Link
-                          href={`/projects/${project.id}`}
-                          className="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition"
-                        >
-                          {project.name}
-                        </Link>
-                        {project.key && (
-                          <span className="inline-block font-mono text-[11px] text-slate-400">
-                            [{project.key}]
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-1.5">
                       <span
-                        className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                        className={cn(
+                          "inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[10px] font-semibold capitalize",
                           isArchived
                             ? "bg-slate-200 text-slate-700"
-                            : "bg-emerald-50 text-emerald-700"
-                        }`}
+                            : "bg-emerald-50 text-emerald-700",
+                        )}
                       >
                         {project.status || "active"}
                       </span>
+                    </div>
 
+                    <div className="flex shrink-0 items-center gap-0.5">
                       {/* Archive toggle */}
                       <button
                         type="button"
                         onClick={() => handleToggleArchive(project)}
                         title={isArchived ? "Restore project" : "Archive project"}
-                        className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition"
+                        aria-label={isArchived ? "Restore project" : "Archive project"}
+                        className="cursor-pointer rounded-md p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
                       >
                         {isArchived ? (
                           <ArrowCounterClockwise size={14} weight="bold" />
@@ -397,7 +392,8 @@ export function ProjectsClient() {
                         type="button"
                         onClick={() => setEditTarget(project)}
                         title="Edit / Rename project"
-                        className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-blue-600 transition"
+                        aria-label="Edit / Rename project"
+                        className="cursor-pointer rounded-md p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-blue-600"
                       >
                         <PencilSimple size={14} weight="bold" />
                       </button>
@@ -407,7 +403,8 @@ export function ProjectsClient() {
                         type="button"
                         onClick={() => setMembersProject(project)}
                         title="Project members & access"
-                        className="rounded-md p-1.5 text-slate-400 hover:bg-blue-50 hover:text-blue-600 transition"
+                        aria-label="Project members & access"
+                        className="cursor-pointer rounded-md p-1.5 text-slate-400 transition hover:bg-blue-50 hover:text-blue-600"
                       >
                         <Users size={14} weight="bold" />
                       </button>
@@ -417,53 +414,71 @@ export function ProjectsClient() {
                         type="button"
                         onClick={() => setDeleteTarget(project)}
                         title="Delete project"
-                        className="rounded-md p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition"
+                        aria-label="Delete project"
+                        className="cursor-pointer rounded-md p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
                       >
                         <Trash size={14} weight="bold" />
                       </button>
                     </div>
                   </div>
 
-                  <p className="mt-3 line-clamp-2 text-xs text-slate-500 min-h-[2rem]">
-                    {project.description || "No description provided."}
-                  </p>
+                  {/* Title & description (fixed rhythm so cards align across rows) */}
+                  <div className="mt-3.5 min-w-0">
+                    <Link
+                      href={`/projects/${project.id}`}
+                      title={project.name}
+                      className="block truncate text-sm font-bold leading-snug text-slate-900 transition group-hover:text-blue-600"
+                    >
+                      {project.name}
+                    </Link>
+                    <p
+                      className={cn(
+                        "mt-1 line-clamp-2 min-h-[2.25rem] text-xs leading-relaxed",
+                        project.description ? "text-slate-500" : "text-slate-400",
+                      )}
+                    >
+                      {project.description || "No description provided."}
+                    </p>
+                  </div>
 
                   {/* Counts / metrics */}
-                  <div className="mt-4 grid grid-cols-3 gap-2 border-t border-slate-100 pt-3 text-center">
-                    <Link
-                      href={`/projects/${project.id}?tab=tests`}
-                      className="rounded-lg bg-slate-50 p-2 transition hover:bg-blue-50"
-                    >
-                      <div className="flex items-center justify-center gap-1 text-[11px] font-bold text-slate-700">
-                        <ClipboardText size={13} weight="bold" className="text-blue-500" />
-                        {project.planCount ?? 0}
-                      </div>
-                      <div className="text-[10px] text-slate-400 font-medium">Plans</div>
-                    </Link>
-                    <Link
-                      href={`/projects/${project.id}?tab=bugs`}
-                      className="rounded-lg bg-slate-50 p-2 transition hover:bg-rose-50"
-                    >
-                      <div className="flex items-center justify-center gap-1 text-[11px] font-bold text-slate-700">
-                        <Bug size={13} weight="bold" className="text-rose-500" />
-                        {project.bugCount ?? 0}
-                      </div>
-                      <div className="text-[10px] text-slate-400 font-medium">Bugs</div>
-                    </Link>
-                    <Link
-                      href={`/projects/${project.id}?tab=tasks`}
-                      className="rounded-lg bg-slate-50 p-2 transition hover:bg-emerald-50"
-                    >
-                      <div className="flex items-center justify-center gap-1 text-[11px] font-bold text-slate-700">
-                        <Kanban size={13} weight="bold" className="text-emerald-500" />
-                        {project.taskCount ?? 0}
-                      </div>
-                      <div className="text-[10px] text-slate-400 font-medium">Tasks</div>
-                    </Link>
+                  <div className="mt-auto pt-4">
+                    <div className="grid grid-cols-3 gap-2 border-t border-slate-100 pt-3 text-center">
+                      <Link
+                        href={`/projects/${project.id}?tab=tests`}
+                        className="rounded-lg bg-slate-50 p-2 transition hover:bg-blue-50"
+                      >
+                        <div className="flex items-center justify-center gap-1 text-[11px] font-bold text-slate-700">
+                          <ClipboardText size={13} weight="bold" className="text-blue-500" />
+                          {project.planCount ?? 0}
+                        </div>
+                        <div className="text-[10px] font-medium text-slate-400">Plans</div>
+                      </Link>
+                      <Link
+                        href={`/projects/${project.id}?tab=bugs`}
+                        className="rounded-lg bg-slate-50 p-2 transition hover:bg-rose-50"
+                      >
+                        <div className="flex items-center justify-center gap-1 text-[11px] font-bold text-slate-700">
+                          <Bug size={13} weight="bold" className="text-rose-500" />
+                          {project.bugCount ?? 0}
+                        </div>
+                        <div className="text-[10px] font-medium text-slate-400">Bugs</div>
+                      </Link>
+                      <Link
+                        href={`/projects/${project.id}?tab=tasks`}
+                        className="rounded-lg bg-slate-50 p-2 transition hover:bg-emerald-50"
+                      >
+                        <div className="flex items-center justify-center gap-1 text-[11px] font-bold text-slate-700">
+                          <Kanban size={13} weight="bold" className="text-emerald-500" />
+                          {project.taskCount ?? 0}
+                        </div>
+                        <div className="text-[10px] font-medium text-slate-400">Tasks</div>
+                      </Link>
+                    </div>
                   </div>
                 </div>
 
-                <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+                <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3">
                   <span className="flex items-center gap-1 text-[11px] text-slate-400">
                     <Clock size={12} weight="bold" />
                     {formatDate(project.createdAt)}
