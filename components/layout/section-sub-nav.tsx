@@ -2,23 +2,9 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { UI_FLAGS } from "@/lib/ui-feature-flags";
 import {
   Checks,
   ClipboardText,
-  Compass,
-  PlayCircle,
-  CalendarCheck,
-  VideoCamera,
-  Kanban,
-  Rows,
-  ClockCountdown,
-  Note,
-  ChartPieSlice,
-  ChartLineUp,
-  NotePencil,
-  LockKey,
-  FileText,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
@@ -36,7 +22,7 @@ type SubNavGroup = {
 };
 
 const SUB_NAV_GROUPS: SubNavGroup[] = [
-  // 1. Test Cases & Suites (Repository) + Test Plans (Release Planning)
+  // Test Cases & Suites (Repository) + Test Plans (Release Planning)
   {
     match: (p) =>
       p === "/test-cases" ||
@@ -56,83 +42,6 @@ const SUB_NAV_GROUPS: SubNavGroup[] = [
         icon: ClipboardText,
         matchPaths: ["/test-plans"],
       },
-    ],
-  },
-  // 2. Test Runs (Execution, Exploratory, Schedules & Recordings)
-  {
-    match: (p) =>
-      p.startsWith("/test-execution") ||
-      p.startsWith("/exploratory") ||
-      p.startsWith("/schedules") ||
-      p.startsWith("/recordings"),
-    tabs: [
-      { href: "/test-execution", label: "Test Runs", icon: PlayCircle },
-      { href: "/exploratory", label: "Exploratory (SBTM)", icon: Compass },
-      { href: "/schedules", label: "Schedules", icon: CalendarCheck },
-      { href: "/recordings", label: "Recordings", icon: VideoCamera },
-    ],
-  },
-  // 3. Tasks & Flow
-  {
-    match: (p) =>
-      p.startsWith("/tasks") ||
-      p.startsWith("/gantt"),
-    tabs: [
-      { href: "/tasks", label: "Tasks Board", icon: Kanban },
-      { href: "/gantt", label: "Gantt Timeline", icon: Rows },
-    ],
-  },
-  // 4. Reports (Single unified page by default; sub-tabs gated behind UI_FLAGS.REPORTS_EXTRA_SUB_TABS)
-  {
-    match: (p) =>
-      UI_FLAGS.REPORTS_EXTRA_SUB_TABS &&
-      (p.startsWith("/reports") || p.startsWith("/weekly-report")),
-    tabs: [
-      {
-        href: "/weekly-report",
-        label: "Weekly Report",
-        icon: FileText,
-        matchPaths: ["/weekly-report"],
-      },
-      {
-        href: "/reports/test-coverage",
-        label: "Quality & Coverage",
-        icon: ChartPieSlice,
-        matchPaths: [
-          "/reports",
-          "/reports/test-coverage",
-          "/reports/quality",
-          "/reports/test-gap",
-          "/reports/flaky-tests",
-        ],
-      },
-      {
-        href: "/reports/sprint-burndown",
-        label: "Delivery & Team",
-        icon: ChartLineUp,
-        matchPaths: [
-          "/reports/sprint-burndown",
-          "/reports/delivery",
-          "/reports/workload",
-        ],
-      },
-    ],
-  },
-  // 5. Daily Work (Work Logs, Personal Notes, Meeting Notes, Password Vault)
-  {
-    match: (p) =>
-      UI_FLAGS.DAILY_WORK_EXTRA_SUB_TABS
-        ? p.startsWith("/notes") || p.startsWith("/vault") || p.startsWith("/meeting-notes") || p.startsWith("/work-logs")
-        : p.startsWith("/notes") || p.startsWith("/vault") || p.startsWith("/meeting-notes"),
-    tabs: [
-      { href: "/work-logs", label: "Daily Work", icon: ClockCountdown },
-      ...(UI_FLAGS.DAILY_WORK_EXTRA_SUB_TABS
-        ? [
-            { href: "/notes", label: "Personal Notes", icon: NotePencil },
-            { href: "/meeting-notes", label: "Meeting Notes", icon: Note },
-            { href: "/vault", label: "Password Vault", icon: LockKey },
-          ]
-        : []),
     ],
   },
 ];

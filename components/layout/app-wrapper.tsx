@@ -6,7 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Sidebar } from "./sidebar";
 import { GlobalSearch } from "@/components/shared/search/global-search";
 import { NotificationPanel } from "./sidebar";
-import { Bell, CaretUp, List, Plus } from "@phosphor-icons/react";
+import { Bell, CaretUp, List } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { getRoleLabel } from "@/lib/roles";
 import { TrialBanner } from "@/components/layout/trial-banner";
@@ -276,18 +276,6 @@ export function AppWrapper({ children }: AppWrapperProps) {
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              {UI_FLAGS.TOPBAR_GLOBAL_CREATE_BUTTON && (
-                <button
-                  type="button"
-                  onClick={() => setCreateModalOpen(true)}
-                  title="Create Task or Bug (C)"
-                  aria-label="Create Task or Bug"
-                  className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-1.5 rounded flex items-center gap-1.5 shadow-sm transition"
-                >
-                  <Plus size={14} weight="bold" />
-                  <span>Create</span>
-                </button>
-              )}
               <div ref={notifRef} className="relative">
                 {notifOpen && <NotificationPanel anchorRef={notifRef} onClose={() => setNotifOpen(false)} />}
                 <button

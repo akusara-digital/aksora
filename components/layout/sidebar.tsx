@@ -2,8 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { CaretLeft, CaretRight, ArrowSquareOut } from "@phosphor-icons/react";
-import { BugSnapIcon } from "@/components/shared/bugsnap-icon";
+import { CaretLeft, CaretRight } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { createPortal } from "react-dom";
 import { normalizeRole } from "@/lib/roles";
@@ -11,8 +10,6 @@ import { BrandMark } from "@/components/shared/brand-mark";
 import { filterFooterItems, filterGroups, SidebarNavItem, SidebarSection } from "@/components/layout/sidebar-nav";
 import { SidebarWorkspaceSwitcher } from "@/components/layout/sidebar-workspace-switcher";
 import { useTranslation } from "@/hooks/use-translation";
-import { LanguageSwitcher } from "@/components/shared/language-switcher";
-import { UI_FLAGS } from "@/lib/ui-feature-flags";
 
 // Re-export NotificationPanel for consumers that import from sidebar
 export { NotificationPanel } from "@/components/layout/sidebar-notifications";
@@ -90,8 +87,6 @@ export function Sidebar({
   const visibleGroups = filterGroups(role, t.sidebar, userEmail);
   const footerItems = filterFooterItems(role, t.sidebar);
 
-  const bugsnapHref = process.env.NEXT_PUBLIC_BUGSNAP_URL || "https://bugsnap.akusaraproject.my.id";
-
   function showTooltip(e: React.MouseEvent<HTMLElement>, label: string) {
     if (!collapsed) return;
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
@@ -160,42 +155,6 @@ export function Sidebar({
 
           {/* Bottom actions (always pinned) */}
           <div className="mt-auto border-t border-slate-200 py-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-            {/* Sister App (BugSnap) */}
-            {UI_FLAGS.SIDEBAR_SISTER_APPS_AND_LANG && (
-              <div className="pb-1.5 mb-1.5 border-b border-slate-200">
-                {!collapsed && (
-                  <div className="px-3 pb-1 text-[10px] font-bold uppercase tracking-[0.22em] text-slate-400 select-none">
-                    {t.sidebar?.sisterApps || "Try Other Apps"}
-                  </div>
-                )}
-                <a
-                  href={bugsnapHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onMouseEnter={(e) => showTooltip(e, t.sidebar?.bugsnap || "BugSnap (Screen Recorder)")}
-                  onMouseLeave={hideTooltip}
-                  className={cn(
-                    "flex h-8 cursor-pointer items-center text-[12px] font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors rounded-md group",
-                    collapsed ? "w-8 mx-auto justify-center px-0" : "w-[calc(100%-1rem)] mx-2 justify-between px-2.5"
-                  )}
-                >
-                  <span className="flex items-center gap-2">
-                    <BugSnapIcon size={16} />
-                    <span className={cn("overflow-hidden whitespace-nowrap transition-all duration-150", collapsed ? "opacity-0 w-0" : "opacity-100 w-auto")}>
-                      {t.sidebar?.bugsnap || "BugSnap (Screen Recorder)"}
-                    </span>
-                  </span>
-                  {!collapsed && <ArrowSquareOut size={12} className="text-slate-400 group-hover:text-slate-700" />}
-                </a>
-              </div>
-            )}
-
-            {UI_FLAGS.SIDEBAR_SISTER_APPS_AND_LANG && !collapsed && (
-              <div className="flex items-center justify-between px-3 pb-1.5 pt-0.5">
-                <span className="text-[11px] font-medium text-slate-400">{t.switcher?.language || "Language"}</span>
-                <LanguageSwitcher />
-              </div>
-            )}
             <SidebarActionButton
               collapsed={collapsed}
               onClick={onToggle}
