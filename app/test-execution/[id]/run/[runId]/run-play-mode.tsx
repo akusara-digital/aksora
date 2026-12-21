@@ -111,8 +111,10 @@ export function RunPlayMode({
   const handleEvidenceFile = useCallback(async (file: File | Blob) => {
     try {
       const res = await compressImageToWebp(file, { maxDimension: 1440, quality: 0.8 });
-      const url = await uploadCompressedDataUrl(res.dataUrl, res.fileName);
-      updateEvidence(url);
+      updateEvidence(res.dataUrl);
+      void uploadCompressedDataUrl(res.dataUrl, res.fileName).then((url) => {
+        if (url && url !== res.dataUrl) updateEvidence(url);
+      });
     } catch {
       // ignore compression failure
     }

@@ -69,13 +69,29 @@ export function EvidenceUploadField({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const replaceInputRef = useRef<HTMLInputElement>(null);
   const replacingIndexRef = useRef<number | null>(null);
+  const currentValueRef = useRef(currentValue);
+  currentValueRef.current = currentValue;
+  const localPreviewMapRef = useRef<Map<string, string>>(new Map());
 
   const updateValue = useCallback(
     (newVal: string) => {
+      currentValueRef.current = newVal;
       if (!isControlled) setInternalValue(newVal);
       onChange?.(newVal);
     },
     [isControlled, onChange],
+  );
+
+  const swapUploadedUrl = useCallback(
+    (dataUrl: string, uploadedUrl: string) => {
+      if (!uploadedUrl || uploadedUrl === dataUrl) return;
+      localPreviewMapRef.current.set(uploadedUrl, dataUrl);
+      const latest = parseEvidenceItems(currentValueRef.current);
+      if (!latest.images.includes(dataUrl)) return;
+      const nextImages = latest.images.map((img) => (img === dataUrl ? uploadedUrl : img));
+      updateValue(serializeEvidenceItems(nextImages, latest.links));
+    },
+    [updateValue],
   );
 
   const handleProcessImages = useCallback(
@@ -102,10 +118,9 @@ export function EvidenceUploadField({
         const results = await Promise.all(
           accepted.map((file) => compressImageToWebp(file)),
         );
-        const uploadedUrls = await Promise.all(
-          results.map((r, i) => uploadCompressedDataUrl(r.dataUrl, accepted[i]?.name || buildEvidenceFilename("webp", { index: i }))),
-        );
-        const nextImages = [...images, ...uploadedUrls].slice(0, MAX_IMAGES);
+        // Show instant local preview right after fast client-side compression
+        const previewUrls = results.map((r) => r.dataUrl);
+        const nextImages = [...images, ...previewUrls].slice(0, MAX_IMAGES);
         updateValue(serializeEvidenceItems(nextImages, links));
         const last = results[results.length - 1];
         toast(
@@ -114,13 +129,20 @@ export function EvidenceUploadField({
             : `${results.length} images compressed and attached`,
           "success",
         );
+        // Upload to remote storage in the background without blocking thumbnail render
+        results.forEach((r, i) => {
+          const filename = accepted[i]?.name || buildEvidenceFilename("webp", { index: i });
+          void uploadCompressedDataUrl(r.dataUrl, filename).then((uploadedUrl) => {
+            swapUploadedUrl(r.dataUrl, uploadedUrl);
+          });
+        });
       } catch (err) {
         toast(err instanceof Error ? err.message : "Compression failed", "error");
       } finally {
         setCompressing(false);
       }
     },
-    [disabled, images, links, updateValue],
+    [disabled, images, links, updateValue, swapUploadedUrl],
   );
 
   const handlePaste = useCallback(
@@ -207,18 +229,20 @@ export function EvidenceUploadField({
       setCompressing(true);
       try {
         const compressed = await compressImageToWebp(file);
-        const uploadedUrl = await uploadCompressedDataUrl(compressed.dataUrl, file.name || buildEvidenceFilename("webp"));
         const nextImages = [...images];
-        nextImages[index] = uploadedUrl;
+        nextImages[index] = compressed.dataUrl;
         updateValue(serializeEvidenceItems(nextImages, links));
         toast(`Image replaced (${formatFileSize(compressed.compressedSize)})`, "success");
+        void uploadCompressedDataUrl(compressed.dataUrl, file.name || buildEvidenceFilename("webp")).then((uploadedUrl) => {
+          swapUploadedUrl(compressed.dataUrl, uploadedUrl);
+        });
       } catch (err) {
         toast(err instanceof Error ? err.message : "Compression failed", "error");
       } finally {
         setCompressing(false);
       }
     },
-    [disabled, images, links, updateValue],
+    [disabled, images, links, updateValue, swapUploadedUrl],
   );
 
   return (
@@ -316,16 +340,18 @@ export function EvidenceUploadField({
               </div>
 
               <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
-                {images.map((src, idx) => (
+                {images.map((src, idx) => {
+                  const displaySrc = localPreviewMapRef.current.get(src) || src;
+                  return (
                   <div
-                    key={`${idx}-${src.slice(0, 24)}`}
+                    key={idx}
                     className="group relative h-16 overflow-hidden rounded-lg border border-slate-200 bg-slate-900"
                   >
-                    <img src={src} alt={`Evidence ${idx + 1}`} className="h-full w-full object-cover" />
+                    <img src={displaySrc} alt={`Evidence ${idx + 1}`} className="h-full w-full object-cover" />
                     <div className="absolute inset-0 flex items-center justify-center gap-1.5 bg-black/45 opacity-0 group-hover:opacity-100 transition">
                       <button
                         type="button"
-                        onClick={() => openMediaPreview(src)}
+                        onClick={() => openMediaPreview(displaySrc)}
                         className="flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-white hover:bg-slate-800 transition cursor-pointer"
                         title="Preview image"
                       >
@@ -366,7 +392,8 @@ export function EvidenceUploadField({
                       </>
                     )}
                   </div>
-                ))}
+                  );
+                })}
                 {images.length < MAX_IMAGES && !disabled && (
                   <button
                     type="button"

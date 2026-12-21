@@ -271,15 +271,21 @@ export function QuickBugModal({
     setAnalyzingImage(true);
     try {
       const compressed = await compressImageToWebp(file, { maxDimension: 1600, quality: 0.82 });
-      const uploadedUrl = await uploadCompressedDataUrl(compressed.dataUrl, file.name);
+      // Attach instant local preview immediately so thumbnail renders without waiting for upload
       setEvidenceImage((prev) =>
         mergeEvidenceValue({
           existingEvidence: prev,
-          images: isImageEvidenceItem(uploadedUrl) ? [uploadedUrl] : [],
-          links: isImageEvidenceItem(uploadedUrl) ? [] : [uploadedUrl],
+          images: [compressed.dataUrl],
+          links: [],
           textSources: [rawText],
         }),
       );
+      void uploadCompressedDataUrl(compressed.dataUrl, file.name).then((uploadedUrl) => {
+        if (!uploadedUrl || uploadedUrl === compressed.dataUrl) return;
+        setEvidenceImage((prev) =>
+          prev.includes(compressed.dataUrl) ? prev.replace(compressed.dataUrl, uploadedUrl) : prev,
+        );
+      });
 
       if (!isAiConfigured()) {
         toast("Screenshot attached as evidence! Configure AI in settings to enable auto-OCR.", "info");

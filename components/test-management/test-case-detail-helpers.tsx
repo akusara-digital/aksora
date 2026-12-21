@@ -251,8 +251,10 @@ export function EditTextCell({
          e.preventDefault();
          try {
            const res = await compressImageToWebp(blob);
-           const url = await uploadCompressedDataUrl(res.dataUrl, buildEvidenceFilename("webp"));
-           onChange(url);
+           onChange(res.dataUrl);
+           void uploadCompressedDataUrl(res.dataUrl, buildEvidenceFilename("webp")).then((url) => {
+             if (url && url !== res.dataUrl) onChange(url);
+           });
          } catch {
            // ignore error
          }
