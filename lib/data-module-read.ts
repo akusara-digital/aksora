@@ -126,7 +126,7 @@ export async function getModuleRows(module: ModuleKey, limit?: number) {
       // Admin sees all company data, regular user sees only their own
       const userFilter = isAdmin || isWsAdmin ? "" : ' AND "assignee" = ?';
       const userParams = isAdmin || isWsAdmin ? [] : [String(currentUser?.name ?? "").trim()];
-      return await selectAll(`SELECT "id", "uuid", "company", "publicToken", "date", "startTime", "endTime", "durationMinutes", "category", "project", "description", "output", "notes", "assignee", "sortOrder", "createdAt", "updatedAt", "deletedAt" FROM "WorkLog" WHERE "deletedAt" IS NULL ${andWhere}${userFilter} ORDER BY "date" DESC, CASE WHEN "startTime" IS NULL OR "startTime" = '' THEN 1 ELSE 0 END, "startTime" ASC, "createdAt" DESC, "id" DESC`, [...qParams, ...userParams]);
+      return await selectAll(`SELECT "id", "uuid", "company", "publicToken", "date", "startTime", "endTime", "durationMinutes", "category", "project", "description", "output", "notes", "assignee", "sicmundusEntryId", "sortOrder", "createdAt", "updatedAt", "deletedAt" FROM "WorkLog" WHERE "deletedAt" IS NULL ${andWhere}${userFilter} ORDER BY "date" DESC, CASE WHEN "startTime" IS NULL OR "startTime" = '' THEN 1 ELSE 0 END, "startTime" ASC, "createdAt" DESC, "id" DESC`, [...qParams, ...userParams]);
     }
     default:
       return [];
@@ -389,7 +389,7 @@ export async function getModuleRowsPage(
       const userParams = isAdmin || isWsAdmin ? [] : [String(currentUser?.name ?? "").trim()];
       const [totalRow, rows] = await Promise.all([
         db.get(`SELECT COUNT(*) as total FROM "WorkLog" WHERE "deletedAt" IS NULL${andWhere}${userFilter}${combinedWhere}`, [...qParams, ...userParams, ...combinedFilterParams]) as Promise<{ total?: number } | undefined>,
-        selectAll(`SELECT "id", "uuid", "company", "publicToken", "date", "startTime", "endTime", "durationMinutes", "category", "project", "description", "output", "notes", "assignee", "sortOrder", "createdAt", "updatedAt", "deletedAt" FROM "WorkLog" WHERE "deletedAt" IS NULL ${andWhere}${userFilter}${combinedWhere}${orderClause}${limitClause}`, [...qParams, ...userParams, ...combinedFilterParams]),
+        selectAll(`SELECT "id", "uuid", "company", "publicToken", "date", "startTime", "endTime", "durationMinutes", "category", "project", "description", "output", "notes", "assignee", "sicmundusEntryId", "sortOrder", "createdAt", "updatedAt", "deletedAt" FROM "WorkLog" WHERE "deletedAt" IS NULL ${andWhere}${userFilter}${combinedWhere}${orderClause}${limitClause}`, [...qParams, ...userParams, ...combinedFilterParams]),
       ]);
       const pageDates = Array.from(
         new Set(rows.map((r) => String(r.date ?? "").trim()).filter(Boolean)),

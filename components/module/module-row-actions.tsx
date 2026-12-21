@@ -1,9 +1,6 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { SicmundusSyncModal } from "@/components/tasks/sicmundus-sync-modal";
-import { workLogToSicmundusProp } from "@/components/tasks/sicmundus-sync-parts";
 import { UI_FLAGS } from "@/lib/ui-feature-flags";
 
 type Row = Record<string, string | number | unknown>;
@@ -29,37 +26,28 @@ export function ModuleRowActions({
   onEdit,
   onReopen,
   onDelete,
-  onSyncSicmundus,
 }: ModuleRowActionsProps) {
-  const [isSyncOpen, setIsSyncOpen] = useState(false);
   const publicToken = String(row.publicToken ?? "");
   const isClosedBug = module === "bugs" && (String(row.status) === "closed" || String(row.status) === "fixed");
-
-  const taskProp = workLogToSicmundusProp(row);
+  const isSynced = Boolean(String(row.sicmundusEntryId ?? "").trim());
 
   return (
-    <>
-      <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2">
         {module === "work-logs" && UI_FLAGS.WORK_LOG_ROW_SYNC_BUTTON && (
-          <button
-            type="button"
-            onClick={() => {
-              if (onSyncSicmundus) onSyncSicmundus();
-              else setIsSyncOpen(true);
-            }}
+          <span
             className={
-              row.sicmundusEntryId
-                ? "inline-flex cursor-pointer items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700 transition hover:bg-emerald-100"
-                : "inline-flex cursor-pointer items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-700 transition hover:bg-amber-100"
+              isSynced
+                ? "inline-flex select-none items-center rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700"
+                : "inline-flex select-none items-center rounded-md border border-amber-200 bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-700"
             }
             title={
-              row.sicmundusEntryId
-                ? `Synced to Sicmundus (Entry: ${row.sicmundusEntryId}). Click to re-sync.`
-                : "Not synced to Sicmundus yet. Click to sync."
+              isSynced
+                ? `Synced to Sicmundus (${row.sicmundusEntryId})`
+                : "Not synced to Sicmundus"
             }
           >
-            {row.sicmundusEntryId ? "✓ Synced" : "Unsynced"}
-          </button>
+            {isSynced ? "Synced" : "Not Synced"}
+          </span>
         )}
         {module === "test-suites" && (
           <Link
@@ -121,15 +109,6 @@ export function ModuleRowActions({
             Delete
           </button>
         )}
-      </div>
-
-      {isSyncOpen && (
-        <SicmundusSyncModal
-          isOpen={isSyncOpen}
-          onClose={() => setIsSyncOpen(false)}
-          task={taskProp}
-        />
-      )}
-    </>
+    </div>
   );
 }

@@ -1,14 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { toast } from "@/components/ui/toast";
 import { cn, formatDuration } from "@/lib/utils";
-import { isAiConfigured, getActiveAiCredentials } from "@/lib/ai-keys";
-import { WorkLogTimesheetAuditModal } from "./work-log-timesheet-audit-modal";
-import { WorkLogFillGapModal } from "./work-log-fill-gap-modal";
-import { WorkLogToolsMenu } from "./work-log-tools-menu";
-import { getSicmundusAuthPayload } from "@/lib/sicmundus-client";
 
 const WORK_LOG_STATUS_EVENT = "aksora:work-log-status-refresh";
 
@@ -67,93 +60,9 @@ export interface WorkLogAiActionsProps {
 }
 
 export function WorkLogAiActions({ actionButtons }: WorkLogAiActionsProps = {}) {
-  const router = useRouter();
-
-  // Modals state
-  const [isAuditOpen, setIsAuditOpen] = useState(false);
-  const [isFillGapOpen, setIsFillGapOpen] = useState(false);
-
-  // Today's summary state
-  const [todayMinutes, setTodayMinutes] = useState<number | null>(null);
-  const [syncingSicmundus, setSyncingSicmundus] = useState(false);
-  const [activeModel, setActiveModel] = useState<string>("");
-
-  const fetchTodayStatus = async () => {
-    window.dispatchEvent(new Event(WORK_LOG_STATUS_EVENT));
-    try {
-      const res = await fetch("/api/dashboard/timesheet-status");
-      if (res.ok) {
-        const json = await res.json();
-        setTodayMinutes(json.data?.todayMinutes ?? 0);
-      }
-    } catch {
-      // Non-blocking
-    }
-  };
-
-  useEffect(() => {
-    fetchTodayStatus();
-    if (isAiConfigured()) {
-      const creds = getActiveAiCredentials();
-      setActiveModel(creds.model || "Active AI");
-    }
-  }, []);
-
-  const handleSyncSicmundus = async () => {
-    setSyncingSicmundus(true);
-    try {
-      const authPayload = getSicmundusAuthPayload();
-      const res = await fetch("/api/work-logs/sync-sicmundus", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(authPayload),
-      });
-      const json = await res.json();
-      if (!res.ok || !json.success) {
-        throw new Error(json.error || "Failed to sync with Sicmundus");
-      }
-      toast(json.message || "Sicmundus sync completed successfully!", "success");
-      fetchTodayStatus();
-      router.refresh();
-    } catch (err) {
-      toast(err instanceof Error ? err.message : "Failed to sync with Sicmundus", "error");
-    } finally {
-      setSyncingSicmundus(false);
-    }
-  };
-
   return (
-    <>
-      <div className="flex items-center gap-2 shrink-0">
-        {/* Unified Tools Dropdown Menu */}
-        <WorkLogToolsMenu
-          onOpenAudit={() => setIsAuditOpen(true)}
-          onSyncSicmundus={handleSyncSicmundus}
-          syncingSicmundus={syncingSicmundus}
-          activeModel={activeModel}
-        />
-        {actionButtons}
-      </div>
-
-      {/* Monthly Timesheet Audit */}
-      <WorkLogTimesheetAuditModal
-        isOpen={isAuditOpen}
-        onClose={() => {
-          setIsAuditOpen(false);
-          fetchTodayStatus();
-        }}
-      />
-
-      {/* Fill Today's Gap */}
-      <WorkLogFillGapModal
-        isOpen={isFillGapOpen}
-        onClose={() => {
-          setIsFillGapOpen(false);
-          fetchTodayStatus();
-        }}
-        date={new Date().toISOString().slice(0, 10)}
-        currentMinutes={todayMinutes ?? 0}
-      />
-    </>
+    <div className="flex items-center gap-2 shrink-0">
+      {actionButtons}
+    </div>
   );
 }

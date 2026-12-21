@@ -175,7 +175,7 @@ describe("ModuleRowActions with Sicmundus Sync", () => {
     vi.restoreAllMocks();
   });
 
-  it("renders Synced and Unsynced status pills on work-logs rows", () => {
+  it("renders non-clickable Synced and Not Synced status badges on work-logs rows", () => {
     const { rerender } = render(
       <ModuleRowActions
         module="work-logs"
@@ -189,7 +189,8 @@ describe("ModuleRowActions with Sicmundus Sync", () => {
       />
     );
 
-    expect(screen.getByRole("button", { name: "Unsynced" })).toBeDefined();
+    expect(screen.getByText("Not Synced")).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Not Synced" })).toBeNull();
     expect(screen.getByRole("button", { name: "View" })).toBeDefined();
 
     rerender(
@@ -205,10 +206,11 @@ describe("ModuleRowActions with Sicmundus Sync", () => {
       />
     );
 
-    expect(screen.getByRole("button", { name: "✓ Synced" })).toBeDefined();
+    expect(screen.getByText("Synced")).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Synced" })).toBeNull();
   });
 
-  it("does not render Sync status pill when module is bugs", () => {
+  it("does not render Sync status badge when module is bugs", () => {
     render(
       <ModuleRowActions
         module="bugs"
@@ -222,7 +224,7 @@ describe("ModuleRowActions with Sicmundus Sync", () => {
       />
     );
 
-    expect(screen.queryByRole("button", { name: "Unsynced" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "✓ Synced" })).toBeNull();
+    expect(screen.queryByText("Not Synced")).toBeNull();
+    expect(screen.queryByText("Synced")).toBeNull();
   });
 });
