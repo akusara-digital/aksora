@@ -104,8 +104,10 @@ export async function updateModuleRecord(module: ModuleKey, id: string | number,
       }
       if (projectName) {
         const existingProj = await db.get<{ id: number }>(
-          `SELECT "id" FROM "Project" WHERE "name" = ? AND "deletedAt" IS NULL${companyParam.length > 0 ? ' AND "company" = ?' : ''} LIMIT 1`,
-          companyParam.length > 0 ? [projectName, company] : [projectName],
+          workspaceId
+            ? `SELECT "id" FROM "Project" WHERE LOWER("name") = LOWER(?) AND "deletedAt" IS NULL AND "workspaceId" = ? LIMIT 1`
+            : `SELECT "id" FROM "Project" WHERE LOWER("name") = LOWER(?) AND "deletedAt" IS NULL${companyParam.length > 0 ? ' AND "company" = ?' : ''} LIMIT 1`,
+          workspaceId ? [projectName, workspaceId] : (companyParam.length > 0 ? [projectName, company] : [projectName]),
         );
         if (!existingProj) {
           const words = projectName.replace(/[^a-zA-Z0-9\s]/g, " ").split(/\s+/).filter(Boolean);

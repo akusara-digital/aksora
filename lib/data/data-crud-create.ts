@@ -49,8 +49,8 @@ async function resolveProjectId(
 
   const proj = await db.get<{ id: number }>(
     workspaceId
-      ? `SELECT "id" FROM "Project" WHERE ("name" = ? OR "key" = ?) AND "deletedAt" IS NULL AND "workspaceId" = ? LIMIT 1`
-      : `SELECT "id" FROM "Project" WHERE ("name" = ? OR "key" = ?) AND "deletedAt" IS NULL${company ? ' AND "company" = ?' : ''} LIMIT 1`,
+      ? `SELECT "id" FROM "Project" WHERE (LOWER("name") = LOWER(?) OR LOWER("key") = LOWER(?)) AND "deletedAt" IS NULL AND "workspaceId" = ? LIMIT 1`
+      : `SELECT "id" FROM "Project" WHERE (LOWER("name") = LOWER(?) OR LOWER("key") = LOWER(?)) AND "deletedAt" IS NULL${company ? ' AND "company" = ?' : ''} LIMIT 1`,
     workspaceId ? [projectName, projectName, workspaceId] : (company ? [projectName, projectName, company] : [projectName, projectName]),
   );
   return proj?.id ?? null;
@@ -89,8 +89,8 @@ export async function createModuleRecord(module: ModuleKey, data: ModuleData) {
       // Ensure the project is registered in Project table
       const existingProj = await db.get<{ id: number }>(
         workspaceId
-          ? `SELECT "id" FROM "Project" WHERE "name" = ? AND "deletedAt" IS NULL AND "workspaceId" = ? LIMIT 1`
-          : `SELECT "id" FROM "Project" WHERE "name" = ? AND "deletedAt" IS NULL${company ? ' AND "company" = ?' : ''} LIMIT 1`,
+          ? `SELECT "id" FROM "Project" WHERE LOWER("name") = LOWER(?) AND "deletedAt" IS NULL AND "workspaceId" = ? LIMIT 1`
+          : `SELECT "id" FROM "Project" WHERE LOWER("name") = LOWER(?) AND "deletedAt" IS NULL${company ? ' AND "company" = ?' : ''} LIMIT 1`,
         workspaceId ? [projectName, workspaceId] : (company ? [projectName, company] : [projectName]),
       );
       let projectId: number | null = typeof data.projectId === "number" && data.projectId > 0 ? data.projectId : (existingProj?.id ?? null);

@@ -29,9 +29,9 @@ export async function GET() {
       taskCount: number;
     }>(
       `SELECT p."id", p."name", p."key", p."description", p."status", COALESCE(p."accessMode", 'workspace') as "accessMode", p."publicToken", p."createdAt", p."updatedAt",
-        (SELECT COUNT(*) FROM "TestPlan" tp WHERE tp."project" = p."name" AND tp."deletedAt" IS NULL) as "planCount",
-        (SELECT COUNT(*) FROM "Bug" b WHERE b."project" = p."name" AND b."deletedAt" IS NULL) as "bugCount",
-        (SELECT COUNT(*) FROM "Task" t WHERE t."project" = p."name" AND t."deletedAt" IS NULL) as "taskCount"
+        (SELECT COUNT(*) FROM "TestPlan" tp WHERE LOWER(tp."project") = LOWER(p."name") AND tp."workspaceId" = p."workspaceId" AND tp."deletedAt" IS NULL) as "planCount",
+        (SELECT COUNT(*) FROM "Bug" b WHERE LOWER(b."project") = LOWER(p."name") AND b."workspaceId" = p."workspaceId" AND b."deletedAt" IS NULL) as "bugCount",
+        (SELECT COUNT(*) FROM "Task" t WHERE LOWER(t."project") = LOWER(p."name") AND t."workspaceId" = p."workspaceId" AND t."deletedAt" IS NULL) as "taskCount"
        FROM "Project" p
        WHERE p."deletedAt" IS NULL${andWhere}
        ORDER BY p."createdAt" DESC, p."id" DESC`,

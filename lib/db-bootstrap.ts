@@ -201,7 +201,7 @@ async function backfillProjectsFromExistingData(deps: DbBootstrapDeps) {
         const { rows } = await pool.query(
           `SELECT DISTINCT "project", "company", "workspaceId"
            FROM "${table}"
-           WHERE COALESCE("project", '') != '' AND "project" != '-' AND "project" != 'undefined' AND "project" != 'null'`,
+           WHERE "deletedAt" IS NULL AND COALESCE("project", '') != '' AND "project" != '-' AND "project" != 'undefined' AND "project" != 'null'`,
         );
         for (const r of rows as Array<{ project: string; company: string; workspaceId: number | null }>) {
           const name = String(r.project || "").trim();
@@ -219,8 +219,10 @@ async function backfillProjectsFromExistingData(deps: DbBootstrapDeps) {
           if (key.length < 2) key = "PRJ";
 
           const existing = await pool.query(
-            `SELECT "id" FROM "Project" WHERE "name" = $1 AND "company" = $2 AND "deletedAt" IS NULL LIMIT 1`,
-            [name, company],
+            workspaceId
+              ? `SELECT "id" FROM "Project" WHERE LOWER("name") = LOWER($1) AND "workspaceId" = $2 AND "deletedAt" IS NULL LIMIT 1`
+              : `SELECT "id" FROM "Project" WHERE LOWER("name") = LOWER($1) AND "company" = $2 AND "deletedAt" IS NULL LIMIT 1`,
+            workspaceId ? [name, workspaceId] : [name, company],
           );
           if (existing.rows.length === 0) {
             await pool.query(
