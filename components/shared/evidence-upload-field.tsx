@@ -71,7 +71,7 @@ export function EvidenceUploadField({
   const replacingIndexRef = useRef<number | null>(null);
   const currentValueRef = useRef(currentValue);
   currentValueRef.current = currentValue;
-  const localPreviewMapRef = useRef<Map<string, string>>(new Map());
+  const [localPreviews, setLocalPreviews] = useState<Record<string, string>>({});
 
   const updateValue = useCallback(
     (newVal: string) => {
@@ -85,7 +85,7 @@ export function EvidenceUploadField({
   const swapUploadedUrl = useCallback(
     (dataUrl: string, uploadedUrl: string) => {
       if (!uploadedUrl || uploadedUrl === dataUrl) return;
-      localPreviewMapRef.current.set(uploadedUrl, dataUrl);
+      setLocalPreviews((prev) => ({ ...prev, [uploadedUrl]: dataUrl }));
       const latest = parseEvidenceItems(currentValueRef.current);
       if (!latest.images.includes(dataUrl)) return;
       const nextImages = latest.images.map((img) => (img === dataUrl ? uploadedUrl : img));
@@ -341,7 +341,7 @@ export function EvidenceUploadField({
 
               <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
                 {images.map((src, idx) => {
-                  const displaySrc = localPreviewMapRef.current.get(src) || src;
+                  const displaySrc = localPreviews[src] || src;
                   return (
                   <div
                     key={idx}
