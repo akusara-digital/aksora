@@ -88,6 +88,7 @@ CREATE INDEX IF NOT EXISTS "idx_project_workspace" ON "Project"("workspaceId");
 CREATE INDEX IF NOT EXISTS "idx_project_workspace_updated" ON "Project"("workspaceId", "updatedAt");
 CREATE INDEX IF NOT EXISTS "idx_project_company_name" ON "Project"("company", "name");
 CREATE INDEX IF NOT EXISTS "idx_project_workspace_active" ON "Project"("workspaceId", "name") WHERE "deletedAt" IS NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_project_workspace_name_lower_active" ON "Project"("workspaceId", LOWER("name")) WHERE "deletedAt" IS NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS "idx_workspace_uuid" ON "Workspace"("uuid");
 CREATE INDEX IF NOT EXISTS "idx_workspace_createdby" ON "Workspace"("createdByUserId");
 CREATE INDEX IF NOT EXISTS "idx_workspacemember_workspace" ON "WorkspaceMembership"("workspaceId");

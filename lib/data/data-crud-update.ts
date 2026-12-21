@@ -11,6 +11,7 @@ import {
   syncSprintFromTestPlan,
 } from "@/lib/data-helpers";
 import { invalidateDashboardCache } from "@/lib/data/data-dashboard-stats";
+import { resolveProjectId } from "@/lib/data/data-crud-create";
 import { evaluateAutomationRules } from "@/lib/automation-engine";
 import { broadcastCriticalBug } from "@/lib/chat-broadcast";
 import { syncBugChangesToTracker } from "@/lib/issue-tracker-sync";
@@ -53,11 +54,12 @@ export async function updateModuleRecord(module: ModuleKey, id: string | number,
 
   switch (module) {
     case "tasks": {
+      const taskProjectId = await resolveProjectId(data, workspaceId, company);
       const res = await db.run(
         `UPDATE "Task"
-         SET "title" = ?, "project" = ?, "relatedFeature" = ?, "category" = ?, "status" = ?, "priority" = ?, "durationMinutes" = ?, "startDate" = ?, "endDate" = ?, "description" = ?, "acceptanceCriteria" = ?, "notes" = ?, "evidence" = ?, "relatedItems" = ?, "assignee" = ?, "updatedAt" = CURRENT_TIMESTAMP
+         SET "title" = ?, "project" = ?, "projectId" = COALESCE(?, "projectId"), "relatedFeature" = ?, "category" = ?, "status" = ?, "priority" = ?, "durationMinutes" = ?, "startDate" = ?, "endDate" = ?, "description" = ?, "acceptanceCriteria" = ?, "notes" = ?, "evidence" = ?, "relatedItems" = ?, "assignee" = ?, "updatedAt" = CURRENT_TIMESTAMP
          WHERE "id" = CAST(? AS INTEGER)${companyFilter}`,
-        [data.title, data.project, data.relatedFeature ?? "", data.category || "Feature", data.status || "todo", data.priority || "P2", data.durationMinutes !== undefined ? (Number(data.durationMinutes) || 0) : 0, data.startDate ?? "", data.endDate ?? "", data.description ?? "", data.acceptanceCriteria ?? "", data.notes ?? "", data.evidence ?? "", data.relatedItems ?? "", data.assignee ?? "", id, ...companyParam]
+        [data.title, data.project, taskProjectId, data.relatedFeature ?? "", data.category || "Feature", data.status || "todo", data.priority || "P2", data.durationMinutes !== undefined ? (Number(data.durationMinutes) || 0) : 0, data.startDate ?? "", data.endDate ?? "", data.description ?? "", data.acceptanceCriteria ?? "", data.notes ?? "", data.evidence ?? "", data.relatedItems ?? "", data.assignee ?? "", id, ...companyParam]
       );
       await logActivity(company, "Task", String(data.title), "Updated", `Task ${data.title} updated to ${data.status}`, actor, undefined, workspaceId);
       invalidateDashboardCache(company);
@@ -69,11 +71,12 @@ export async function updateModuleRecord(module: ModuleKey, id: string | number,
       return res;
     }
     case "bugs": {
+      const bugProjectId = await resolveProjectId(data, workspaceId, company);
       const res = await db.run(
         `UPDATE "Bug"
-         SET "project" = ?, "module" = ?, "bugType" = ?, "title" = ?, "preconditions" = ?, "stepsToReproduce" = ?, "expectedResult" = ?, "actualResult" = ?, "severity" = ?, "priority" = ?, "status" = ?, "suggestedDev" = ?, "relatedItems" = ?, "evidence" = ?, "updatedAt" = CURRENT_TIMESTAMP
+         SET "project" = ?, "projectId" = COALESCE(?, "projectId"), "module" = ?, "bugType" = ?, "title" = ?, "preconditions" = ?, "stepsToReproduce" = ?, "expectedResult" = ?, "actualResult" = ?, "severity" = ?, "priority" = ?, "status" = ?, "suggestedDev" = ?, "relatedItems" = ?, "evidence" = ?, "updatedAt" = CURRENT_TIMESTAMP
          WHERE "id" = CAST(? AS INTEGER)${companyFilter}`,
-        [data.project, data.module ?? "", data.bugType, data.title, data.preconditions ?? "", data.stepsToReproduce, data.expectedResult, data.actualResult, data.severity, data.priority, data.status, data.suggestedDev ?? "", data.relatedItems ?? "", data.evidence ?? "", id, ...companyParam]
+        [data.project, bugProjectId, data.module ?? "", data.bugType, data.title, data.preconditions ?? "", data.stepsToReproduce, data.expectedResult, data.actualResult, data.severity, data.priority, data.status, data.suggestedDev ?? "", data.relatedItems ?? "", data.evidence ?? "", id, ...companyParam]
       );
       await logActivity(company, "Bug", String(data.title), "Updated", `Bug ${data.title} marked as ${data.status}`, actor, undefined, workspaceId);
       if (data.severity) {
@@ -102,6 +105,7 @@ export async function updateModuleRecord(module: ModuleKey, id: string | number,
       if (data.project !== undefined && !projectName) {
         throw new Error("Project cannot be empty for a Test Plan.");
       }
+      let testPlanProjectId: number | null = null;
       if (projectName) {
         const existingProj = await db.get<{ id: number }>(
           workspaceId
@@ -109,7 +113,9 @@ export async function updateModuleRecord(module: ModuleKey, id: string | number,
             : `SELECT "id" FROM "Project" WHERE LOWER("name") = LOWER(?) AND "deletedAt" IS NULL${companyParam.length > 0 ? ' AND "company" = ?' : ''} LIMIT 1`,
           workspaceId ? [projectName, workspaceId] : (companyParam.length > 0 ? [projectName, company] : [projectName]),
         );
-        if (!existingProj) {
+        if (existingProj) {
+          testPlanProjectId = existingProj.id;
+        } else {
           const words = projectName.replace(/[^a-zA-Z0-9\s]/g, " ").split(/\s+/).filter(Boolean);
           let key = words.length >= 2 ? words.map((w) => w[0]).join("").slice(0, 4).toUpperCase() : (words[0]?.slice(0, 4).toUpperCase() || "PRJ");
           if (key.length < 2) key = "PRJ";
@@ -118,6 +124,7 @@ export async function updateModuleRecord(module: ModuleKey, id: string | number,
              VALUES (?, ?, ?, ?, 'active', md5(random()::text || clock_timestamp()::text))`,
             [projectName, key, company, workspaceId],
           );
+          testPlanProjectId = await resolveProjectId(data, workspaceId, company);
         }
       }
 
@@ -134,9 +141,9 @@ export async function updateModuleRecord(module: ModuleKey, id: string | number,
       });
       const res = await db.run(
         `UPDATE "TestPlan"
-         SET "title" = ?, "project" = ?, "sprint" = ?, "scope" = ?, "startDate" = ?, "endDate" = ?, "status" = ?, "notes" = ?, "assignee" = ?, "updatedAt" = CURRENT_TIMESTAMP
+         SET "title" = ?, "project" = ?, "projectId" = COALESCE(?, "projectId"), "sprint" = ?, "scope" = ?, "startDate" = ?, "endDate" = ?, "status" = ?, "notes" = ?, "assignee" = ?, "updatedAt" = CURRENT_TIMESTAMP
          WHERE "id" = CAST(? AS INTEGER)${companyFilter}`,
-        [data.title, data.project, data.sprint ?? "", data.scope ?? "", data.startDate ?? "", data.endDate ?? "", data.status, notes, data.assignee ?? "", id, ...companyParam]
+        [data.title, data.project, testPlanProjectId, data.sprint ?? "", data.scope ?? "", data.startDate ?? "", data.endDate ?? "", data.status, notes, data.assignee ?? "", id, ...companyParam]
       );
       await logActivity(company, "TestPlan", String(data.title), "Updated", `Plan ${data.title} revised`, actor, undefined, workspaceId);
       invalidateDashboardCache(company);
@@ -159,11 +166,12 @@ export async function updateModuleRecord(module: ModuleKey, id: string | number,
       return res;
     }
     case "test-sessions": {
+      const sessionProjectId = await resolveProjectId(data, workspaceId, company);
       const res = await db.run(
         `UPDATE "TestSession"
-         SET "date" = ?, "project" = ?, "sprint" = ?, "tester" = ?, "scope" = ?, "totalCases" = ?, "passed" = ?, "failed" = ?, "blocked" = ?, "result" = ?, "notes" = ?, "evidence" = ?, "updatedAt" = CURRENT_TIMESTAMP
+         SET "date" = ?, "project" = ?, "projectId" = COALESCE(?, "projectId"), "sprint" = ?, "tester" = ?, "scope" = ?, "totalCases" = ?, "passed" = ?, "failed" = ?, "blocked" = ?, "result" = ?, "notes" = ?, "evidence" = ?, "updatedAt" = CURRENT_TIMESTAMP
          WHERE "id" = CAST(? AS INTEGER)${companyFilter}`,
-        [data.date, data.project, data.sprint ?? "", data.tester, data.scope ?? "", data.totalCases ?? "", data.passed ?? "", data.failed ?? "", data.blocked ?? "", data.result, data.notes ?? "", data.evidence ?? "", id, ...companyParam]
+        [data.date, data.project, sessionProjectId, data.sprint ?? "", data.tester, data.scope ?? "", data.totalCases ?? "", data.passed ?? "", data.failed ?? "", data.blocked ?? "", data.result, data.notes ?? "", data.evidence ?? "", id, ...companyParam]
       );
       await logActivity(company, "Session", String(data.date), "Updated", `Test session results updated`, actor, undefined, workspaceId);
       const updatedRow = await db.get<Record<string, unknown>>(`SELECT * FROM "TestSession" WHERE "id" = CAST(? AS INTEGER)${companyFilter}`, [id, ...companyParam]);
@@ -335,11 +343,12 @@ export async function updateModuleRecord(module: ModuleKey, id: string | number,
         [id, ...companyParam]
       );
 
+      const workLogProjectId = await resolveProjectId(data, workspaceId, company);
       const res = await db.run(
         `UPDATE "WorkLog"
-         SET "date" = ?, "startTime" = ?, "endTime" = ?, "durationMinutes" = ?, "category" = ?, "project" = ?, "description" = ?, "output" = ?, "notes" = ?, "assignee" = ?, "updatedAt" = CURRENT_TIMESTAMP
+         SET "date" = ?, "startTime" = ?, "endTime" = ?, "durationMinutes" = ?, "category" = ?, "project" = ?, "projectId" = COALESCE(?, "projectId"), "description" = ?, "output" = ?, "notes" = ?, "assignee" = ?, "updatedAt" = CURRENT_TIMESTAMP
          WHERE "id" = CAST(? AS INTEGER)${companyFilter}`,
-        [data.date, startTime, endTime, duration, data.category, data.project, data.description, data.output ?? "", data.notes ?? "", assignee, id, ...companyParam]
+        [data.date, startTime, endTime, duration, data.category, data.project, workLogProjectId, data.description, data.output ?? "", data.notes ?? "", assignee, id, ...companyParam]
       );
       await logActivity(company, "WorkLog", text(data.date), "Updated", `Work log updated: ${startTime || "Direct"}-${endTime || `${duration}m`} ${data.category}`, actor, undefined, workspaceId);
       invalidateDashboardCache(company);

@@ -27,11 +27,13 @@ export async function GET() {
       planCount: number;
       bugCount: number;
       taskCount: number;
+      workLogMinutes: number;
     }>(
       `SELECT p."id", p."name", p."key", p."description", p."status", COALESCE(p."accessMode", 'workspace') as "accessMode", p."publicToken", p."createdAt", p."updatedAt",
         (SELECT COUNT(*) FROM "TestPlan" tp WHERE LOWER(tp."project") = LOWER(p."name") AND tp."workspaceId" = p."workspaceId" AND tp."deletedAt" IS NULL) as "planCount",
         (SELECT COUNT(*) FROM "Bug" b WHERE LOWER(b."project") = LOWER(p."name") AND b."workspaceId" = p."workspaceId" AND b."deletedAt" IS NULL) as "bugCount",
-        (SELECT COUNT(*) FROM "Task" t WHERE LOWER(t."project") = LOWER(p."name") AND t."workspaceId" = p."workspaceId" AND t."deletedAt" IS NULL) as "taskCount"
+        (SELECT COUNT(*) FROM "Task" t WHERE LOWER(t."project") = LOWER(p."name") AND t."workspaceId" = p."workspaceId" AND t."deletedAt" IS NULL) as "taskCount",
+        (SELECT COALESCE(SUM(w."durationMinutes"), 0) FROM "WorkLog" w WHERE (w."projectId" = p."id" OR LOWER(w."project") = LOWER(p."name")) AND w."workspaceId" = p."workspaceId" AND w."deletedAt" IS NULL) as "workLogMinutes"
        FROM "Project" p
        WHERE p."deletedAt" IS NULL${andWhere}
        ORDER BY p."createdAt" DESC, p."id" DESC`,

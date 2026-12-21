@@ -420,6 +420,7 @@ describe("module data access", () => {
     expect(mocks.db.run.mock.calls[0][1]).toEqual([
       "Plan A v2",
       "QA Hub",
+      5,
       "Sprint 1",
       "Regression",
       "2026-04-01",

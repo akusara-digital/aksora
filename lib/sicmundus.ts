@@ -254,6 +254,10 @@ const CANONICAL_SICMUNDUS_TASK_ALIASES: Record<string, { titles: string[]; proje
     titles: ["auracheck"],
     projects: ["auracheck"],
   },
+  "indonesia travel asset": {
+    titles: ["daily checking indonesia travel", "mot - asset"],
+    projects: ["website maintenance", "website asset"],
+  },
   "indonesia travel asset (website maintenance)": {
     titles: ["daily checking indonesia travel", "mot - asset"],
     projects: ["website maintenance", "website asset"],

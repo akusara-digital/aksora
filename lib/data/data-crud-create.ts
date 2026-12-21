@@ -32,7 +32,7 @@ function textOrEmpty(value: unknown) {
   return valueText === "undefined" || valueText === "null" ? "" : valueText;
 }
 
-async function resolveProjectId(
+export async function resolveProjectId(
   data: ModuleData,
   workspaceId: number | null,
   company: string,

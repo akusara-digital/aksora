@@ -25,11 +25,12 @@ function normalizeSyncedProjectName(rawProject: string, taskTitle: string): stri
   if (
     projLow === "website asset" ||
     projLow === "website maintenance" ||
+    projLow === "indonesia travel asset" ||
     projLow === "indonesia travel asset (website maintenance)" ||
     titleLow.includes("indonesia travel") ||
     titleLow.includes("mot - asset")
   ) {
-    return "INDONESIA TRAVEL ASSET (Website Maintenance)";
+    return "INDONESIA TRAVEL ASSET";
   }
   return rawProject.trim() || "Sicmundus";
 }

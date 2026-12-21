@@ -15,6 +15,7 @@ describe("matchSicmundusTaskForProject", () => {
     expect(matchSicmundusTaskForProject(SAMPLE_TASKS, "CIMB CDP")?.id).toBe("t-cdp");
     expect(matchSicmundusTaskForProject(SAMPLE_TASKS, "CIMB DPD")?.id).toBe("t-dpd");
     expect(matchSicmundusTaskForProject(SAMPLE_TASKS, "AURACHECK")?.id).toBe("t-aura");
+    expect(matchSicmundusTaskForProject(SAMPLE_TASKS, "INDONESIA TRAVEL ASSET")?.id).toBe("t-itaw");
     expect(
       matchSicmundusTaskForProject(SAMPLE_TASKS, "INDONESIA TRAVEL ASSET (Website Maintenance)")?.id,
     ).toBe("t-itaw");

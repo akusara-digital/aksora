@@ -30,7 +30,7 @@ import { ModulePagination } from "@/components/module/module-pagination";
 import { EmptyState } from "@/components/shared/empty-state";
 import { readUrlPage, readUrlParam, useSyncUrlParams } from "@/hooks/use-url-query-sync";
 import { PAGE_SIZE } from "@/lib/pagination";
-import { formatDate, cn } from "@/lib/utils";
+import { formatDate, formatDuration, cn } from "@/lib/utils";
 
 interface ProjectItem {
   id: number;
@@ -44,6 +44,7 @@ interface ProjectItem {
   planCount: number;
   bugCount: number;
   taskCount: number;
+  workLogMinutes?: number;
 }
 
 type TabFilter = "active" | "archived" | "all";
@@ -443,36 +444,46 @@ export function ProjectsClient() {
 
                   {/* Counts / metrics */}
                   <div className="mt-auto pt-4">
-                    <div className="grid grid-cols-3 gap-2 border-t border-slate-100 pt-3 text-center">
+                    <div className="grid grid-cols-4 gap-1.5 border-t border-slate-100 pt-3 text-center">
                       <Link
                         href={`/projects/${project.id}?tab=tests`}
-                        className="rounded-lg bg-slate-50 p-2 transition hover:bg-blue-50"
+                        className="rounded-lg bg-slate-50 px-1.5 py-2 transition hover:bg-blue-50"
                       >
                         <div className="flex items-center justify-center gap-1 text-[11px] font-bold text-slate-700">
-                          <ClipboardText size={13} weight="bold" className="text-blue-500" />
-                          {project.planCount ?? 0}
+                          <ClipboardText size={13} weight="bold" className="shrink-0 text-blue-500" />
+                          <span>{project.planCount ?? 0}</span>
                         </div>
                         <div className="text-[10px] font-medium text-slate-400">Plans</div>
                       </Link>
                       <Link
                         href={`/projects/${project.id}?tab=bugs`}
-                        className="rounded-lg bg-slate-50 p-2 transition hover:bg-rose-50"
+                        className="rounded-lg bg-slate-50 px-1.5 py-2 transition hover:bg-rose-50"
                       >
                         <div className="flex items-center justify-center gap-1 text-[11px] font-bold text-slate-700">
-                          <Bug size={13} weight="bold" className="text-rose-500" />
-                          {project.bugCount ?? 0}
+                          <Bug size={13} weight="bold" className="shrink-0 text-rose-500" />
+                          <span>{project.bugCount ?? 0}</span>
                         </div>
                         <div className="text-[10px] font-medium text-slate-400">Bugs</div>
                       </Link>
                       <Link
                         href={`/projects/${project.id}?tab=tasks`}
-                        className="rounded-lg bg-slate-50 p-2 transition hover:bg-emerald-50"
+                        className="rounded-lg bg-slate-50 px-1.5 py-2 transition hover:bg-emerald-50"
                       >
                         <div className="flex items-center justify-center gap-1 text-[11px] font-bold text-slate-700">
-                          <Kanban size={13} weight="bold" className="text-emerald-500" />
-                          {project.taskCount ?? 0}
+                          <Kanban size={13} weight="bold" className="shrink-0 text-emerald-500" />
+                          <span>{project.taskCount ?? 0}</span>
                         </div>
                         <div className="text-[10px] font-medium text-slate-400">Tasks</div>
+                      </Link>
+                      <Link
+                        href="/work-logs"
+                        className="rounded-lg bg-slate-50 px-1.5 py-2 transition hover:bg-amber-50"
+                      >
+                        <div className="flex items-center justify-center gap-1 text-[11px] font-bold text-slate-700">
+                          <Clock size={13} weight="bold" className="shrink-0 text-amber-500" />
+                          <span className="truncate">{formatDuration(project.workLogMinutes ?? 0)}</span>
+                        </div>
+                        <div className="text-[10px] font-medium text-slate-400">Logged</div>
                       </Link>
                     </div>
                   </div>
