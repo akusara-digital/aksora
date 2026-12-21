@@ -4,8 +4,8 @@
  * Flip any flag to `true` to restore that UI element immediately.
  */
 export const UI_FLAGS = {
-  /** #1 Show per-row Sicmundus Sync button in Daily Work table rows */
-  WORK_LOG_ROW_SYNC_BUTTON: false,
+  /** #1 Show per-row Sicmundus sync status pill in Daily Work table rows */
+  WORK_LOG_ROW_SYNC_BUTTON: true,
   /** #2 Show Output column in Daily Work table (still visible in View/Edit modal) */
   WORK_LOG_OUTPUT_COLUMN: false,
   /** #3 Show Person/Assignee column in Daily Work table for non-admin users */

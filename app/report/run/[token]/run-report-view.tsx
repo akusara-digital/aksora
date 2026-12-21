@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { useRouter } from "next/navigation";
 import { ChartBar, CheckCircle, XCircle, Warning, Clock, Timer, Printer } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
@@ -114,11 +115,20 @@ export function RunReportView({ token, report }: { token: string; report: Report
           {pending.length > 0 && (
             <div className="print:hidden space-y-2 rounded-lg bg-slate-50 p-3">
               <label htmlFor="signoff-who" className="block text-[11px] font-bold uppercase tracking-widest text-slate-500">Your name</label>
-              <select id="signoff-who" value={signoffId} onChange={(e) => setSignoffId(e.target.value ? Number(e.target.value) : "")}
-                className="h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-sm text-slate-900 sm:w-64">
-                <option value="">Choose your name</option>
-                {pending.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-              </select>
+              <div className="w-full sm:w-64">
+                <CustomSelect
+                  id="signoff-who"
+                  size="sm"
+                  value={signoffId === "" ? "" : String(signoffId)}
+                  onChange={(val) => setSignoffId(val ? Number(val) : "")}
+                  placeholder="Choose your name"
+                  options={[
+                    { value: "", label: "Choose your name" },
+                    ...pending.map((s) => ({ value: String(s.id), label: s.name })),
+                  ]}
+                  aria-label="Your name"
+                />
+              </div>
               <label htmlFor="signoff-comment" className="block text-[11px] font-bold uppercase tracking-widest text-slate-500">Comment</label>
               <AutoResizeTextarea id="signoff-comment" value={comment} onChange={(e) => setComment(e.target.value)} rows={2} maxHeight={160} maxLength={2000}
                 className="p-2 text-sm text-slate-900" placeholder="Optional. Say why if you reject." />

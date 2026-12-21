@@ -175,8 +175,8 @@ describe("ModuleRowActions with Sicmundus Sync", () => {
     vi.restoreAllMocks();
   });
 
-  it("hides per-row Sync button on work-logs when WORK_LOG_ROW_SYNC_BUTTON flag is disabled", () => {
-    render(
+  it("renders Synced and Unsynced status pills on work-logs rows", () => {
+    const { rerender } = render(
       <ModuleRowActions
         module="work-logs"
         row={{ id: "wl-1", description: "Daily standup and QA testing", project: "QA Ecosystem" }}
@@ -189,11 +189,26 @@ describe("ModuleRowActions with Sicmundus Sync", () => {
       />
     );
 
-    expect(screen.queryByRole("button", { name: "Sync" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Unsynced" })).toBeDefined();
     expect(screen.getByRole("button", { name: "View" })).toBeDefined();
+
+    rerender(
+      <ModuleRowActions
+        module="work-logs"
+        row={{ id: "wl-1", description: "Daily standup and QA testing", project: "QA Ecosystem", sicmundusEntryId: "entry-99" }}
+        canEdit={true}
+        canDelete={true}
+        onView={vi.fn()}
+        onEdit={vi.fn()}
+        onReopen={vi.fn()}
+        onDelete={vi.fn()}
+      />
+    );
+
+    expect(screen.getByRole("button", { name: "✓ Synced" })).toBeDefined();
   });
 
-  it("does not render Sync button when module is bugs", () => {
+  it("does not render Sync status pill when module is bugs", () => {
     render(
       <ModuleRowActions
         module="bugs"
@@ -207,6 +222,7 @@ describe("ModuleRowActions with Sicmundus Sync", () => {
       />
     );
 
-    expect(screen.queryByRole("button", { name: "Sync" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Unsynced" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "✓ Synced" })).toBeNull();
   });
 });

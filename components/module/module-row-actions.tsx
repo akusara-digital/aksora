@@ -41,27 +41,25 @@ export function ModuleRowActions({
     <>
       <div className="flex items-center gap-2">
         {module === "work-logs" && UI_FLAGS.WORK_LOG_ROW_SYNC_BUTTON && (
-          <div className="flex items-center gap-1.5">
-            {row.sicmundusEntryId ? (
-              <span
-                className="inline-flex items-center gap-1 rounded-sm border border-emerald-200 bg-emerald-50 px-2 py-1 text-[11px] font-bold text-emerald-700"
-                title={`Synced to Sicmundus (Entry: ${row.sicmundusEntryId})`}
-              >
-                ✓ Sicmundus
-              </span>
-            ) : null}
-            <button
-              type="button"
-              onClick={() => {
-                if (onSyncSicmundus) onSyncSicmundus();
-                else setIsSyncOpen(true);
-              }}
-              className="rounded-sm border border-sky-200 px-2 py-1 text-xs font-semibold text-sky-700 transition hover:bg-sky-50"
-              title={row.sicmundusEntryId ? "Re-sync / edit in Sicmundus" : "Sync to Sicmundus"}
-            >
-              {row.sicmundusEntryId ? "Re-sync" : "Sync"}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              if (onSyncSicmundus) onSyncSicmundus();
+              else setIsSyncOpen(true);
+            }}
+            className={
+              row.sicmundusEntryId
+                ? "inline-flex cursor-pointer items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700 transition hover:bg-emerald-100"
+                : "inline-flex cursor-pointer items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-700 transition hover:bg-amber-100"
+            }
+            title={
+              row.sicmundusEntryId
+                ? `Synced to Sicmundus (Entry: ${row.sicmundusEntryId}). Click to re-sync.`
+                : "Not synced to Sicmundus yet. Click to sync."
+            }
+          >
+            {row.sicmundusEntryId ? "✓ Synced" : "Unsynced"}
+          </button>
         )}
         {module === "test-suites" && (
           <Link

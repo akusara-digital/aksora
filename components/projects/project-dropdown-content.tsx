@@ -1,7 +1,8 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, FolderSimple } from "@phosphor-icons/react";
+import { ArrowRight, Check, FolderSimple, MagnifyingGlass } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
 export function getProjectsPageUrl(): string {
@@ -41,6 +42,14 @@ export function ProjectDropdownContent({
   emptySubtitle = "Create a project first.",
 }: ProjectDropdownContentProps) {
   const projectsUrl = getProjectsPageUrl();
+  const [search, setSearch] = useState("");
+  const filteredOptions = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return options;
+    return options.filter(
+      (opt) => opt.label.toLowerCase().includes(q) || opt.value.toLowerCase().includes(q),
+    );
+  }, [options, search]);
 
   return (
     <div className={cn("w-full text-left", className)}>
@@ -52,29 +61,53 @@ export function ProjectDropdownContent({
 
       {options.length > 0 ? (
         <>
-          <div className="max-h-48 overflow-y-auto py-0.5">
-            {options.map((opt) => {
-              const isSelected = opt.value === selectedValue || opt.label === selectedValue;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => {
-                    onSelect(opt.value);
-                    onClose?.();
-                  }}
-                  className={cn(
-                    "w-full text-left px-3 py-2 text-xs font-medium transition cursor-pointer flex items-center justify-between",
-                    isSelected
-                      ? "bg-blue-50 font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300"
-                      : "text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
-                  )}
-                >
-                  <span className="truncate">{opt.label}</span>
-                  {isSelected && <Check size={12} weight="bold" className="text-blue-600 dark:text-blue-400 shrink-0 ml-1.5" />}
-                </button>
-              );
-            })}
+          <div className="border-b border-slate-100 px-2 pb-2 pt-1 dark:border-slate-800">
+            <div className="relative">
+              <MagnifyingGlass
+                size={13}
+                weight="bold"
+                className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+              />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                onClick={(e) => e.stopPropagation()}
+                placeholder="Search projects..."
+                className="h-8 w-full rounded-md border border-slate-200/80 bg-slate-50/70 pl-8 pr-2.5 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:bg-white dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100"
+              />
+            </div>
+          </div>
+
+          <div className="max-h-52 overflow-y-auto p-1.5 space-y-0.5">
+            {filteredOptions.length === 0 ? (
+              <div className="px-3 py-4 text-center text-xs text-slate-400">
+                No matching projects
+              </div>
+            ) : (
+              filteredOptions.map((opt) => {
+                const isSelected = opt.value === selectedValue || opt.label === selectedValue;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => {
+                      onSelect(opt.value);
+                      onClose?.();
+                    }}
+                    className={cn(
+                      "flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs font-medium transition",
+                      isSelected
+                        ? "bg-blue-50 font-semibold text-blue-600 dark:bg-blue-950/60 dark:text-blue-300"
+                        : "text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white",
+                    )}
+                  >
+                    <span className="truncate">{opt.label}</span>
+                    {isSelected && <Check size={13} weight="bold" className="ml-1.5 shrink-0 text-blue-600 dark:text-blue-400" />}
+                  </button>
+                );
+              })
+            )}
           </div>
 
           <div className="border-t border-slate-100 dark:border-slate-800 p-1 bg-slate-50/80 dark:bg-slate-900/80">
