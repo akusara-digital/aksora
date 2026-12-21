@@ -7,7 +7,6 @@ import { DashboardSkeleton } from "@/components/ui/skeleton";
 import { InlineAlert } from "@/components/ui/inline-alert";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { usePresenceHeartbeat } from "@/components/module/use-presence-heartbeat";
-import { DashboardSavedFilters } from "@/components/dashboard/dashboard-saved-filters";
 
 import type { DashboardProps } from "@/components/dashboard/dashboard";
 
@@ -129,12 +128,6 @@ export function DashboardHome({ initialData, initialProjects }: Props) {
               </button>
             )}
           </div>
-
-          <DashboardSavedFilters
-            activeProject={selectedProject}
-            availableProjects={projects}
-            onApplyFilter={(project) => setSelectedProject(project)}
-          />
         </div>
       )}
 

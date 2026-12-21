@@ -23,9 +23,7 @@ import {
   RecentActivityTableCard,
   TopProjectsCard,
 } from "@/components/dashboard/dashboard-bottom-row";
-import { TimesheetWidget } from "@/components/dashboard/timesheet-widget";
 import { ResolutionRateMetric } from "@/components/dashboard/dashboard-stat-cards";
-import { DashboardViewToggle } from "@/components/dashboard/dashboard-view-toggle";
 import { formatDuration } from "@/lib/utils";
 import type {
   OverviewDashboardData,
@@ -208,10 +206,8 @@ export function Dashboard(props: DashboardProps) {
           </p>
         </div>
 
-        {/* Action controls: View Toggle + 7D / 30D + Standup + New Run */}
+        {/* Action controls: 7D / 30D + Standup + New Run */}
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <DashboardViewToggle activeView="overview" />
-
           {/* Quick Date Range Pill: 7D vs 30D */}
           <div className="inline-flex items-center rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-0.5 shadow-2xs">
             <button
@@ -339,10 +335,6 @@ export function Dashboard(props: DashboardProps) {
         <div className="lg:col-span-4">
           <TopProjectsCard projects={projectOverview} />
         </div>
-      </section>
-
-      <section>
-        <TimesheetWidget />
       </section>
 
       <DashboardStandupModal
