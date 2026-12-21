@@ -369,6 +369,8 @@ export async function updateModuleRecord(module: ModuleKey, id: string | number,
           assignee,
           sicmundusEntryId: existing?.sicmundusEntryId,
           sicmundusTaskId: existing?.sicmundusTaskId,
+          username: typeof data.sicmundusUsername === "string" ? data.sicmundusUsername.trim() || undefined : undefined,
+          password: typeof data.sicmundusPassword === "string" ? data.sicmundusPassword || undefined : undefined,
         });
       } catch (err) {
         console.warn("[Update WorkLog] Auto-update to Sicmundus non-blocking failure:", err);

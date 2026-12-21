@@ -34,7 +34,11 @@ async function clearSearchIndex(module: ModuleKey, company: string, entityId: st
   }
 }
 
-export async function deleteModuleRecord(module: ModuleKey, id: string | number) {
+export async function deleteModuleRecord(
+  module: ModuleKey,
+  id: string | number,
+  sicmundusCreds?: { username?: string; password?: string },
+) {
   const currentUser = await getCurrentUser();
   const scope = getAccessScope(currentUser);
   const { company, andWhere: companyFilter, params: companyParam, workspaceId } = scope;
@@ -80,7 +84,11 @@ export async function deleteModuleRecord(module: ModuleKey, id: string | number)
     if (existing?.sicmundusEntryId || existing?.sicmundusSubtaskId) {
       try {
         const { autoDeleteWorkLogFromSicmundus } = await import("@/lib/sicmundus");
-        await autoDeleteWorkLogFromSicmundus(existing.sicmundusEntryId, existing.sicmundusSubtaskId);
+        await autoDeleteWorkLogFromSicmundus(
+          existing.sicmundusEntryId,
+          existing.sicmundusSubtaskId,
+          sicmundusCreds,
+        );
       } catch (err) {
         console.warn("[Delete WorkLog] Sicmundus delete non-blocking failure:", err);
       }

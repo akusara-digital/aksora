@@ -699,17 +699,19 @@ export async function autoUpdateWorkLogToSicmundus(payload: {
   assignee?: string;
   sicmundusEntryId?: string;
   sicmundusTaskId?: string;
+  username?: string;
+  password?: string;
 }): Promise<boolean> {
   try {
-    const user = process.env.SICMUNDUS_USER;
-    const pass = process.env.SICMUNDUS_PASS;
+    const user = payload.username || process.env.SICMUNDUS_USER;
+    const pass = payload.password || process.env.SICMUNDUS_PASS;
     if (!user || !pass) {
       return false;
     }
 
     // If entry ID already exists, check whether project/parent task changed
     if (payload.sicmundusEntryId) {
-      const auth = await loginSicmundus();
+      const auth = await loginSicmundus(payload.username, payload.password);
 
       if (payload.project && payload.sicmundusTaskId) {
         const existingTasks = await getSicmundusTasks(auth.token);
@@ -786,13 +788,16 @@ export async function deleteSicmundusSubtask(
  */
 export async function autoDeleteWorkLogFromSicmundus(
   sicmundusEntryId?: string | null,
-  sicmundusSubtaskId?: string | null
+  sicmundusSubtaskId?: string | null,
+  creds?: { username?: string; password?: string }
 ): Promise<boolean> {
-  if ((!sicmundusEntryId && !sicmundusSubtaskId) || !process.env.SICMUNDUS_USER || !process.env.SICMUNDUS_PASS) {
+  const user = creds?.username || process.env.SICMUNDUS_USER;
+  const pass = creds?.password || process.env.SICMUNDUS_PASS;
+  if ((!sicmundusEntryId && !sicmundusSubtaskId) || !user || !pass) {
     return false;
   }
   try {
-    const auth = await loginSicmundus();
+    const auth = await loginSicmundus(creds?.username, creds?.password);
     if (sicmundusEntryId) {
       await deleteSicmundusTimeEntry(auth.token, sicmundusEntryId);
     }

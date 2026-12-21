@@ -150,7 +150,13 @@ export async function DELETE(
       return NextResponse.json({ error: "Invalid ID." }, { status: 400 });
     }
 
-    await deleteModuleRecord(moduleKey, id as string);
+    const sicUserHeader = request.headers.get("x-sicmundus-user")?.trim();
+    const sicPassHeader = request.headers.get("x-sicmundus-pass") ?? undefined;
+    const sicCreds =
+      moduleKey === "work-logs" && sicUserHeader && sicPassHeader
+        ? { username: sicUserHeader, password: sicPassHeader }
+        : undefined;
+    await deleteModuleRecord(moduleKey, id as string, sicCreds);
     revalidatePath("/");
     revalidatePath(`/${moduleKey}`);
 
@@ -280,6 +286,14 @@ export async function PATCH(
 
       const { updateModuleRecord } = await import("@/lib/data");
       const data = moduleConfigs[moduleKey].coerce(parsed.data as Record<string, string>);
+      if (moduleKey === "work-logs") {
+        if (typeof sanitizedEntry.sicmundusUsername === "string" && sanitizedEntry.sicmundusUsername.trim()) {
+          data.sicmundusUsername = sanitizedEntry.sicmundusUsername.trim();
+        }
+        if (typeof sanitizedEntry.sicmundusPassword === "string" && sanitizedEntry.sicmundusPassword) {
+          data.sicmundusPassword = sanitizedEntry.sicmundusPassword;
+        }
+      }
       await updateModuleRecord(moduleKey, id, data);
 
       revalidatePath("/");

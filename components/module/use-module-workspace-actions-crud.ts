@@ -173,11 +173,17 @@ export function createCrudActions(args: CrudArgs) {
       entry.notes = generateDeploymentNotes(String(entry.changelog ?? ""));
     }
 
-    // Optimistic update BEFORE API call
+    // Optimistic update BEFORE API call (keep Sicmundus creds out of optimistic row patch)
     const optimisticPatch = Object.fromEntries(
       Object.entries(entry).map(([key, value]) => [key, String(value ?? "")]),
     );
     patchRow(editingRow.id, optimisticPatch);
+
+    if (module === "work-logs") {
+      const sicAuth = getSicmundusAuthPayload();
+      if (sicAuth.username) entry.sicmundusUsername = sicAuth.username;
+      if (sicAuth.password) entry.sicmundusPassword = sicAuth.password;
+    }
 
     const { ok, data } = await requestModuleJson<ApiPayload>(`/api/items/${module}`, {
       method: "PATCH",
@@ -226,8 +232,17 @@ export function createCrudActions(args: CrudArgs) {
   }
 
   async function onDelete(id: number | string) {
+    const headers: Record<string, string> = {};
+    if (module === "work-logs") {
+      const sicAuth = getSicmundusAuthPayload();
+      if (sicAuth.username && sicAuth.password) {
+        headers["x-sicmundus-user"] = sicAuth.username;
+        headers["x-sicmundus-pass"] = sicAuth.password;
+      }
+    }
     const { ok, data } = await requestModuleJson<ApiPayload>(`/api/items/${module}?id=${id}`, {
       method: "DELETE",
+      headers: Object.keys(headers).length > 0 ? headers : undefined,
     });
     if (!ok) {
       showApiError(toast, data, "Failed to delete data.");
