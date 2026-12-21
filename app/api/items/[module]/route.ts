@@ -81,14 +81,21 @@ export async function POST(
     }
 
     const data = moduleConfigs[moduleKey].coerce(parsed.data as Record<string, string>);
+    if (moduleKey === "work-logs") {
+      if (typeof entry.sicmundusUsername === "string" && entry.sicmundusUsername.trim()) {
+        data.sicmundusUsername = entry.sicmundusUsername.trim();
+      }
+      if (typeof entry.sicmundusPassword === "string" && entry.sicmundusPassword) {
+        data.sicmundusPassword = entry.sicmundusPassword;
+      }
+    }
 
     const result = await createModuleRecord(moduleKey, data);
     revalidatePath("/");
     revalidatePath(`/${moduleKey}`);
 
-    const syncSuffix = moduleKey === "work-logs" ? " and synced to Sicmundus" : "";
     return NextResponse.json({
-      message: `${moduleConfigs[moduleKey].shortTitle} added successfully${syncSuffix}.`,
+      message: `${moduleConfigs[moduleKey].shortTitle} added successfully.`,
       data: result,
     });
   } catch (error) {

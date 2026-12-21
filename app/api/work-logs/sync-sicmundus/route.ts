@@ -2,7 +2,12 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getAccessScope, makePublicToken } from "@/lib/data-helpers";
 import { db } from "@/lib/db";
-import { loginSicmundus, getSicmundusEntries, getSicmundusTasks } from "@/lib/sicmundus";
+import {
+  loginSicmundus,
+  getSicmundusEntries,
+  getSicmundusTasks,
+  autoSyncWorkLogToSicmundus,
+} from "@/lib/sicmundus";
 import { normalizeTimeString } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -171,7 +176,44 @@ export async function POST(req: Request) {
       }
     }
 
+    // Push local unsynced Aksora WorkLogs -> Sicmundus using the user's own credentials
+    let pushedCount = 0;
+    const unsyncedRows = await db.query<{
+      id: number;
+      date: string;
+      startTime: string | null;
+      endTime: string | null;
+      durationMinutes: number | null;
+      category: string | null;
+      project: string | null;
+      description: string | null;
+      output: string | null;
+      notes: string | null;
+      assignee: string | null;
+    }>(
+      'SELECT "id", "date", "startTime", "endTime", "durationMinutes", "category", "project", "description", "output", "notes", "assignee" FROM "WorkLog" WHERE "deletedAt" IS NULL AND COALESCE("sicmundusEntryId", \'\') = \'\' AND "company" = ? AND "workspaceId" = CAST(? AS INTEGER) ORDER BY "date" DESC, "id" DESC LIMIT 50',
+      [targetCompany, targetWorkspaceId]
+    );
+    for (const row of unsyncedRows || []) {
+      const pushRes = await autoSyncWorkLogToSicmundus({
+        id: row.id,
+        date: String(row.date || new Date().toISOString().slice(0, 10)),
+        durationMinutes: Math.max(1, Number(row.durationMinutes || 60)),
+        startTime: row.startTime || undefined,
+        endTime: row.endTime || undefined,
+        project: row.project || undefined,
+        description: row.description || undefined,
+        notes: row.notes || row.output || undefined,
+        category: row.category || undefined,
+        assignee: row.assignee || undefined,
+        username: customUser,
+        password: customPass,
+      });
+      if (pushRes.success) pushedCount++;
+    }
+
     const parts = [`${newlyImported} imported`, `${updatedCount} updated`];
+    if (pushedCount > 0) parts.push(`${pushedCount} pushed`);
     if (prunedCount > 0) parts.push(`${prunedCount} removed`);
 
     return NextResponse.json({
@@ -179,6 +221,7 @@ export async function POST(req: Request) {
       totalInSicmundus: entries.length,
       newlyImported,
       updatedCount,
+      pushedCount,
       prunedCount,
       message: `Sync completed! ${parts.join(", ")}.`,
     });

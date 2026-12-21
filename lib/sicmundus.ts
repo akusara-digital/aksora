@@ -616,6 +616,8 @@ export async function autoSyncWorkLogToSicmundus(payload: {
   notes?: string;
   category?: string;
   assignee?: string;
+  username?: string;
+  password?: string;
 }): Promise<{
   success: boolean;
   taskId?: string;
@@ -624,14 +626,14 @@ export async function autoSyncWorkLogToSicmundus(payload: {
   error?: string;
 }> {
   try {
-    const user = process.env.SICMUNDUS_USER;
-    const pass = process.env.SICMUNDUS_PASS;
+    const user = payload.username || process.env.SICMUNDUS_USER;
+    const pass = payload.password || process.env.SICMUNDUS_PASS;
     if (!user || !pass) {
       console.warn("[Sicmundus AutoSync] Credentials missing. Skipping auto-sync.");
       return { success: false, error: "Credentials missing" };
     }
 
-    const auth = await loginSicmundus();
+    const auth = await loginSicmundus(payload.username, payload.password);
     const token = auth.token;
     const assigneeId = auth.user.id;
 

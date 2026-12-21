@@ -14,6 +14,7 @@ import {
 } from "@/components/module/use-module-workspace-actions-helpers";
 import type { TableRow } from "@/components/module/module-workspace-table-row";
 import { clearFormDraft } from "@/lib/form-draft-cache";
+import { getSicmundusAuthPayload } from "@/lib/sicmundus-client";
 
 type Row = TableRow;
 
@@ -132,6 +133,11 @@ export function createCrudActions(args: CrudArgs) {
   }
 
   async function onCreate(formData: FormData) {
+    if (module === "work-logs") {
+      const sicAuth = getSicmundusAuthPayload();
+      if (sicAuth.username) formData.set("sicmundusUsername", sicAuth.username);
+      if (sicAuth.password) formData.set("sicmundusPassword", sicAuth.password);
+    }
     const { ok, data } = await requestModuleJson<ApiPayload>(`/api/items/${module}`, {
       method: "POST",
       body: formData,

@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   loginSicmundus: vi.fn(),
   getSicmundusTasks: vi.fn(),
   getSicmundusEntries: vi.fn(),
+  autoSyncWorkLogToSicmundus: vi.fn(),
 }));
 
 vi.mock("@/lib/auth", () => ({
@@ -31,6 +32,7 @@ vi.mock("@/lib/sicmundus", () => ({
   loginSicmundus: mocks.loginSicmundus,
   getSicmundusTasks: mocks.getSicmundusTasks,
   getSicmundusEntries: mocks.getSicmundusEntries,
+  autoSyncWorkLogToSicmundus: mocks.autoSyncWorkLogToSicmundus,
 }));
 
 import { POST } from "@/app/api/work-logs/sync-sicmundus/route";
@@ -47,6 +49,7 @@ describe("POST /api/work-logs/sync-sicmundus", () => {
     mocks.getSicmundusTasks.mockResolvedValue([
       { id: "t-1", title: "VanApp Testing", project_name: "VANAPP", category: "Testing" },
     ]);
+    mocks.autoSyncWorkLogToSicmundus.mockResolvedValue({ success: true, entryId: "entry-new" });
   });
 
   it("auto-prunes stale Aksora rows whose sicmundusEntryId no longer exists in Sicmundus", async () => {
@@ -58,7 +61,8 @@ describe("POST /api/work-logs/sync-sicmundus", () => {
       .mockResolvedValueOnce([
         { id: 8, sicmundusEntryId: "entry-stale", durationMinutes: 420 },
         { id: 221, sicmundusEntryId: "entry-live", durationMinutes: 420 },
-      ]);
+      ])
+      .mockResolvedValueOnce([]); // unsynced local rows
 
     const req = new Request("http://localhost/api/work-logs/sync-sicmundus", {
       method: "POST",
@@ -85,7 +89,8 @@ describe("POST /api/work-logs/sync-sicmundus", () => {
     mocks.getSicmundusEntries.mockResolvedValue([]);
     mocks.dbQuery
       .mockResolvedValueOnce([])
-      .mockResolvedValueOnce([{ id: 8, sicmundusEntryId: "entry-stale", durationMinutes: 420 }]);
+      .mockResolvedValueOnce([{ id: 8, sicmundusEntryId: "entry-stale", durationMinutes: 420 }])
+      .mockResolvedValueOnce([]); // unsynced local rows
 
     const req = new Request("http://localhost/api/work-logs/sync-sicmundus", {
       method: "POST",

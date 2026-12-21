@@ -441,6 +441,8 @@ export async function createModuleRecord(module: ModuleKey, data: ModuleData) {
             notes: String(data.notes || data.output || ""),
             category: String(data.category || ""),
             assignee: String(assignee || ""),
+            username: typeof data.sicmundusUsername === "string" ? data.sicmundusUsername.trim() || undefined : undefined,
+            password: typeof data.sicmundusPassword === "string" ? data.sicmundusPassword || undefined : undefined,
           });
         } catch (err) {
           console.warn("[Create WorkLog] Auto-sync to Sicmundus non-blocking failure:", err);
