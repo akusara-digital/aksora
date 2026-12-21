@@ -15,6 +15,7 @@ export function DashboardKpiCards({ kpis, columns = 4 }: { kpis: KpiData; column
     {
       title: "Test Cases",
       value: String(kpis.testCases.value),
+      subtitle: kpis.testCases.change,
       raw: kpis.testCases.value,
       circleBg: "bg-sky-100 text-sky-600 dark:bg-sky-950/70 dark:text-sky-300",
       icon: <Checks size={24} weight="bold" />,
@@ -23,6 +24,7 @@ export function DashboardKpiCards({ kpis, columns = 4 }: { kpis: KpiData; column
     {
       title: "Test Runs & Sessions",
       value: String(kpis.testRuns.value),
+      subtitle: kpis.testRuns.change,
       raw: kpis.testRuns.value,
       circleBg: "bg-amber-100 text-amber-600 dark:bg-amber-950/70 dark:text-amber-300",
       icon: <Play size={22} weight="fill" />,
@@ -31,6 +33,7 @@ export function DashboardKpiCards({ kpis, columns = 4 }: { kpis: KpiData; column
     {
       title: "Open Bugs",
       value: String(kpis.openBugs.value),
+      subtitle: kpis.openBugs.change,
       raw: kpis.openBugs.value,
       circleBg: "bg-rose-100 text-rose-600 dark:bg-rose-950/70 dark:text-rose-300",
       icon: <Bug size={24} weight="bold" />,
@@ -39,6 +42,7 @@ export function DashboardKpiCards({ kpis, columns = 4 }: { kpis: KpiData; column
     {
       title: "Active Tasks",
       value: String(kpis.activeTasks.value),
+      subtitle: kpis.activeTasks.change,
       raw: kpis.activeTasks.value,
       circleBg: "bg-purple-100 text-purple-600 dark:bg-purple-950/70 dark:text-purple-300",
       icon: <Briefcase size={24} weight="bold" />,
@@ -66,13 +70,18 @@ export function DashboardKpiCards({ kpis, columns = 4 }: { kpis: KpiData; column
           >
             {card.icon}
           </div>
-          <div className="flex flex-col text-left">
+          <div className="flex min-w-0 flex-col text-left">
             <span className="text-2xl font-black tracking-tight text-slate-950 dark:text-white tabular-nums">
               {card.value}
             </span>
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">
+            <span className="mt-0.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
               {card.title}
             </span>
+            {card.subtitle && (
+              <span className="mt-0.5 truncate text-[11px] font-medium text-slate-400 dark:text-slate-500">
+                {card.subtitle}
+              </span>
+            )}
           </div>
         </Link>
       ))}

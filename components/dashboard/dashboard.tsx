@@ -26,11 +26,13 @@ import {
 import { TimesheetWidget } from "@/components/dashboard/timesheet-widget";
 import { ResolutionRateMetric } from "@/components/dashboard/dashboard-stat-cards";
 import { DashboardViewToggle } from "@/components/dashboard/dashboard-view-toggle";
+import { formatDuration } from "@/lib/utils";
 import type {
   OverviewDashboardData,
   OverviewBugItem,
   OverviewTestRunItem,
   OverviewProjectItem,
+  OverviewWorkLogItem,
 } from "@/lib/data/data-dashboard-overview";
 
 const DashboardStandupModal = dynamic(
@@ -129,15 +131,19 @@ export function Dashboard(props: DashboardProps) {
   const kpis: KpiData = {
     testCases: {
       value: tcVal !== undefined ? tcVal : props.overview?.kpis.testCases.value ?? 0,
+      change: props.overview?.kpis.testCases.change,
     },
     testRuns: {
       value: runsVal !== undefined ? runsVal : props.overview?.kpis.testRuns.value ?? 0,
+      change: props.overview?.kpis.testRuns.change,
     },
     openBugs: {
       value: bugsVal !== undefined ? bugsVal : props.overview?.kpis.openBugs.value ?? 0,
+      change: props.overview?.kpis.openBugs.change,
     },
     activeTasks: {
       value: tasksVal !== undefined ? tasksVal : props.overview?.kpis.activeTasks.value ?? 0,
+      change: props.overview?.kpis.activeTasks.change,
     },
   };
 
@@ -153,17 +159,38 @@ export function Dashboard(props: DashboardProps) {
     notRun: { count: 0, percent: 0 },
   };
 
+  const bugBreakdown = props.overview?.bugBreakdown;
+  const recentWorkLogs: OverviewWorkLogItem[] = props.overview?.recentWorkLogs ?? [];
   const recentBugs: OverviewBugItem[] = props.overview?.recentBugs ?? [];
 
   const todayTestRuns: OverviewTestRunItem[] = props.overview?.todayTestRuns ?? [];
 
   const projectOverview: OverviewProjectItem[] = props.overview?.projectOverview ?? [];
 
-  // Date labels matching Group 659 top header (Start Date & End Date)
-
   const generateStandupText = () => {
     const date = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-    return `*Standup Log - ${date}*\n\n*Done Today:*\n- Test execution: ${todayTestRuns.length} runs processed\n- Defects tracked: ${kpis.openBugs.value} active bugs\n\n*Blockers:*\n- None flagged\n\n*Next Plan:*\n- Continue sprint test coverage and triage`;
+    const workLogLines = recentWorkLogs
+      .slice(0, 3)
+      .map((w) => `- [${w.project}] ${w.description} (${formatDuration(w.durationMinutes)})`)
+      .join("\n");
+    const bugSummary = bugBreakdown
+      ? `${kpis.openBugs.value} open (${bugBreakdown.critical} critical, ${bugBreakdown.high} high, ${bugBreakdown.medium} medium, ${bugBreakdown.low} low)`
+      : `${kpis.openBugs.value} open bugs`;
+    return [
+      `*Daily Report - ${date}*`,
+      ``,
+      `*Recent Work Logged:*`,
+      workLogLines || `- No work logs recorded yet`,
+      ``,
+      `*QA & Defects Summary:*`,
+      `- Open bugs: ${bugSummary}`,
+      `- Test cases: ${kpis.testCases.value} | Test runs: ${kpis.testRuns.value} | Active tasks: ${kpis.activeTasks.value}`,
+      ``,
+      `*Blockers:*`,
+      bugBreakdown && bugBreakdown.critical > 0
+        ? `- ${bugBreakdown.critical} critical bug(s) require immediate attention`
+        : `- None flagged`,
+    ].join("\n");
   };
 
   return (
@@ -301,13 +328,13 @@ export function Dashboard(props: DashboardProps) {
           <TestExecutionTrendChart data={executionTrend} />
         </div>
         <div className="lg:col-span-4">
-          <TestCaseBreakdownChart data={resultBreakdown} />
+          <TestCaseBreakdownChart data={resultBreakdown} bugBreakdown={bugBreakdown} />
         </div>
       </section>
 
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="lg:col-span-8">
-          <RecentActivityTableCard runs={todayTestRuns} bugs={recentBugs} />
+          <RecentActivityTableCard runs={todayTestRuns} bugs={recentBugs} workLogs={recentWorkLogs} />
         </div>
         <div className="lg:col-span-4">
           <TopProjectsCard projects={projectOverview} />

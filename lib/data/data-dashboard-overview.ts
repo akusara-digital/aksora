@@ -39,8 +39,28 @@ export type OverviewProjectItem = {
   testCases: number;
   openBugs: number;
   testRuns: number;
+  workLogMinutes: number;
   passRate: number;
   lastActivity: string;
+};
+
+export type OverviewWorkLogItem = {
+  id: number;
+  date: string;
+  project: string;
+  category: string;
+  description: string;
+  durationMinutes: number;
+  assignee: string;
+};
+
+export type BugSeverityBreakdownData = {
+  total: number;
+  critical: number;
+  high: number;
+  medium: number;
+  low: number;
+  resolved: number;
 };
 
 export type OverviewDashboardData = {
@@ -56,6 +76,8 @@ export type OverviewDashboardData = {
     failed: number;
     blocked: number;
     notRun: number;
+    loggedHours: number;
+    bugsReported: number;
   }>;
   resultBreakdown: {
     total: number;
@@ -64,6 +86,8 @@ export type OverviewDashboardData = {
     blocked: { count: number; percent: number };
     notRun: { count: number; percent: number };
   };
+  bugBreakdown: BugSeverityBreakdownData;
+  recentWorkLogs: OverviewWorkLogItem[];
   recentBugs: OverviewBugItem[];
   todayTestRuns: OverviewTestRunItem[];
   teamActivity: OverviewActivityItem[];
@@ -112,7 +136,7 @@ export async function getDashboardOverviewData(filterProject?: string): Promise<
   const companyAndWhere = scope.andWhere;
   const companyParams = scope.params;
   const projectAndWhere = normalizedProject
-    ? `${scope.andWhere} AND "project" = ?`
+    ? `${scope.andWhere} AND LOWER("project") = LOWER(?)`
     : companyAndWhere;
   const projectParams = normalizedProject
     ? [...companyParams, normalizedProject]
@@ -125,6 +149,8 @@ export async function getDashboardOverviewData(filterProject?: string): Promise<
     _recentCasesRows,
     totalBugsRow,
     critBugsRow,
+    bugsBySeverityRows,
+    resolvedBugsRow,
     recentBugsRows,
     totalTasksRow,
     totalSessionsRow,
@@ -135,6 +161,9 @@ export async function getDashboardOverviewData(filterProject?: string): Promise<
     projectsRows,
     trendRows,
     execTrendRows,
+    workLogTrendRows,
+    bugTrendRows,
+    recentWorkLogsRows,
     realProjectsRows,
   ] = await Promise.all([
     safeQuery(db.get<{ count?: number | string }>(
@@ -157,13 +186,27 @@ export async function getDashboardOverviewData(filterProject?: string): Promise<
     ), []),
     safeQuery(db.get<{ count?: number | string }>(
       `SELECT COUNT(*) as count FROM "Bug"
-       WHERE "status" NOT IN ('closed', 'resolved', 'fixed', 'rejected') AND "deletedAt" IS NULL${projectAndWhere}`,
+       WHERE LOWER(COALESCE("status", '')) NOT IN ('closed', 'resolved', 'fixed', 'rejected') AND "deletedAt" IS NULL${projectAndWhere}`,
       projectParams
     ), null),
     safeQuery(db.get<{ count?: number | string }>(
       `SELECT COUNT(*) as count FROM "Bug"
        WHERE LOWER(COALESCE("severity", '')) IN ('critical', 'p0')
-         AND "status" NOT IN ('closed', 'resolved', 'fixed', 'rejected')
+         AND LOWER(COALESCE("status", '')) NOT IN ('closed', 'resolved', 'fixed', 'rejected')
+         AND "deletedAt" IS NULL${projectAndWhere}`,
+      projectParams
+    ), null),
+    safeQuery(selectAll(
+      `SELECT LOWER(COALESCE("severity", 'medium')) as severity, COUNT(*) as count
+       FROM "Bug"
+       WHERE LOWER(COALESCE("status", '')) NOT IN ('closed', 'resolved', 'fixed', 'rejected')
+         AND "deletedAt" IS NULL${projectAndWhere}
+       GROUP BY LOWER(COALESCE("severity", 'medium'))`,
+      projectParams
+    ), []),
+    safeQuery(db.get<{ count?: number | string }>(
+      `SELECT COUNT(*) as count FROM "Bug"
+       WHERE LOWER(COALESCE("status", '')) IN ('closed', 'resolved', 'fixed')
          AND "deletedAt" IS NULL${projectAndWhere}`,
       projectParams
     ), null),
@@ -176,7 +219,7 @@ export async function getDashboardOverviewData(filterProject?: string): Promise<
     ), []),
     safeQuery(db.get<{ count?: number | string }>(
       `SELECT COUNT(*) as count FROM "Task"
-       WHERE "status" NOT IN ('done', 'completed') AND "deletedAt" IS NULL${projectAndWhere}`,
+       WHERE LOWER(COALESCE("status", '')) NOT IN ('done', 'completed') AND "deletedAt" IS NULL${projectAndWhere}`,
       projectParams
     ), null),
     safeQuery(db.get<{ count?: number | string }>(
@@ -246,20 +289,48 @@ export async function getDashboardOverviewData(filterProject?: string): Promise<
       companyParams
     ), []),
     safeQuery(selectAll(
+      `SELECT COALESCE(NULLIF(date, ''), TO_CHAR("createdAt", 'YYYY-MM-DD')) as day,
+              COALESCE(SUM("durationMinutes"), 0) as minutes
+       FROM "WorkLog"
+       WHERE "deletedAt" IS NULL${projectAndWhere}
+       GROUP BY COALESCE(NULLIF(date, ''), TO_CHAR("createdAt", 'YYYY-MM-DD'))
+       ORDER BY day DESC
+       LIMIT 30`,
+      projectParams
+    ), []),
+    safeQuery(selectAll(
+      `SELECT TO_CHAR("createdAt", 'YYYY-MM-DD') as day,
+              COUNT(*) as count
+       FROM "Bug"
+       WHERE "deletedAt" IS NULL${projectAndWhere}
+       GROUP BY TO_CHAR("createdAt", 'YYYY-MM-DD')
+       ORDER BY day DESC
+       LIMIT 30`,
+      projectParams
+    ), []),
+    safeQuery(selectAll(
+      `SELECT id, date, project, category, description, "durationMinutes", assignee
+       FROM "WorkLog"
+       WHERE "deletedAt" IS NULL${projectAndWhere}
+       ORDER BY date DESC, id DESC LIMIT 6`,
+      projectParams
+    ), []),
+    safeQuery(selectAll(
       `SELECT p.name as project,
              (SELECT COUNT(*) FROM "TestCase" tc
               JOIN "TestSuite" ts ON CAST(ts.id AS TEXT) = CAST(tc."testSuiteId" AS TEXT)
               LEFT JOIN "TestPlan" tp ON CAST(tp.id AS TEXT) = CAST(ts."testPlanId" AS TEXT)
-              WHERE (ts."projectId" = p.id OR tp.project = p.name) AND tc."deletedAt" IS NULL) as test_cases,
-             (SELECT COUNT(*) FROM "Bug" b WHERE b.project = p.name AND b."deletedAt" IS NULL AND b.status NOT IN ('closed', 'fixed', 'resolved', 'rejected')) as open_bugs,
-             ((SELECT COUNT(*) FROM "TestSession" ts WHERE ts.project = p.name AND ts."deletedAt" IS NULL)
+              WHERE (ts."projectId" = p.id OR LOWER(tp.project) = LOWER(p.name)) AND tc."workspaceId" = p."workspaceId" AND tc."deletedAt" IS NULL) as test_cases,
+             (SELECT COUNT(*) FROM "Bug" b WHERE LOWER(b.project) = LOWER(p.name) AND b."workspaceId" = p."workspaceId" AND b."deletedAt" IS NULL AND LOWER(COALESCE(b.status, '')) NOT IN ('closed', 'fixed', 'resolved', 'rejected')) as open_bugs,
+             ((SELECT COUNT(*) FROM "TestSession" ts WHERE LOWER(ts.project) = LOWER(p.name) AND ts."workspaceId" = p."workspaceId" AND ts."deletedAt" IS NULL)
               + (SELECT COUNT(*) FROM "ExecutionRun" er
                  JOIN "TestSuite" ts2 ON ts2.id = er."testSuiteId"
                  LEFT JOIN "TestPlan" tp2 ON CAST(tp2.id AS TEXT) = CAST(ts2."testPlanId" AS TEXT)
-                 WHERE (ts2."projectId" = p.id OR tp2.project = p.name) AND er."deletedAt" IS NULL)) as test_runs
+                 WHERE (ts2."projectId" = p.id OR LOWER(tp2.project) = LOWER(p.name)) AND er."workspaceId" = p."workspaceId" AND er."deletedAt" IS NULL)) as test_runs,
+             (SELECT COALESCE(SUM(w."durationMinutes"), 0) FROM "WorkLog" w WHERE (w."projectId" = p.id OR LOWER(w.project) = LOWER(p.name)) AND w."workspaceId" = p."workspaceId" AND w."deletedAt" IS NULL) as work_log_minutes
       FROM "Project" p
       WHERE p."deletedAt" IS NULL ${companyAndWhere}
-      ORDER BY test_cases DESC, open_bugs DESC
+      ORDER BY open_bugs DESC, work_log_minutes DESC, test_cases DESC
       LIMIT 6`,
       companyParams
     ), []),
@@ -336,21 +407,64 @@ export async function getDashboardOverviewData(filterProject?: string): Promise<
     },
   };
 
-  // Real 7-30 day execution trend (merged TestSession + ExecutionRun)
-  const mergedTrendMap = new Map<string, { passed: number; failed: number; blocked: number; total: number }>();
+  // Bug severity breakdown
+  const bugBreakdown: BugSeverityBreakdownData = {
+    total: openBugsCount,
+    critical: 0,
+    high: 0,
+    medium: 0,
+    low: 0,
+    resolved: Number(resolvedBugsRow?.count ?? 0),
+  };
+  for (const row of bugsBySeverityRows || []) {
+    const sev = String(row.severity || "medium").toLowerCase();
+    const cnt = Number(row.count || 0);
+    if (sev === "critical" || sev === "p0") bugBreakdown.critical += cnt;
+    else if (sev === "high" || sev === "p1") bugBreakdown.high += cnt;
+    else if (sev === "low" || sev === "p3") bugBreakdown.low += cnt;
+    else bugBreakdown.medium += cnt;
+  }
+
+  // Real 7-30 day trend (merged TestSession + ExecutionRun + WorkLog hours + Bugs reported)
+  const mergedTrendMap = new Map<
+    string,
+    { passed: number; failed: number; blocked: number; total: number; loggedMinutes: number; bugsReported: number }
+  >();
+  const ensureDay = (dayKey: string) =>
+    mergedTrendMap.get(dayKey) || { passed: 0, failed: 0, blocked: 0, total: 0, loggedMinutes: 0, bugsReported: 0 };
+
   for (const r of [...(trendRows || []), ...(execTrendRows || [])]) {
     const dayKey = String(r.day || "").slice(0, 10);
     if (!dayKey) continue;
-    const prev = mergedTrendMap.get(dayKey) || { passed: 0, failed: 0, blocked: 0, total: 0 };
+    const prev = ensureDay(dayKey);
     const passed = Number(r.passed || 0);
     const failed = Number(r.failed || 0);
     const blocked = Number(r.blocked || 0);
     const total = Number(r.total || passed + failed + blocked);
     mergedTrendMap.set(dayKey, {
+      ...prev,
       passed: prev.passed + passed,
       failed: prev.failed + failed,
       blocked: prev.blocked + blocked,
       total: prev.total + total,
+    });
+  }
+  for (const r of workLogTrendRows || []) {
+    const dayKey = String(r.day || "").slice(0, 10);
+    if (!dayKey) continue;
+    const prev = ensureDay(dayKey);
+    mergedTrendMap.set(dayKey, {
+      ...prev,
+      loggedMinutes: prev.loggedMinutes + Number(r.minutes || 0),
+    });
+  }
+  for (const r of bugTrendRows || []) {
+    const dayKey = String(r.day || "").slice(0, 10);
+    if (!dayKey) continue;
+    const prev = ensureDay(dayKey);
+    mergedTrendMap.set(dayKey, {
+      ...prev,
+      bugsReported: prev.bugsReported + Number(r.count || 0),
     });
   }
 
@@ -368,6 +482,8 @@ export async function getDashboardOverviewData(filterProject?: string): Promise<
         failed: counts.failed,
         blocked: counts.blocked,
         notRun: Math.max(0, counts.total - counts.passed - counts.failed - counts.blocked),
+        loggedHours: Math.round((counts.loggedMinutes / 60) * 10) / 10,
+        bugsReported: counts.bugsReported,
       };
     });
 
@@ -382,9 +498,21 @@ export async function getDashboardOverviewData(filterProject?: string): Promise<
         failed: 0,
         blocked: 0,
         notRun: 0,
+        loggedHours: 0,
+        bugsReported: 0,
       };
     });
   }
+
+  const recentWorkLogs: OverviewWorkLogItem[] = (recentWorkLogsRows || []).map((r) => ({
+    id: Number(r.id),
+    date: String(r.date || ""),
+    project: String(r.project || "General"),
+    category: String(r.category || "Work"),
+    description: String(r.description || "Daily work log"),
+    durationMinutes: Number(r.durationMinutes || 0),
+    assignee: String(r.assignee || user?.name || ""),
+  }));
 
   // Recent Bugs (real only)
   const recentBugs: OverviewBugItem[] = (recentBugsRows || []).slice(0, 5).map((r) => {
@@ -454,12 +582,14 @@ export async function getDashboardOverviewData(filterProject?: string): Promise<
       const tcCount = Number(r.test_cases || 0);
       const bugCount = Number(r.open_bugs || 0);
       const runCount = Number(r.test_runs || 0);
+      const workLogMinutes = Number(r.work_log_minutes || 0);
       return {
         name: String(r.project),
         iconType: "code",
         testCases: tcCount,
         openBugs: bugCount,
         testRuns: runCount,
+        workLogMinutes,
         passRate: bugCount === 0 ? 100 : Math.max(50, Math.round(100 - (bugCount * 5))),
         lastActivity: "Active",
       };
@@ -472,6 +602,7 @@ export async function getDashboardOverviewData(filterProject?: string): Promise<
       testCases: 0,
       openBugs: 0,
       testRuns: 0,
+      workLogMinutes: 0,
       passRate: 100,
       lastActivity: "Active",
     }));
@@ -480,6 +611,8 @@ export async function getDashboardOverviewData(filterProject?: string): Promise<
     kpis,
     executionTrend,
     resultBreakdown,
+    bugBreakdown,
+    recentWorkLogs,
     recentBugs,
     todayTestRuns,
     teamActivity,

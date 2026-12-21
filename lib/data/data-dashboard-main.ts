@@ -73,10 +73,10 @@ export async function getDashboardData(filterProject?: string): Promise<Dashboar
   const companyAndWhere = scopeAndWhere;
   const companyParams = scopeParams;
   const projectWhere = normalizedProject
-    ? (isAdmin ? ` WHERE "project" = ?` : `${scopeWhere} AND "project" = ?`)
+    ? (isAdmin ? ` WHERE LOWER("project") = LOWER(?)` : `${scopeWhere} AND LOWER("project") = LOWER(?)`)
     : companyWhere;
   const projectAndWhere = normalizedProject
-    ? `${scopeAndWhere} AND "project" = ?`
+    ? `${scopeAndWhere} AND LOWER("project") = LOWER(?)`
     : companyAndWhere;
   const projectParams = normalizedProject
     ? [...scopeParams, normalizedProject]
@@ -110,9 +110,9 @@ export async function getDashboardData(filterProject?: string): Promise<Dashboar
     safeQuery(selectAll(`SELECT "id", "caseName", "priority", "status" FROM "TestCase" ${companyWhere}${companyWhere ? " AND" : " WHERE"} "deletedAt" IS NULL ORDER BY COALESCE("sortOrder", 0) ASC, "updatedAt" DESC LIMIT 5`, companyParams), []),
     safeQuery(db.get<SummaryCountsRow>(
       `SELECT
-         (SELECT COUNT(*) FROM "Task" WHERE "deletedAt" IS NULL${projectAndWhere}) AS taskCount,
-         (SELECT COUNT(*) FROM "Bug" WHERE "deletedAt" IS NULL AND "status" NOT IN ('closed', 'resolved', 'fixed', 'rejected')${projectAndWhere}) AS bugCount,
-         (SELECT COUNT(*) FROM "TestCase" WHERE "deletedAt" IS NULL${companyAndWhere}) AS caseCount
+         (SELECT COUNT(*) FROM "Task" WHERE "deletedAt" IS NULL${projectAndWhere}) AS "taskCount",
+         (SELECT COUNT(*) FROM "Bug" WHERE "deletedAt" IS NULL AND LOWER(COALESCE("status", '')) NOT IN ('closed', 'resolved', 'fixed', 'rejected')${projectAndWhere}) AS "bugCount",
+         (SELECT COUNT(*) FROM "TestCase" WHERE "deletedAt" IS NULL${companyAndWhere}) AS "caseCount"
        `,
       [...projectParams, ...projectParams, ...companyParams],
     ), null),
@@ -121,8 +121,8 @@ export async function getDashboardData(filterProject?: string): Promise<Dashboar
     safeQuery(db.get<SprintRow>(`SELECT "id", "name", "startDate", "endDate", "status" FROM "Sprint" WHERE status = 'active' ${companyAndWhere} LIMIT 1`, companyParams), null),
     safeQuery(db.get<CompletionCountsRow>(
       `SELECT
-         (SELECT COUNT(*) FROM "Bug" WHERE status IN ('fixed', 'closed') ${projectAndWhere}) AS bugFixedCount,
-         (SELECT COUNT(*) FROM "Task" WHERE status = 'completed' ${projectAndWhere}) AS taskCompletedCount
+         (SELECT COUNT(*) FROM "Bug" WHERE "deletedAt" IS NULL AND LOWER(COALESCE("status", '')) IN ('fixed', 'closed', 'resolved') ${projectAndWhere}) AS "bugFixedCount",
+         (SELECT COUNT(*) FROM "Task" WHERE "deletedAt" IS NULL AND LOWER(COALESCE("status", '')) IN ('completed', 'done') ${projectAndWhere}) AS "taskCompletedCount"
        `,
       [...projectParams, ...projectParams],
     ), null),
@@ -137,22 +137,22 @@ export async function getDashboardData(filterProject?: string): Promise<Dashboar
     safeQuery(selectAll(`SELECT "id", "title", "priority", "updatedAt", (CURRENT_DATE - "updatedAt"::date) AS "ageDays" FROM "Task" WHERE "priority" IN ('High', 'Urgent', 'P0', 'P1') AND "status" != 'done' AND "deletedAt" IS NULL ${projectAndWhere} ORDER BY "createdAt" DESC`, projectParams), []),
     safeQuery(db.get<SprintCountsRow>(
       `SELECT
-         (SELECT COUNT(*) FROM "TestSuite" WHERE "deletedAt" IS NULL${companyAndWhere}) AS suiteCount,
-         (SELECT COUNT(*) FROM "TestSession" WHERE "deletedAt" IS NULL${companyAndWhere}) AS sessionCount
+         (SELECT COUNT(*) FROM "TestSuite" WHERE "deletedAt" IS NULL${companyAndWhere}) AS "suiteCount",
+         (SELECT COUNT(*) FROM "TestSession" WHERE "deletedAt" IS NULL${companyAndWhere}) AS "sessionCount"
        `,
       [...companyParams, ...companyParams],
     ), null),
     safeQuery(selectAll(`SELECT id, date, tester, scope, "totalCases", passed, failed, blocked, result FROM "TestSession" ${projectWhere}${projectWhere ? " AND" : " WHERE"} "deletedAt" IS NULL ORDER BY date DESC LIMIT 10`, projectParams), []),
     safeQuery(db.get<WeekPulseRow>(
       `SELECT
-         (SELECT COUNT(*) FROM "Bug" WHERE "createdAt" >= CURRENT_DATE - INTERVAL '7 days' AND "deletedAt" IS NULL ${projectAndWhere}) AS bugCreatedThisWeek,
-         (SELECT COUNT(*) FROM "Task" WHERE "createdAt" >= CURRENT_DATE - INTERVAL '7 days' AND "deletedAt" IS NULL ${projectAndWhere}) AS taskCreatedThisWeek,
-         (SELECT COUNT(*) FROM "Bug" WHERE "status" IN ('fixed', 'closed') AND "updatedAt" >= CURRENT_DATE - INTERVAL '7 days' AND "deletedAt" IS NULL ${projectAndWhere}) AS bugResolvedThisWeek,
-         (SELECT COUNT(*) FROM "Task" WHERE "status" IN ('done', 'completed') AND "updatedAt" >= CURRENT_DATE - INTERVAL '7 days' AND "deletedAt" IS NULL ${projectAndWhere}) AS taskResolvedThisWeek,
-         (SELECT COUNT(*) FROM "Bug" WHERE "createdAt" >= CURRENT_DATE - INTERVAL '14 days' AND "createdAt" < CURRENT_DATE - INTERVAL '7 days' AND "deletedAt" IS NULL ${projectAndWhere}) AS bugCreatedLastWeek,
-         (SELECT COUNT(*) FROM "Task" WHERE "createdAt" >= CURRENT_DATE - INTERVAL '14 days' AND "createdAt" < CURRENT_DATE - INTERVAL '7 days' AND "deletedAt" IS NULL ${projectAndWhere}) AS taskCreatedLastWeek,
-         (SELECT COUNT(*) FROM "Bug" WHERE "status" IN ('fixed', 'closed') AND "updatedAt" >= CURRENT_DATE - INTERVAL '14 days' AND "updatedAt" < CURRENT_DATE - INTERVAL '7 days' AND "deletedAt" IS NULL ${projectAndWhere}) AS bugResolvedLastWeek,
-         (SELECT COUNT(*) FROM "Task" WHERE "status" IN ('done', 'completed') AND "updatedAt" >= CURRENT_DATE - INTERVAL '14 days' AND "updatedAt" < CURRENT_DATE - INTERVAL '7 days' AND "deletedAt" IS NULL ${projectAndWhere}) AS taskResolvedLastWeek
+         (SELECT COUNT(*) FROM "Bug" WHERE "createdAt" >= CURRENT_DATE - INTERVAL '7 days' AND "deletedAt" IS NULL ${projectAndWhere}) AS "bugCreatedThisWeek",
+         (SELECT COUNT(*) FROM "Task" WHERE "createdAt" >= CURRENT_DATE - INTERVAL '7 days' AND "deletedAt" IS NULL ${projectAndWhere}) AS "taskCreatedThisWeek",
+         (SELECT COUNT(*) FROM "Bug" WHERE LOWER(COALESCE("status", '')) IN ('fixed', 'closed', 'resolved') AND "updatedAt" >= CURRENT_DATE - INTERVAL '7 days' AND "deletedAt" IS NULL ${projectAndWhere}) AS "bugResolvedThisWeek",
+         (SELECT COUNT(*) FROM "Task" WHERE LOWER(COALESCE("status", '')) IN ('done', 'completed') AND "updatedAt" >= CURRENT_DATE - INTERVAL '7 days' AND "deletedAt" IS NULL ${projectAndWhere}) AS "taskResolvedThisWeek",
+         (SELECT COUNT(*) FROM "Bug" WHERE "createdAt" >= CURRENT_DATE - INTERVAL '14 days' AND "createdAt" < CURRENT_DATE - INTERVAL '7 days' AND "deletedAt" IS NULL ${projectAndWhere}) AS "bugCreatedLastWeek",
+         (SELECT COUNT(*) FROM "Task" WHERE "createdAt" >= CURRENT_DATE - INTERVAL '14 days' AND "createdAt" < CURRENT_DATE - INTERVAL '7 days' AND "deletedAt" IS NULL ${projectAndWhere}) AS "taskCreatedLastWeek",
+         (SELECT COUNT(*) FROM "Bug" WHERE LOWER(COALESCE("status", '')) IN ('fixed', 'closed', 'resolved') AND "updatedAt" >= CURRENT_DATE - INTERVAL '14 days' AND "updatedAt" < CURRENT_DATE - INTERVAL '7 days' AND "deletedAt" IS NULL ${projectAndWhere}) AS "bugResolvedLastWeek",
+         (SELECT COUNT(*) FROM "Task" WHERE LOWER(COALESCE("status", '')) IN ('done', 'completed') AND "updatedAt" >= CURRENT_DATE - INTERVAL '14 days' AND "updatedAt" < CURRENT_DATE - INTERVAL '7 days' AND "deletedAt" IS NULL ${projectAndWhere}) AS "taskResolvedLastWeek"
        `,
       [...projectParams, ...projectParams, ...projectParams, ...projectParams, ...projectParams, ...projectParams, ...projectParams, ...projectParams],
     ), null),
@@ -294,7 +294,7 @@ export async function getDashboardData(filterProject?: string): Promise<Dashboar
   const sprintPassRateRows = (await selectAll(
     `SELECT sp.id, sp.name, sp."startDate", sp."endDate",
             COALESCE(SUM(CAST(NULLIF(COALESCE(ts.passed, '0'), '') AS INTEGER)), 0) AS passed,
-            COALESCE(SUM(CAST(NULLIF(COALESCE(ts."totalCases", '0'), '') AS INTEGER)), 0) AS totalCases,
+            COALESCE(SUM(CAST(NULLIF(COALESCE(ts."totalCases", '0'), '') AS INTEGER)), 0) AS "totalCases",
             COUNT(ts.id) AS sessions
      FROM "Sprint" sp
      LEFT JOIN "TestSession" ts

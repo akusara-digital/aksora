@@ -2,29 +2,33 @@
 
 import Link from "next/link";
 import {
-  DotsThreeVertical,
   Play,
   Bug,
+  Clock,
   Star,
   FolderSimple,
 } from "@phosphor-icons/react";
+import { formatDuration } from "@/lib/utils";
 import type {
   OverviewBugItem,
   OverviewTestRunItem,
   OverviewProjectItem,
+  OverviewWorkLogItem,
 } from "@/lib/data/data-dashboard-overview";
 
-// 1. Left Card: Recent Activity & Runs Table (matching Recent Orders in Group 659)
+// 1. Left Card: Recent Activity, Work Logs & Bugs Table
 export function RecentActivityTableCard({
   runs,
   bugs,
+  workLogs = [],
 }: {
   runs: OverviewTestRunItem[];
   bugs: OverviewBugItem[];
+  workLogs?: OverviewWorkLogItem[];
 }) {
-  // Combine real runs and bugs, up to 5-6 real items
+  // Combine real runs, recent work logs, and bugs for a complete daily report snapshot
   const items = [
-    ...runs.map((r) => ({
+    ...runs.slice(0, 2).map((r) => ({
       type: "run" as const,
       id: r.id,
       trackingNo: `#${r.code}`,
@@ -38,7 +42,19 @@ export function RecentActivityTableCard({
       metric: `${r.passed}/${r.total} cases`,
       href: "/test-execution",
     })),
-    ...bugs.map((b) => ({
+    ...workLogs.slice(0, 3).map((w) => ({
+      type: "worklog" as const,
+      id: w.id,
+      trackingNo: `LOG-${w.id}`,
+      title: w.description || "Daily work log",
+      project: w.project || "General",
+      status: w.category || "Work",
+      statusColor:
+        "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800",
+      metric: `${formatDuration(w.durationMinutes)} · ${w.date}`,
+      href: `/work-logs?viewId=${w.id}`,
+    })),
+    ...bugs.slice(0, 4).map((b) => ({
       type: "bug" as const,
       id: b.id,
       trackingNo: `#${b.code}`,
@@ -52,30 +68,29 @@ export function RecentActivityTableCard({
       metric: b.timeAgo,
       href: `/bugs?viewId=${b.id}`,
     })),
-  ].slice(0, 5);
+  ].slice(0, 6);
 
   return (
     <div className="flex h-full flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 transition-colors">
       {/* Header matching Group 659 */}
       <div className="mb-4 flex items-center justify-between">
         <div>
-          <h3 className="text-base font-bold text-slate-900 dark:text-white">Recent Activity &amp; Runs</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Live test runs and defects recorded in workspace</p>
+          <h3 className="text-base font-bold text-slate-900 dark:text-white">Daily Activity, Bugs &amp; Runs</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Recent daily work logs, defects, and test runs</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <Link
-            href="/test-execution"
+            href="/work-logs"
             className="text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400"
           >
-            View all
+            Work Logs
           </Link>
-          <button
-            type="button"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 transition"
-            aria-label="Options"
+          <Link
+            href="/bugs"
+            className="text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400"
           >
-            <DotsThreeVertical size={18} weight="bold" />
-          </button>
+            All Bugs
+          </Link>
         </div>
       </div>
 
@@ -105,7 +120,13 @@ export function RecentActivityTableCard({
                   <td className="py-3 pr-4 max-w-xs">
                     <Link href={item.href} className="flex items-center gap-2.5 truncate hover:text-blue-600 transition">
                       <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                        {item.type === "run" ? <Play size={13} weight="fill" /> : <Bug size={14} weight="bold" />}
+                        {item.type === "run" ? (
+                          <Play size={13} weight="fill" />
+                        ) : item.type === "worklog" ? (
+                          <Clock size={14} weight="bold" className="text-indigo-500" />
+                        ) : (
+                          <Bug size={14} weight="bold" className="text-rose-500" />
+                        )}
                       </div>
                       <span className="font-semibold text-slate-800 dark:text-slate-200 truncate">{item.title}</span>
                     </Link>
@@ -143,13 +164,12 @@ export function TopProjectsCard({ projects }: { projects: OverviewProjectItem[] 
           <h3 className="text-base font-bold text-slate-900 dark:text-white">Top Projects &amp; Health</h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Active workspaces and quality rating</p>
         </div>
-        <button
-          type="button"
-          className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 transition"
-          aria-label="Options"
+        <Link
+          href="/projects"
+          className="text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400"
         >
-          <DotsThreeVertical size={18} weight="bold" />
-        </button>
+          View all
+        </Link>
       </div>
 
       {/* List matching Top selling Products in Group 659 */}
@@ -196,10 +216,18 @@ export function TopProjectsCard({ projects }: { projects: OverviewProjectItem[] 
                 {/* Stat on the right */}
                 <div className="text-right shrink-0">
                   <span className="text-sm font-extrabold text-slate-950 dark:text-white tabular-nums">
-                    {p.testCases > 0 ? `${p.testCases} cases` : `${p.openBugs} bugs`}
+                    {p.openBugs > 0
+                      ? `${p.openBugs} bugs`
+                      : p.testCases > 0
+                        ? `${p.testCases} cases`
+                        : p.workLogMinutes > 0
+                          ? formatDuration(p.workLogMinutes)
+                          : "0 items"}
                   </span>
                   <span className="block text-[10px] text-slate-400 font-medium">
-                    {p.passRate}% pass
+                    {p.workLogMinutes > 0
+                      ? `${formatDuration(p.workLogMinutes)} logged`
+                      : `${p.passRate}% health`}
                   </span>
                 </div>
               </div>

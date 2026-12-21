@@ -32,6 +32,8 @@ export type ExecutionTrendPoint = {
   failed: number;
   blocked: number;
   notRun: number;
+  loggedHours?: number;
+  bugsReported?: number;
 };
 
 export type ResultBreakdownData = {
@@ -42,9 +44,28 @@ export type ResultBreakdownData = {
   notRun: { count: number; percent: number };
 };
 
+export type BugBreakdownData = {
+  total: number;
+  critical: number;
+  high: number;
+  medium: number;
+  low: number;
+  resolved: number;
+};
+
 // 1. Left Card: Reports (Curved Area Chart)
 export function TestExecutionTrendChart({ data }: { data: ExecutionTrendPoint[] }) {
-  const [metricKey, setMetricKey] = useState<"passed" | "total">("passed");
+  const hasTestExec = data.some((d) => d.passed > 0 || d.failed > 0 || d.blocked > 0);
+  const hasWorkLogs = data.some((d) => (d.loggedHours ?? 0) > 0);
+  const hasBugs = data.some((d) => (d.bugsReported ?? 0) > 0);
+  const defaultMetric: "passed" | "total" | "loggedHours" | "bugsReported" = hasTestExec
+    ? "passed"
+    : hasWorkLogs
+      ? "loggedHours"
+      : hasBugs
+        ? "bugsReported"
+        : "passed";
+  const [metricKey, setMetricKey] = useState<"passed" | "total" | "loggedHours" | "bugsReported">(defaultMetric);
   const { theme } = useTheme();
   const isDark =
     theme === "dark" ||
@@ -59,41 +80,57 @@ export function TestExecutionTrendChart({ data }: { data: ExecutionTrendPoint[] 
   const chartData = data.map((d) => ({
     ...d,
     total: d.passed + d.failed + d.blocked + d.notRun || d.passed,
+    loggedHours: d.loggedHours ?? 0,
+    bugsReported: d.bugsReported ?? 0,
   }));
+
+  const subtitleMap = {
+    passed: "Passed test executions over time",
+    total: "Total test runs & sessions over time",
+    loggedHours: "Daily work hours logged across projects",
+    bugsReported: "Defects reported per day",
+  };
 
   return (
     <div className="flex h-full flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 transition-colors">
       {/* Header matching Group 659 Reports card */}
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-base font-bold text-slate-900 dark:text-white">Reports</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Execution &amp; quality trend</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{subtitleMap[metricKey]}</p>
         </div>
 
         <div className="flex items-center gap-2">
           <div className="flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-[11px] font-semibold text-slate-600 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-300">
             <button
               type="button"
+              onClick={() => setMetricKey("loggedHours")}
+              className={`cursor-pointer rounded-md px-2.5 py-1 transition ${metricKey === "loggedHours" ? "bg-white text-blue-600 shadow-xs dark:bg-slate-900 dark:text-blue-400 font-bold" : "hover:text-slate-950"}`}
+            >
+              Work Hours
+            </button>
+            <button
+              type="button"
+              onClick={() => setMetricKey("bugsReported")}
+              className={`cursor-pointer rounded-md px-2.5 py-1 transition ${metricKey === "bugsReported" ? "bg-white text-blue-600 shadow-xs dark:bg-slate-900 dark:text-blue-400 font-bold" : "hover:text-slate-950"}`}
+            >
+              Bugs
+            </button>
+            <button
+              type="button"
               onClick={() => setMetricKey("passed")}
-              className={`rounded-md px-2.5 py-1 transition ${metricKey === "passed" ? "bg-white text-blue-600 shadow-xs dark:bg-slate-900 dark:text-blue-400 font-bold" : "hover:text-slate-950"}`}
+              className={`cursor-pointer rounded-md px-2.5 py-1 transition ${metricKey === "passed" ? "bg-white text-blue-600 shadow-xs dark:bg-slate-900 dark:text-blue-400 font-bold" : "hover:text-slate-950"}`}
             >
               Passed
             </button>
             <button
               type="button"
               onClick={() => setMetricKey("total")}
-              className={`rounded-md px-2.5 py-1 transition ${metricKey === "total" ? "bg-white text-blue-600 shadow-xs dark:bg-slate-900 dark:text-blue-400 font-bold" : "hover:text-slate-950"}`}
+              className={`cursor-pointer rounded-md px-2.5 py-1 transition ${metricKey === "total" ? "bg-white text-blue-600 shadow-xs dark:bg-slate-900 dark:text-blue-400 font-bold" : "hover:text-slate-950"}`}
             >
               Total Runs
             </button>
           </div>
-          <button
-            type="button"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 transition"
-            aria-label="Options"
-          >
-            <DotsThreeVertical size={18} weight="bold" />
-          </button>
         </div>
       </div>
 
@@ -143,7 +180,13 @@ export function TestExecutionTrendChart({ data }: { data: ExecutionTrendPoint[] 
                     >
                       <p className={`font-semibold ${isDark ? "text-slate-300" : "text-slate-500"}`}>{item.date}</p>
                       <p className={`mt-1 font-bold ${isDark ? "text-[#a3e635]" : "text-emerald-600"}`}>
-                        {metricKey === "passed" ? `Passed: ${item.passed}` : `Total: ${item.total}`}
+                        {metricKey === "loggedHours"
+                          ? `Logged: ${item.loggedHours ?? 0}h`
+                          : metricKey === "bugsReported"
+                            ? `Bugs: ${item.bugsReported ?? 0}`
+                            : metricKey === "passed"
+                              ? `Passed: ${item.passed}`
+                              : `Total: ${item.total}`}
                       </p>
                       {item.failed > 0 && <p className="text-[10px] text-rose-500 font-semibold">Failed: {item.failed}</p>}
                     </div>
@@ -167,10 +210,19 @@ export function TestExecutionTrendChart({ data }: { data: ExecutionTrendPoint[] 
   );
 }
 
-// 2. Right Card: Analytics (Donut Chart)
-export function TestCaseBreakdownChart({ data }: { data: ResultBreakdownData }) {
-  const sum = data.passed.count + data.notRun.count + (data.failed.count + data.blocked.count);
-  const passRate = sum > 0 ? Math.round((data.passed.count / sum) * 100) : 0;
+// 2. Right Card: Analytics (Donut Chart — auto-switches to Bug Severity when Test Cases = 0)
+export function TestCaseBreakdownChart({
+  data,
+  bugBreakdown,
+}: {
+  data: ResultBreakdownData;
+  bugBreakdown?: BugBreakdownData;
+}) {
+  const testSum = data.passed.count + data.notRun.count + (data.failed.count + data.blocked.count);
+  const bugSum = bugBreakdown?.total ?? 0;
+  const [mode, setMode] = useState<"tests" | "bugs">(testSum === 0 && bugSum > 0 ? "bugs" : "tests");
+
+  const passRate = testSum > 0 ? Math.round((data.passed.count / testSum) * 100) : 0;
   const { theme } = useTheme();
   const isDark =
     theme === "dark" ||
@@ -178,30 +230,54 @@ export function TestCaseBreakdownChart({ data }: { data: ResultBreakdownData }) 
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-color-scheme: dark)").matches);
 
-  const pieData = [
-    { name: "Passed", label: "Passed", value: data.passed.count || 0, color: "#10b981" },
-    { name: "In Progress", label: "In Progress / Untested", value: data.notRun.count || 0, color: "#f59e0b" },
-    { name: "Failed", label: "Failed / Blocked", value: (data.failed.count + data.blocked.count) || 0, color: "#ef4444" },
+  const testPieData = [
+    { name: "Passed", value: data.passed.count || 0, color: "#10b981" },
+    { name: "In Progress", value: data.notRun.count || 0, color: "#f59e0b" },
+    { name: "Failed", value: (data.failed.count + data.blocked.count) || 0, color: "#ef4444" },
   ];
+
+  const bugPieData = [
+    { name: "Critical", value: bugBreakdown?.critical ?? 0, color: "#ef4444" },
+    { name: "High", value: bugBreakdown?.high ?? 0, color: "#f97316" },
+    { name: "Medium", value: bugBreakdown?.medium ?? 0, color: "#f59e0b" },
+    { name: "Low", value: bugBreakdown?.low ?? 0, color: "#3b82f6" },
+  ];
+
+  const isBugMode = mode === "bugs";
+  const pieData = isBugMode ? bugPieData : testPieData;
+  const sum = isBugMode ? bugSum : testSum;
 
   return (
     <div className="flex h-full flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 transition-colors">
       {/* Header */}
-      <div className="mb-2 flex items-center justify-between">
+      <div className="mb-2 flex items-start justify-between gap-2">
         <div>
-          <h3 className="text-base font-bold text-slate-900 dark:text-white">Test Verdict Distribution</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Execution outcomes across test suites</p>
+          <h3 className="text-base font-bold text-slate-900 dark:text-white">
+            {isBugMode ? "Bug Severity Breakdown" : "Test Verdict Distribution"}
+          </h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            {isBugMode ? "Open defects by severity level" : "Execution outcomes across test suites"}
+          </p>
         </div>
-        <button
-          type="button"
-          className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 transition"
-          aria-label="Options"
-        >
-          <DotsThreeVertical size={18} weight="bold" />
-        </button>
+        <div className="flex shrink-0 items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-[11px] font-semibold text-slate-600 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-300">
+          <button
+            type="button"
+            onClick={() => setMode("bugs")}
+            className={`cursor-pointer rounded-md px-2 py-0.5 transition ${isBugMode ? "bg-white text-blue-600 shadow-xs dark:bg-slate-900 dark:text-blue-400 font-bold" : "hover:text-slate-950"}`}
+          >
+            Bugs
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode("tests")}
+            className={`cursor-pointer rounded-md px-2 py-0.5 transition ${!isBugMode ? "bg-white text-blue-600 shadow-xs dark:bg-slate-900 dark:text-blue-400 font-bold" : "hover:text-slate-950"}`}
+          >
+            Tests
+          </button>
+        </div>
       </div>
 
-      {/* Donut Chart with centered Pass Rate */}
+      {/* Donut Chart with centered KPI */}
       <div className="relative flex h-52 items-center justify-center">
         <ResponsiveContainer width="100%" height="100%">
           <SafePieChart>
@@ -219,7 +295,7 @@ export function TestCaseBreakdownChart({ data }: { data: ResultBreakdownData }) 
                     >
                       <p className={`font-semibold ${isDark ? "text-slate-300" : "text-slate-500"}`}>{item.name}</p>
                       <p className="mt-0.5 font-bold tabular-nums">
-                        {item.value} cases ({sum > 0 ? Math.round((Number(item.value) / sum) * 100) : 0}%)
+                        {item.value} {isBugMode ? "bugs" : "cases"} ({sum > 0 ? Math.round((Number(item.value) / sum) * 100) : 0}%)
                       </p>
                     </div>
                   );
@@ -243,28 +319,24 @@ export function TestCaseBreakdownChart({ data }: { data: ResultBreakdownData }) 
 
         <div className="pointer-events-none absolute flex flex-col items-center justify-center text-center">
           <span className="text-3xl font-black text-slate-900 dark:text-white leading-none tabular-nums">
-            {passRate}%
+            {isBugMode ? bugSum : `${passRate}%`}
           </span>
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-1">
-            Pass Rate
+            {isBugMode ? "Open Bugs" : "Pass Rate"}
           </span>
         </div>
       </div>
 
       {/* Legend with matching colors */}
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-4 border-t border-slate-100 dark:border-slate-800/80 pt-4 text-xs font-semibold">
-        <div className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#10b981]" />
-          <span className="text-slate-700 dark:text-slate-200">Passed ({data.passed.count})</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#f59e0b]" />
-          <span className="text-slate-700 dark:text-slate-200">In Progress ({data.notRun.count})</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#ef4444]" />
-          <span className="text-slate-700 dark:text-slate-200">Failed ({data.failed.count + data.blocked.count})</span>
-        </div>
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 border-t border-slate-100 dark:border-slate-800/80 pt-4 text-xs font-semibold">
+        {pieData.map((entry) => (
+          <div key={entry.name} className="flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: entry.color }} />
+            <span className="text-slate-700 dark:text-slate-200">
+              {entry.name} ({entry.value})
+            </span>
+          </div>
+        ))}
       </div>
     </div>
   );
