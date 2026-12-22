@@ -44,6 +44,19 @@ function sanitizeAiTitle(raw: string, fallback: string): string {
   return cleaned.length > 80 ? `${cleaned.slice(0, 77)}...` : cleaned;
 }
 
+function buildConversationPrompt(history: Array<{ role: string; content: string }>): string {
+  return history
+    .map((m, idx) => {
+      const isLatest = idx === history.length - 1;
+      const text =
+        !isLatest && m.content.length > MAX_HISTORY_MSG_CHARS
+          ? `${m.content.slice(0, MAX_HISTORY_MSG_CHARS)}...`
+          : m.content;
+      return `${m.role === "assistant" ? "Assistant" : "User"}: ${text}`;
+    })
+    .join("\n\n");
+}
+
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) {
@@ -102,6 +115,8 @@ export async function POST(req: Request) {
     const body = (await req.json().catch(() => ({}))) as {
       threadId?: number | string | null;
       message?: string;
+      regenerateMessageId?: number | string | null;
+      editMessageId?: number | string | null;
       ai?: {
         provider?: string;
         model?: string;
@@ -109,6 +124,88 @@ export async function POST(req: Request) {
         publicUrl?: string;
       };
     };
+
+    const scope = getAccessScope(user);
+    const wsId = scope.workspaceId ?? null;
+    const company = scope.company || "";
+
+    const ai = body.ai || {};
+    const provider = (ai.provider || "google").toLowerCase().trim();
+    const model = ai.model || DEFAULT_AI_MODELS[provider as SupportedProvider]?.[0] || "gemini-2.0-flash";
+    const apiKey = ai.apiKey || "";
+    const publicBaseUrl = ai.publicUrl || "";
+
+    const rawThreadId = body.threadId ? Number(body.threadId) : null;
+    const regenerateId = body.regenerateMessageId ? Number(body.regenerateMessageId) : null;
+    const editId = body.editMessageId ? Number(body.editMessageId) : null;
+
+    // 1. REGENERATE IN PLACE (overwrite the exact assistant message)
+    if (regenerateId && Number.isFinite(regenerateId) && regenerateId > 0) {
+      if (!rawThreadId || !Number.isFinite(rawThreadId)) {
+        return NextResponse.json({ error: "Thread ID is required for regenerate." }, { status: 400 });
+      }
+      const existingThread = await db.get<{ id: number; title: string }>(
+        wsId
+          ? `SELECT "id", "title" FROM "QaChatThread" WHERE "id" = CAST(? AS INTEGER) AND "userId" = CAST(? AS INTEGER) AND "workspaceId" = CAST(? AS INTEGER) AND "deletedAt" IS NULL LIMIT 1`
+          : `SELECT "id", "title" FROM "QaChatThread" WHERE "id" = CAST(? AS INTEGER) AND "userId" = CAST(? AS INTEGER) AND "company" = ? AND "deletedAt" IS NULL LIMIT 1`,
+        wsId ? [rawThreadId, user.id, wsId] : [rawThreadId, user.id, company],
+      );
+      if (!existingThread) {
+        return NextResponse.json({ error: "Chat thread not found." }, { status: 404 });
+      }
+      const targetMsg = await db.get<{ id: number; role: string }>(
+        `SELECT "id", "role" FROM "QaChatMessage" WHERE "id" = CAST(? AS INTEGER) AND "threadId" = CAST(? AS INTEGER) LIMIT 1`,
+        [regenerateId, rawThreadId],
+      );
+      if (!targetMsg || targetMsg.role !== "assistant") {
+        return NextResponse.json({ error: "Assistant message not found." }, { status: 404 });
+      }
+
+      const history = await db.query<{ role: string; content: string }>(
+        `SELECT "role", "content"
+         FROM (
+           SELECT "id", "role", "content"
+           FROM "QaChatMessage"
+           WHERE "threadId" = CAST(? AS INTEGER) AND "id" < CAST(? AS INTEGER)
+           ORDER BY "id" DESC
+           LIMIT ${MAX_CONTEXT_MESSAGES}
+         ) recent
+         ORDER BY "id" ASC`,
+        [rawThreadId, regenerateId],
+      );
+
+      const llmResult = await callLLM({
+        provider,
+        model,
+        apiKey,
+        publicBaseUrl,
+        systemPrompt: QA_MENTOR_SYSTEM_PROMPT,
+        userPrompt: buildConversationPrompt(history),
+        maxTokens: 1600,
+        usage: { feature: "qa-assistant-regenerate", workspaceId: wsId, userId: user.id },
+      });
+
+      const updatedMsg = await db.get<{ id: number; role: string; content: string; model: string; createdAt: string }>(
+        `UPDATE "QaChatMessage"
+         SET "content" = ?, "model" = ?
+         WHERE "id" = CAST(? AS INTEGER) AND "threadId" = CAST(? AS INTEGER)
+         RETURNING "id", "role", "content", "model", "createdAt"`,
+        [llmResult.content, llmResult.model || model, regenerateId, rawThreadId],
+      );
+
+      await db.run(
+        `UPDATE "QaChatThread" SET "updatedAt" = CURRENT_TIMESTAMP WHERE "id" = CAST(? AS INTEGER)`,
+        [rawThreadId],
+      );
+
+      return NextResponse.json({
+        data: {
+          mode: "regenerate",
+          thread: { ...existingThread, updatedAt: new Date().toISOString() },
+          assistantMessage: updatedMsg,
+        },
+      });
+    }
 
     const content = String(body.message || "").trim();
     if (!content) {
@@ -118,11 +215,91 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Message is too long (max 8000 characters)." }, { status: 400 });
     }
 
-    const scope = getAccessScope(user);
-    const wsId = scope.workspaceId ?? null;
-    const company = scope.company || "";
+    // 2. EDIT USER MESSAGE IN PLACE (update prompt, drop messages after it, generate fresh reply)
+    if (editId && Number.isFinite(editId) && editId > 0) {
+      if (!rawThreadId || !Number.isFinite(rawThreadId)) {
+        return NextResponse.json({ error: "Thread ID is required for edit." }, { status: 400 });
+      }
+      const existingThread = await db.get<{ id: number; title: string }>(
+        wsId
+          ? `SELECT "id", "title" FROM "QaChatThread" WHERE "id" = CAST(? AS INTEGER) AND "userId" = CAST(? AS INTEGER) AND "workspaceId" = CAST(? AS INTEGER) AND "deletedAt" IS NULL LIMIT 1`
+          : `SELECT "id", "title" FROM "QaChatThread" WHERE "id" = CAST(? AS INTEGER) AND "userId" = CAST(? AS INTEGER) AND "company" = ? AND "deletedAt" IS NULL LIMIT 1`,
+        wsId ? [rawThreadId, user.id, wsId] : [rawThreadId, user.id, company],
+      );
+      if (!existingThread) {
+        return NextResponse.json({ error: "Chat thread not found." }, { status: 404 });
+      }
+      const targetMsg = await db.get<{ id: number; role: string }>(
+        `SELECT "id", "role" FROM "QaChatMessage" WHERE "id" = CAST(? AS INTEGER) AND "threadId" = CAST(? AS INTEGER) LIMIT 1`,
+        [editId, rawThreadId],
+      );
+      if (!targetMsg || targetMsg.role !== "user") {
+        return NextResponse.json({ error: "User message not found." }, { status: 404 });
+      }
 
-    let threadId = body.threadId ? Number(body.threadId) : null;
+      const updatedUserMsg = await db.get<{ id: number; role: string; content: string; model: string; createdAt: string }>(
+        `UPDATE "QaChatMessage"
+         SET "content" = ?
+         WHERE "id" = CAST(? AS INTEGER) AND "threadId" = CAST(? AS INTEGER)
+         RETURNING "id", "role", "content", "model", "createdAt"`,
+        [content, editId, rawThreadId],
+      );
+
+      // Truncate everything after the edited user message so the conversation stays consistent
+      await db.run(
+        `DELETE FROM "QaChatMessage" WHERE "threadId" = CAST(? AS INTEGER) AND "id" > CAST(? AS INTEGER)`,
+        [rawThreadId, editId],
+      );
+
+      const history = await db.query<{ role: string; content: string }>(
+        `SELECT "role", "content"
+         FROM (
+           SELECT "id", "role", "content"
+           FROM "QaChatMessage"
+           WHERE "threadId" = CAST(? AS INTEGER)
+           ORDER BY "id" DESC
+           LIMIT ${MAX_CONTEXT_MESSAGES}
+         ) recent
+         ORDER BY "id" ASC`,
+        [rawThreadId],
+      );
+
+      const llmResult = await callLLM({
+        provider,
+        model,
+        apiKey,
+        publicBaseUrl,
+        systemPrompt: QA_MENTOR_SYSTEM_PROMPT,
+        userPrompt: buildConversationPrompt(history),
+        maxTokens: 1600,
+        usage: { feature: "qa-assistant-edit", workspaceId: wsId, userId: user.id },
+      });
+
+      const assistantMsg = await db.get<{ id: number; role: string; content: string; model: string; createdAt: string }>(
+        `INSERT INTO "QaChatMessage" ("threadId", "role", "content", "model")
+         VALUES (CAST(? AS INTEGER), 'assistant', ?, ?)
+         RETURNING "id", "role", "content", "model", "createdAt"`,
+        [rawThreadId, llmResult.content, llmResult.model || model],
+      );
+
+      await db.run(
+        `UPDATE "QaChatThread" SET "updatedAt" = CURRENT_TIMESTAMP WHERE "id" = CAST(? AS INTEGER)`,
+        [rawThreadId],
+      );
+
+      return NextResponse.json({
+        data: {
+          mode: "edit",
+          truncatedAfterId: editId,
+          thread: { ...existingThread, updatedAt: new Date().toISOString() },
+          userMessage: updatedUserMsg,
+          assistantMessage: assistantMsg,
+        },
+      });
+    }
+
+    // 3. NORMAL NEW MESSAGE
+    let threadId = rawThreadId;
     let threadTitle = "";
     let isNewThread = false;
 
@@ -153,7 +330,6 @@ export async function POST(req: Request) {
       threadTitle = created.title;
     }
 
-    // Persist user message first
     const userMsg = await db.get<{ id: number; role: string; content: string; model: string; createdAt: string }>(
       `INSERT INTO "QaChatMessage" ("threadId", "role", "content", "model")
        VALUES (CAST(? AS INTEGER), 'user', ?, '')
@@ -161,7 +337,6 @@ export async function POST(req: Request) {
       [threadId, content],
     );
 
-    // Fetch last N messages for context and trim older long messages to keep latency low
     const history = await db.query<{ role: string; content: string }>(
       `SELECT "role", "content"
        FROM (
@@ -175,37 +350,15 @@ export async function POST(req: Request) {
       [threadId],
     );
 
-    const conversationPrompt = history
-      .map((m, idx) => {
-        const isLatest = idx === history.length - 1;
-        const text =
-          !isLatest && m.content.length > MAX_HISTORY_MSG_CHARS
-            ? `${m.content.slice(0, MAX_HISTORY_MSG_CHARS)}...`
-            : m.content;
-        return `${m.role === "assistant" ? "Assistant" : "User"}: ${text}`;
-      })
-      .join("\n\n");
-
-    const ai = body.ai || {};
-    const provider = (ai.provider || "google").toLowerCase().trim();
-    const model = ai.model || DEFAULT_AI_MODELS[provider as SupportedProvider]?.[0] || "gemini-2.0-flash";
-    const apiKey = ai.apiKey || "";
-    const publicBaseUrl = ai.publicUrl || "";
-
-    // Run main QA completion and AI auto-title in parallel on new threads (zero extra latency)
     const mainPromise = callLLM({
       provider,
       model,
       apiKey,
       publicBaseUrl,
       systemPrompt: QA_MENTOR_SYSTEM_PROMPT,
-      userPrompt: conversationPrompt,
+      userPrompt: buildConversationPrompt(history),
       maxTokens: 1600,
-      usage: {
-        feature: "qa-assistant-chat",
-        workspaceId: wsId,
-        userId: user.id,
-      },
+      usage: { feature: "qa-assistant-chat", workspaceId: wsId, userId: user.id },
     });
 
     const titlePromise = isNewThread
@@ -217,11 +370,7 @@ export async function POST(req: Request) {
           systemPrompt: AUTO_TITLE_SYSTEM_PROMPT,
           userPrompt: content.slice(0, 600),
           maxTokens: 32,
-          usage: {
-            feature: "qa-assistant-title",
-            workspaceId: wsId,
-            userId: user.id,
-          },
+          usage: { feature: "qa-assistant-title", workspaceId: wsId, userId: user.id },
         })
           .then((r) => sanitizeAiTitle(r.content, threadTitle))
           .catch(() => threadTitle)
@@ -246,11 +395,8 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       data: {
-        thread: {
-          id: threadId,
-          title: threadTitle,
-          updatedAt: new Date().toISOString(),
-        },
+        mode: "send",
+        thread: { id: threadId, title: threadTitle, updatedAt: new Date().toISOString() },
         userMessage: userMsg,
         assistantMessage: assistantMsg,
       },

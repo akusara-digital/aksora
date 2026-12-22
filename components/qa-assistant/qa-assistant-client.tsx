@@ -177,6 +177,91 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
     }
   };
 
+  const regenerateMessage = async (assistantMessageId: number) => {
+    if (!activeThreadId || sending) return;
+    if (!isAiConfigured()) {
+      setAiReady(false);
+      toast("Configure your AI API key in Settings -> AI first.", "warning");
+      return;
+    }
+
+    setSending(true);
+    try {
+      const creds = getActiveAiCredentials();
+      const res = await fetch("/api/ai/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          threadId: activeThreadId,
+          regenerateMessageId: assistantMessageId,
+          ai: { ...creds, model: selectedModel || creds.model },
+        }),
+      });
+      const json = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        data?: { thread: QaChatThread; assistantMessage: QaChatMessage };
+      };
+      if (!res.ok || !json.data) {
+        throw new Error(json.error || "Failed to regenerate response.");
+      }
+      const { thread, assistantMessage } = json.data;
+      setMessages((prev) =>
+        prev.map((m) => (m.id === assistantMessageId ? assistantMessage : m)),
+      );
+      setThreads((prev) => [thread, ...prev.filter((t) => t.id !== thread.id)]);
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Failed to regenerate response.", "error");
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const editUserMessage = async (userMessageId: number, newContent: string) => {
+    if (!activeThreadId || sending) return;
+    if (!isAiConfigured()) {
+      setAiReady(false);
+      toast("Configure your AI API key in Settings -> AI first.", "warning");
+      return;
+    }
+
+    setSending(true);
+    try {
+      const creds = getActiveAiCredentials();
+      const res = await fetch("/api/ai/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          threadId: activeThreadId,
+          editMessageId: userMessageId,
+          message: newContent,
+          ai: { ...creds, model: selectedModel || creds.model },
+        }),
+      });
+      const json = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        data?: {
+          thread: QaChatThread;
+          userMessage: QaChatMessage;
+          assistantMessage: QaChatMessage;
+        };
+      };
+      if (!res.ok || !json.data) {
+        throw new Error(json.error || "Failed to edit and regenerate message.");
+      }
+      const { thread, userMessage, assistantMessage } = json.data;
+      setMessages((prev) => {
+        const idx = prev.findIndex((m) => m.id === userMessageId);
+        const before = idx >= 0 ? prev.slice(0, idx) : prev;
+        return [...before, userMessage, assistantMessage];
+      });
+      setThreads((prev) => [thread, ...prev.filter((t) => t.id !== thread.id)]);
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Failed to update message.", "error");
+    } finally {
+      setSending(false);
+    }
+  };
+
   if (minimized) {
     return (
       <div className="flex flex-col items-start gap-3">
@@ -331,21 +416,22 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
             </div>
           ) : (
             <div className="mx-auto max-w-3xl space-y-4">
-              {messages.map((msg, idx) => {
-                const prevUserMsg =
-                  msg.role === "assistant"
-                    ? [...messages.slice(0, idx)].reverse().find((m) => m.role === "user")
-                    : undefined;
-                return (
-                  <QaChatMessageBubble
-                    key={msg.id}
-                    message={msg}
-                    canRegenerate={Boolean(prevUserMsg)}
-                    disabled={sending}
-                    onRegenerate={prevUserMsg ? () => void sendMessage(prevUserMsg.content) : undefined}
-                  />
-                );
-              })}
+              {messages.map((msg) => (
+                <QaChatMessageBubble
+                  key={msg.id}
+                  message={msg}
+                  canRegenerate={msg.role === "assistant" && Boolean(activeThreadId)}
+                  disabled={sending}
+                  onRegenerate={
+                    msg.role === "assistant" ? () => void regenerateMessage(msg.id) : undefined
+                  }
+                  onEditSubmit={
+                    msg.role === "user" && activeThreadId
+                      ? (nextText) => void editUserMessage(msg.id, nextText)
+                      : undefined
+                  }
+                />
+              ))}
               {sending && (
                 <div className="flex items-center gap-3">
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 border border-blue-100">

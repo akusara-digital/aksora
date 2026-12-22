@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowsClockwise, Check, Copy, Sparkle, User } from "@phosphor-icons/react";
+import { ArrowsClockwise, Check, Copy, PencilSimple, Sparkle, User } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import type { QaChatMessage } from "./qa-chat-types";
 
@@ -114,21 +114,34 @@ function renderMarkdownBlocks(content: string): React.ReactNode[] {
 export function QaChatMessageBubble({
   message,
   onRegenerate,
+  onEditSubmit,
   canRegenerate = false,
   disabled = false,
 }: {
   message: QaChatMessage;
   onRegenerate?: () => void;
+  onEditSubmit?: (newContent: string) => void;
   canRegenerate?: boolean;
   disabled?: boolean;
 }) {
   const isUser = message.role === "user";
   const [copied, setCopied] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(message.content);
 
   const handleCopy = () => {
     void navigator.clipboard.writeText(message.content);
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
+  };
+
+  const handleSaveEdit = () => {
+    const clean = draft.trim();
+    if (!clean || !onEditSubmit) return;
+    setEditing(false);
+    if (clean !== message.content.trim()) {
+      onEditSubmit(clean);
+    }
   };
 
   return (
@@ -139,56 +152,116 @@ export function QaChatMessageBubble({
         </div>
       )}
 
-      <div className={cn("flex max-w-[85%] flex-col", isUser ? "items-end" : "items-start")}>
-        <div
-          className={cn(
-            "w-full rounded-xl px-4 py-3 text-[13px] shadow-2xs",
-            isUser
-              ? "bg-blue-600 text-white whitespace-pre-wrap leading-relaxed"
-              : "border border-slate-200 bg-white text-slate-800",
-          )}
-        >
-          {isUser ? message.content : renderMarkdownBlocks(message.content)}
-        </div>
-
-        <div
-          className={cn(
-            "mt-1 flex items-center gap-1.5 px-1 text-[10px] text-slate-400 opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-within:opacity-100",
-            isUser ? "flex-row-reverse" : "flex-row",
-          )}
-        >
-          {!isUser && message.model && (
-            <span className="truncate font-mono text-slate-400">{message.model}</span>
-          )}
-          <button
-            type="button"
-            onClick={handleCopy}
-            className="inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
-            title={isUser ? "Copy prompt" : "Copy response"}
-            aria-label={isUser ? "Copy prompt" : "Copy response"}
-          >
-            {copied ? (
-              <Check size={12} weight="bold" className="text-emerald-600" />
-            ) : (
-              <Copy size={12} weight="bold" />
-            )}
-            <span>{copied ? "Copied" : "Copy"}</span>
-          </button>
-
-          {!isUser && canRegenerate && onRegenerate && (
-            <button
-              type="button"
-              onClick={onRegenerate}
-              disabled={disabled}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-40"
-              title="Regenerate response"
-              aria-label="Regenerate response"
+      <div className={cn("flex max-w-[85%] flex-col", isUser ? "items-end" : "items-start", editing && "w-full")}>
+        {editing ? (
+          <div className="w-full rounded-xl border border-blue-300 bg-white p-2.5 shadow-xs">
+            <textarea
+              autoFocus
+              rows={3}
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  handleSaveEdit();
+                } else if (e.key === "Escape") {
+                  setEditing(false);
+                  setDraft(message.content);
+                }
+              }}
+              className="w-full resize-none bg-transparent text-[13px] leading-relaxed text-slate-900 outline-none"
+            />
+            <div className="mt-2 flex items-center justify-end gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setEditing(false);
+                  setDraft(message.content);
+                }}
+                className="cursor-pointer rounded-md border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={disabled || !draft.trim()}
+                onClick={handleSaveEdit}
+                className="cursor-pointer rounded-md bg-blue-600 px-2.5 py-1 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-40"
+              >
+                Save &amp; Regenerate
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div
+              className={cn(
+                "w-full rounded-xl px-4 py-3 text-[13px] shadow-2xs",
+                isUser
+                  ? "bg-blue-600 text-white whitespace-pre-wrap leading-relaxed"
+                  : "border border-slate-200 bg-white text-slate-800",
+              )}
             >
-              <ArrowsClockwise size={12} weight="bold" />
-              <span>Regenerate</span>
-            </button>
-          )}
-        </div>
+              {isUser ? message.content : renderMarkdownBlocks(message.content)}
+            </div>
+
+            <div
+              className={cn(
+                "mt-1 flex items-center gap-1.5 px-1 text-[10px] text-slate-400 opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-within:opacity-100",
+                isUser ? "flex-row-reverse" : "flex-row",
+              )}
+            >
+              {!isUser && message.model && (
+                <span className="truncate font-mono text-slate-400">{message.model}</span>
+              )}
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+                title={isUser ? "Copy prompt" : "Copy response"}
+                aria-label={isUser ? "Copy prompt" : "Copy response"}
+              >
+                {copied ? (
+                  <Check size={12} weight="bold" className="text-emerald-600" />
+                ) : (
+                  <Copy size={12} weight="bold" />
+                )}
+                <span>{copied ? "Copied" : "Copy"}</span>
+              </button>
+
+              {isUser && onEditSubmit && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDraft(message.content);
+                    setEditing(true);
+                  }}
+                  disabled={disabled}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-40"
+                  title="Edit prompt"
+                  aria-label="Edit prompt"
+                >
+                  <PencilSimple size={12} weight="bold" />
+                  <span>Edit</span>
+                </button>
+              )}
+
+              {!isUser && canRegenerate && onRegenerate && (
+                <button
+                  type="button"
+                  onClick={onRegenerate}
+                  disabled={disabled}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-40"
+                  title="Regenerate response"
+                  aria-label="Regenerate response"
+                >
+                  <ArrowsClockwise size={12} weight="bold" />
+                  <span>Regenerate</span>
+                </button>
+              )}
+            </div>
+          </>
+        )}
       </div>
 
       {isUser && (
