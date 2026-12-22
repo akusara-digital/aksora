@@ -9,6 +9,7 @@ export interface QaChatMessage {
   id: number;
   role: "user" | "assistant";
   content: string;
+  images?: string[];
   model?: string;
   createdAt?: string;
 }

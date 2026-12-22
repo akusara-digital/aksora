@@ -199,7 +199,9 @@ export function EditTextCell({
  const cell = el.closest("td");
  const cellHeight = cell instanceof HTMLTableCellElement ? cell.clientHeight : 28;
  el.style.height ="0px";
- el.style.height =`${Math.max(el.scrollHeight, cellHeight, 28)}px`;
+ const nextHeight = Math.min(Math.max(el.scrollHeight, cellHeight, 28), 160);
+ el.style.height =`${nextHeight}px`;
+ el.style.overflowY = el.scrollHeight > 160 ? "auto" : "hidden";
  }
 
  useEffect(() => {

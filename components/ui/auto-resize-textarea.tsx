@@ -73,6 +73,8 @@ function syncGroupHeights(groupName: string, activeEl?: HTMLTextAreaElement | nu
   }
 }
 
+const GLOBAL_MAX_HEIGHT = 180;
+
 export const AutoResizeTextarea = forwardRef<
   HTMLTextAreaElement,
   AutoResizeTextareaProps
@@ -80,7 +82,7 @@ export const AutoResizeTextarea = forwardRef<
   {
     error,
     minHeight,
-    maxHeight = 240,
+    maxHeight = 160,
     className,
     rows = 3,
     style,
@@ -90,6 +92,7 @@ export const AutoResizeTextarea = forwardRef<
   },
   forwardedRef,
 ) {
+  const effectiveMaxHeight = Math.min(maxHeight, GLOBAL_MAX_HEIGHT);
   const innerRef = useRef<HTMLTextAreaElement | null>(null);
   useImperativeHandle(forwardedRef, () => innerRef.current as HTMLTextAreaElement);
 
@@ -112,7 +115,7 @@ export const AutoResizeTextarea = forwardRef<
 
     const borderY = el.offsetHeight - el.clientHeight;
     const minH = calculateMinHeight();
-    const maxH = maxHeight;
+    const maxH = effectiveMaxHeight;
 
     // Temporarily collapse to auto to compute accurate scrollHeight
     el.style.height = "auto";
@@ -140,7 +143,7 @@ export const AutoResizeTextarea = forwardRef<
       const entry: SyncEntry = {
         element: innerRef.current,
         calculateMinHeight,
-        maxHeight,
+        maxHeight: effectiveMaxHeight,
       };
       set.add(entry);
 
@@ -158,14 +161,14 @@ export const AutoResizeTextarea = forwardRef<
       syncHeight();
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [syncGroup, props.value, props.defaultValue, rows, minHeight, maxHeight]);
+  }, [syncGroup, props.value, props.defaultValue, rows, minHeight, effectiveMaxHeight]);
 
   useEffect(() => {
     const handleResize = () => syncHeight();
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [minHeight, maxHeight, rows]);
+  }, [minHeight, effectiveMaxHeight, rows]);
 
   const minH = calculateMinHeight();
 
@@ -184,7 +187,7 @@ export const AutoResizeTextarea = forwardRef<
       )}
       style={{
         minHeight: `${minH}px`,
-        maxHeight: `${maxHeight}px`,
+        maxHeight: `${effectiveMaxHeight}px`,
         ...style,
       }}
       onInput={(e) => {

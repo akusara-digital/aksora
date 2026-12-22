@@ -43,18 +43,32 @@ export async function GET(
     id: number;
     role: string;
     content: string;
+    images: string | null;
     model: string;
     createdAt: string;
   }>(
-    `SELECT "id", "role", "content", "model", "createdAt"
+    `SELECT "id", "role", "content", "images", "model", "createdAt"
      FROM "QaChatMessage"
      WHERE "threadId" = CAST(? AS INTEGER)
      ORDER BY "id" ASC`,
     [threadId],
   );
 
+  const normalized = messages.map((m) => {
+    let images: string[] = [];
+    if (m.images) {
+      try {
+        const parsed = JSON.parse(m.images);
+        if (Array.isArray(parsed)) images = parsed.filter((x): x is string => typeof x === "string" && x.trim().length > 0);
+      } catch {
+        images = [];
+      }
+    }
+    return { ...m, images };
+  });
+
   return NextResponse.json(
-    { data: { thread, messages } },
+    { data: { thread, messages: normalized } },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

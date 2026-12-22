@@ -3,14 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  Image as ImageIcon,
   PaperPlaneRight,
   Plus,
   SidebarSimple,
   Sparkle,
   WarningCircle,
+  X,
 } from "@phosphor-icons/react";
 import { getActiveAiCredentials, isAiConfigured } from "@/lib/ai-keys";
 import { AiEngineControls } from "@/components/shared/ai-engine-controls";
+import { MediaLightbox } from "@/components/shared/media-lightbox";
+import { compressImageToWebp, uploadCompressedDataUrl } from "@/lib/image-compress";
 import { toast } from "@/components/ui/toast";
 import { QaChatSidebar } from "./qa-chat-sidebar";
 import { QaChatMessageBubble } from "./qa-chat-message";
@@ -24,6 +28,8 @@ interface QaAssistantClientProps {
   initialThreads?: QaChatThread[];
 }
 
+const MAX_CHAT_IMAGES = 6;
+
 export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProps) {
   const [threads, setThreads] = useState<QaChatThread[]>(initialThreads);
   const [activeThreadId, setActiveThreadId] = useState<number | null>(null);
@@ -32,20 +38,25 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
   const [loadingMessages, setLoadingMessages] = useState(false);
   const [sending, setSending] = useState(false);
   const [input, setInput] = useState("");
+  const [images, setImages] = useState<string[]>([]);
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [aiReady, setAiReady] = useState(true);
 
   const endRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const tempIdRef = useRef(0);
 
   useEffect(() => {
     const el = textareaRef.current;
     if (!el) return;
     el.style.height = "auto";
-    const nextHeight = Math.min(el.scrollHeight, 220);
+    const maxComposerHeight = 120;
+    const nextHeight = Math.min(el.scrollHeight, maxComposerHeight);
     el.style.height = `${Math.max(36, nextHeight)}px`;
-    el.style.overflowY = el.scrollHeight > 220 ? "auto" : "hidden";
+    el.style.overflowY = el.scrollHeight > maxComposerHeight ? "auto" : "hidden";
   }, [input]);
 
   useEffect(() => {
@@ -75,6 +86,52 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
     setActiveThreadId(null);
     setMessages([]);
     setInput("");
+    setImages([]);
+  };
+
+  const handleAttachImages = async (files: File[]) => {
+    const imageFiles = files.filter((f) => f.type.startsWith("image/"));
+    if (imageFiles.length === 0) return;
+    const remaining = MAX_CHAT_IMAGES - images.length;
+    if (remaining <= 0) {
+      toast(`Maximum ${MAX_CHAT_IMAGES} images per message.`, "warning");
+      return;
+    }
+    const accepted = imageFiles.slice(0, remaining);
+    if (imageFiles.length > remaining) {
+      toast(`Maximum ${MAX_CHAT_IMAGES} images per message. Extra images were skipped.`, "warning");
+    }
+    try {
+      const results = await Promise.all(
+        accepted.map((file) => compressImageToWebp(file, { maxDimension: 1600, quality: 0.82 })),
+      );
+      const previewUrls = results.map((r) => r.dataUrl);
+      setImages((prev) => [...prev, ...previewUrls].slice(0, MAX_CHAT_IMAGES));
+      results.forEach((r, i) => {
+        void uploadCompressedDataUrl(r.dataUrl, accepted[i]?.name || "screenshot.webp").then((uploadedUrl) => {
+          if (!uploadedUrl || uploadedUrl === r.dataUrl) return;
+          setImages((prev) => prev.map((img) => (img === r.dataUrl ? uploadedUrl : img)));
+        });
+      });
+    } catch {
+      toast("Failed to process image.", "error");
+    }
+  };
+
+  const handlePaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    const pastedFiles: File[] = [];
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].type.startsWith("image/")) {
+        const file = items[i].getAsFile();
+        if (file) pastedFiles.push(file);
+      }
+    }
+    if (pastedFiles.length > 0) {
+      e.preventDefault();
+      void handleAttachImages(pastedFiles);
+    }
   };
 
   const handleRenameThread = async (id: number, title: string) => {
@@ -107,8 +164,9 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
   };
 
   const sendMessage = async (overrideText?: string) => {
+    const attachedImages = overrideText ? [] : images;
     const text = (overrideText ?? input).trim();
-    if (!text || sending) return;
+    if ((!text && attachedImages.length === 0) || sending) return;
 
     if (!isAiConfigured()) {
       setAiReady(false);
@@ -117,13 +175,18 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
     }
 
     setSending(true);
-    if (!overrideText) setInput("");
+    if (!overrideText) {
+      setInput("");
+      setImages([]);
+    }
 
     tempIdRef.current -= 1;
+    const displayText = text || "Analyze the attached image(s) from a QA engineering perspective.";
     const tempUserMsg: QaChatMessage = {
       id: tempIdRef.current,
       role: "user",
-      content: text,
+      content: displayText,
+      images: attachedImages.length > 0 ? attachedImages : undefined,
     };
     setMessages((prev) => [...prev, tempUserMsg]);
 
@@ -135,6 +198,7 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
         body: JSON.stringify({
           threadId: activeThreadId,
           message: text,
+          images: attachedImages.length > 0 ? attachedImages : undefined,
           ai: creds,
         }),
       });
@@ -383,40 +447,110 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
         </div>
 
         {/* Composer */}
-        <div className="bg-white px-4 pb-4 pt-2 sm:px-6">
+        <div className="shrink-0 border-t border-slate-100 bg-white px-4 pb-4 pt-3 sm:px-6">
           <form
             onSubmit={(e) => {
               e.preventDefault();
               void sendMessage();
             }}
-            className="mx-auto flex max-w-3xl items-end gap-2 rounded-2xl border border-slate-200 bg-slate-50/60 p-2 shadow-2xs transition focus-within:border-blue-400 focus-within:bg-white"
+            onDragOver={(e) => {
+              e.preventDefault();
+              setIsDragging(true);
+            }}
+            onDragLeave={() => setIsDragging(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setIsDragging(false);
+              const files = Array.from(e.dataTransfer.files || []);
+              if (files.length > 0) void handleAttachImages(files);
+            }}
+            className={`mx-auto max-w-3xl rounded-2xl border p-2 shadow-2xs transition focus-within:border-blue-400 focus-within:bg-white ${
+              isDragging ? "border-blue-400 bg-blue-50/40" : "border-slate-200 bg-slate-50/60"
+            }`}
           >
-            <textarea
-              ref={textareaRef}
-              rows={1}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  void sendMessage();
-                }
-              }}
-              placeholder="Ask a QA question..."
-              className="min-h-[36px] max-h-[220px] flex-1 resize-none overflow-hidden bg-transparent px-2.5 py-1.5 text-[13px] leading-relaxed text-slate-900 outline-none placeholder:text-slate-400"
-              disabled={sending}
-            />
-            <button
-              type="submit"
-              disabled={sending || !input.trim()}
-              className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-blue-600 text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
-              title="Send message"
-              aria-label="Send message"
-            >
-              <PaperPlaneRight size={16} weight="bold" />
-            </button>
+            {images.length > 0 && (
+              <div className="mb-2 flex flex-wrap gap-2 px-1">
+                {images.map((src, idx) => (
+                  <div key={`${idx}-${src.slice(0, 32)}`} className="group relative h-14 w-14 overflow-hidden rounded-lg border border-slate-200 bg-white">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewImage(src)}
+                      className="h-full w-full cursor-pointer"
+                      title="Preview image"
+                    >
+                      <img src={src} alt={`Attachment ${idx + 1}`} className="h-full w-full object-cover" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setImages((prev) => prev.filter((_, i) => i !== idx))}
+                      className="absolute right-0.5 top-0.5 inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-full bg-slate-900/75 text-white transition hover:bg-rose-600"
+                      title="Remove image"
+                      aria-label="Remove image"
+                    >
+                      <X size={10} weight="bold" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="flex items-end gap-2">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                multiple
+                hidden
+                onChange={(e) => {
+                  const files = Array.from(e.target.files || []);
+                  if (files.length > 0) void handleAttachImages(files);
+                  e.target.value = "";
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={sending || images.length >= MAX_CHAT_IMAGES}
+                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-200/70 hover:text-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
+                title="Attach image (or paste / drop)"
+                aria-label="Attach image"
+              >
+                <ImageIcon size={18} weight="bold" />
+              </button>
+              <textarea
+                ref={textareaRef}
+                rows={1}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onPaste={handlePaste}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    void sendMessage();
+                  }
+                }}
+                placeholder="Ask a QA question or paste/drop screenshot..."
+                className="min-h-[36px] max-h-[120px] flex-1 resize-none overflow-hidden bg-transparent px-2 py-1.5 text-[13px] leading-relaxed text-slate-900 outline-none placeholder:text-slate-400"
+                disabled={sending}
+              />
+              <button
+                type="submit"
+                disabled={sending || (!input.trim() && images.length === 0)}
+                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-blue-600 text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                title="Send message"
+                aria-label="Send message"
+              >
+                <PaperPlaneRight size={16} weight="bold" />
+              </button>
+            </div>
           </form>
         </div>
+        {previewImage && (
+          <MediaLightbox
+            url={previewImage}
+            name="Attachment"
+            onClose={() => setPreviewImage(null)}
+          />
+        )}
       </div>
     </section>
   );

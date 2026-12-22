@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ArrowsClockwise, Check, Copy, PencilSimple, Sparkle, User } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
+import { MediaLightbox } from "@/components/shared/media-lightbox";
 import type { QaChatMessage } from "./qa-chat-types";
 
 function renderInline(text: string): React.ReactNode[] {
@@ -129,6 +130,7 @@ export function QaChatMessageBubble({
   const [copied, setCopied] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(message.content);
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
 
   const handleCopy = () => {
     void navigator.clipboard.writeText(message.content);
@@ -204,8 +206,30 @@ export function QaChatMessageBubble({
                   : "border border-slate-200 bg-white text-slate-800",
               )}
             >
+              {message.images && message.images.length > 0 && (
+                <div className={cn("mb-2 flex flex-wrap gap-2", isUser ? "justify-end" : "justify-start")}>
+                  {message.images.map((src, idx) => (
+                    <button
+                      key={`${idx}-${src.slice(0, 32)}`}
+                      type="button"
+                      onClick={() => setPreviewImage(src)}
+                      className="cursor-pointer overflow-hidden rounded-lg border border-white/25 bg-black/10 transition hover:opacity-90"
+                      title="Preview image"
+                    >
+                      <img src={src} alt={`Attachment ${idx + 1}`} className="h-20 w-20 object-cover" />
+                    </button>
+                  ))}
+                </div>
+              )}
               {isUser ? message.content : renderMarkdownBlocks(message.content)}
             </div>
+            {previewImage && (
+              <MediaLightbox
+                url={previewImage}
+                name="Attachment"
+                onClose={() => setPreviewImage(null)}
+              />
+            )}
 
             <div
               className={cn(

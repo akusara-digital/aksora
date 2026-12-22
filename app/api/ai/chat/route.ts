@@ -10,6 +10,44 @@ export const dynamic = "force-dynamic";
 
 const MAX_CONTEXT_MESSAGES = 8;
 const MAX_HISTORY_MSG_CHARS = 1500;
+const MAX_CHAT_IMAGES = 6;
+const DEFAULT_IMAGE_ONLY_PROMPT = "Analyze the attached image(s) from a QA engineering perspective.";
+
+function parseImagesColumn(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter((x): x is string => typeof x === "string" && x.trim().length > 0).slice(0, MAX_CHAT_IMAGES)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function normalizeIncomingImages(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const item of raw) {
+    const val =
+      typeof item === "string"
+        ? item.trim()
+        : item && typeof item === "object" && "base64" in item && typeof (item as { base64?: unknown }).base64 === "string"
+          ? ((item as { base64: string }).base64).trim()
+          : "";
+    if (!val || seen.has(val)) continue;
+    seen.add(val);
+    out.push(val);
+    if (out.length >= MAX_CHAT_IMAGES) break;
+  }
+  return out;
+}
+
+function formatMessageRow<T extends { images?: string | null }>(row: T | null | undefined) {
+  if (!row) return row;
+  return { ...row, images: parseImagesColumn(row.images) };
+}
 
 const QA_MENTOR_SYSTEM_PROMPT = `You are Aksora QA Assistant, a candid, rigorous senior QA Engineer & discussion partner built inside the Aksora engineering workspace.
 
@@ -44,7 +82,7 @@ function sanitizeAiTitle(raw: string, fallback: string): string {
   return cleaned.length > 80 ? `${cleaned.slice(0, 77)}...` : cleaned;
 }
 
-function buildConversationPrompt(history: Array<{ role: string; content: string }>): string {
+function buildConversationPrompt(history: Array<{ role: string; content: string; images?: string | null }>): string {
   return history
     .map((m, idx) => {
       const isLatest = idx === history.length - 1;
@@ -52,7 +90,9 @@ function buildConversationPrompt(history: Array<{ role: string; content: string 
         !isLatest && m.content.length > MAX_HISTORY_MSG_CHARS
           ? `${m.content.slice(0, MAX_HISTORY_MSG_CHARS)}...`
           : m.content;
-      return `${m.role === "assistant" ? "Assistant" : "User"}: ${text}`;
+      const imgCount = parseImagesColumn(m.images).length;
+      const imgNote = imgCount > 0 ? ` [Attached ${imgCount} image${imgCount > 1 ? "s" : ""}]` : "";
+      return `${m.role === "assistant" ? "Assistant" : "User"}: ${text}${imgNote}`;
     })
     .join("\n\n");
 }
@@ -115,6 +155,7 @@ export async function POST(req: Request) {
     const body = (await req.json().catch(() => ({}))) as {
       threadId?: number | string | null;
       message?: string;
+      images?: Array<string | { base64: string; mimeType?: string }>;
       regenerateMessageId?: number | string | null;
       editMessageId?: number | string | null;
       ai?: {
@@ -161,10 +202,10 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "Assistant message not found." }, { status: 404 });
       }
 
-      const history = await db.query<{ role: string; content: string }>(
-        `SELECT "role", "content"
+      const history = await db.query<{ role: string; content: string; images: string | null }>(
+        `SELECT "role", "content", "images"
          FROM (
-           SELECT "id", "role", "content"
+           SELECT "id", "role", "content", "images"
            FROM "QaChatMessage"
            WHERE "threadId" = CAST(? AS INTEGER) AND "id" < CAST(? AS INTEGER)
            ORDER BY "id" DESC
@@ -174,6 +215,11 @@ export async function POST(req: Request) {
         [rawThreadId, regenerateId],
       );
 
+      const latestUserImages = [...history]
+        .reverse()
+        .find((m) => m.role === "user" && parseImagesColumn(m.images).length > 0);
+      const contextImages = latestUserImages ? parseImagesColumn(latestUserImages.images) : [];
+
       const llmResult = await callLLM({
         provider,
         model,
@@ -181,6 +227,7 @@ export async function POST(req: Request) {
         publicBaseUrl,
         systemPrompt: QA_MENTOR_SYSTEM_PROMPT,
         userPrompt: buildConversationPrompt(history),
+        images: contextImages.length > 0 ? contextImages : undefined,
         maxTokens: 1600,
         usage: { feature: "qa-assistant-regenerate", workspaceId: wsId, userId: user.id },
       });
@@ -207,9 +254,11 @@ export async function POST(req: Request) {
       });
     }
 
-    const content = String(body.message || "").trim();
+    const incomingImages = normalizeIncomingImages(body.images);
+    const rawContent = String(body.message || "").trim();
+    const content = rawContent || (incomingImages.length > 0 ? DEFAULT_IMAGE_ONLY_PROMPT : "");
     if (!content) {
-      return NextResponse.json({ error: "Message is required." }, { status: 400 });
+      return NextResponse.json({ error: "Message or image is required." }, { status: 400 });
     }
     if (content.length > 8000) {
       return NextResponse.json({ error: "Message is too long (max 8000 characters)." }, { status: 400 });
@@ -237,11 +286,11 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "User message not found." }, { status: 404 });
       }
 
-      const updatedUserMsg = await db.get<{ id: number; role: string; content: string; model: string; createdAt: string }>(
+      const updatedUserMsg = await db.get<{ id: number; role: string; content: string; images: string | null; model: string; createdAt: string }>(
         `UPDATE "QaChatMessage"
          SET "content" = ?
          WHERE "id" = CAST(? AS INTEGER) AND "threadId" = CAST(? AS INTEGER)
-         RETURNING "id", "role", "content", "model", "createdAt"`,
+         RETURNING "id", "role", "content", "images", "model", "createdAt"`,
         [content, editId, rawThreadId],
       );
 
@@ -251,10 +300,10 @@ export async function POST(req: Request) {
         [rawThreadId, editId],
       );
 
-      const history = await db.query<{ role: string; content: string }>(
-        `SELECT "role", "content"
+      const history = await db.query<{ role: string; content: string; images: string | null }>(
+        `SELECT "role", "content", "images"
          FROM (
-           SELECT "id", "role", "content"
+           SELECT "id", "role", "content", "images"
            FROM "QaChatMessage"
            WHERE "threadId" = CAST(? AS INTEGER)
            ORDER BY "id" DESC
@@ -264,6 +313,8 @@ export async function POST(req: Request) {
         [rawThreadId],
       );
 
+      const editImages = parseImagesColumn(updatedUserMsg?.images);
+
       const llmResult = await callLLM({
         provider,
         model,
@@ -271,6 +322,7 @@ export async function POST(req: Request) {
         publicBaseUrl,
         systemPrompt: QA_MENTOR_SYSTEM_PROMPT,
         userPrompt: buildConversationPrompt(history),
+        images: editImages.length > 0 ? editImages : undefined,
         maxTokens: 1600,
         usage: { feature: "qa-assistant-edit", workspaceId: wsId, userId: user.id },
       });
@@ -292,7 +344,7 @@ export async function POST(req: Request) {
           mode: "edit",
           truncatedAfterId: editId,
           thread: { ...existingThread, updatedAt: new Date().toISOString() },
-          userMessage: updatedUserMsg,
+          userMessage: formatMessageRow(updatedUserMsg),
           assistantMessage: assistantMsg,
         },
       });
@@ -316,7 +368,7 @@ export async function POST(req: Request) {
       threadTitle = existing.title;
     } else {
       isNewThread = true;
-      threadTitle = deriveThreadTitle(content);
+      threadTitle = rawContent ? deriveThreadTitle(rawContent) : "Image QA Analysis";
       const created = await db.get<{ id: number; title: string }>(
         `INSERT INTO "QaChatThread" ("company", "workspaceId", "userId", "title")
          VALUES (?, ?, CAST(? AS INTEGER), ?)
@@ -330,17 +382,17 @@ export async function POST(req: Request) {
       threadTitle = created.title;
     }
 
-    const userMsg = await db.get<{ id: number; role: string; content: string; model: string; createdAt: string }>(
-      `INSERT INTO "QaChatMessage" ("threadId", "role", "content", "model")
-       VALUES (CAST(? AS INTEGER), 'user', ?, '')
-       RETURNING "id", "role", "content", "model", "createdAt"`,
-      [threadId, content],
+    const userMsg = await db.get<{ id: number; role: string; content: string; images: string | null; model: string; createdAt: string }>(
+      `INSERT INTO "QaChatMessage" ("threadId", "role", "content", "images", "model")
+       VALUES (CAST(? AS INTEGER), 'user', ?, ?, '')
+       RETURNING "id", "role", "content", "images", "model", "createdAt"`,
+      [threadId, content, JSON.stringify(incomingImages)],
     );
 
-    const history = await db.query<{ role: string; content: string }>(
-      `SELECT "role", "content"
+    const history = await db.query<{ role: string; content: string; images: string | null }>(
+      `SELECT "role", "content", "images"
        FROM (
-         SELECT "id", "role", "content"
+         SELECT "id", "role", "content", "images"
          FROM "QaChatMessage"
          WHERE "threadId" = CAST(? AS INTEGER)
          ORDER BY "id" DESC
@@ -357,6 +409,7 @@ export async function POST(req: Request) {
       publicBaseUrl,
       systemPrompt: QA_MENTOR_SYSTEM_PROMPT,
       userPrompt: buildConversationPrompt(history),
+      images: incomingImages.length > 0 ? incomingImages : undefined,
       maxTokens: 1600,
       usage: { feature: "qa-assistant-chat", workspaceId: wsId, userId: user.id },
     });
@@ -397,7 +450,7 @@ export async function POST(req: Request) {
       data: {
         mode: "send",
         thread: { id: threadId, title: threadTitle, updatedAt: new Date().toISOString() },
-        userMessage: userMsg,
+        userMessage: formatMessageRow(userMsg),
         assistantMessage: assistantMsg,
       },
     });

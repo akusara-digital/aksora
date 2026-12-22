@@ -1051,6 +1051,7 @@ export const tables = [
       "threadId" INTEGER NOT NULL REFERENCES "QaChatThread"("id") ON DELETE CASCADE,
       "role" TEXT NOT NULL,
       "content" TEXT NOT NULL,
+      "images" TEXT DEFAULT '[]',
       "model" TEXT DEFAULT '',
       "createdAt" DATE_TYPE NOT NULL DEFAULT CURRENT_TIMESTAMP
     `
