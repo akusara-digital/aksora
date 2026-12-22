@@ -36,7 +36,17 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
   const [aiReady, setAiReady] = useState(true);
 
   const endRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const tempIdRef = useRef(0);
+
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    const nextHeight = Math.min(el.scrollHeight, 220);
+    el.style.height = `${Math.max(36, nextHeight)}px`;
+    el.style.overflowY = el.scrollHeight > 220 ? "auto" : "hidden";
+  }, [input]);
 
   useEffect(() => {
     setAiReady(isAiConfigured());
@@ -373,15 +383,16 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
         </div>
 
         {/* Composer */}
-        <div className="border-t border-slate-200 bg-slate-50/60 p-3 sm:px-6">
+        <div className="bg-white px-4 pb-4 pt-2 sm:px-6">
           <form
             onSubmit={(e) => {
               e.preventDefault();
               void sendMessage();
             }}
-            className="mx-auto flex max-w-3xl items-end gap-2 rounded-xl border border-slate-200 bg-white p-2 shadow-2xs focus-within:border-blue-400"
+            className="mx-auto flex max-w-3xl items-end gap-2 rounded-2xl border border-slate-200 bg-slate-50/60 p-2 shadow-2xs transition focus-within:border-blue-400 focus-within:bg-white"
           >
             <textarea
+              ref={textareaRef}
               rows={1}
               value={input}
               onChange={(e) => setInput(e.target.value)}
@@ -392,13 +403,13 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
                 }
               }}
               placeholder="Ask a QA question... (Enter to send, Shift+Enter for new line)"
-              className="max-h-36 min-h-[36px] flex-1 resize-none bg-transparent px-2 py-1.5 text-[13px] text-slate-900 outline-none placeholder:text-slate-400"
+              className="min-h-[36px] max-h-[220px] flex-1 resize-none overflow-hidden bg-transparent px-2.5 py-1.5 text-[13px] leading-relaxed text-slate-900 outline-none placeholder:text-slate-400"
               disabled={sending}
             />
             <button
               type="submit"
               disabled={sending || !input.trim()}
-              className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-blue-600 text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-blue-600 text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
               title="Send message"
               aria-label="Send message"
             >
