@@ -47,7 +47,7 @@ export default async function QaAssistantPage() {
   return (
     <PageShell
       title="QA Assistant"
-      description="Discuss QA strategy, test design, edge cases, bug triage, and automation — grounded in facts."
+      description="Discuss QA strategy, test design, edge cases, bug triage, and automation, grounded in facts."
     >
       <QaAssistantClient initialThreads={initialThreads} />
     </PageShell>

@@ -145,7 +145,7 @@ export function AiEngineControls({ onNavigateToSettings, leadingSlot, memoryTool
           setStoredProviderModels(engine.provider, fetched);
         }
       }
-      toast(`Ping OK (${latencyMs}ms) — ${engine.model || engine.provider}`, "success");
+      toast(`Ping OK (${latencyMs}ms) - ${engine.model || engine.provider}`, "success");
     } catch (err) {
       setPingOk(false);
       toast(err instanceof Error ? err.message : "AI ping failed.", "error");

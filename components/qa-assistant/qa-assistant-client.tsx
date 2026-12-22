@@ -363,7 +363,7 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
                   : "QA Assistant"}
               </h2>
               <p className="truncate text-[11px] text-slate-500">
-                Candid QA discussion — facts &amp; evidence first
+                Candid QA discussion: facts &amp; evidence first
               </p>
             </div>
           </div>
@@ -396,7 +396,7 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
             <div className="mx-auto flex max-w-xl flex-col items-center py-10 text-center">
               <h3 className="text-base font-bold text-slate-900">Your QA Engineering Discussion Partner</h3>
               <p className="mt-1 text-xs text-slate-500">
-                Discuss test scenarios, edge cases, bug reports, regression strategy, or automation — no fluff, facts and evidence first.
+                Discuss test scenarios, edge cases, bug reports, regression strategy, or automation. No fluff, facts and evidence first.
               </p>
 
               <div className="mt-6 grid w-full gap-2.5 sm:grid-cols-2">

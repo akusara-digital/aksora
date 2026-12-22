@@ -127,7 +127,7 @@ export function WeeklyReportClient({ initialReport }: { initialReport: WeeklyRep
     const { summary, workLogByProject = [], newBugs, newTasks } = report;
     const totalMins = summary.totalWorkMinutes ?? 0;
     const lines: string[] = [
-      `${mode === "monthly" ? "Monthly" : "Weekly"} Report — ${periodLabel}${project !== "all" ? ` (${project})` : ""}`,
+      `${mode === "monthly" ? "Monthly" : "Weekly"} Report - ${periodLabel}${project !== "all" ? ` (${project})` : ""}`,
       `Hours Logged: ${formatHoursShort(totalMins)} (${summary.workingDays ?? 0} working days, ${summary.totalWorkEntries ?? 0} entries)`,
       `Bugs: ${summary.newBugs} new | ${summary.closedBugs} closed | ${summary.openBugs} open`,
       `Testing: ${summary.testCasesCreated ?? 0} cases created | ${summary.testCasesRun} executed${summary.passRate !== null ? ` | ${summary.passRate}% pass rate` : ""}`,
@@ -137,7 +137,7 @@ export function WeeklyReportClient({ initialReport }: { initialReport: WeeklyRep
     if (workLogByProject.length > 0) {
       lines.push("", "Work Breakdown by Project:");
       for (const row of workLogByProject) {
-        const note = row.highlights.length > 0 ? ` — ${row.highlights.slice(0, 2).join("; ")}` : "";
+        const note = row.highlights.length > 0 ? ` - ${row.highlights.slice(0, 2).join("; ")}` : "";
         lines.push(`- ${row.project}: ${formatDuration(row.totalMinutes)} (${row.sharePercent}%, ${row.daysCount}d)${note}`);
       }
     }
