@@ -11,6 +11,7 @@ export const dynamic = "force-dynamic";
 const MAX_CONTEXT_MESSAGES = 8;
 const MAX_HISTORY_MSG_CHARS = 1500;
 const MAX_CHAT_IMAGES = 6;
+const MAX_CHAT_RESPONSE_TOKENS = 4096;
 const DEFAULT_IMAGE_ONLY_PROMPT = "Analyze the attached image(s) from a QA engineering perspective.";
 
 function parseImagesColumn(raw: string | null | undefined): string[] {
@@ -235,7 +236,7 @@ export async function POST(req: Request) {
         systemPrompt: QA_MENTOR_SYSTEM_PROMPT,
         userPrompt: buildConversationPrompt(history),
         images: contextImages.length > 0 ? contextImages : undefined,
-        maxTokens: 1600,
+        maxTokens: MAX_CHAT_RESPONSE_TOKENS,
         usage: { feature: "qa-assistant-regenerate", workspaceId: wsId, userId: user.id },
       });
 
@@ -330,7 +331,7 @@ export async function POST(req: Request) {
         systemPrompt: QA_MENTOR_SYSTEM_PROMPT,
         userPrompt: buildConversationPrompt(history),
         images: editImages.length > 0 ? editImages : undefined,
-        maxTokens: 1600,
+        maxTokens: MAX_CHAT_RESPONSE_TOKENS,
         usage: { feature: "qa-assistant-edit", workspaceId: wsId, userId: user.id },
       });
 
@@ -417,7 +418,7 @@ export async function POST(req: Request) {
       systemPrompt: QA_MENTOR_SYSTEM_PROMPT,
       userPrompt: buildConversationPrompt(history),
       images: incomingImages.length > 0 ? incomingImages : undefined,
-      maxTokens: 1600,
+      maxTokens: MAX_CHAT_RESPONSE_TOKENS,
       usage: { feature: "qa-assistant-chat", workspaceId: wsId, userId: user.id },
     });
 
