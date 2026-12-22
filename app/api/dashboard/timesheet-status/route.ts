@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
+import { getAccessScope } from "@/lib/data-helpers";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -29,20 +30,17 @@ export async function GET() {
   const todayIso = now.toISOString().slice(0, 10);
   const { monIso, sunIso } = weekBoundaries(now);
 
-  const company = user.company || "";
-  const workspaceFilter = user.role === "superadmin" ? "" : ` AND "workspaceId" = ?`;
-  const workspaceParams = user.role === "superadmin" ? [] : [user.workspaceId ?? 0];
+  const { andWhere, params: scopeParams } = getAccessScope(user);
 
-  // Fetch work logs for the current week
+  // Fetch work logs for the current week scoped to the user's active workspace
   const rows = await db.query<{ date: string; durationMinutes: number }>(
     `SELECT "date", COALESCE("durationMinutes", 0) AS "durationMinutes"
      FROM "WorkLog"
-     WHERE "company" = ?
+     WHERE "deletedAt" IS NULL
        AND "date" >= ?
        AND "date" <= ?
-       AND "deletedAt" IS NULL
-       ${workspaceFilter}`,
-    [company, monIso, sunIso, ...workspaceParams]
+       ${andWhere}`,
+    [monIso, sunIso, ...scopeParams]
   );
 
   // Aggregate per day
@@ -88,7 +86,7 @@ export async function GET() {
     },
     {
       headers: {
-        "Cache-Control": "private, max-age=30, stale-while-revalidate=60",
+        "Cache-Control": "no-store",
       },
     }
   );

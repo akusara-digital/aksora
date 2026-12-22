@@ -158,6 +158,9 @@ export function createCrudActions(args: CrudArgs) {
     }
 
     finishCreateSuccess(data.message);
+    if (module === "work-logs") {
+      window.dispatchEvent(new Event("aksora:work-log-status-refresh"));
+    }
   }
 
   async function onUpdate(formData: FormData) {
@@ -208,6 +211,9 @@ export function createCrudActions(args: CrudArgs) {
     }
 
     finishUpdateSuccess(data.message);
+    if (module === "work-logs") {
+      window.dispatchEvent(new Event("aksora:work-log-status-refresh"));
+    }
   }
 
   async function onImport(file: File) {
@@ -251,6 +257,9 @@ export function createCrudActions(args: CrudArgs) {
     showApiSuccess(toast, data, "Data deleted successfully.");
     setRows((current) => current.filter((row) => String(row.id) !== String(id)));
     setKanbanRows((current) => current.filter((row) => String(row.id) !== String(id)));
+    if (module === "work-logs") {
+      window.dispatchEvent(new Event("aksora:work-log-status-refresh"));
+    }
     router.refresh();
   }
 

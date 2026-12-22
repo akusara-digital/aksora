@@ -102,6 +102,7 @@ export function ModuleMoreActionsMenu({
         const json = await res.json().catch(() => ({}));
         if (!res.ok || !json.success) throw new Error(json.error || "Failed to sync from Sicmundus.");
         toast(json.message || "Sicmundus sync completed.", "success");
+        window.dispatchEvent(new Event("aksora:work-log-status-refresh"));
       }
       router.refresh();
     } catch (err) {
