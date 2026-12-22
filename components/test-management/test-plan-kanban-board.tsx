@@ -149,7 +149,7 @@ export function TestPlanKanbanBoard({
             </div>
 
             {/* Plans List */}
-            <div className="flex-1 space-y-2.5 overflow-y-auto max-h-[calc(100vh-320px)] pr-0.5">
+            <div className="flex-1 space-y-2.5 overflow-y-auto max-h-[740px] pr-1">
               {colPlans.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-12 text-center text-gray-400">
                   <p className="text-xs font-medium">No plans in {col.label}</p>

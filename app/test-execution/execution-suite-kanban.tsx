@@ -74,7 +74,7 @@ export function ExecutionSuiteKanban({
           </div>
 
           {/* Column Cards */}
-          <div className="flex flex-1 flex-col gap-2.5 overflow-y-auto">
+          <div className="flex flex-1 flex-col gap-2.5 max-h-[760px] overflow-y-auto pr-1">
             {col.items.length === 0 ? (
               <div className="flex flex-1 items-center justify-center rounded-md border border-dashed border-gray-200 p-6 text-center text-xs text-gray-400">
                 No suites in this status

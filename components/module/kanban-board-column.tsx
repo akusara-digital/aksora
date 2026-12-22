@@ -160,7 +160,7 @@ export const KanbanColumn = memo(function KanbanColumn({
         </div>
       </div>
 
-      <div ref={setNodeRef} className="flex flex-col gap-2.5 min-h-[4rem]">
+      <div ref={setNodeRef} className="flex flex-col gap-2.5 min-h-[4rem] max-h-[610px] overflow-y-auto pr-1">
         <SortableContext items={cardIds} strategy={verticalListSortingStrategy}>
           {cards.map((card) => (
             <SortableCard key={card.id} card={card} onViewRow={onViewRow} />

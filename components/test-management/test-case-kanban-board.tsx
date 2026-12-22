@@ -112,7 +112,7 @@ export function TestCaseKanbanBoard({
             </div>
 
             {/* Cases list */}
-            <div className="flex-1 space-y-2 overflow-y-auto max-h-[calc(100vh-340px)] pr-0.5">
+            <div className="flex-1 space-y-2 overflow-y-auto max-h-[690px] pr-1">
               {colCases.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-10 text-center text-gray-400">
                   <SquaresFour size={24} weight="duotone" className="mb-1 opacity-50" />
