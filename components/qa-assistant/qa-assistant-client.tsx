@@ -48,6 +48,12 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const tempIdRef = useRef(0);
+  const loadSeqRef = useRef(0);
+  const activeThreadIdRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    activeThreadIdRef.current = activeThreadId;
+  }, [activeThreadId]);
 
   useEffect(() => {
     const el = textareaRef.current;
@@ -68,21 +74,27 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
   }, [messages, sending]);
 
   const handleSelectThread = async (threadId: number) => {
+    const seq = ++loadSeqRef.current;
+    activeThreadIdRef.current = threadId;
     setActiveThreadId(threadId);
     setLoadingMessages(true);
     try {
       const res = await fetch(`/api/ai/chat/${threadId}`);
       if (!res.ok) throw new Error("Failed to load messages.");
       const json = (await res.json()) as { data?: { messages?: QaChatMessage[] } };
+      if (loadSeqRef.current !== seq) return;
       setMessages(json.data?.messages || []);
     } catch {
+      if (loadSeqRef.current !== seq) return;
       toast("Failed to load chat messages.", "error");
     } finally {
-      setLoadingMessages(false);
+      if (loadSeqRef.current === seq) setLoadingMessages(false);
     }
   };
 
   const handleNewChat = () => {
+    loadSeqRef.current += 1;
+    activeThreadIdRef.current = null;
     setActiveThreadId(null);
     setMessages([]);
     setInput("");
@@ -174,6 +186,7 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
       return;
     }
 
+    const requestThreadId = activeThreadId;
     setSending(true);
     if (!overrideText) {
       setInput("");
@@ -196,7 +209,7 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          threadId: activeThreadId,
+          threadId: requestThreadId,
           message: text,
           images: attachedImages.length > 0 ? attachedImages : undefined,
           ai: creds,
@@ -216,16 +229,25 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
       }
 
       const { thread, userMessage, assistantMessage } = json.data;
-      setActiveThreadId(thread.id);
-      setMessages((prev) => [
-        ...prev.filter((m) => m.id !== tempUserMsg.id),
-        userMessage,
-        assistantMessage,
-      ]);
       setThreads((prev) => [thread, ...prev.filter((t) => t.id !== thread.id)]);
+      if (activeThreadIdRef.current === requestThreadId) {
+        activeThreadIdRef.current = thread.id;
+        setActiveThreadId(thread.id);
+        setMessages((prev) => [
+          ...prev.filter((m) => m.id !== tempUserMsg.id),
+          userMessage,
+          assistantMessage,
+        ]);
+      }
     } catch (err) {
       toast(err instanceof Error ? err.message : "Failed to send message.", "error");
-      setMessages((prev) => prev.filter((m) => m.id !== tempUserMsg.id));
+      if (activeThreadIdRef.current === requestThreadId) {
+        setMessages((prev) => prev.filter((m) => m.id !== tempUserMsg.id));
+        if (!overrideText) {
+          setInput((prev) => (prev.trim() ? prev : text));
+          setImages((prev) => (prev.length > 0 ? prev : attachedImages));
+        }
+      }
     } finally {
       setSending(false);
     }
@@ -425,7 +447,7 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
                     msg.role === "assistant" ? () => void regenerateMessage(msg.id) : undefined
                   }
                   onEditSubmit={
-                    msg.role === "user" && activeThreadId
+                    msg.role === "user" && activeThreadId && msg.id > 0
                       ? (nextText) => void editUserMessage(msg.id, nextText)
                       : undefined
                   }

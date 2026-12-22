@@ -165,7 +165,7 @@ export function QaChatSidebar({
                   />
                   <span className="truncate">{thread.title}</span>
                 </button>
-                <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition group-hover:opacity-100">
+                <div className="flex shrink-0 items-center gap-0.5 transition sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
                   <button
                     type="button"
                     onClick={() => {

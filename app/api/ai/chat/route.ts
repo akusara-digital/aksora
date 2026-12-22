@@ -436,7 +436,19 @@ export async function POST(req: Request) {
           .catch(() => threadTitle)
       : Promise.resolve(threadTitle);
 
-    const [llmResult, resolvedTitle] = await Promise.all([mainPromise, titlePromise]);
+    const [llmResult, resolvedTitle] = await (async () => {
+      try {
+        return await Promise.all([mainPromise, titlePromise]);
+      } catch (llmErr) {
+        // Avoid leaving orphan ghost threads or dangling user messages if the LLM call fails
+        if (isNewThread && threadId) {
+          await db.run(`DELETE FROM "QaChatThread" WHERE "id" = CAST(? AS INTEGER)`, [threadId]).catch(() => {});
+        } else if (userMsg?.id) {
+          await db.run(`DELETE FROM "QaChatMessage" WHERE "id" = CAST(? AS INTEGER)`, [userMsg.id]).catch(() => {});
+        }
+        throw llmErr;
+      }
+    })();
     threadTitle = resolvedTitle;
 
     const assistantMsg = await db.get<{ id: number; role: string; content: string; model: string; createdAt: string }>(
