@@ -3,6 +3,7 @@
 import { Trash, CaretDown, CaretUp } from "@phosphor-icons/react";
 import type { InitialCaseItem } from "./quick-create-suite-ai-section";
 import { CustomSelect } from "@/components/ui/custom-select";
+import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
 
 interface QuickCreateSuiteCaseRowProps {
   item: InitialCaseItem;
@@ -97,12 +98,13 @@ export function QuickCreateSuiteCaseRow({
           </div>
           <div>
             <label className="mb-0.5 block font-semibold text-slate-600">Test Steps</label>
-            <textarea
+            <AutoResizeTextarea
               rows={2}
+              maxHeight={240}
               value={item.testStep || ""}
               onChange={(e) => onUpdate("testStep", e.target.value)}
               placeholder="1. Navigate to...\n2. Click..."
-              className="w-full rounded border border-slate-200 p-1.5 text-slate-800 outline-none focus:border-blue-500 text-xs"
+              className="rounded border-slate-200 p-1.5 text-xs text-slate-800 focus:border-blue-500"
             />
           </div>
         </div>

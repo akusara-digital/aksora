@@ -15,6 +15,7 @@ import {
   SquaresFour,
 } from "@phosphor-icons/react";
 import { toast } from "@/components/ui/toast";
+import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
 import { cn } from "@/lib/utils";
 import { ProjectDropdownContent } from "@/components/projects/project-dropdown-content";
 import { AiEngineControls } from "@/components/shared/ai-engine-controls";
@@ -493,9 +494,11 @@ export function QuickTestPlanModal({
                   <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                     Describe what you want to plan and test
                   </label>
-                  <textarea
+                  <AutoResizeTextarea
                     autoFocus
-                    rows={11}
+                    rows={8}
+                    minHeight={220}
+                    maxHeight={460}
                     value={aiPrompt}
                     onChange={(e) => setAiPrompt(e.target.value)}
                     onKeyDown={(e) => {
@@ -505,7 +508,7 @@ export function QuickTestPlanModal({
                       }
                     }}
                     placeholder="Paste your PRD, feature specifications, sprint goals, or target release acceptance criteria..."
-                    className="w-full min-h-[260px] sm:min-h-[290px] rounded-none text-xs font-medium text-slate-800 placeholder:text-slate-400 outline-none resize-y leading-relaxed"
+                    className="rounded-none border-0 p-0 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:ring-0 leading-relaxed"
                   />
 
                   {/* Inner Action Bar */}
@@ -675,12 +678,13 @@ export function QuickTestPlanModal({
                       <label className="block text-xs font-medium text-gray-700 mb-1">
                         Testing Scope (Inclusions)
                       </label>
-                      <textarea
+                      <AutoResizeTextarea
                         rows={3}
+                        maxHeight={300}
                         value={scope}
                         onChange={(e) => setScope(e.target.value)}
                         placeholder="Detail the features, endpoints, and workflows covered in this plan..."
-                        className="w-full rounded-md border border-gray-200 p-2.5 text-xs text-gray-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none resize-y"
+                        className="rounded-md border-gray-200 p-2.5 text-xs text-gray-800 focus:border-blue-500"
                       />
                     </div>
 
@@ -688,12 +692,13 @@ export function QuickTestPlanModal({
                       <label className="block text-xs font-medium text-gray-700 mb-1">
                         Notes / Exclusions
                       </label>
-                      <textarea
+                      <AutoResizeTextarea
                         rows={2}
+                        maxHeight={260}
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
                         placeholder="Known out-of-scope items, prerequisites, or dependencies..."
-                        className="w-full rounded-md border border-gray-200 p-2.5 text-xs text-gray-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none resize-y"
+                        className="rounded-md border-gray-200 p-2.5 text-xs text-gray-800 focus:border-blue-500"
                       />
                     </div>
 

@@ -14,6 +14,7 @@ import { isAiConfigured, getActiveAiCredentials } from "@/lib/ai-keys";
 
 import { AiUnconfiguredModal } from "@/components/shared/ai-unconfigured-modal";
 import { toast } from "@/components/ui/toast";
+import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
 import { humanizeErrorMessage } from "@/lib/error-utils";
 import { compressImageToWebp, uploadCompressedDataUrl } from "@/lib/image-compress";
 import { validateProjectSelection } from "@/lib/project-utils";
@@ -347,15 +348,17 @@ const MAX_IMAGES = 10;
           )}
 
           {/* Big Textarea */}
-          <textarea
+          <AutoResizeTextarea
             ref={textareaRef}
             autoFocus
             value={inputNotes}
             onChange={(e) => handleNotesChange(e.target.value)}
             onPaste={handlePaste}
-            rows={10}
+            rows={8}
+            minHeight={200}
+            maxHeight={420}
             placeholder="Describe the defect or improvement, paste stack trace / console log, or drag & drop / Ctrl+V a screenshot..."
-            className="w-full min-h-[220px] rounded-none text-xs font-medium text-slate-800 placeholder:text-slate-400 outline-none resize-y leading-relaxed"
+            className="rounded-none border-0 p-0 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:ring-0 leading-relaxed"
             disabled={loading || pending}
           />
 

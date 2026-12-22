@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ArrowsClockwise, Check, Copy, PencilSimple, Sparkle, User } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
+import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
 import type { QaChatMessage } from "./qa-chat-types";
 
 function renderInline(text: string): React.ReactNode[] {
@@ -155,9 +156,10 @@ export function QaChatMessageBubble({
       <div className={cn("flex max-w-[85%] flex-col", isUser ? "items-end" : "items-start", editing && "w-full")}>
         {editing ? (
           <div className="w-full rounded-xl border border-blue-300 bg-white p-2.5 shadow-xs">
-            <textarea
+            <AutoResizeTextarea
               autoFocus
-              rows={3}
+              rows={2}
+              maxHeight={320}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
@@ -169,7 +171,7 @@ export function QaChatMessageBubble({
                   setDraft(message.content);
                 }
               }}
-              className="w-full resize-none bg-transparent text-[13px] leading-relaxed text-slate-900 outline-none"
+              className="border-0 bg-transparent p-0 text-[13px] leading-relaxed text-slate-900 focus:ring-0"
             />
             <div className="mt-2 flex items-center justify-end gap-1.5">
               <button

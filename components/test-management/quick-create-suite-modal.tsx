@@ -545,12 +545,15 @@ export function QuickCreateSuiteModal({
                 )}
                 {/* AI Input Container */}
                 <div className="rounded-none border border-blue-500/30 bg-white p-3.5 sm:p-4 shadow-xs ring-2 ring-blue-500/10 focus-within:border-blue-500 transition">
-                  <textarea
+                  <AutoResizeTextarea
                     ref={aiTextareaRef}
                     value={aiPrompt}
                     onChange={(e) => setAiPrompt(e.target.value)}
+                    rows={6}
+                    minHeight={140}
+                    maxHeight={360}
                     placeholder="Describe what you want to test, paste acceptance criteria, user story, or API schema..."
-                    className="w-full min-h-[140px] sm:min-h-[160px] rounded-none border-0 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none resize-y leading-relaxed"
+                    className="rounded-none border-0 bg-transparent p-0 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-0 leading-relaxed"
                   />
 
                   {/* Actions & Coverage bar inside input box */}

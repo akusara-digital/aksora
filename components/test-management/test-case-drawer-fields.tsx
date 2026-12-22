@@ -179,11 +179,12 @@ export function TestCaseDetailFields({
           PRE-CONDITION
         </h3>
         {editing ? (
-          <textarea
+          <AutoResizeTextarea
             rows={2}
+            maxHeight={240}
             value={preCondition}
             onChange={(e) => onPreConditionChange(e.target.value)}
-            className="w-full text-xs rounded-none border border-slate-200 p-2.5 outline-none focus:border-blue-500 bg-white leading-relaxed"
+            className="text-xs rounded-none border-slate-200 p-2.5 focus:border-blue-500 bg-white leading-relaxed"
             placeholder="e.g. Browser in unauthenticated incognito session on Landing page"
           />
         ) : (
@@ -212,13 +213,14 @@ export function TestCaseDetailFields({
           )}
         </div>
         {editing ? (
-          <textarea
-            rows={6}
+          <AutoResizeTextarea
+            rows={5}
+            maxHeight={420}
             value={testStep}
             onChange={(e) => onTestStepChange(e.target.value)}
             onKeyDown={(e) => handleStepKeyDown(e, testStep, onTestStepChange)}
-            className="w-full text-xs rounded-none border border-slate-200 p-3 outline-none focus:border-blue-500 font-sans bg-white leading-relaxed"
-            placeholder={"1. Open browser in incognito mode (unauthenticated).\n2. Navigate to Landing page.\n3. Locate promotional Hero Banner..."}
+            className="text-xs rounded-none border-slate-200 p-3 focus:border-blue-500 font-sans bg-white leading-relaxed"
+            placeholder={"1. Open browser in incognito mode.\n2. Navigate to Landing page.\n3. Locate promotional Hero Banner..."}
           />
         ) : (
           <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-800 leading-relaxed font-sans space-y-1">
@@ -241,11 +243,12 @@ export function TestCaseDetailFields({
           EXPECTED RESULT
         </h3>
         {editing ? (
-          <textarea
+          <AutoResizeTextarea
             rows={3}
+            maxHeight={300}
             value={expectedResult}
             onChange={(e) => onExpectedResultChange(e.target.value)}
-            className="w-full text-xs rounded-none border border-slate-200 p-2.5 outline-none focus:border-blue-500 bg-white leading-relaxed"
+            className="text-xs rounded-none border-slate-200 p-2.5 focus:border-blue-500 bg-white leading-relaxed"
             placeholder="Expected outcome..."
           />
         ) : (
@@ -262,11 +265,12 @@ export function TestCaseDetailFields({
             ACTUAL RESULT
           </h3>
           {editing ? (
-            <textarea
+            <AutoResizeTextarea
               rows={2}
+              maxHeight={300}
               value={actualResult}
               onChange={(e) => onActualResultChange(e.target.value)}
-              className="w-full text-xs rounded-none border border-slate-200 p-2.5 outline-none focus:border-blue-500 bg-white leading-relaxed"
+              className="text-xs rounded-none border-slate-200 p-2.5 focus:border-blue-500 bg-white leading-relaxed"
               placeholder="Actual outcome observed during execution..."
             />
           ) : (

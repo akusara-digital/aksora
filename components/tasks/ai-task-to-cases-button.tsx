@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Sparkle, Check, Trash, CircleNotch } from "@phosphor-icons/react";
 import { ModalShell } from "@/components/ui/modal-shell";
 import { toast } from "@/components/ui/toast";
+import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { isAiConfigured, getActiveAiCredentials } from "@/lib/ai-keys";
 import { AiUnconfiguredModal } from "@/components/shared/ai-unconfigured-modal";
@@ -262,20 +263,22 @@ export function AiTaskToCasesButton({ task, className }: AiTaskToCasesButtonProp
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div>
                       <span className="text-[10px] font-bold text-slate-500 uppercase">Test Steps</span>
-                      <textarea
+                      <AutoResizeTextarea
                         rows={2}
+                        maxHeight={240}
                         value={c.testStep}
                         onChange={(e) => updateCase(c.id, "testStep", e.target.value)}
-                        className="w-full rounded border border-slate-200 bg-white p-2 text-xs text-slate-800 outline-none focus:border-blue-500"
+                        className="rounded border-slate-200 bg-white p-2 text-xs text-slate-800 focus:border-blue-500"
                       />
                     </div>
                     <div>
                       <span className="text-[10px] font-bold text-slate-500 uppercase">Expected Result</span>
-                      <textarea
+                      <AutoResizeTextarea
                         rows={2}
+                        maxHeight={240}
                         value={c.expectedResult}
                         onChange={(e) => updateCase(c.id, "expectedResult", e.target.value)}
-                        className="w-full rounded border border-slate-200 bg-white p-2 text-xs text-slate-800 outline-none focus:border-blue-500"
+                        className="rounded border-slate-200 bg-white p-2 text-xs text-slate-800 focus:border-blue-500"
                       />
                     </div>
                   </div>
