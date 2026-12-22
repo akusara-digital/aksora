@@ -67,10 +67,17 @@ SCOPE & FORMAT:
 const AUTO_TITLE_SYSTEM_PROMPT =
   "Summarize the user's QA question into a concise chat title of 3 to 6 words in the same language. Output ONLY the plain title without quotes, markdown, or trailing punctuation.";
 
+function trimTitleAtWord(text: string, maxLen: number): string {
+  if (text.length <= maxLen) return text;
+  const sliced = text.slice(0, maxLen);
+  const lastSpace = sliced.lastIndexOf(" ");
+  return (lastSpace > maxLen * 0.5 ? sliced.slice(0, lastSpace) : sliced).trim();
+}
+
 function deriveThreadTitle(message: string): string {
   const clean = message.replace(/\s+/g, " ").trim();
   if (!clean) return "New QA Chat";
-  return clean.length > 60 ? `${clean.slice(0, 57)}...` : clean;
+  return trimTitleAtWord(clean, 60);
 }
 
 function sanitizeAiTitle(raw: string, fallback: string): string {
@@ -79,7 +86,7 @@ function sanitizeAiTitle(raw: string, fallback: string): string {
     .replace(/^["'`#*-\s]+|["'`.\s]+$/g, "")
     .trim();
   if (!cleaned || cleaned.length < 2) return fallback;
-  return cleaned.length > 80 ? `${cleaned.slice(0, 77)}...` : cleaned;
+  return trimTitleAtWord(cleaned, 80);
 }
 
 function buildConversationPrompt(history: Array<{ role: string; content: string; images?: string | null }>): string {

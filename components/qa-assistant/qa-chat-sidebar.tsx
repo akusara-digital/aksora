@@ -155,6 +155,7 @@ export function QaChatSidebar({
                 <button
                   type="button"
                   onClick={() => onSelectThread(thread.id)}
+                  title={thread.title}
                   className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left"
                 >
                   <ChatCircleText
