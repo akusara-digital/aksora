@@ -282,9 +282,6 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
                 </button>
               </>
             )}
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-              <Sparkle size={15} weight="bold" />
-            </div>
             <div className="min-w-0">
               <h2 className="truncate text-sm font-bold text-slate-900">
                 {activeThreadId
@@ -323,10 +320,7 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
             <div className="py-16 text-center text-xs text-slate-400">Loading conversation...</div>
           ) : messages.length === 0 ? (
             <div className="mx-auto flex max-w-xl flex-col items-center py-10 text-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 border border-blue-100">
-                <Sparkle size={24} weight="bold" />
-              </div>
-              <h3 className="mt-4 text-base font-bold text-slate-900">Your QA Engineering Discussion Partner</h3>
+              <h3 className="text-base font-bold text-slate-900">Your QA Engineering Discussion Partner</h3>
               <p className="mt-1 text-xs text-slate-500">
                 Discuss test scenarios, edge cases, bug reports, regression strategy, or automation — no fluff, facts and evidence first.
               </p>
