@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowsOutSimple,
@@ -12,6 +12,8 @@ import {
   WarningCircle,
 } from "@phosphor-icons/react";
 import { getActiveAiCredentials, isAiConfigured } from "@/lib/ai-keys";
+import { DEFAULT_AI_MODELS, type SupportedProvider } from "@/lib/ai-types";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { toast } from "@/components/ui/toast";
 import { QaChatSidebar } from "./qa-chat-sidebar";
 import { QaChatMessageBubble } from "./qa-chat-message";
@@ -21,41 +23,42 @@ import {
   type QaChatThread,
 } from "./qa-chat-types";
 
-export function QaAssistantClient() {
-  const [threads, setThreads] = useState<QaChatThread[]>([]);
+interface QaAssistantClientProps {
+  initialThreads?: QaChatThread[];
+}
+
+export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProps) {
+  const [threads, setThreads] = useState<QaChatThread[]>(initialThreads);
   const [activeThreadId, setActiveThreadId] = useState<number | null>(null);
   const [messages, setMessages] = useState<QaChatMessage[]>([]);
-  const [loadingThreads, setLoadingThreads] = useState(true);
+  const [loadingThreads] = useState(false);
   const [loadingMessages, setLoadingMessages] = useState(false);
   const [sending, setSending] = useState(false);
   const [input, setInput] = useState("");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [minimized, setMinimized] = useState(false);
   const [aiReady, setAiReady] = useState(true);
+  const [activeProvider, setActiveProvider] = useState<string>("google");
+  const [selectedModel, setSelectedModel] = useState<string>("");
 
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setAiReady(isAiConfigured());
-  }, []);
-
-  const fetchThreads = useCallback(async () => {
-    setLoadingThreads(true);
-    try {
-      const res = await fetch("/api/ai/chat");
-      if (!res.ok) throw new Error("Failed to load chat history.");
-      const json = (await res.json()) as { data?: QaChatThread[] };
-      setThreads(json.data || []);
-    } catch {
-      toast("Failed to load QA chat history.", "error");
-    } finally {
-      setLoadingThreads(false);
+    const ready = isAiConfigured();
+    setAiReady(ready);
+    if (ready) {
+      const creds = getActiveAiCredentials();
+      const prov = (creds.provider || "google").toLowerCase().trim();
+      setActiveProvider(prov);
+      setSelectedModel(creds.model || DEFAULT_AI_MODELS[prov as SupportedProvider]?.[0] || "");
     }
   }, []);
 
-  useEffect(() => {
-    void fetchThreads();
-  }, [fetchThreads]);
+  const modelOptions = useMemo(() => {
+    const preset = DEFAULT_AI_MODELS[activeProvider as SupportedProvider] ?? [];
+    const unique = Array.from(new Set([...(selectedModel ? [selectedModel] : []), ...preset]));
+    return unique.map((m) => ({ value: m, label: m }));
+  }, [activeProvider, selectedModel]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -139,7 +142,10 @@ export function QaAssistantClient() {
         body: JSON.stringify({
           threadId: activeThreadId,
           message: text,
-          ai: creds,
+          ai: {
+            ...creds,
+            model: selectedModel || creds.model,
+          },
         }),
       });
       const json = (await res.json().catch(() => ({}))) as {
@@ -182,7 +188,7 @@ export function QaAssistantClient() {
             <div>
               <p className="text-sm font-bold text-slate-900">QA Assistant (Minimized)</p>
               <p className="text-xs text-slate-500">
-                {messages.length > 0 ? `${messages.length} message(s) in current chat` : "Ready to help with QA tips & testing"}
+                {messages.length > 0 ? `${messages.length} message(s) in current chat` : "Ready to discuss QA strategy & testing"}
               </p>
             </div>
           </div>
@@ -249,21 +255,35 @@ export function QaAssistantClient() {
                   : "QA Assistant"}
               </h2>
               <p className="truncate text-[11px] text-slate-500">
-                Ask tips, edge cases, bug triage, test design &amp; automation
+                Candid QA discussion — facts &amp; evidence first
               </p>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setMinimized(true)}
-            title="Minimize chat"
-            aria-label="Minimize chat"
-            className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
-          >
-            <Minus size={13} weight="bold" />
-            <span className="hidden sm:inline">Minimize</span>
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            {aiReady && modelOptions.length > 0 && (
+              <div className="hidden w-44 sm:block">
+                <CustomSelect
+                  size="sm"
+                  value={selectedModel}
+                  onChange={setSelectedModel}
+                  options={modelOptions}
+                  placeholder="Select model"
+                  aria-label="AI model"
+                />
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => setMinimized(true)}
+              title="Minimize chat"
+              aria-label="Minimize chat"
+              className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+            >
+              <Minus size={13} weight="bold" />
+              <span className="hidden sm:inline">Minimize</span>
+            </button>
+          </div>
         </div>
 
         {!aiReady && (
@@ -290,9 +310,9 @@ export function QaAssistantClient() {
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 border border-blue-100">
                 <Sparkle size={24} weight="bold" />
               </div>
-              <h3 className="mt-4 text-base font-bold text-slate-900">Your QA Mentor &amp; Testing Copilot</h3>
+              <h3 className="mt-4 text-base font-bold text-slate-900">Your QA Engineering Discussion Partner</h3>
               <p className="mt-1 text-xs text-slate-500">
-                Ask anything about Quality Assurance — test scenarios, edge cases, bug reports, regression strategy, or automation.
+                Discuss test scenarios, edge cases, bug reports, regression strategy, or automation — no fluff, facts and evidence first.
               </p>
 
               <div className="mt-6 grid w-full gap-2.5 sm:grid-cols-2">

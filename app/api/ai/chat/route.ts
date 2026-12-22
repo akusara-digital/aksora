@@ -8,6 +8,9 @@ import { humanizeErrorMessage } from "@/lib/error-utils";
 
 export const dynamic = "force-dynamic";
 
+const MAX_CONTEXT_MESSAGES = 8;
+const MAX_HISTORY_MSG_CHARS = 1500;
+
 const QA_MENTOR_SYSTEM_PROMPT = `You are Aksora QA Assistant, a candid, rigorous senior QA Engineer & discussion partner built inside the Aksora engineering workspace.
 
 PURPOSE & STANCE (CRITICAL):
@@ -23,10 +26,22 @@ SCOPE & FORMAT:
 - If a question is completely unrelated to QA or software engineering, politely steer the discussion back toward QA topics in 1-2 sentences.
 - Match the user's language (Indonesian or English) naturally, keeping standard software/QA terms verbatim.`;
 
+const AUTO_TITLE_SYSTEM_PROMPT =
+  "Summarize the user's QA question into a concise chat title of 3 to 6 words in the same language. Output ONLY the plain title without quotes, markdown, or trailing punctuation.";
+
 function deriveThreadTitle(message: string): string {
   const clean = message.replace(/\s+/g, " ").trim();
   if (!clean) return "New QA Chat";
   return clean.length > 60 ? `${clean.slice(0, 57)}...` : clean;
+}
+
+function sanitizeAiTitle(raw: string, fallback: string): string {
+  const cleaned = raw
+    .replace(/[\r\n]+/g, " ")
+    .replace(/^["'`#*-\s]+|["'`.\s]+$/g, "")
+    .trim();
+  if (!cleaned || cleaned.length < 2) return fallback;
+  return cleaned.length > 80 ? `${cleaned.slice(0, 77)}...` : cleaned;
 }
 
 export async function GET() {
@@ -109,6 +124,7 @@ export async function POST(req: Request) {
 
     let threadId = body.threadId ? Number(body.threadId) : null;
     let threadTitle = "";
+    let isNewThread = false;
 
     if (threadId && Number.isFinite(threadId) && threadId > 0) {
       const existing = await db.get<{ id: number; title: string }>(
@@ -122,6 +138,7 @@ export async function POST(req: Request) {
       }
       threadTitle = existing.title;
     } else {
+      isNewThread = true;
       threadTitle = deriveThreadTitle(content);
       const created = await db.get<{ id: number; title: string }>(
         `INSERT INTO "QaChatThread" ("company", "workspaceId", "userId", "title")
@@ -144,7 +161,7 @@ export async function POST(req: Request) {
       [threadId, content],
     );
 
-    // Fetch last 12 messages for conversational context
+    // Fetch last N messages for context and trim older long messages to keep latency low
     const history = await db.query<{ role: string; content: string }>(
       `SELECT "role", "content"
        FROM (
@@ -152,14 +169,21 @@ export async function POST(req: Request) {
          FROM "QaChatMessage"
          WHERE "threadId" = CAST(? AS INTEGER)
          ORDER BY "id" DESC
-         LIMIT 12
+         LIMIT ${MAX_CONTEXT_MESSAGES}
        ) recent
        ORDER BY "id" ASC`,
       [threadId],
     );
 
     const conversationPrompt = history
-      .map((m) => `${m.role === "assistant" ? "Assistant" : "User"}: ${m.content}`)
+      .map((m, idx) => {
+        const isLatest = idx === history.length - 1;
+        const text =
+          !isLatest && m.content.length > MAX_HISTORY_MSG_CHARS
+            ? `${m.content.slice(0, MAX_HISTORY_MSG_CHARS)}...`
+            : m.content;
+        return `${m.role === "assistant" ? "Assistant" : "User"}: ${text}`;
+      })
       .join("\n\n");
 
     const ai = body.ai || {};
@@ -168,7 +192,8 @@ export async function POST(req: Request) {
     const apiKey = ai.apiKey || "";
     const publicBaseUrl = ai.publicUrl || "";
 
-    const llmResult = await callLLM({
+    // Run main QA completion and AI auto-title in parallel on new threads (zero extra latency)
+    const mainPromise = callLLM({
       provider,
       model,
       apiKey,
@@ -183,6 +208,28 @@ export async function POST(req: Request) {
       },
     });
 
+    const titlePromise = isNewThread
+      ? callLLM({
+          provider,
+          model,
+          apiKey,
+          publicBaseUrl,
+          systemPrompt: AUTO_TITLE_SYSTEM_PROMPT,
+          userPrompt: content.slice(0, 600),
+          maxTokens: 32,
+          usage: {
+            feature: "qa-assistant-title",
+            workspaceId: wsId,
+            userId: user.id,
+          },
+        })
+          .then((r) => sanitizeAiTitle(r.content, threadTitle))
+          .catch(() => threadTitle)
+      : Promise.resolve(threadTitle);
+
+    const [llmResult, resolvedTitle] = await Promise.all([mainPromise, titlePromise]);
+    threadTitle = resolvedTitle;
+
     const assistantMsg = await db.get<{ id: number; role: string; content: string; model: string; createdAt: string }>(
       `INSERT INTO "QaChatMessage" ("threadId", "role", "content", "model")
        VALUES (CAST(? AS INTEGER), 'assistant', ?, ?)
@@ -191,8 +238,10 @@ export async function POST(req: Request) {
     );
 
     await db.run(
-      `UPDATE "QaChatThread" SET "updatedAt" = CURRENT_TIMESTAMP WHERE "id" = CAST(? AS INTEGER)`,
-      [threadId],
+      isNewThread
+        ? `UPDATE "QaChatThread" SET "title" = ?, "updatedAt" = CURRENT_TIMESTAMP WHERE "id" = CAST(? AS INTEGER)`
+        : `UPDATE "QaChatThread" SET "updatedAt" = CURRENT_TIMESTAMP WHERE "id" = CAST(? AS INTEGER)`,
+      isNewThread ? [threadTitle, threadId] : [threadId],
     );
 
     return NextResponse.json({
