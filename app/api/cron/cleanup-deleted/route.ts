@@ -16,6 +16,7 @@ const CLEANUP_TABLES = [
   "Deployment",
   "MeetingNote",
   "WorkLog",
+  "QaChatThread",
 ] as const;
 
 export async function GET(request: NextRequest) {

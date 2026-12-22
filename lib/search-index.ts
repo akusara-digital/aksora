@@ -1,4 +1,8 @@
 import { db } from "@/lib/db";
+import { parseEvidenceValue } from "@/lib/utils";
+
+const MAX_TOKEN_LENGTH = 32;
+const MAX_TOKENS_PER_ENTITY = 250;
 
 const indexedModules = new Set([
   "tasks",
@@ -20,10 +24,20 @@ function collectSearchTokens(values: unknown[]) {
   for (const value of values) {
     const text = String(value ?? "").toLowerCase();
     for (const token of text.split(/[^a-z0-9]+/g)) {
-      if (token.length >= 2) tokens.add(token);
+      if (token.length >= 2 && token.length <= MAX_TOKEN_LENGTH) {
+        tokens.add(token);
+        if (tokens.size >= MAX_TOKENS_PER_ENTITY) return [...tokens];
+      }
     }
   }
   return [...tokens];
+}
+
+/** Extract only searchable non-image text/links from evidence so base64 images never bloat SearchToken. */
+function cleanEvidenceForSearch(raw: unknown): string {
+  const str = String(raw ?? "").trim();
+  if (!str) return "";
+  return parseEvidenceValue(str).links.join(" ");
 }
 
 function buildBulkInsertSql(
@@ -46,15 +60,15 @@ function buildSearchText(module: string, data: Record<string, unknown>) {
     case "tasks":
       return [data.title, data.project, data.relatedFeature, data.category, data.status, data.priority, data.description, data.notes, data.assignee, data.relatedItems];
     case "bugs":
-      return [data.project, data.module, data.bugType, data.title, data.preconditions, data.stepsToReproduce, data.expectedResult, data.actualResult, data.severity, data.priority, data.status, data.relatedItems, data.suggestedDev, data.evidence];
+      return [data.project, data.module, data.bugType, data.title, data.preconditions, data.stepsToReproduce, data.expectedResult, data.actualResult, data.severity, data.priority, data.status, data.relatedItems, data.suggestedDev, cleanEvidenceForSearch(data.evidence)];
     case "test-plans":
       return [data.title, data.project, data.sprint, data.scope, data.status, data.notes, data.assignee];
     case "test-cases":
-      return [data.tcId, data.typeCase, data.preCondition, data.caseName, data.assignee, data.testStep, data.expectedResult, data.actualResult, data.status, data.priority, data.evidence, data.relatedItems];
+      return [data.tcId, data.typeCase, data.preCondition, data.caseName, data.assignee, data.testStep, data.expectedResult, data.actualResult, data.status, data.priority, cleanEvidenceForSearch(data.evidence), data.relatedItems];
     case "test-suites":
       return [data.title, data.assignee, data.status, data.notes, data.publicToken];
     case "test-sessions":
-      return [data.date, data.project, data.sprint, data.tester, data.scope, data.result, data.notes, data.evidence];
+      return [data.date, data.project, data.sprint, data.tester, data.scope, data.result, data.notes, cleanEvidenceForSearch(data.evidence)];
     case "meeting-notes":
       return [data.date, data.project, data.title, data.attendees, data.content, data.actionItems, data.relatedItems, data.summary];
     case "sprints":
