@@ -1,0 +1,165 @@
+"use client";
+
+import { useState } from "react";
+import { Check, Copy, Sparkle, User } from "@phosphor-icons/react";
+import { cn } from "@/lib/utils";
+import type { QaChatMessage } from "./qa-chat-types";
+
+function renderInline(text: string): React.ReactNode[] {
+  const tokens = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  return tokens.map((tok, i) => {
+    if (tok.startsWith("**") && tok.endsWith("**") && tok.length > 4) {
+      return (
+        <strong key={i} className="font-bold text-slate-900">
+          {tok.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (tok.startsWith("`") && tok.endsWith("`") && tok.length > 2) {
+      return (
+        <code
+          key={i}
+          className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11.5px] text-slate-800 border border-slate-200/80"
+        >
+          {tok.slice(1, -1)}
+        </code>
+      );
+    }
+    return <span key={i}>{tok}</span>;
+  });
+}
+
+function renderMarkdownBlocks(content: string): React.ReactNode[] {
+  const parts = content.split(/(```[\s\S]*?```)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith("```") && part.endsWith("```")) {
+      const inner = part.slice(3, -3);
+      const nl = inner.indexOf("\n");
+      const lang = nl > -1 ? inner.slice(0, nl).trim() : "";
+      const code = nl > -1 ? inner.slice(nl + 1) : inner;
+      return (
+        <div key={idx} className="my-2 overflow-hidden rounded-lg border border-slate-200 bg-slate-950 text-slate-100">
+          {lang && (
+            <div className="border-b border-slate-800 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-slate-400">
+              {lang}
+            </div>
+          )}
+          <pre className="overflow-x-auto p-3 font-mono text-[12px] leading-relaxed">
+            <code>{code}</code>
+          </pre>
+        </div>
+      );
+    }
+
+    const lines = part.split(/\r?\n/);
+    const elements: React.ReactNode[] = [];
+    let listItems: React.ReactNode[] = [];
+    let isOrdered = false;
+
+    const flushList = (key: string) => {
+      if (listItems.length === 0) return;
+      elements.push(
+        isOrdered ? (
+          <ol key={key} className="my-1.5 list-decimal space-y-1 pl-5 text-[13px] leading-relaxed text-slate-700">
+            {listItems}
+          </ol>
+        ) : (
+          <ul key={key} className="my-1.5 list-disc space-y-1 pl-5 text-[13px] leading-relaxed text-slate-700">
+            {listItems}
+          </ul>
+        ),
+      );
+      listItems = [];
+    };
+
+    lines.forEach((rawLine, lineIdx) => {
+      const line = rawLine.trimEnd();
+      const bulletMatch = line.match(/^\s*[-*]\s+(.*)$/);
+      const orderedMatch = line.match(/^\s*\d+[.)]\s+(.*)$/);
+      const headingMatch = line.match(/^(#{1,3})\s+(.*)$/);
+
+      if (bulletMatch) {
+        if (listItems.length > 0 && isOrdered) flushList(`${idx}-ol-${lineIdx}`);
+        isOrdered = false;
+        listItems.push(<li key={lineIdx}>{renderInline(bulletMatch[1])}</li>);
+      } else if (orderedMatch) {
+        if (listItems.length > 0 && !isOrdered) flushList(`${idx}-ul-${lineIdx}`);
+        isOrdered = true;
+        listItems.push(<li key={lineIdx}>{renderInline(orderedMatch[1])}</li>);
+      } else {
+        flushList(`${idx}-l-${lineIdx}`);
+        if (headingMatch) {
+          elements.push(
+            <h4 key={lineIdx} className="mt-3 mb-1 text-[13px] font-bold text-slate-900">
+              {renderInline(headingMatch[2])}
+            </h4>,
+          );
+        } else if (line.trim() === "") {
+          elements.push(<div key={lineIdx} className="h-1.5" />);
+        } else {
+          elements.push(
+            <p key={lineIdx} className="text-[13px] leading-relaxed text-slate-700">
+              {renderInline(line)}
+            </p>,
+          );
+        }
+      }
+    });
+    flushList(`${idx}-end`);
+
+    return <div key={idx}>{elements}</div>;
+  });
+}
+
+export function QaChatMessageBubble({ message }: { message: QaChatMessage }) {
+  const isUser = message.role === "user";
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = () => {
+    void navigator.clipboard.writeText(message.content);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
+  return (
+    <div className={cn("group flex gap-3", isUser ? "justify-end" : "justify-start")}>
+      {!isUser && (
+        <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 border border-blue-100">
+          <Sparkle size={16} weight="bold" />
+        </div>
+      )}
+
+      <div
+        className={cn(
+          "max-w-[85%] rounded-xl px-4 py-3 text-[13px] shadow-2xs",
+          isUser
+            ? "bg-blue-600 text-white whitespace-pre-wrap leading-relaxed"
+            : "border border-slate-200 bg-white text-slate-800",
+        )}
+      >
+        {isUser ? message.content : renderMarkdownBlocks(message.content)}
+
+        {!isUser && (
+          <div className="mt-2 flex items-center justify-between gap-3 border-t border-slate-100 pt-1.5 text-[10px] text-slate-400">
+            <span className="truncate font-mono">{message.model || "AI Assistant"}</span>
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+              title="Copy response"
+            >
+              {copied ? <Check size={11} weight="bold" className="text-emerald-600" /> : <Copy size={11} weight="bold" />}
+              <span>{copied ? "Copied" : "Copy"}</span>
+            </button>
+          </div>
+        )}
+      </div>
+
+      {isUser && (
+        <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 border border-slate-200">
+          <User size={15} weight="bold" />
+        </div>
+      )}
+    </div>
+  );
+}

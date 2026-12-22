@@ -1030,5 +1030,29 @@ export const tables = [
       "createdAt" DATE_TYPE NOT NULL DEFAULT CURRENT_TIMESTAMP,
       "updatedAt" DATE_TYPE NOT NULL DEFAULT CURRENT_TIMESTAMP
     `
+  },
+  {
+    name: "QaChatThread",
+    schema: `
+      "id" SERIAL_OR_PK,
+      "company" TEXT NOT NULL DEFAULT '',
+      "workspaceId" INTEGER,
+      "userId" INTEGER NOT NULL,
+      "title" TEXT NOT NULL DEFAULT 'New QA Chat',
+      "deletedAt" DATE_TYPE,
+      "createdAt" DATE_TYPE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      "updatedAt" DATE_TYPE NOT NULL DEFAULT CURRENT_TIMESTAMP
+    `
+  },
+  {
+    name: "QaChatMessage",
+    schema: `
+      "id" SERIAL_OR_PK,
+      "threadId" INTEGER NOT NULL REFERENCES "QaChatThread"("id") ON DELETE CASCADE,
+      "role" TEXT NOT NULL,
+      "content" TEXT NOT NULL,
+      "model" TEXT DEFAULT '',
+      "createdAt" DATE_TYPE NOT NULL DEFAULT CURRENT_TIMESTAMP
+    `
   }
 ];

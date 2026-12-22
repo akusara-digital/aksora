@@ -18,6 +18,7 @@ import {
   ChartLineUp,
   ShieldCheck,
   Database,
+  Sparkle,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { isPlatformOwnerEmail } from "@/lib/platform-owner";
@@ -43,6 +44,7 @@ export function getGroups(t: Dictionary["sidebar"]): SidebarGroup[] {
       items: [
         { href: "/projects", label: t.projects || "Projects", icon: FolderSimple },
         { href: "/my-work", label: t.myWork || "My Work", icon: Briefcase },
+        { href: "/qa-assistant", label: "QA Assistant", icon: Sparkle },
       ],
     },
     {
@@ -87,6 +89,7 @@ const FULL_ROLE_MENU = [
   "/",
   "/dashboard",
   "/my-work",
+  "/qa-assistant",
   "/projects",
   "/test-cases",
   "/test-execution",
@@ -104,6 +107,7 @@ const DEV_ROLE_MENU = [
   "/",
   "/dashboard",
   "/my-work",
+  "/qa-assistant",
   "/projects",
   "/tasks",
   "/bugs",

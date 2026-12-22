@@ -201,4 +201,6 @@ CREATE INDEX IF NOT EXISTS "idx_project_workspace_active_created" ON "Project"("
 CREATE INDEX IF NOT EXISTS "idx_testcase_workspace_active_created" ON "TestCase"("workspaceId", "createdAt" DESC, "id" DESC) WHERE "deletedAt" IS NULL;
 CREATE INDEX IF NOT EXISTS "idx_testsuite_workspace_active_created" ON "TestSuite"("workspaceId", "createdAt" DESC, "id" DESC) WHERE "deletedAt" IS NULL;
 CREATE INDEX IF NOT EXISTS "idx_testplan_workspace_active_created" ON "TestPlan"("workspaceId", "createdAt" DESC, "id" DESC) WHERE "deletedAt" IS NULL;
+CREATE INDEX IF NOT EXISTS "idx_qachatthread_user_ws" ON "QaChatThread"("workspaceId", "userId", "updatedAt" DESC) WHERE "deletedAt" IS NULL;
+CREATE INDEX IF NOT EXISTS "idx_qachatmessage_thread" ON "QaChatMessage"("threadId", "id" ASC);
 `;

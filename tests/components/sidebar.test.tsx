@@ -162,7 +162,7 @@ describe("Sidebar", () => {
 
     // Group 1: MY SPACE
     expect(groups[1].title).toBe("MY SPACE");
-    expect(groups[1].items.map((i) => i.href)).toEqual(["/projects", "/my-work"]);
+    expect(groups[1].items.map((i) => i.href)).toEqual(["/projects", "/my-work", "/qa-assistant"]);
 
     // Group 2: Test Management
     expect(groups[2].title).toBe("Test Management");
