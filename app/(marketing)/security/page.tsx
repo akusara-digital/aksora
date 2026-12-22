@@ -60,7 +60,7 @@ export default function SecurityPage() {
             <SecurityCard
               icon={<Lock size={22} weight="bold" />}
               title="Encryption Everywhere"
-              items={["TLS 1.3 for all data in transit", "AES-256 encryption at rest", "HMAC-signed session tokens", "Scrypt password hashing with unique salts"]}
+              items={["HTTPS/TLS encryption in transit", "Encrypted cloud database storage", "HMAC-signed session tokens", "Scrypt password hashing with unique salts"]}
             />
             <SecurityCard
               icon={<Database size={22} weight="bold" />}
@@ -75,7 +75,7 @@ export default function SecurityPage() {
             <SecurityCard
               icon={<Eye size={22} weight="bold" />}
               title="Audit & Compliance"
-              items={["Complete activity audit trail", "Every CRUD operation logged with user and timestamp", "Filterable audit log for compliance reviews", "12-month retention for audit records"]}
+              items={["Complete activity audit trail", "Every CRUD operation logged with user and timestamp", "Filterable audit log for reviews", "Searchable audit history"]}
             />
             <SecurityCard
               icon={<Key size={22} weight="bold" />}
@@ -85,7 +85,7 @@ export default function SecurityPage() {
             <SecurityCard
               icon={<CloudArrowUp size={22} weight="bold" />}
               title="Infrastructure"
-              items={["Managed cloud hosting", "Automated daily backups", "99.9% uptime SLA", "Global CDN for static assets"]}
+              items={["Managed cloud hosting", "Automated daily backups", "Health-monitored production API", "Global CDN for static assets"]}
             />
           </div>
         </div>
@@ -107,17 +107,17 @@ export default function SecurityPage() {
             <PracticeCard
               icon={<Timer size={18} weight="bold" />}
               title="Dependency Management"
-              desc="Dependencies are pinned to exact versions. Automated vulnerability scanning on every build. Critical patches applied within 24 hours of disclosure."
+              desc="Dependencies are tracked in the lockfile and updated with security fixes as issues are disclosed."
             />
             <PracticeCard
               icon={<CloudArrowUp size={18} weight="bold" />}
               title="Backup & Recovery"
-              desc="Automated daily backups with point-in-time recovery capability. Backup integrity verified regularly. Recovery procedures tested quarterly."
+              desc="Database backup and snapshot tooling is available to support recovery workflows."
             />
             <PracticeCard
               icon={<Warning size={18} weight="bold" />}
               title="Incident Response"
-              desc="Documented incident response procedures. Affected users notified within 72 hours of confirmed breach. Post-incident reviews with published findings."
+              desc="Confirmed security incidents are investigated and communicated to affected workspaces."
             />
           </div>
         </div>

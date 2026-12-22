@@ -58,9 +58,9 @@ export default function FeaturesPage() {
             Six integrated modules covering the full QA lifecycle: test planning, execution, bug tracking, and automated reporting. No plugins or add-ons needed.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-xs text-blue-200">
-            <span className="flex items-center gap-2"><Lightning size={14} weight="bold" className="text-[#a3e635]" /> Setup in 2 minutes</span>
-            <span className="flex items-center gap-2"><Users size={14} weight="bold" className="text-emerald-300" /> Built for teams of 3–100</span>
-            <span className="flex items-center gap-2"><Globe size={14} weight="bold" className="text-blue-300" /> 99.9% uptime SLA</span>
+            <span className="flex items-center gap-2"><Lightning size={14} weight="bold" className="text-[#a3e635]" /> Quick workspace setup</span>
+            <span className="flex items-center gap-2"><Users size={14} weight="bold" className="text-emerald-300" /> Multi-member workspaces</span>
+            <span className="flex items-center gap-2"><Globe size={14} weight="bold" className="text-blue-300" /> Managed cloud hosting</span>
           </div>
         </div>
       </section>
@@ -69,10 +69,10 @@ export default function FeaturesPage() {
       <section className="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 transition-colors">
         <div className="mx-auto max-w-6xl px-5 py-8">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 text-center">
-            <StatItem value="10,000+" label="Test cases managed" />
+            <StatItem value="3 Levels" label="Test execution flow" />
             <StatItem value="6" label="Integrated modules" />
             <StatItem value="8" label="Granular roles" />
-            <StatItem value="< 2 min" label="Average setup time" />
+            <StatItem value="CSV / XLSX" label="Import & export" />
           </div>
         </div>
       </section>
@@ -115,7 +115,7 @@ export default function FeaturesPage() {
             <MiniFeature icon={<FileXls size={18} weight="bold" />} title="Excel Import/Export" desc="Import from Excel or CSV without re-entering cases, and export reports for stakeholders." />
             <MiniFeature icon={<Bell size={18} weight="bold" />} title="Notifications" desc="Stay informed about assignments, status changes, and team activity without checking manually." />
             <MiniFeature icon={<MagnifyingGlass size={18} weight="bold" />} title="Global Search" desc="Find any test case, bug, or task instantly. Search across all modules from one place." />
-            <MiniFeature icon={<Globe size={18} weight="bold" />} title="99.9% Uptime" desc="Managed cloud infrastructure with automated backups and monitoring." />
+            <MiniFeature icon={<Globe size={18} weight="bold" />} title="Cloud Hosting" desc="Managed cloud infrastructure with automated backups and health monitoring." />
             <MiniFeature icon={<CalendarBlank size={18} weight="bold" />} title="Activity Timeline" desc="See what happened across your workspace. Filter by module, user, or date range." />
             <MiniFeature icon={<Gear size={18} weight="bold" />} title="Customizable Workflows" desc="Configure statuses, priorities, and fields to match your team's existing process." />
           </div>
@@ -150,7 +150,7 @@ export default function FeaturesPage() {
                 <CompareRow feature="Role-based access (8 roles)" ours={true} spreadsheet={false} jira="partial" testrail="partial" />
                 <CompareRow feature="All-in-one (no plugins)" ours={true} spreadsheet={false} jira={false} testrail={false} />
                 <CompareRow feature="Free plan available" ours={true} spreadsheet={true} jira="partial" testrail={false} />
-                <CompareRow feature="Setup time" ours="2 min" spreadsheet="Hours" jira="Days" testrail="30 min" />
+                <CompareRow feature="Dedicated QA setup" ours={true} spreadsheet={false} jira="partial" testrail={true} />
                 <CompareRow feature="Learning curve" ours="Low" spreadsheet="Low" jira="High" testrail="Medium" />
               </tbody>
             </table>
@@ -166,7 +166,7 @@ export default function FeaturesPage() {
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 dark:text-white">From zero to full QA coverage in minutes</h2>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <TimelineStep step={1} icon={<Rocket size={20} weight="bold" />} title="Create workspace" desc="Sign up, name your workspace, invite your team. Done in under 2 minutes." />
+            <TimelineStep step={1} icon={<Rocket size={20} weight="bold" />} title="Create workspace" desc="Sign up, name your workspace, and invite your team by email." />
             <TimelineStep step={2} icon={<ClipboardText size={20} weight="bold" />} title="Build test library" desc="Import from Excel or create test cases directly. Organize into suites and plans." />
             <TimelineStep step={3} icon={<PlayCircle size={20} weight="bold" />} title="Execute & track" desc="Run test sessions, log bugs, manage sprints. Everything stays connected." />
             <TimelineStep step={4} icon={<Trophy size={20} weight="bold" />} title="Ship with confidence" desc="Automated reports show quality health. Know exactly when you're ready to release." />
