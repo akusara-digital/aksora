@@ -331,9 +331,21 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
             </div>
           ) : (
             <div className="mx-auto max-w-3xl space-y-4">
-              {messages.map((msg) => (
-                <QaChatMessageBubble key={msg.id} message={msg} />
-              ))}
+              {messages.map((msg, idx) => {
+                const prevUserMsg =
+                  msg.role === "assistant"
+                    ? [...messages.slice(0, idx)].reverse().find((m) => m.role === "user")
+                    : undefined;
+                return (
+                  <QaChatMessageBubble
+                    key={msg.id}
+                    message={msg}
+                    canRegenerate={Boolean(prevUserMsg)}
+                    disabled={sending}
+                    onRegenerate={prevUserMsg ? () => void sendMessage(prevUserMsg.content) : undefined}
+                  />
+                );
+              })}
               {sending && (
                 <div className="flex items-center gap-3">
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 border border-blue-100">

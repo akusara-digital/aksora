@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Sparkle, User } from "@phosphor-icons/react";
+import { ArrowsClockwise, Check, Copy, Sparkle, User } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import type { QaChatMessage } from "./qa-chat-types";
 
@@ -111,7 +111,17 @@ function renderMarkdownBlocks(content: string): React.ReactNode[] {
   });
 }
 
-export function QaChatMessageBubble({ message }: { message: QaChatMessage }) {
+export function QaChatMessageBubble({
+  message,
+  onRegenerate,
+  canRegenerate = false,
+  disabled = false,
+}: {
+  message: QaChatMessage;
+  onRegenerate?: () => void;
+  canRegenerate?: boolean;
+  disabled?: boolean;
+}) {
   const isUser = message.role === "user";
   const [copied, setCopied] = useState(false);
 
@@ -129,30 +139,56 @@ export function QaChatMessageBubble({ message }: { message: QaChatMessage }) {
         </div>
       )}
 
-      <div
-        className={cn(
-          "max-w-[85%] rounded-xl px-4 py-3 text-[13px] shadow-2xs",
-          isUser
-            ? "bg-blue-600 text-white whitespace-pre-wrap leading-relaxed"
-            : "border border-slate-200 bg-white text-slate-800",
-        )}
-      >
-        {isUser ? message.content : renderMarkdownBlocks(message.content)}
+      <div className={cn("flex max-w-[85%] flex-col", isUser ? "items-end" : "items-start")}>
+        <div
+          className={cn(
+            "w-full rounded-xl px-4 py-3 text-[13px] shadow-2xs",
+            isUser
+              ? "bg-blue-600 text-white whitespace-pre-wrap leading-relaxed"
+              : "border border-slate-200 bg-white text-slate-800",
+          )}
+        >
+          {isUser ? message.content : renderMarkdownBlocks(message.content)}
+        </div>
 
-        {!isUser && (
-          <div className="mt-2 flex items-center justify-between gap-3 border-t border-slate-100 pt-1.5 text-[10px] text-slate-400">
-            <span className="truncate font-mono">{message.model || "AI Assistant"}</span>
+        <div
+          className={cn(
+            "mt-1 flex items-center gap-1.5 px-1 text-[10px] text-slate-400 opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-within:opacity-100",
+            isUser ? "flex-row-reverse" : "flex-row",
+          )}
+        >
+          {!isUser && message.model && (
+            <span className="truncate font-mono text-slate-400">{message.model}</span>
+          )}
+          <button
+            type="button"
+            onClick={handleCopy}
+            className="inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+            title={isUser ? "Copy prompt" : "Copy response"}
+            aria-label={isUser ? "Copy prompt" : "Copy response"}
+          >
+            {copied ? (
+              <Check size={12} weight="bold" className="text-emerald-600" />
+            ) : (
+              <Copy size={12} weight="bold" />
+            )}
+            <span>{copied ? "Copied" : "Copy"}</span>
+          </button>
+
+          {!isUser && canRegenerate && onRegenerate && (
             <button
               type="button"
-              onClick={handleCopy}
-              className="inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
-              title="Copy response"
+              onClick={onRegenerate}
+              disabled={disabled}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-40"
+              title="Regenerate response"
+              aria-label="Regenerate response"
             >
-              {copied ? <Check size={11} weight="bold" className="text-emerald-600" /> : <Copy size={11} weight="bold" />}
-              <span>{copied ? "Copied" : "Copy"}</span>
+              <ArrowsClockwise size={12} weight="bold" />
+              <span>Regenerate</span>
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {isUser && (
