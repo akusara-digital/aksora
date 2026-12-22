@@ -155,6 +155,7 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
       });
       if (!res.ok) throw new Error("Rename failed");
       setThreads((prev) => prev.map((t) => (t.id === id ? { ...t, title } : t)));
+      toast("Chat renamed.", "success");
     } catch {
       toast("Failed to rename chat.", "error");
     }

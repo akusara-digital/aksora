@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Bell, CaretDown, Gear, Moon, SignOut, UserCircle } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { getRoleLabel } from "@/lib/roles";
+import { toast } from "@/components/ui/toast";
 
 export type WorkspaceMembership = {
   id: number;
@@ -117,10 +118,13 @@ export function AccountDropdown({
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({ avatar: dataUrl }),
                       });
-                      if (res.ok) {
-                        await refreshUser();
-                      }
-                    } catch {}
+                      const json = await res.json().catch(() => ({}));
+                      if (!res.ok) throw new Error(json?.error || "Failed to update avatar.");
+                      await refreshUser();
+                      toast("Avatar updated.", "success");
+                    } catch (err) {
+                      toast(err instanceof Error ? err.message : "Failed to update avatar.", "error");
+                    }
                   };
                   img.src = URL.createObjectURL(file);
                 }}

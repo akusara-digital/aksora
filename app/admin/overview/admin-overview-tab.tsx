@@ -11,6 +11,7 @@ import { ResponsiveContainer } from "@/components/shared/responsive-container";
 import { getRoleLabel } from "@/lib/roles";
 import { LoadingSkeleton, MetricCard, ActionBtn, UsagePill } from "./admin-shared";
 import { CustomSelect } from "@/components/ui/custom-select";
+import { toast } from "@/components/ui/toast";
 import { formatDate, timeAgo } from "./admin-utils";
 
 type CompanyDetail = {
@@ -50,8 +51,17 @@ export function OverviewTab() {
 
   const handleAction = async (action: string, companyId: number, value?: string | number) => {
     setActionLoading(`${action}-${companyId}`);
-    try { const r = await fetch("/api/admin/overview", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, companyId, value }) }); if (r.ok) loadData(); }
-    catch {} setActionLoading(null);
+    try {
+      const r = await fetch("/api/admin/overview", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, companyId, value }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j?.error || "Action failed.");
+      toast("Company updated.", "success");
+      loadData();
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Action failed.", "error");
+    } finally {
+      setActionLoading(null);
+    }
   };
 
   const filteredCompanies = useMemo(() => {

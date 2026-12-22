@@ -6,6 +6,7 @@ import { ModernDatePicker } from "@/components/shared/date-picker";
 import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
 import { LoadingSkeleton } from "./admin-shared";
 import { CustomSelect } from "@/components/ui/custom-select";
+import { toast } from "@/components/ui/toast";
 import { formatDate, formatDateTime } from "./admin-utils";
 
 type Announcement = { id: number; title: string; message: string; type: string; targetCompany: string; active: number; createdBy: string; expiresAt: string | null; createdAt: string };
@@ -26,14 +27,36 @@ export function AnnouncementsTab() {
   useEffect(() => { load(); }, [load]);
 
   const handleCreate = async () => {
-    if (!form.title.trim() || !form.message.trim()) return;
+    if (!form.title.trim() || !form.message.trim()) {
+      toast("Title and message are required.", "warning");
+      return;
+    }
     setSubmitting(true);
-    try { await fetch("/api/admin/announcements", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) }); setForm({ title: "", message: "", type: "info", targetCompany: "", expiresAt: "" }); setShowForm(false); load(); }
-    catch {} setSubmitting(false);
+    try {
+      const res = await fetch("/api/admin/announcements", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.error || "Failed to publish announcement.");
+      setForm({ title: "", message: "", type: "info", targetCompany: "", expiresAt: "" });
+      setShowForm(false);
+      toast("Announcement published.", "success");
+      load();
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Failed to publish announcement.", "error");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleAction = async (id: number, action: "activate" | "deactivate" | "delete") => {
-    await fetch("/api/admin/announcements", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, action }) }); load();
+    try {
+      const res = await fetch("/api/admin/announcements", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, action }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.error || `Failed to ${action} announcement.`);
+      toast(action === "delete" ? "Announcement deleted." : action === "activate" ? "Announcement activated." : "Announcement deactivated.", "success");
+      load();
+    } catch (err) {
+      toast(err instanceof Error ? err.message : `Failed to ${action} announcement.`, "error");
+    }
   };
 
   if (loading) return <LoadingSkeleton />;
@@ -120,8 +143,19 @@ export function TicketsTab() {
 
   const handleAction = async (id: number, action: "reply" | "close" | "in-progress", reply?: string) => {
     setActionLoading(`${action}-${id}`);
-    try { await fetch("/api/admin/tickets", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, action, reply }) }); setReplyId(null); setReplyText(""); load(); }
-    catch {} setActionLoading(null);
+    try {
+      const res = await fetch("/api/admin/tickets", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, action, reply }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.error || "Failed to update ticket.");
+      setReplyId(null);
+      setReplyText("");
+      toast(action === "reply" ? "Reply sent." : action === "close" ? "Ticket closed." : "Ticket marked in progress.", "success");
+      load();
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Failed to update ticket.", "error");
+    } finally {
+      setActionLoading(null);
+    }
   };
 
   if (loading) return <LoadingSkeleton />;
