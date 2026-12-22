@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { decryptSecret } from "@/lib/vault-crypto";
 import { validateOutboundUrlAsync } from "@/lib/ssrf-guard";
 import { isManagementAdmin, normalizeRole } from "@/lib/roles";
-import { buildEvidenceFilename } from "@/lib/utils";
+import { buildEvidenceFilename, parseEvidenceValue } from "@/lib/utils";
 
 export const TRACKER_KINDS = ["jira", "trello", "lark", "github"] as const;
 export type TrackerKind = (typeof TRACKER_KINDS)[number];
@@ -144,12 +144,27 @@ export function mapJiraPriority(priority?: string | null, severity?: string | nu
   return "Medium";
 }
 
+function extractEvidenceLinks(evidence?: string): string[] {
+  const { links } = parseEvidenceValue(evidence);
+  return links.filter((l) => {
+    const clean = l.trim();
+    if (!clean) return false;
+    // Skip placeholder text injected when only screenshots exist
+    return clean.toLowerCase() !== "attached screenshot";
+  });
+}
+
 function bugDescriptionSections(bug: TicketBug): [string, string][] {
-  return [
+  const sections: [string, string][] = [
     ["Preconditions", bug.preconditions || "-"],
     ["Expected result", bug.expectedResult || "-"],
     ["Actual result", bug.actualResult || "-"],
   ];
+  const links = extractEvidenceLinks(bug.evidence);
+  if (links.length > 0) {
+    sections.push(["Evidence links", links.join("\n")]);
+  }
+  return sections;
 }
 
 export function bugPlainText(bug: TicketBug, runUrl?: string) {
@@ -165,12 +180,28 @@ export function bugPlainText(bug: TicketBug, runUrl?: string) {
 }
 
 function adfParagraph(text: string, link?: string, strong = false) {
-  const marks: unknown[] = [];
-  if (link) marks.push({ type: "link", attrs: { href: link } });
-  if (strong) marks.push({ type: "strong" });
+  if (link) {
+    const marks: unknown[] = [{ type: "link", attrs: { href: link } }];
+    if (strong) marks.push({ type: "strong" });
+    return {
+      type: "paragraph",
+      content: [{ type: "text", text, marks }],
+    };
+  }
+  const urlRe = /(https?:\/\/[^\s<>]+)/gi;
+  const parts = text.split(urlRe);
+  const content: unknown[] = [];
+  for (const part of parts) {
+    if (!part) continue;
+    const isUrl = /^https?:\/\/[^\s<>]+$/i.test(part);
+    const marks: unknown[] = [];
+    if (isUrl) marks.push({ type: "link", attrs: { href: part } });
+    if (strong) marks.push({ type: "strong" });
+    content.push({ type: "text", text: part, ...(marks.length > 0 ? { marks } : {}) });
+  }
   return {
     type: "paragraph",
-    content: [{ type: "text", text, ...(marks.length > 0 ? { marks } : {}) }],
+    content: content.length > 0 ? content : [{ type: "text", text }],
   };
 }
 
