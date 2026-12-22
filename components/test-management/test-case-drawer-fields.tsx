@@ -184,7 +184,7 @@ export function TestCaseDetailFields({
             value={preCondition}
             onChange={(e) => onPreConditionChange(e.target.value)}
             className="w-full text-xs rounded-none border border-slate-200 p-2.5 outline-none focus:border-blue-500 bg-white leading-relaxed"
-            placeholder="e.g. Browser in unauthenticated (guest) incognito session on Landing page"
+            placeholder="e.g. Browser in unauthenticated incognito session on Landing page"
           />
         ) : (
           <div className="rounded-lg bg-amber-50/60 border border-amber-200/80 p-3 text-xs text-amber-950 leading-relaxed">

@@ -126,7 +126,7 @@ export function AiRunDialog({ runId, open, onClose, onQueued }: { runId: number;
         )}
         <div>
           <label htmlFor="ai-run-url" className={labelCls}>Base URL</label>
-          <input id="ai-run-url" className={inputCls} value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="https://staging.example.com (leave empty to use the run environment)" />
+          <input id="ai-run-url" className={inputCls} value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="https://staging.example.com" />
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>

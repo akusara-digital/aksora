@@ -212,7 +212,7 @@ export function InviteManager({ embedded = false, compact = false }: { embedded?
  <CustomSelect
   value={projectId}
   onChange={setProjectId}
-  placeholder="All Projects (Workspace)"
+  placeholder="All Projects"
   options={[
     { value: "", label: "All Projects (Workspace)" },
     ...projects.map((project) => ({ value: String(project.id), label: `Project: ${project.name}` })),

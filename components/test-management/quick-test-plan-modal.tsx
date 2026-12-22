@@ -705,7 +705,7 @@ export function QuickTestPlanModal({
                         type="text"
                         value={assignee}
                         onChange={(e) => setAssignee(e.target.value)}
-                        placeholder="e.g. Wahyu (QA Lead)"
+                        placeholder="e.g. Wahyu"
                         className="w-full h-8 rounded-md border border-gray-200 px-3 text-xs text-gray-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                       />
                     </div>

@@ -64,7 +64,7 @@ export function DashboardFilterForm({ onSave, onClose }: DashboardFilterFormProp
           if (e.key === "Enter") handleSave();
           if (e.key === "Escape") onClose();
         }}
-        placeholder="Filter name (1–50 chars)"
+        placeholder="Filter name"
         maxLength={50}
         className="h-7 w-40  border border-gray-200 px-2 text-xs outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-200"
         data-testid="filter-name-input"

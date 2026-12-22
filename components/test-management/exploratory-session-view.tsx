@@ -233,7 +233,7 @@ export function ExploratorySessionView({
               <div className="flex gap-2">
                 <input
                   type="text"
-                  placeholder="Record an observation, edge case, or test thought... (Press Enter)"
+                  placeholder="Record an observation, edge case, or test thought..."
                   value={currentNote}
                   onChange={(e) => setCurrentNote(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), handleAddNote())}

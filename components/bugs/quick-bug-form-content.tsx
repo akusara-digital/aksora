@@ -120,7 +120,7 @@ export function QuickBugFormContent({
               }
             }
           }}
-          placeholder="e.g., Pay button on Safari iOS checkout keeps spinning and won't submit. Got error 504 Gateway Timeout in network tab after 30s. (You can also paste a screenshot directly with Ctrl+V!)"
+          placeholder="e.g., Pay button on Safari iOS checkout keeps spinning and won't submit. Got error 504 Gateway Timeout in network tab after 30s."
           className="p-3 text-xs font-medium text-slate-900 leading-relaxed"
         />
       </div>

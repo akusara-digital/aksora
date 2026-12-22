@@ -402,7 +402,7 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
                   void sendMessage();
                 }
               }}
-              placeholder="Ask a QA question... (Enter to send, Shift+Enter for new line)"
+              placeholder="Ask a QA question..."
               className="min-h-[36px] max-h-[220px] flex-1 resize-none overflow-hidden bg-transparent px-2.5 py-1.5 text-[13px] leading-relaxed text-slate-900 outline-none placeholder:text-slate-400"
               disabled={sending}
             />

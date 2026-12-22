@@ -54,7 +54,7 @@ export function QuickCreateSuiteCaseRow({
 
         <input
           type="text"
-          placeholder="Expected result (optional)"
+          placeholder="Expected result"
           value={item.expectedResult}
           onChange={(e) => onUpdate("expectedResult", e.target.value)}
           className="h-8 flex-1 w-full text-xs rounded border border-slate-200 px-2.5 text-slate-900 outline-none focus:border-blue-500"

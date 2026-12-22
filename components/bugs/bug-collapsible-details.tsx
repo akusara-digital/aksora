@@ -143,7 +143,7 @@ export function BugCollapsibleDetails({
                   setDevOpen(false);
                 }
               }}
-              placeholder="Type name or email (free input)..."
+              placeholder="Type name or email..."
               className="h-8 w-full rounded-none border border-slate-200 bg-white px-2.5 pr-7 text-xs text-slate-700 outline-none focus:border-blue-500"
             />
             {suggestedDev && (

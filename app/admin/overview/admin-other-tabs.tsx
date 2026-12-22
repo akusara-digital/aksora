@@ -62,7 +62,7 @@ export function AnnouncementsTab() {
               ]}
               className="h-8 w-auto min-w-[130px] border-gray-200 px-2.5 py-1 text-xs font-medium"
             />
-            <input value={form.targetCompany} onChange={(e) => setForm({ ...form, targetCompany: e.target.value })} placeholder="Target company (empty = all)" className="flex-1 border border-gray-200 bg-white px-2 py-1.5 text-xs outline-none" />
+            <input value={form.targetCompany} onChange={(e) => setForm({ ...form, targetCompany: e.target.value })} placeholder="Target company" className="flex-1 border border-gray-200 bg-white px-2 py-1.5 text-xs outline-none" />
             <div className="w-52"><ModernDatePicker name="expiresAt" value={form.expiresAt} onChange={(val) => setForm({ ...form, expiresAt: val })} /></div>
           </div>
           <div className="flex gap-2">

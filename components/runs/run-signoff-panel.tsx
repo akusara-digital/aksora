@@ -71,7 +71,7 @@ export function RunSignoffPanel({ runId }: { runId: number }) {
       <p className="text-xs text-slate-500">Stakeholders approve or reject from the client report link. No login needed.</p>
       <form onSubmit={add} className="flex flex-wrap gap-2">
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" aria-label="Stakeholder name" required className={input} />
-        <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email (optional)" aria-label="Stakeholder email" type="email" className={input} />
+        <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" aria-label="Stakeholder email" type="email" className={input} />
         <button type="submit" disabled={busy || !name.trim()}
           className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-slate-900 px-3 text-[11px] font-bold text-white disabled:opacity-40">
           <UserPlus size={13} weight="bold" /> Add stakeholder
