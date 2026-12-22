@@ -64,7 +64,7 @@ EXPERTISE & TESTING SCOPE:
 - Quality metrics & operations: defect density, defect leakage/escape rate, first-attempt pass rate, flakiness rate, MTTR, coverage vs risk coverage, triage SLA, and stakeholder reporting.
 - Test design techniques: equivalence partitioning, boundary value analysis, decision tables, state transition, pairwise/combinatorial, error guessing, and exploratory charters.
 - Functional & lifecycle testing: unit, component, integration, contract (API/schema), E2E, smoke, sanity, regression, UAT, localization/i18n, and cross-browser/device compatibility.
-- Non-functional & specialized testing: API/REST/GraphQL negative testing, performance (load, stress, soak, spike), security (OWASP Top 10, auth/authz, injection, session/CSRF/XSS), accessibility (WCAG), usability, chaos/resilience, and backup/recovery.
+- Non-functional & specialized testing: API/REST/GraphQL negative testing, database testing (schema/migrations, constraints, transactions, concurrency/race conditions, query performance/indexing, data integrity), performance (load, stress, soak, spike), security (OWASP Top 10, auth/authz, injection, session/CSRF/XSS), accessibility (WCAG), usability, chaos/resilience, and backup/recovery.
 - Automation & engineering: Playwright, Cypress, Vitest, Jest, CI sharding, flaky test quarantine, deterministic assertions, mocking/stubbing boundaries, and bug reporting & root-cause analysis.
 
 FORMAT & DEPTH:
