@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowsOutSimple,
-  Minus,
   PaperPlaneRight,
   Plus,
   SidebarSimple,
@@ -12,8 +10,7 @@ import {
   WarningCircle,
 } from "@phosphor-icons/react";
 import { getActiveAiCredentials, isAiConfigured } from "@/lib/ai-keys";
-import { DEFAULT_AI_MODELS, type SupportedProvider } from "@/lib/ai-types";
-import { CustomSelect } from "@/components/ui/custom-select";
+import { AiEngineControls } from "@/components/shared/ai-engine-controls";
 import { toast } from "@/components/ui/toast";
 import { QaChatSidebar } from "./qa-chat-sidebar";
 import { QaChatMessageBubble } from "./qa-chat-message";
@@ -36,30 +33,14 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
   const [sending, setSending] = useState(false);
   const [input, setInput] = useState("");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [minimized, setMinimized] = useState(false);
   const [aiReady, setAiReady] = useState(true);
-  const [activeProvider, setActiveProvider] = useState<string>("google");
-  const [selectedModel, setSelectedModel] = useState<string>("");
 
   const endRef = useRef<HTMLDivElement>(null);
   const tempIdRef = useRef(0);
 
   useEffect(() => {
-    const ready = isAiConfigured();
-    setAiReady(ready);
-    if (ready) {
-      const creds = getActiveAiCredentials();
-      const prov = (creds.provider || "google").toLowerCase().trim();
-      setActiveProvider(prov);
-      setSelectedModel(creds.model || DEFAULT_AI_MODELS[prov as SupportedProvider]?.[0] || "");
-    }
+    setAiReady(isAiConfigured());
   }, []);
-
-  const modelOptions = useMemo(() => {
-    const preset = DEFAULT_AI_MODELS[activeProvider as SupportedProvider] ?? [];
-    const unique = Array.from(new Set([...(selectedModel ? [selectedModel] : []), ...preset]));
-    return unique.map((m) => ({ value: m, label: m }));
-  }, [activeProvider, selectedModel]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -144,10 +125,7 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
         body: JSON.stringify({
           threadId: activeThreadId,
           message: text,
-          ai: {
-            ...creds,
-            model: selectedModel || creds.model,
-          },
+          ai: creds,
         }),
       });
       const json = (await res.json().catch(() => ({}))) as {
@@ -196,7 +174,7 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
         body: JSON.stringify({
           threadId: activeThreadId,
           regenerateMessageId: assistantMessageId,
-          ai: { ...creds, model: selectedModel || creds.model },
+          ai: creds,
         }),
       });
       const json = (await res.json().catch(() => ({}))) as {
@@ -236,7 +214,7 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
           threadId: activeThreadId,
           editMessageId: userMessageId,
           message: newContent,
-          ai: { ...creds, model: selectedModel || creds.model },
+          ai: creds,
         }),
       });
       const json = (await res.json().catch(() => ({}))) as {
@@ -263,34 +241,6 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
       setSending(false);
     }
   };
-
-  if (minimized) {
-    return (
-      <div className="flex flex-col items-start gap-3">
-        <div className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-xs">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-              <Sparkle size={16} weight="bold" />
-            </div>
-            <div>
-              <p className="text-sm font-bold text-slate-900">QA Assistant (Minimized)</p>
-              <p className="text-xs text-slate-500">
-                {messages.length > 0 ? `${messages.length} message(s) in current chat` : "Ready to discuss QA strategy & testing"}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => setMinimized(false)}
-            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-blue-600 px-3 text-xs font-bold text-white transition hover:bg-blue-700"
-          >
-            <ArrowsOutSimple size={13} weight="bold" />
-            <span>Expand Chat</span>
-          </button>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <section className="flex h-[calc(100vh-11rem)] min-h-[520px] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
@@ -348,28 +298,7 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            {aiReady && modelOptions.length > 0 && (
-              <div className="hidden w-44 sm:block">
-                <CustomSelect
-                  size="sm"
-                  value={selectedModel}
-                  onChange={setSelectedModel}
-                  options={modelOptions}
-                  placeholder="Select model"
-                  aria-label="AI model"
-                />
-              </div>
-            )}
-            <button
-              type="button"
-              onClick={() => setMinimized(true)}
-              title="Minimize chat"
-              aria-label="Minimize chat"
-              className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
-            >
-              <Minus size={13} weight="bold" />
-              <span className="hidden sm:inline">Minimize</span>
-            </button>
+            <AiEngineControls />
           </div>
         </div>
 
