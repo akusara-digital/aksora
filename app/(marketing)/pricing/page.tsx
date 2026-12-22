@@ -68,7 +68,7 @@ export default function PricingPage() {
             <FaqItem q="Is the free plan really free forever?" a="Yes. The Starter plan has no time limit and no credit card requirement. It's designed for small teams (up to 5 members) who need professional QA tools without the cost. You'll never be forced to upgrade." />
             <FaqItem q="Can I switch plans at any time?" a="Absolutely. Upgrade or downgrade at any time from your workspace settings. Upgrades are pro-rated, and downgrades take effect at the end of your current billing cycle. Your data is always preserved." />
             <FaqItem q="What payment methods do you accept?" a="We accept all major credit cards (Visa, Mastercard, American Express) via secure payment processing. Enterprise plans can be invoiced with NET-30 terms." />
-            <FaqItem q="Is there a free trial for Pro?" a="Yes - 14 days of full Pro features, no credit card required. At the end of the trial, you can choose to subscribe or your workspace automatically reverts to the Starter plan." />
+            <FaqItem q="Is there a free trial for Pro?" a="Yes, 14 days of full Pro features, no credit card required. At the end of the trial, you can choose to subscribe or your workspace automatically reverts to the Starter plan." />
             <FaqItem q="What happens to my data if I downgrade?" a="Your data is never deleted when changing plans. If you exceed the limits of a lower plan, you'll retain read access to all data but won't be able to create new items until you're within limits." />
             <FaqItem q="Do you offer discounts for startups or nonprofits?" a="Yes. We offer 50% off Pro plans for verified startups (under 2 years old, under $1M ARR) and registered nonprofits. Contact sales@akusaradigital.com with verification." />
           </div>
@@ -84,7 +84,7 @@ export default function PricingPage() {
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link href="/login" className="rounded-full bg-[#a3e635] px-7 py-3 text-xs font-bold text-slate-950 shadow-md transition hover:bg-[#bef264]">
-              Get Started Free
+              Create Free Workspace
             </Link>
             <Link href="/contact" className="rounded-full border border-white/20 bg-white/10 px-6 py-3 text-xs font-semibold text-white hover:bg-white/20 transition">
               Contact Sales

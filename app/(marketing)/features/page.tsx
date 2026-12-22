@@ -55,7 +55,7 @@ export default function FeaturesPage() {
             A complete quality management platform for modern teams
           </h1>
           <p className="mt-5 text-sm sm:text-base text-blue-100 max-w-2xl mx-auto leading-relaxed">
-            Six integrated modules covering the full QA lifecycle - from test planning through execution, bug tracking, and automated reporting. No plugins, no add-ons, no fragmentation.
+            Six integrated modules covering the full QA lifecycle: test planning, execution, bug tracking, and automated reporting. No plugins or add-ons needed.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-xs text-blue-200">
             <span className="flex items-center gap-2"><Lightning size={14} weight="bold" className="text-[#a3e635]" /> Setup in 2 minutes</span>
@@ -90,9 +90,9 @@ export default function FeaturesPage() {
             <FeatureRow number="01" icon={<ClipboardText size={24} weight="bold" />} color="text-blue-600" bg="bg-blue-50" title="Test Plans & Suites" desc="Organize your testing strategy with structured test plans linked to sprints and releases. Group test cases into logical suites, track coverage across features, and ensure nothing falls through the cracks." bullets={["Link plans to sprints and releases", "Hierarchical suite organization", "Coverage tracking per feature/module", "Clone plans for regression cycles"]} mockUI={<MockTestPlan />} />
             <FeatureRow number="02" icon={<Checks size={24} weight="bold" />} color="text-emerald-600" bg="bg-emerald-50" title="Test Case Library" desc="Build a reusable library of test cases with structured preconditions, step-by-step instructions, and expected results. Import from Excel, maintain version history, and share across plans." bullets={["Preconditions, steps, expected results", "Excel import/export", "Reusable across multiple plans", "Categorize by module and type"]} mockUI={<MockTestCase />} reverse />
             <FeatureRow number="03" icon={<PlayCircle size={24} weight="bold" />} color="text-amber-600" bg="bg-amber-50" title="Test Execution Sessions" desc="Execute test cases in structured sessions. Record pass/fail/blocked verdicts in real-time, attach evidence, and see pass rates update instantly as your team works through the suite." bullets={["Real-time pass rate tracking", "Attach screenshots and evidence", "Block tracking with reasons", "Session history and comparison"]} mockUI={<MockExecution />} />
-            <FeatureRow number="04" icon={<Bug size={24} weight="bold" />} color="text-rose-600" bg="bg-rose-50" title="Bug Tracking" desc="Log bugs with full context - severity, priority, steps to reproduce, expected vs actual results, and evidence. Track the complete lifecycle from discovery through verification and closure." bullets={["Severity and priority classification", "Full lifecycle management", "Link bugs to test cases", "Evidence attachments and screenshots"]} mockUI={<MockBugTracker />} reverse />
+            <FeatureRow number="04" icon={<Bug size={24} weight="bold" />} color="text-rose-600" bg="bg-rose-50" title="Bug Tracking" desc="Log bugs with full context: severity, priority, steps to reproduce, expected vs actual results, and evidence. Track the complete lifecycle from discovery through verification and closure." bullets={["Severity and priority classification", "Full lifecycle management", "Link bugs to test cases", "Evidence attachments and screenshots"]} mockUI={<MockBugTracker />} reverse />
             <FeatureRow number="05" icon={<Kanban size={24} weight="bold" />} color="text-violet-600" bg="bg-violet-50" title="Tasks & Sprint Management" desc="Plan sprints, manage tasks with Kanban boards, and keep development and QA perfectly synchronized. Status workflows ensure everyone knows what's in progress, blocked, or done." bullets={["Kanban board view", "Sprint planning and tracking", "Custom status workflows", "Dev and QA task alignment"]} mockUI={<MockKanban />} />
-            <FeatureRow number="06" icon={<ChartBar size={24} weight="bold" />} color="text-indigo-600" bg="bg-indigo-50" title="Dashboard & Automated Reports" desc="Get instant visibility into quality health with auto-generated dashboards. Quality scores, burndown charts, trend analysis, and weekly digests - all computed automatically from your data." bullets={["Quality health score", "Burndown and trend charts", "Automated weekly digest", "Custom date range analysis"]} mockUI={<MockDashboard />} reverse />
+            <FeatureRow number="06" icon={<ChartBar size={24} weight="bold" />} color="text-indigo-600" bg="bg-indigo-50" title="Dashboard & Automated Reports" desc="Get instant visibility into quality health with auto-generated dashboards. Quality scores, burndown charts, trend analysis, and weekly digests, all computed automatically from your data." bullets={["Quality health score", "Burndown and trend charts", "Automated weekly digest", "Custom date range analysis"]} mockUI={<MockDashboard />} reverse />
           </div>
         </div>
       </section>
@@ -115,7 +115,7 @@ export default function FeaturesPage() {
             <MiniFeature icon={<FileXls size={18} weight="bold" />} title="Excel Import/Export" desc="Import from Excel or CSV without re-entering cases, and export reports for stakeholders." />
             <MiniFeature icon={<Bell size={18} weight="bold" />} title="Notifications" desc="Stay informed about assignments, status changes, and team activity without checking manually." />
             <MiniFeature icon={<MagnifyingGlass size={18} weight="bold" />} title="Global Search" desc="Find any test case, bug, or task instantly. Search across all modules from one place." />
-            <MiniFeature icon={<Globe size={18} weight="bold" />} title="99.9% Uptime" desc="Enterprise-grade infrastructure with automated backups and monitoring." />
+            <MiniFeature icon={<Globe size={18} weight="bold" />} title="99.9% Uptime" desc="Managed cloud infrastructure with automated backups and monitoring." />
             <MiniFeature icon={<CalendarBlank size={18} weight="bold" />} title="Activity Timeline" desc="See what happened across your workspace. Filter by module, user, or date range." />
             <MiniFeature icon={<Gear size={18} weight="bold" />} title="Customizable Workflows" desc="Configure statuses, priorities, and fields to match your team's existing process." />
           </div>
@@ -179,11 +179,11 @@ export default function FeaturesPage() {
         <div className="mx-auto max-w-5xl rounded-3xl bg-gradient-to-br from-blue-700 via-blue-600 to-blue-800 px-8 py-16 text-center text-white shadow-xl">
           <h2 className="text-2xl font-extrabold sm:text-4xl">See it in action</h2>
           <p className="mt-4 text-sm text-blue-100 max-w-lg mx-auto">
-            Create a free workspace and explore every feature. No credit card, no time limit on the free plan.
+            Create a free workspace and try every feature. No credit card, no time limit on the free plan.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link href="/login" className="rounded-full bg-[#a3e635] px-7 py-3 text-xs font-bold text-slate-950 shadow-md transition hover:bg-[#bef264]">
-              Start Free - Takes 2 Minutes
+              Create Free Workspace
             </Link>
           </div>
         </div>

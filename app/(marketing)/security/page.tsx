@@ -15,7 +15,7 @@ import {
 import { SecurityArchitectureGraphic } from "@/components/landing/security-architecture-graphic";
 
 export const metadata: Metadata = {
-  title: "Security - Enterprise-Grade Protection for Your QA Data",
+  title: "Security - Data Protection for Your QA Workspace",
   description:
     "Learn about Aksora's security architecture including encryption, access controls, data isolation, audit logging, and infrastructure security.",
   alternates: { canonical: "/security" },
@@ -35,10 +35,10 @@ export default function SecurityPage() {
                 Security
               </span>
               <h1 className="text-3xl font-extrabold sm:text-5xl lg:text-6xl tracking-tight text-white leading-tight">
-                Your QA data deserves enterprise-grade security
+                Built to protect your QA data
               </h1>
               <p className="mt-5 text-sm sm:text-base text-blue-100 leading-relaxed max-w-xl">
-                Test plans, bug reports, and quality metrics are sensitive intellectual property. We protect them with the same rigor that enterprise organizations expect - encryption, isolation, access controls, and full auditability.
+                Test plans, bug reports, and quality metrics are sensitive intellectual property. We protect them with the rigor your team expects: encryption, isolation, access controls, and full auditability.
               </p>
             </div>
 
@@ -85,7 +85,7 @@ export default function SecurityPage() {
             <SecurityCard
               icon={<CloudArrowUp size={22} weight="bold" />}
               title="Infrastructure"
-              items={["Enterprise-grade cloud hosting", "Automated daily backups", "99.9% uptime SLA", "Global CDN for static assets"]}
+              items={["Managed cloud hosting", "Automated daily backups", "99.9% uptime SLA", "Global CDN for static assets"]}
             />
           </div>
         </div>
