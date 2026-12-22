@@ -7,7 +7,7 @@ import {
   getSicmundusEntries,
 } from "@/lib/sicmundus";
 import { db } from "@/lib/db";
-import { logActivity } from "@/lib/data-helpers";
+import { getAccessScope, logActivity } from "@/lib/data-helpers";
 
 export const dynamic = "force-dynamic";
 
@@ -32,8 +32,9 @@ export async function POST(req: Request) {
     const tasks = await getSicmundusTasks(token, userId);
     const entries = await getSicmundusEntries(token);
 
-    const company = user.company || "Akusara Project";
-    const workspaceId = user.workspaceId || 15;
+    const scope = getAccessScope(user);
+    const company = scope.company || "Akusara Project";
+    const workspaceId = scope.workspaceId ?? 1;
 
     let tasksSynced = 0;
     let entriesSynced = 0;

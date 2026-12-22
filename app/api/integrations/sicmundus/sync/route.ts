@@ -8,7 +8,7 @@ import {
   createSicmundusTimeEntry,
 } from "@/lib/sicmundus";
 import { db } from "@/lib/db";
-import { logActivity } from "@/lib/data-helpers";
+import { getAccessScope, logActivity } from "@/lib/data-helpers";
 
 export const dynamic = "force-dynamic";
 
@@ -72,21 +72,20 @@ export async function POST(req: Request) {
     // 5. Record the sync against the source Aksora work log and save duration + IDs
     if (body.taskId) {
       try {
-        const companyFilter = user.role === "superadmin" ? "" : ' AND "company" = ?';
-        const companyParams = user.role === "superadmin" ? [] : [user.company || ""];
+        const scope = getAccessScope(user);
         await db.run(
-          `UPDATE "WorkLog" SET "durationMinutes" = ?, "sicmundusTaskId" = ?, "sicmundusSubtaskId" = ?, "sicmundusEntryId" = ?, "updatedAt" = CURRENT_TIMESTAMP WHERE "id" = CAST(? AS INTEGER)${companyFilter}`,
-          [duration, targetTaskId, subtask.id, entry.id, body.taskId, ...companyParams]
+          `UPDATE "WorkLog" SET "durationMinutes" = ?, "sicmundusTaskId" = ?, "sicmundusSubtaskId" = ?, "sicmundusEntryId" = ?, "updatedAt" = CURRENT_TIMESTAMP WHERE "id" = CAST(? AS INTEGER)${scope.andWhere}`,
+          [duration, targetTaskId, subtask.id, entry.id, body.taskId, ...scope.params]
         );
         await logActivity(
-          user.company || "",
+          scope.company || "",
           "WorkLog",
           body.subtaskTitle,
           "Synced",
           `Logged ${duration}m to Sicmundus subtask: ${body.subtaskTitle}`,
           user.name || user.email || "",
           undefined,
-          user.workspaceId
+          scope.workspaceId
         );
       } catch (err) {
         console.warn("Could not log Sicmundus sync activity:", err);

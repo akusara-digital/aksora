@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
-import { isPlatformSuperAdmin } from "@/lib/auth-core";
+import { getAccessScope } from "@/lib/data-helpers";
 import { codeFromId } from "@/lib/utils";
 import { logger } from "@/lib/logger";
 
@@ -18,10 +18,7 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   try {
-    const company = user.company || "";
-    const isAdmin = isPlatformSuperAdmin(user.role, company);
-    const andCompany = isAdmin ? "" : ` AND "company" = ?`;
-    const cp = isAdmin ? [] : [company];
+    const { andWhere: andCompany, params: cp } = getAccessScope(user);
 
     const staleStatuses = Object.keys(THRESHOLDS);
     const placeholders = staleStatuses.map(() => "?").join(", ");

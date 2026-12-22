@@ -39,7 +39,7 @@ export async function getSuiteResults(query: string, companyClause: string, comp
   const tokenClause = buildSearchTokenClause("test-suites", String(companyParams[0] ?? ""), query, "ts");
   const rows = await queryRows<Row>(
     `SELECT ts.id, ts.title, ts.status, ts.assignee, ts.notes, ts."publicToken", ts."testPlanId",
-            tp.title AS planTitle, tp.project AS planProject, ts."updatedAt"
+            tp.title AS "planTitle", tp.project AS "planProject", ts."updatedAt"
      FROM "TestSuite" ts
      LEFT JOIN "TestPlan" tp ON (CAST(ts."testPlanId" AS TEXT) = CAST(tp."id" AS TEXT) OR (tp."publicToken" != '' AND ts."testPlanId" = tp."publicToken")) AND tp."deletedAt" IS NULL
      WHERE ts."deletedAt" IS NULL

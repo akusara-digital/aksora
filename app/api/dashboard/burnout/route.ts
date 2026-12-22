@@ -1,22 +1,19 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
-import { isPlatformSuperAdmin } from "@/lib/auth-core";
+import { getAccessScope } from "@/lib/data-helpers";
 
 const burnoutCache = new Map<string, { expiresAt: number; data: unknown }>();
 
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const company = user.company || "";
-  const isAdmin = isPlatformSuperAdmin(user.role, company);
-  const cacheKey = `${company}|${user.role || "user"}`;
+  const { company, workspaceId, andWhere: andCompany, params: cp } = getAccessScope(user);
+  const cacheKey = `${company}|${workspaceId ?? "all"}|${user.role || "user"}`;
   const cached = burnoutCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) {
     return NextResponse.json(cached.data);
   }
-  const andCompany = isAdmin ? "" : ` AND "company" = ?`;
-  const cp = isAdmin ? [] : [company];
   try {
     const [bugs, tasks] = await Promise.all([
       db.query<{ assignee: string; severity: string; project: string; endDate: string }>(
