@@ -137,19 +137,28 @@ const MAX_IMAGES = 10;
       toast(`Maximum ${MAX_IMAGES} images allowed. Extra images were skipped.`, "warning");
     }
     try {
-      const uploadedUrls = await Promise.all(
-        accepted.map(async (file) => {
-          const compressed = await compressImageToWebp(file, { maxDimension: 1600, quality: 0.82 });
-          return uploadCompressedDataUrl(compressed.dataUrl, file.name);
-        }),
+      const results = await Promise.all(
+        accepted.map((file) => compressImageToWebp(file, { maxDimension: 1600, quality: 0.82 })),
       );
-      const next = [...images, ...uploadedUrls].slice(0, MAX_IMAGES);
+      const previewUrls = results.map((r) => r.dataUrl);
+      const next = [...images, ...previewUrls].slice(0, MAX_IMAGES);
       setImages(next);
       syncSessionImages(next);
       toast(
-        uploadedUrls.length === 1 ? "Screenshot attached" : `${uploadedUrls.length} screenshots attached`,
+        results.length === 1 ? "Screenshot attached" : `${results.length} screenshots attached`,
         "success",
       );
+      // Upload to remote storage in the background without blocking thumbnail render
+      results.forEach((r, i) => {
+        void uploadCompressedDataUrl(r.dataUrl, accepted[i]?.name || "screenshot.webp").then((uploadedUrl) => {
+          if (!uploadedUrl || uploadedUrl === r.dataUrl) return;
+          setImages((prev) => {
+            const swapped = prev.map((img) => (img === r.dataUrl ? uploadedUrl : img));
+            syncSessionImages(swapped);
+            return swapped;
+          });
+        });
+      });
     } catch {
       toast("Failed to process screenshot", "error");
     }

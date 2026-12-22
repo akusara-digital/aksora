@@ -45,11 +45,14 @@ export function AiVisionInspector({
   const attachImageFile = async (file: File, source: "paste" | "upload") => {
     try {
       const compressed = await compressImageToWebp(file, { maxDimension: 1600, quality: 0.82 });
-      const uploadedUrl = await uploadCompressedDataUrl(compressed.dataUrl, file.name);
-      setImageBase64(uploadedUrl);
+      setImageBase64(compressed.dataUrl);
       if (source === "paste") {
         toast("Screenshot pasted from clipboard", "info");
       }
+      void uploadCompressedDataUrl(compressed.dataUrl, file.name).then((uploadedUrl) => {
+        if (!uploadedUrl || uploadedUrl === compressed.dataUrl) return;
+        setImageBase64((prev) => (prev === compressed.dataUrl ? uploadedUrl : prev));
+      });
     } catch {
       toast("Failed to process screenshot", "error");
     }
