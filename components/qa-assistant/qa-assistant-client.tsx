@@ -42,6 +42,7 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
   const [selectedModel, setSelectedModel] = useState<string>("");
 
   const endRef = useRef<HTMLDivElement>(null);
+  const tempIdRef = useRef(0);
 
   useEffect(() => {
     const ready = isAiConfigured();
@@ -127,8 +128,9 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
     setSending(true);
     if (!overrideText) setInput("");
 
+    tempIdRef.current -= 1;
     const tempUserMsg: QaChatMessage = {
-      id: Date.now(),
+      id: tempIdRef.current,
       role: "user",
       content: text,
     };

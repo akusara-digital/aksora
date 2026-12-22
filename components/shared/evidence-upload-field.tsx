@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import {
   FileImage,
   LinkSimple,
@@ -70,7 +70,9 @@ export function EvidenceUploadField({
   const replaceInputRef = useRef<HTMLInputElement>(null);
   const replacingIndexRef = useRef<number | null>(null);
   const currentValueRef = useRef(currentValue);
-  currentValueRef.current = currentValue;
+  useEffect(() => {
+    currentValueRef.current = currentValue;
+  }, [currentValue]);
   const [localPreviews, setLocalPreviews] = useState<Record<string, string>>({});
 
   const updateValue = useCallback(
