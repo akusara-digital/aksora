@@ -5,7 +5,50 @@ import { ArrowsClockwise, Check, Copy, PencilSimple, Sparkle, User } from "@phos
 import { cn } from "@/lib/utils";
 import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
 import { MediaLightbox } from "@/components/shared/media-lightbox";
+import { toast } from "@/components/ui/toast";
 import type { QaChatMessage } from "./qa-chat-types";
+
+function QaCodeBlock({ lang, code }: { lang: string; code: string }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(code.replace(/\n$/, ""));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      toast("Failed to copy code.", "error");
+    }
+  };
+
+  return (
+    <div className="group/code my-2 overflow-hidden rounded-lg border border-slate-200 bg-slate-950 text-slate-100">
+      <div className="flex items-center justify-between border-b border-slate-800 px-3 py-1.5">
+        <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+          {lang || "code"}
+        </span>
+        <button
+          type="button"
+          onClick={() => void handleCopyCode()}
+          className={cn(
+            "inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold transition",
+            copied
+              ? "text-emerald-400 opacity-100"
+              : "text-slate-300 hover:bg-slate-800 hover:text-white sm:opacity-0 sm:group-hover/code:opacity-100 sm:focus-visible:opacity-100",
+          )}
+          title={copied ? "Copied" : "Copy code"}
+          aria-label={copied ? "Copied" : "Copy code"}
+        >
+          {copied ? <Check size={12} weight="bold" /> : <Copy size={12} weight="bold" />}
+          <span>{copied ? "Copied" : "Copy"}</span>
+        </button>
+      </div>
+      <pre className="overflow-x-auto p-3 font-mono text-[12px] leading-relaxed">
+        <code>{code}</code>
+      </pre>
+    </div>
+  );
+}
 
 function renderInline(text: string): React.ReactNode[] {
   const tokens = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
@@ -39,18 +82,7 @@ function renderMarkdownBlocks(content: string): React.ReactNode[] {
       const nl = inner.indexOf("\n");
       const lang = nl > -1 ? inner.slice(0, nl).trim() : "";
       const code = nl > -1 ? inner.slice(nl + 1) : inner;
-      return (
-        <div key={idx} className="my-2 overflow-hidden rounded-lg border border-slate-200 bg-slate-950 text-slate-100">
-          {lang && (
-            <div className="border-b border-slate-800 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-slate-400">
-              {lang}
-            </div>
-          )}
-          <pre className="overflow-x-auto p-3 font-mono text-[12px] leading-relaxed">
-            <code>{code}</code>
-          </pre>
-        </div>
-      );
+      return <QaCodeBlock key={idx} lang={lang} code={code} />;
     }
 
     const lines = part.split(/\r?\n/);
