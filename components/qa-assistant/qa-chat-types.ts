@@ -11,6 +11,7 @@ export interface QaChatMessage {
   content: string;
   images?: string[];
   model?: string;
+  durationMs?: number;
   createdAt?: string;
 }
 

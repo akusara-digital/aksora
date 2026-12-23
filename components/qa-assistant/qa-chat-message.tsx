@@ -145,6 +145,15 @@ function renderMarkdownBlocks(content: string): React.ReactNode[] {
   });
 }
 
+function formatDuration(ms: number): string {
+  if (ms < 1000) return "<1s";
+  const sec = Math.round(ms / 1000);
+  if (sec < 60) return `${sec}s`;
+  const min = Math.floor(sec / 60);
+  const rem = sec % 60;
+  return rem > 0 ? `${min}m ${rem}s` : `${min}m`;
+}
+
 export function QaChatMessageBubble({
   message,
   onRegenerate,
@@ -152,6 +161,8 @@ export function QaChatMessageBubble({
   canRegenerate = false,
   disabled = false,
   regenerating = false,
+  statusLabel = "Regenerating response...",
+  elapsedSec = 0,
 }: {
   message: QaChatMessage;
   onRegenerate?: () => void;
@@ -159,6 +170,8 @@ export function QaChatMessageBubble({
   canRegenerate?: boolean;
   disabled?: boolean;
   regenerating?: boolean;
+  statusLabel?: string;
+  elapsedSec?: number;
 }) {
   const isUser = message.role === "user";
   const [copied, setCopied] = useState(false);
@@ -198,12 +211,8 @@ export function QaChatMessageBubble({
           >
             <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
               <ArrowsClockwise size={13} weight="bold" className="animate-spin text-blue-600" />
-              <span>Regenerating response</span>
-              <span className="inline-flex items-center gap-0.5" aria-hidden="true">
-                <span className="h-1 w-1 rounded-full bg-slate-400 animate-bounce [animation-delay:-0.3s]" />
-                <span className="h-1 w-1 rounded-full bg-slate-400 animate-bounce [animation-delay:-0.15s]" />
-                <span className="h-1 w-1 rounded-full bg-slate-400 animate-bounce" />
-              </span>
+              <span className="animate-pulse">{statusLabel}</span>
+              <span className="font-mono text-[11px] tabular-nums text-slate-400">{elapsedSec}s</span>
             </div>
             <div className="mt-3 space-y-2" aria-hidden="true">
               <div className="h-2.5 w-11/12 rounded-full bg-slate-100 animate-pulse" />
@@ -293,7 +302,14 @@ export function QaChatMessageBubble({
               )}
             >
               {!isUser && message.model && (
-                <span className="truncate font-mono text-slate-400">{message.model}</span>
+                <span className="truncate font-mono text-slate-400">
+                  {message.model}
+                  {typeof message.durationMs === "number" && (
+                    <span className="ml-1.5 text-slate-400/90 tabular-nums">
+                      · {formatDuration(message.durationMs)}
+                    </span>
+                  )}
+                </span>
               )}
               <button
                 type="button"

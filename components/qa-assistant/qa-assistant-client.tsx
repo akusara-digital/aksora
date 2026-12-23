@@ -30,6 +30,19 @@ interface QaAssistantClientProps {
 
 const MAX_CHAT_IMAGES = 6;
 
+type PendingMode = "text" | "image" | "regenerate";
+
+function getStatusLabel(mode: PendingMode, elapsedSec: number): string {
+  if (elapsedSec >= 25) return "Taking longer than usual...";
+  if (mode === "image") {
+    return elapsedSec < 5 ? "Analyzing screenshot..." : "Drafting QA feedback...";
+  }
+  if (mode === "regenerate") {
+    return elapsedSec < 5 ? "Regenerating response..." : "Refining answer...";
+  }
+  return elapsedSec < 5 ? "Thinking..." : "Drafting response...";
+}
+
 export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProps) {
   const [threads, setThreads] = useState<QaChatThread[]>(initialThreads);
   const [activeThreadId, setActiveThreadId] = useState<number | null>(null);
@@ -38,6 +51,8 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
   const [loadingMessages, setLoadingMessages] = useState(false);
   const [sending, setSending] = useState(false);
   const [regeneratingMessageId, setRegeneratingMessageId] = useState<number | null>(null);
+  const [pendingMode, setPendingMode] = useState<PendingMode>("text");
+  const [elapsedSec, setElapsedSec] = useState(0);
   const [input, setInput] = useState("");
   const [images, setImages] = useState<string[]>([]);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
@@ -69,6 +84,18 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
   useEffect(() => {
     setAiReady(isAiConfigured());
   }, []);
+
+  useEffect(() => {
+    if (!sending) {
+      setElapsedSec(0);
+      return;
+    }
+    setElapsedSec(0);
+    const id = window.setInterval(() => {
+      setElapsedSec((prev) => prev + 1);
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [sending]);
 
   const scrollToBottom = () => {
     requestAnimationFrame(() => {
@@ -191,6 +218,8 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
     }
 
     const requestThreadId = activeThreadId;
+    const startedAt = Date.now();
+    setPendingMode(attachedImages.length > 0 ? "image" : "text");
     setSending(true);
     if (!overrideText) {
       setInput("");
@@ -234,6 +263,10 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
       }
 
       const { thread, userMessage, assistantMessage } = json.data;
+      const timedAssistant: QaChatMessage = {
+        ...assistantMessage,
+        durationMs: Date.now() - startedAt,
+      };
       setThreads((prev) => [thread, ...prev.filter((t) => t.id !== thread.id)]);
       if (activeThreadIdRef.current === requestThreadId) {
         activeThreadIdRef.current = thread.id;
@@ -241,7 +274,7 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
         setMessages((prev) => [
           ...prev.filter((m) => m.id !== tempUserMsg.id),
           userMessage,
-          assistantMessage,
+          timedAssistant,
         ]);
       }
     } catch (err) {
@@ -266,6 +299,8 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
       return;
     }
 
+    const startedAt = Date.now();
+    setPendingMode("regenerate");
     setSending(true);
     setRegeneratingMessageId(assistantMessageId);
     try {
@@ -287,8 +322,12 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
         throw new Error(json.error || "Failed to regenerate response.");
       }
       const { thread, assistantMessage } = json.data;
+      const timedAssistant: QaChatMessage = {
+        ...assistantMessage,
+        durationMs: Date.now() - startedAt,
+      };
       setMessages((prev) =>
-        prev.map((m) => (m.id === assistantMessageId ? assistantMessage : m)),
+        prev.map((m) => (m.id === assistantMessageId ? timedAssistant : m)),
       );
       setThreads((prev) => [thread, ...prev.filter((t) => t.id !== thread.id)]);
     } catch (err) {
@@ -307,6 +346,8 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
       return;
     }
 
+    const startedAt = Date.now();
+    setPendingMode("regenerate");
     setSending(true);
     try {
       const creds = getActiveAiCredentials();
@@ -332,10 +373,14 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
         throw new Error(json.error || "Failed to edit and regenerate message.");
       }
       const { thread, userMessage, assistantMessage } = json.data;
+      const timedAssistant: QaChatMessage = {
+        ...assistantMessage,
+        durationMs: Date.now() - startedAt,
+      };
       setMessages((prev) => {
         const idx = prev.findIndex((m) => m.id === userMessageId);
         const before = idx >= 0 ? prev.slice(0, idx) : prev;
-        return [...before, userMessage, assistantMessage];
+        return [...before, userMessage, timedAssistant];
       });
       setThreads((prev) => [thread, ...prev.filter((t) => t.id !== thread.id)]);
     } catch (err) {
@@ -451,6 +496,8 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
                   canRegenerate={msg.role === "assistant" && Boolean(activeThreadId)}
                   disabled={sending}
                   regenerating={regeneratingMessageId === msg.id}
+                  statusLabel={getStatusLabel(pendingMode, elapsedSec)}
+                  elapsedSec={elapsedSec}
                   onRegenerate={
                     msg.role === "assistant" ? () => void regenerateMessage(msg.id) : undefined
                   }
@@ -466,8 +513,9 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 border border-blue-100">
                     <Robot size={16} weight="bold" className="animate-pulse" />
                   </div>
-                  <div className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-medium text-slate-500">
-                    Thinking...
+                  <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-medium text-slate-500">
+                    <span className="animate-pulse">{getStatusLabel(pendingMode, elapsedSec)}</span>
+                    <span className="font-mono text-[11px] tabular-nums text-slate-400">{elapsedSec}s</span>
                   </div>
                 </div>
               )}
