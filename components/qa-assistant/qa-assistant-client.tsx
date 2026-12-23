@@ -37,6 +37,7 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
   const [loadingThreads] = useState(false);
   const [loadingMessages, setLoadingMessages] = useState(false);
   const [sending, setSending] = useState(false);
+  const [regeneratingMessageId, setRegeneratingMessageId] = useState<number | null>(null);
   const [input, setInput] = useState("");
   const [images, setImages] = useState<string[]>([]);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
@@ -70,8 +71,9 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
   }, []);
 
   useEffect(() => {
+    if (regeneratingMessageId !== null) return;
     endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, sending]);
+  }, [messages, sending, regeneratingMessageId]);
 
   const handleSelectThread = async (threadId: number) => {
     const seq = ++loadSeqRef.current;
@@ -263,6 +265,7 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
     }
 
     setSending(true);
+    setRegeneratingMessageId(assistantMessageId);
     try {
       const creds = getActiveAiCredentials();
       const res = await fetch("/api/ai/chat", {
@@ -289,6 +292,7 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
     } catch (err) {
       toast(err instanceof Error ? err.message : "Failed to regenerate response.", "error");
     } finally {
+      setRegeneratingMessageId(null);
       setSending(false);
     }
   };
@@ -444,6 +448,7 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
                   message={msg}
                   canRegenerate={msg.role === "assistant" && Boolean(activeThreadId)}
                   disabled={sending}
+                  regenerating={regeneratingMessageId === msg.id}
                   onRegenerate={
                     msg.role === "assistant" ? () => void regenerateMessage(msg.id) : undefined
                   }
@@ -454,7 +459,7 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
                   }
                 />
               ))}
-              {sending && (
+              {sending && regeneratingMessageId === null && (
                 <div className="flex items-center gap-3">
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 border border-blue-100">
                     <Sparkle size={16} weight="bold" className="animate-pulse" />

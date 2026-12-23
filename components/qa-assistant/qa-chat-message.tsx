@@ -151,12 +151,14 @@ export function QaChatMessageBubble({
   onEditSubmit,
   canRegenerate = false,
   disabled = false,
+  regenerating = false,
 }: {
   message: QaChatMessage;
   onRegenerate?: () => void;
   onEditSubmit?: (newContent: string) => void;
   canRegenerate?: boolean;
   disabled?: boolean;
+  regenerating?: boolean;
 }) {
   const isUser = message.role === "user";
   const [copied, setCopied] = useState(false);
@@ -183,12 +185,33 @@ export function QaChatMessageBubble({
     <div className={cn("group flex gap-3", isUser ? "justify-end" : "justify-start")}>
       {!isUser && (
         <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 border border-blue-100">
-          <Sparkle size={16} weight="bold" />
+          <Sparkle size={16} weight="bold" className={cn(regenerating && "animate-pulse")} />
         </div>
       )}
 
-      <div className={cn("flex max-w-[85%] flex-col", isUser ? "items-end" : "items-start", editing && "w-full")}>
-        {editing ? (
+      <div className={cn("flex max-w-[85%] flex-col", isUser ? "items-end" : "items-start", (editing || regenerating) && "w-full")}>
+        {regenerating ? (
+          <div
+            role="status"
+            aria-live="polite"
+            className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 shadow-2xs"
+          >
+            <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+              <ArrowsClockwise size={13} weight="bold" className="animate-spin text-blue-600" />
+              <span>Regenerating response</span>
+              <span className="inline-flex items-center gap-0.5" aria-hidden="true">
+                <span className="h-1 w-1 rounded-full bg-slate-400 animate-bounce [animation-delay:-0.3s]" />
+                <span className="h-1 w-1 rounded-full bg-slate-400 animate-bounce [animation-delay:-0.15s]" />
+                <span className="h-1 w-1 rounded-full bg-slate-400 animate-bounce" />
+              </span>
+            </div>
+            <div className="mt-3 space-y-2" aria-hidden="true">
+              <div className="h-2.5 w-11/12 rounded-full bg-slate-100 animate-pulse" />
+              <div className="h-2.5 w-4/5 rounded-full bg-slate-100 animate-pulse [animation-delay:150ms]" />
+              <div className="h-2.5 w-3/5 rounded-full bg-slate-100 animate-pulse [animation-delay:300ms]" />
+            </div>
+          </div>
+        ) : editing ? (
           <div className="w-full rounded-xl border border-blue-300 bg-white p-2.5 shadow-xs">
             <AutoResizeTextarea
               autoFocus
