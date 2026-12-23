@@ -70,10 +70,11 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
     setAiReady(isAiConfigured());
   }, []);
 
-  useEffect(() => {
-    if (regeneratingMessageId !== null) return;
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, sending, regeneratingMessageId]);
+  const scrollToBottom = () => {
+    requestAnimationFrame(() => {
+      endRef.current?.scrollIntoView({ behavior: "smooth" });
+    });
+  };
 
   const handleSelectThread = async (threadId: number) => {
     const seq = ++loadSeqRef.current;
@@ -205,6 +206,7 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
       images: attachedImages.length > 0 ? attachedImages : undefined,
     };
     setMessages((prev) => [...prev, tempUserMsg]);
+    scrollToBottom();
 
     try {
       const creds = getActiveAiCredentials();
