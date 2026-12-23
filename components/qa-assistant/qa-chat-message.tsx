@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
 import { MediaLightbox } from "@/components/shared/media-lightbox";
 import { toast } from "@/components/ui/toast";
+import { QaMermaidBlock } from "./qa-mermaid-block";
 import type { QaChatMessage } from "./qa-chat-types";
 
 function QaCodeBlock({ lang, code }: { lang: string; code: string }) {
@@ -82,6 +83,9 @@ function renderMarkdownBlocks(content: string): React.ReactNode[] {
       const nl = inner.indexOf("\n");
       const lang = nl > -1 ? inner.slice(0, nl).trim() : "";
       const code = nl > -1 ? inner.slice(nl + 1) : inner;
+      if (lang.toLowerCase() === "mermaid") {
+        return <QaMermaidBlock key={idx} code={code} />;
+      }
       return <QaCodeBlock key={idx} lang={lang} code={code} />;
     }
 
