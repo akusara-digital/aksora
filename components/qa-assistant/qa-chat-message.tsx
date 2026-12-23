@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowsClockwise, Check, Copy, PencilSimple, Sparkle, User } from "@phosphor-icons/react";
+import { ArrowsClockwise, Check, Copy, PencilSimple, Robot, User } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
 import { MediaLightbox } from "@/components/shared/media-lightbox";
@@ -185,7 +185,7 @@ export function QaChatMessageBubble({
     <div className={cn("group flex gap-3", isUser ? "justify-end" : "justify-start")}>
       {!isUser && (
         <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 border border-blue-100">
-          <Sparkle size={16} weight="bold" className={cn(regenerating && "animate-pulse")} />
+          <Robot size={16} weight="bold" className={cn(regenerating && "animate-pulse")} />
         </div>
       )}
 

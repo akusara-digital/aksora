@@ -6,8 +6,8 @@ import {
   Image as ImageIcon,
   PaperPlaneRight,
   Plus,
+  Robot,
   SidebarSimple,
-  Sparkle,
   WarningCircle,
   X,
 } from "@phosphor-icons/react";
@@ -462,7 +462,7 @@ export function QaAssistantClient({ initialThreads = [] }: QaAssistantClientProp
               {sending && regeneratingMessageId === null && (
                 <div className="flex items-center gap-3">
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 border border-blue-100">
-                    <Sparkle size={16} weight="bold" className="animate-pulse" />
+                    <Robot size={16} weight="bold" className="animate-pulse" />
                   </div>
                   <div className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-medium text-slate-500">
                     Thinking...
